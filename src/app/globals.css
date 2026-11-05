@@ -1,0 +1,13 @@
+@import "../styles/tokens.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: rgb(var(--bg));
+    color: rgb(var(--text));
+    min-height: 100vh;
+    font-family: var(--font-ibm-plex-sans), system-ui, sans-serif;
+  }
+}

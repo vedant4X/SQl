@@ -1,0 +1,41 @@
+:root {
+  /* Brand Hue Triples */
+  --color-graphite-rgb: 28 16 32;
+  --color-cloud-rgb: 242 244 241;
+  --color-sun-rgb: 255 201 40;
+
+  /* Brand Hex Equivalents (The ONLY 3 permitted hex values in the codebase) */
+  --color-graphite: #1C1020;
+  --color-cloud: #F2F4F1;
+  --color-sun: #FFC928;
+
+  /* Dark Theme (Default) */
+  --bg: var(--color-graphite-rgb);
+  --surface: var(--color-cloud-rgb) / 0.06;
+  --surface-raised: var(--color-cloud-rgb) / 0.10;
+  --border: var(--color-cloud-rgb) / 0.10;
+  --text: var(--color-cloud-rgb);
+  --text-muted: var(--color-cloud-rgb) / 0.70;
+  --accent: var(--color-sun-rgb);
+  --on-accent: var(--color-graphite-rgb);
+
+  /* Focus ring */
+  --focus-ring: var(--color-sun-rgb);
+  --focus-ring-offset: var(--color-graphite-rgb);
+}
+
+[data-theme="light"] {
+  /* Light Theme */
+  --bg: var(--color-cloud-rgb);
+  --surface: var(--color-graphite-rgb) / 0.03;
+  --surface-raised: var(--color-graphite-rgb) / 0.06;
+  --border: var(--color-graphite-rgb) / 0.08;
+  --text: var(--color-graphite-rgb);
+  --text-muted: var(--color-graphite-rgb) / 0.70;
+  --accent: var(--color-sun-rgb);
+  --on-accent: var(--color-graphite-rgb);
+
+  /* Focus ring */
+  --focus-ring: var(--color-sun-rgb);
+  --focus-ring-offset: var(--color-graphite-rgb);
+}

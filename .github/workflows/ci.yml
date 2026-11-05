@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci_admin_password_test_12345
+          MYSQL_DATABASE: quro_app
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+
+    env:
+      NODE_ENV: test
+      APP_BASE_URL: http://localhost:3000
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: 3306
+      MYSQL_SSL: false
+      MYSQL_ADMIN_USER: root
+      MYSQL_ADMIN_PASSWORD: ci_admin_password_test_12345
+      MYSQL_APP_DATABASE: quro_app
+      MYSQL_APP_USER: quro_app_user
+      MYSQL_APP_PASSWORD: ci_app_password_test_12345
+      MYSQL_RO_USER: quro_ro_user
+      MYSQL_RO_PASSWORD: ci_ro_password_test_12345
+      MYSQL_RW_USER: quro_rw_user
+      MYSQL_RW_PASSWORD: ci_rw_password_test_12345
+      SESSION_SECRET: ci_session_secret_at_least_32_characters_long_123
+      OTP_HMAC_SECRET: ci_otp_hmac_secret_at_least_32_characters_long_123
+      CRON_SECRET: ci_cron_secret_at_least_32_characters_long_123
+      TRUST_PROXY: false
+      EMAIL_PROVIDER: file
+      EMAIL_FROM: noreply@quro.dev
+      STATEMENT_TIMEOUT_MS: 5000
+      MAX_ROW_LIMIT: 1000
+      MAX_QUERY_LENGTH: 10000
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run verification suite
+        run: npm run verify

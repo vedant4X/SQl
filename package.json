@@ -1,0 +1,59 @@
+{
+  "name": "quro",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "env:init": "node scripts/env-init.mjs",
+    "db:setup-users": "node scripts/db-setup-users.mjs",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "datasets:load": "node scripts/datasets-load.mjs",
+    "admin:promote": "node scripts/admin-promote.mjs",
+    "content:validate": "node scripts/content-validate.mjs",
+    "check:grep": "node scripts/check-grep.mjs",
+    "check:scripts": "node scripts/check-scripts.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run test:unit && npm run test:integration && npm run content:validate && npm run check:grep && npm run check:scripts && npm run build"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "bcryptjs": "^2.4.3",
+    "framer-motion": "^12.4.7",
+    "lenis": "^1.1.20",
+    "lucide-react": "^0.475.0",
+    "monaco-editor": "^0.52.2",
+    "mysql2": "^3.12.0",
+    "next": "^15.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sql-formatter": "^15.4.10",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.50.1",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.13.4",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.20.1",
+    "eslint-config-next": "^15.2.0",
+    "postcss": "^8.4.49",
+    "prettier": "^3.5.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
