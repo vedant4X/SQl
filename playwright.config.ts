@@ -1,33 +1,60 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const isCI = !!process.env.CI;
+const defaultChannel = isCI ? undefined : "msedge";
+const port = 3100;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
-  reporter: "html",
+  forbidOnly: isCI,
+  retries: isCI ? 2 : 0,
+  workers: isCI ? 1 : undefined,
+  reporter: "list",
   use: {
-    baseURL: process.env.APP_BASE_URL || "http://localhost:3000",
+    baseURL: `http://localhost:${port}`,
     trace: "on-first-retry",
   },
   projects: [
     {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      name: "desktop",
+      use: {
+        ...devices["Desktop Chrome"],
+        channel: defaultChannel,
+        viewport: { width: 1440, height: 900 },
+      },
     },
     {
-      name: "mobile-chrome",
-      use: { ...devices["Pixel 5"] },
+      name: "tablet",
+      use: {
+        ...devices["Desktop Chrome"],
+        channel: defaultChannel,
+        viewport: { width: 768, height: 1024 },
+      },
+    },
+    {
+      name: "mobile",
+      use: {
+        ...devices["Pixel 5"],
+        channel: defaultChannel,
+        viewport: { width: 375, height: 667 },
+      },
     },
     {
       name: "reduced-motion",
       use: {
         ...devices["Desktop Chrome"],
+        channel: defaultChannel,
         contextOptions: {
           reducedMotion: "reduce",
         },
       },
     },
   ],
+  webServer: {
+    command: `npx next start -p ${port}`,
+    url: `http://localhost:${port}`,
+    reuseExistingServer: false,
+    timeout: 120000,
+  },
 });

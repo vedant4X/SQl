@@ -1,0 +1,160 @@
+/* --------------------------------------------------------------------------
+   Motion System (Section 14.2)
+   Smooth and quiet. Animate transform and opacity only.
+   Pre-blurred radial gradients instead of filter: blur.
+   -------------------------------------------------------------------------- */
+
+@keyframes blobDrift1 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(40px, -30px, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-30px, 40px, 0) scale(0.95);
+  }
+}
+
+@keyframes blobDrift2 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-50px, 35px, 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(35px, -45px, 0) scale(0.92);
+  }
+}
+
+@keyframes blobDrift3 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(30px, 50px, 0) scale(1.1);
+  }
+  100% {
+    transform: translate3d(-40px, -20px, 0) scale(0.96);
+  }
+}
+
+.blob-1 {
+  animation: blobDrift1 22s ease-in-out infinite alternate;
+}
+
+.blob-2 {
+  animation: blobDrift2 26s ease-in-out infinite alternate;
+  animation-delay: -7s;
+}
+
+.blob-3 {
+  animation: blobDrift3 18s ease-in-out infinite alternate;
+  animation-delay: -12s;
+}
+
+/* Button hover sweep effect */
+.btn-sweep {
+  position: relative;
+  overflow: hidden;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-sweep::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--color-cloud-rgb) / 0.15) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.btn-sweep:hover::after {
+  transform: translateX(250%) skewX(-20deg);
+}
+
+.btn-sweep:active {
+  transform: scale(0.98);
+}
+
+/* Scroll reveal classes - active only when html has .js */
+html.js .reveal-init {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+html.js .reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Nav underline animation */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: rgb(var(--color-sun-rgb));
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Focus ring specifications (14.1) */
+.focus-ring {
+  outline: none;
+}
+
+.focus-ring:focus-visible {
+  box-shadow: 0 0 0 2px rgb(var(--color-graphite-rgb)),
+              0 0 0 4px rgb(var(--color-sun-rgb)),
+              0 0 0 5px rgb(var(--color-graphite-rgb));
+}
+
+/* Reduced Motion overrides (14.2) */
+@media (prefers-reduced-motion: reduce) {
+  .blob-1,
+  .blob-2,
+  .blob-3 {
+    animation: none !important;
+  }
+
+  html.js .reveal-init {
+    transform: none !important;
+    transition: opacity 300ms ease !important;
+    will-change: auto !important;
+  }
+
+  .btn-sweep::after {
+    display: none !important;
+  }
+
+  .btn-sweep:active {
+    transform: none !important;
+  }
+}
