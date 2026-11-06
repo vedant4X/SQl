@@ -1,0 +1,69 @@
+import { NextResponse } from "next/server";
+import type { RowDataPacket } from "mysql2";
+import { getQuestion } from "@/server/curriculum/catalog";
+import { validateCsrf } from "@/server/auth/csrf";
+import { getSessionFromRequest } from "@/server/auth/session";
+import { getAppPool } from "@/server/db/pools";
+
+export async function POST(
+  req: Request,
+  props: { params: Promise<{ slug: string; n: string }> }
+) {
+  const csrf = validateCsrf(req);
+  if (!csrf.valid) {
+    return NextResponse.json({ error: csrf.error }, { status: csrf.status });
+  }
+
+  const session = await getSessionFromRequest(req);
+  if (!session) {
+    return NextResponse.json(
+      { error: "AUTH_REQUIRED", message: "Sign in to unlock hints." },
+      { status: 401 }
+    );
+  }
+
+  const { slug, n } = await props.params;
+  const hintIndex = parseInt(n, 10);
+  if (isNaN(hintIndex) || hintIndex < 1 || hintIndex > 3) {
+    return NextResponse.json(
+      { error: "Hint index must be 1, 2, or 3" },
+      { status: 400 }
+    );
+  }
+
+  const question = getQuestion(slug);
+  if (!question) {
+    return NextResponse.json({ error: "Question not found" }, { status: 404 });
+  }
+
+  const pool = getAppPool();
+
+  // Upsert hints_used in question_progress
+  const [rows] = await pool.query<RowDataPacket[]>(
+    "SELECT hints_used FROM question_progress WHERE user_id = ? AND question_id = ?",
+    [session.userId, question.slug]
+  );
+
+  let updatedHintsUsed = hintIndex;
+  if (rows.length === 0) {
+    await pool.query(
+      `INSERT INTO question_progress (user_id, question_id, status, attempts, hints_used, solution_viewed)
+       VALUES (?, ?, 'attempted', 0, ?, 0)`,
+      [session.userId, question.slug, hintIndex]
+    );
+  } else {
+    updatedHintsUsed = Math.max(rows[0].hints_used, hintIndex);
+    await pool.query(
+      `UPDATE question_progress SET hints_used = ? WHERE user_id = ? AND question_id = ?`,
+      [updatedHintsUsed, session.userId, question.slug]
+    );
+  }
+
+  const hintText = question.hints[hintIndex - 1];
+
+  return NextResponse.json({
+    hint: hintText,
+    hintsUsed: updatedHintsUsed,
+    xpPenaltyPercent: updatedHintsUsed * 20,
+  });
+}

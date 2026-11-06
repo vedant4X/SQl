@@ -55,6 +55,8 @@ export interface QuestionFull {
   tags: string[];
 }
 
+export type Question = QuestionFull;
+
 export interface QuestionPublic {
   slug: string;
   title: string;
