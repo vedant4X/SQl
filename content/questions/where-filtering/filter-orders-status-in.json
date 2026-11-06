@@ -1,0 +1,28 @@
+{
+  "slug": "filter-orders-status-in",
+  "title": "Filter Orders in Fulfillment Pipeline",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 16,
+  "descriptionMarkdown": "Select `order_id` and `status` from `orders` where `status` is in `('completed', 'shipped')`.",
+  "starterQuery": "SELECT order_id, status FROM orders WHERE status IN (...);",
+  "referenceQuery": "SELECT order_id, status FROM orders WHERE status IN ('completed', 'shipped');",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `status IN ('completed', 'shipped')`.",
+    "Check that both statuses are enclosed in single quotes.",
+    "Only order_id and status need to be projected."
+  ],
+  "solutionExplanation": "IN clauses efficiently group related business statuses into a single filter predicate.",
+  "tags": [
+    "where",
+    "in",
+    "ecommercedb"
+  ]
+}

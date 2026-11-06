@@ -1,0 +1,27 @@
+{
+  "slug": "select-inventory-activity-audit",
+  "title": "Warehouse Audit Logs",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "inventory",
+  "order": 23,
+  "descriptionMarkdown": "Select `audit_id`, `record_id`, `notes`, and `action_date` from `inventory_audit`.",
+  "starterQuery": "SELECT audit_id, ... FROM inventory_audit;",
+  "referenceQuery": "SELECT audit_id, record_id, notes, action_date FROM inventory_audit;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query `inventory_audit`.",
+    "Include audit_id, record_id, notes, and action_date.",
+    "Verify table name ends with _audit."
+  ],
+  "solutionExplanation": "Audit tables maintain traceability for system events and inventory adjustments.",
+  "tags": [
+    "select",
+    "inventory"
+  ]
+}

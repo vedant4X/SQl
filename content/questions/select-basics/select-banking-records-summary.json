@@ -1,0 +1,27 @@
+{
+  "slug": "select-banking-records-summary",
+  "title": "Inspect Transaction Ledger Columns",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 15,
+  "descriptionMarkdown": "Select `record_id`, `amount`, `status`, and `record_date` from `banking_records`.",
+  "starterQuery": "SELECT record_id, ... FROM banking_records;",
+  "referenceQuery": "SELECT record_id, amount, status, record_date FROM banking_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The table name is `banking_records`.",
+    "Include the four requested attributes in the projection list.",
+    "Separate each column with a comma."
+  ],
+  "solutionExplanation": "Transaction ledgers store event records with amount, date, and status attributes.",
+  "tags": [
+    "select",
+    "banking"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "slug": "filter-pending-orders",
+  "title": "Filter Unfinished Orders",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 5,
+  "descriptionMarkdown": "Select `order_id`, `customer_id`, `order_date`, and `status` from `orders` where `status` is NOT `'completed'`.",
+  "starterQuery": "SELECT order_id, customer_id, order_date, status FROM orders WHERE ...;",
+  "referenceQuery": "SELECT order_id, customer_id, order_date, status FROM orders WHERE status != 'completed';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use the inequality operator `!=` or `<>`.",
+    "Match against the string `'completed'`.",
+    "The condition is `status != 'completed'`."
+  ],
+  "solutionExplanation": "The inequality operator selects rows where the column does not match the specified operand.",
+  "tags": [
+    "where",
+    "inequality",
+    "ecommercedb"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-product-prices",
+  "title": "Unique Product Price Points",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 8,
+  "descriptionMarkdown": "Select all distinct `price` values from the `products` table.",
+  "starterQuery": "SELECT DISTINCT price FROM ...;",
+  "referenceQuery": "SELECT DISTINCT price FROM products;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Query the `products` table.",
+    "Use `SELECT DISTINCT price`.",
+    "No filters needed."
+  ],
+  "solutionExplanation": "Deduplicating price points highlights the pricing tiers present in the product catalog.",
+  "tags": [
+    "distinct",
+    "products",
+    "ecommercedb"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "slug": "select-banking-accounts-overview",
+  "title": "Review Banking Primary Accounts",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 14,
+  "descriptionMarkdown": "Select `id` and `name` from `banking_primary`.",
+  "starterQuery": "SELECT id, ... FROM banking_primary;",
+  "referenceQuery": "SELECT id, name FROM banking_primary;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `banking_primary` table.",
+    "Select only `id` and `name`.",
+    "Ensure correct table name spelling."
+  ],
+  "solutionExplanation": "Primary entity tables represent accounts or core actors in financial schema scenarios.",
+  "tags": [
+    "select",
+    "banking"
+  ]
+}

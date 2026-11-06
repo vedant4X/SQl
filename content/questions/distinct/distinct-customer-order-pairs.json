@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-customer-order-pairs",
+  "title": "Unique Customer and Status Combinations",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 7,
+  "descriptionMarkdown": "Select all distinct pairs of `customer_id` and `status` from `orders`.",
+  "starterQuery": "SELECT DISTINCT customer_id, ... FROM orders;",
+  "referenceQuery": "SELECT DISTINCT customer_id, status FROM orders;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "DISTINCT applies across ALL columns in the projection list.",
+    "Specify both `customer_id` and `status`.",
+    "Syntax: `SELECT DISTINCT customer_id, status FROM orders`."
+  ],
+  "solutionExplanation": "Multi-column DISTINCT evaluates uniqueness across the combination of all specified fields.",
+  "tags": [
+    "distinct",
+    "orders",
+    "ecommercedb"
+  ]
+}

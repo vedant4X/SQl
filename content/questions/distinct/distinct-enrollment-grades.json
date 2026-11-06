@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-enrollment-grades",
+  "title": "All Unique Grades Awarded",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 10,
+  "descriptionMarkdown": "Select all distinct `grade` values from `enrollments`.",
+  "starterQuery": "SELECT DISTINCT grade FROM ...;",
+  "referenceQuery": "SELECT DISTINCT grade FROM enrollments;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Query `enrollments` in `collegedb`.",
+    "Use `SELECT DISTINCT grade`.",
+    "Null values will appear as at most one distinct entry if present."
+  ],
+  "solutionExplanation": "In SQL, multiple NULL entries are treated as duplicates and collapsed to a single NULL row by DISTINCT.",
+  "tags": [
+    "distinct",
+    "enrollments",
+    "collegedb"
+  ]
+}

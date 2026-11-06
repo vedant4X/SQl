@@ -1,0 +1,28 @@
+{
+  "slug": "filter-employees-null-department",
+  "title": "Find Employees with Assigned Departments",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 22,
+  "descriptionMarkdown": "Select `employee_id`, `first_name`, `last_name`, and `department_id` from `employees` where `department_id` is NOT NULL.",
+  "starterQuery": "SELECT employee_id, first_name, last_name, department_id FROM employees WHERE ...;",
+  "referenceQuery": "SELECT employee_id, first_name, last_name, department_id FROM employees WHERE department_id IS NOT NULL;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "In SQL, test for populated values using `IS NOT NULL`, never `!= NULL`.",
+    "Write `department_id IS NOT NULL`.",
+    "Select all four specified columns."
+  ],
+  "solutionExplanation": "Three-valued logic in SQL requires using IS NOT NULL rather than standard comparison operators.",
+  "tags": [
+    "where",
+    "null",
+    "employeedb"
+  ]
+}

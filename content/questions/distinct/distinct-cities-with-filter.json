@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-cities-with-filter",
+  "title": "Distinct Customer Cities for Domain Accounts",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 24,
+  "descriptionMarkdown": "Select all distinct `city` values from `customers` whose `email` ends with `'@example.com'`.",
+  "starterQuery": "SELECT DISTINCT city FROM customers WHERE ...;",
+  "referenceQuery": "SELECT DISTINCT city FROM customers WHERE email LIKE '%@example.com';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Apply both `DISTINCT` and a `WHERE` clause.",
+    "Filter condition: `email LIKE '%@example.com'`.",
+    "Deduplicate the resulting cities with `SELECT DISTINCT city`."
+  ],
+  "solutionExplanation": "DISTINCT operates on the intermediate rows remaining after the WHERE clause has executed.",
+  "tags": [
+    "distinct",
+    "where",
+    "ecommercedb"
+  ]
+}

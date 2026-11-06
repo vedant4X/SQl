@@ -1,0 +1,27 @@
+{
+  "slug": "select-inventory-item-categories",
+  "title": "Warehouse Stock Categories",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "inventory",
+  "order": 22,
+  "descriptionMarkdown": "Select `category_id` and `category_name` from `inventory_categories`.",
+  "starterQuery": "SELECT category_id, ... FROM inventory_categories;",
+  "referenceQuery": "SELECT category_id, category_name FROM inventory_categories;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Source table is `inventory_categories`.",
+    "Project the two required columns.",
+    "Ensure column names match the schema definition."
+  ],
+  "solutionExplanation": "Warehouse categories categorize parts and materials across supply chain facilities.",
+  "tags": [
+    "select",
+    "inventory"
+  ]
+}

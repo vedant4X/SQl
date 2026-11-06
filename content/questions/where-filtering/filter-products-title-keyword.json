@@ -1,0 +1,28 @@
+{
+  "slug": "filter-products-title-keyword",
+  "title": "Search Product Title Substrings",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 19,
+  "descriptionMarkdown": "Select `product_id`, `title`, and `price` from `products` where `title` contains `'Keyboard'` anywhere in the text.",
+  "starterQuery": "SELECT product_id, title, price FROM products WHERE title LIKE ...;",
+  "referenceQuery": "SELECT product_id, title, price FROM products WHERE title LIKE '%Keyboard%';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "To match text anywhere in a column, wrap the keyword in `%` wildcards on both sides.",
+    "Pattern: `'%Keyboard%'`.",
+    "Syntax: `title LIKE '%Keyboard%'`."
+  ],
+  "solutionExplanation": "Surrounding a substring with % matches occurrences regardless of position within the string.",
+  "tags": [
+    "where",
+    "like",
+    "ecommercedb"
+  ]
+}

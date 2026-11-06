@@ -1,0 +1,27 @@
+{
+  "slug": "filter-airline-active-status",
+  "title": "Active Flight Bookings",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "airline",
+  "order": 26,
+  "descriptionMarkdown": "Select `record_id`, `primary_id`, `amount`, and `status` from `airline_records` where `status` is `'active'`.",
+  "starterQuery": "SELECT record_id, primary_id, amount, status FROM airline_records WHERE ...;",
+  "referenceQuery": "SELECT record_id, primary_id, amount, status FROM airline_records WHERE status = 'active';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Target table: `airline_records`.",
+    "Filter `status = 'active'`.",
+    "Include the four requested columns."
+  ],
+  "solutionExplanation": "Active reservation queries exclude cancelled or refunded flight itineraries.",
+  "tags": [
+    "where",
+    "airline"
+  ]
+}

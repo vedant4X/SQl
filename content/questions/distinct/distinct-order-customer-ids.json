@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-order-customer-ids",
+  "title": "Customers with Completed Orders",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 27,
+  "descriptionMarkdown": "Select all distinct `customer_id` values from `orders` where `status` is `'completed'`.",
+  "starterQuery": "SELECT DISTINCT customer_id FROM orders WHERE ...;",
+  "referenceQuery": "SELECT DISTINCT customer_id FROM orders WHERE status = 'completed';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Filter for completed orders using `status = 'completed'`.",
+    "Extract unique customers using `SELECT DISTINCT customer_id`.",
+    "Source table: `orders`."
+  ],
+  "solutionExplanation": "This query finds all customers who have completed at least one transaction without repeating customer IDs.",
+  "tags": [
+    "distinct",
+    "orders",
+    "ecommercedb"
+  ]
+}

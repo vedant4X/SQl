@@ -1,0 +1,27 @@
+{
+  "slug": "filter-hospital-high-amount",
+  "title": "High-Cost Medical Encounters",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "hospital",
+  "order": 25,
+  "descriptionMarkdown": "Select `record_id` and `amount` from `hospital_records` where `amount` is greater than or equal to `1000.00`.",
+  "starterQuery": "SELECT record_id, amount FROM hospital_records WHERE ...;",
+  "referenceQuery": "SELECT record_id, amount FROM hospital_records WHERE amount >= 1000.00;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use the `>=` operator.",
+    "Compare with the numeric literal `1000.00`.",
+    "Condition: `amount >= 1000.00`."
+  ],
+  "solutionExplanation": "Filtering on high medical amounts isolates outlier costs for audit scrutiny.",
+  "tags": [
+    "where",
+    "hospital"
+  ]
+}

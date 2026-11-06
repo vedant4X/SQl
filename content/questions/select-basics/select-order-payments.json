@@ -1,0 +1,28 @@
+{
+  "slug": "select-order-payments",
+  "title": "Order Payment Amounts",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 25,
+  "descriptionMarkdown": "Select `payment_id`, `order_id`, and `amount` as `paid_sum` from `payments`.",
+  "starterQuery": "SELECT payment_id, order_id, ... FROM payments;",
+  "referenceQuery": "SELECT payment_id, order_id, amount AS paid_sum FROM payments;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `payments` table.",
+    "Apply the alias `paid_sum` to the `amount` column.",
+    "Keep payment_id and order_id unaliased."
+  ],
+  "solutionExplanation": "Payment ledgers log financial settlement details for completed orders.",
+  "tags": [
+    "alias",
+    "payments",
+    "ecommercedb"
+  ]
+}

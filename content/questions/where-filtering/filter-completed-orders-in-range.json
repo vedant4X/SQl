@@ -1,0 +1,28 @@
+{
+  "slug": "filter-completed-orders-in-range",
+  "title": "Compound AND Filtering on Customer Orders",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 11,
+  "descriptionMarkdown": "Select `order_id`, `customer_id`, and `status` from `orders` where `status` is `'completed'` AND `customer_id` is `1`.",
+  "starterQuery": "SELECT order_id, customer_id, status FROM orders WHERE status = 'completed' AND ...;",
+  "referenceQuery": "SELECT order_id, customer_id, status FROM orders WHERE status = 'completed' AND customer_id = 1;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Combine two conditions using the boolean `AND` keyword.",
+    "First condition: `status = 'completed'`.",
+    "Second condition: `customer_id = 1`."
+  ],
+  "solutionExplanation": "The AND operator requires both predicates to evaluate to true for a row to be included.",
+  "tags": [
+    "where",
+    "and",
+    "ecommercedb"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "slug": "select-hospital-departments",
+  "title": "Hospital Departments and Categories",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "hospital",
+  "order": 16,
+  "descriptionMarkdown": "Select `category_id` and `category_name` from `hospital_categories`.",
+  "starterQuery": "SELECT category_id, ... FROM hospital_categories;",
+  "referenceQuery": "SELECT category_id, category_name FROM hospital_categories;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query `hospital_categories`.",
+    "Select the category identifier and name.",
+    "No filters needed; fetch all categories."
+  ],
+  "solutionExplanation": "Lookup tables catalog reference entities such as departments or clinical units.",
+  "tags": [
+    "select",
+    "hospital"
+  ]
+}

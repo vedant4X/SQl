@@ -1,0 +1,28 @@
+{
+  "slug": "filter-customers-city-in",
+  "title": "Filter Customers by City Set with IN",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 15,
+  "descriptionMarkdown": "Select `customer_id`, `name`, and `city` from `customers` who reside in `'New York'`, `'Chicago'`, or `'Austin'`.",
+  "starterQuery": "SELECT customer_id, name, city FROM customers WHERE city IN (...);",
+  "referenceQuery": "SELECT customer_id, name, city FROM customers WHERE city IN ('New York', 'Chicago', 'Austin');",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The `IN` operator tests if a column value matches any item in a list.",
+    "Pass comma-separated strings inside parentheses: `('New York', 'Chicago', 'Austin')`.",
+    "Prefix with `city IN`."
+  ],
+  "solutionExplanation": "The IN operator simplifies multi-value equality checks compared to chaining multiple OR statements.",
+  "tags": [
+    "where",
+    "in",
+    "ecommercedb"
+  ]
+}

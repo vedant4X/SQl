@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-employee-titles",
+  "title": "Unique Job Titles in Organization",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 6,
+  "descriptionMarkdown": "Select all distinct `title` values from the `titles` table.",
+  "starterQuery": "SELECT DISTINCT title FROM ...;",
+  "referenceQuery": "SELECT DISTINCT title FROM titles;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Target table is `titles` in `employeedb`.",
+    "Project unique titles with `SELECT DISTINCT title`.",
+    "Omit employee IDs and dates."
+  ],
+  "solutionExplanation": "Job title deduplication compiles an official roster of organizational designations.",
+  "tags": [
+    "distinct",
+    "titles",
+    "employeedb"
+  ]
+}

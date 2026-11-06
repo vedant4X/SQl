@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-order-statuses",
+  "title": "Unique Order Status Values",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 3,
+  "descriptionMarkdown": "Select all distinct `status` values from the `orders` table.",
+  "starterQuery": "SELECT DISTINCT status FROM ...;",
+  "referenceQuery": "SELECT DISTINCT status FROM orders;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Query the `orders` table.",
+    "Use `SELECT DISTINCT status`.",
+    "Only the status column should be returned."
+  ],
+  "solutionExplanation": "Distinct status queries allow discovering all enumerated states present in transactional data.",
+  "tags": [
+    "distinct",
+    "orders",
+    "ecommercedb"
+  ]
+}

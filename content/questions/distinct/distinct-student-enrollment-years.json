@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-student-enrollment-years",
+  "title": "Unique Enrollment Cohort Years",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 5,
+  "descriptionMarkdown": "Select all distinct `enrollment_year` values from the `students` table.",
+  "starterQuery": "SELECT DISTINCT enrollment_year FROM ...;",
+  "referenceQuery": "SELECT DISTINCT enrollment_year FROM students;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Query `students` table.",
+    "Deduplicate using `SELECT DISTINCT enrollment_year`.",
+    "Ensure column spelling matches schema."
+  ],
+  "solutionExplanation": "Extracting distinct years identifies the active historical spans of student cohorts.",
+  "tags": [
+    "distinct",
+    "students",
+    "collegedb"
+  ]
+}

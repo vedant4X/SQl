@@ -1,0 +1,28 @@
+{
+  "slug": "select-calculated-product-tax",
+  "title": "Calculate Estimated Sales Tax",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 9,
+  "descriptionMarkdown": "Calculate estimated tax of 8% on each product. Select `title`, `price`, and `price * 0.08` aliased as `tax_amount` from `products`.",
+  "starterQuery": "SELECT title, price, ... AS tax_amount FROM products;",
+  "referenceQuery": "SELECT title, price, price * 0.08 AS tax_amount FROM products;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "SQL allows arithmetic expressions directly in the SELECT list.",
+    "Multiply `price` by `0.08` to compute tax.",
+    "Alias the calculated expression as `tax_amount` using the `AS` keyword."
+  ],
+  "solutionExplanation": "Arithmetic operations can be computed directly in MySQL projections.",
+  "tags": [
+    "arithmetic",
+    "products",
+    "ecommercedb"
+  ]
+}

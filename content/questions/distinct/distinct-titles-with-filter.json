@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-titles-with-filter",
+  "title": "Unique Engineering Titles",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 25,
+  "descriptionMarkdown": "Select all distinct `title` values from `titles` where `title` contains `'Engineer'`.",
+  "starterQuery": "SELECT DISTINCT title FROM titles WHERE ...;",
+  "referenceQuery": "SELECT DISTINCT title FROM titles WHERE title LIKE '%Engineer%';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Filter with `title LIKE '%Engineer%'`.",
+    "Deduplicate matching results using `SELECT DISTINCT title`.",
+    "Target table: `titles`."
+  ],
+  "solutionExplanation": "Combining LIKE and DISTINCT isolates unique titles within a specific job family.",
+  "tags": [
+    "distinct",
+    "like",
+    "employeedb"
+  ]
+}

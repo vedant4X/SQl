@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-customer-names",
+  "title": "Unique Customer Full Names",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 23,
+  "descriptionMarkdown": "Select all distinct customer `name` values from `customers`.",
+  "starterQuery": "SELECT DISTINCT name FROM ...;",
+  "referenceQuery": "SELECT DISTINCT name FROM customers;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Query `customers` in `ecommercedb`.",
+    "Use `SELECT DISTINCT name`.",
+    "Ensure proper casing."
+  ],
+  "solutionExplanation": "Extracting distinct customer names identifies unique client identifiers in the directory.",
+  "tags": [
+    "distinct",
+    "customers",
+    "ecommercedb"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "slug": "filter-sales-records-category",
+  "title": "Sales Records for Category 10",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "sales",
+  "order": 27,
+  "descriptionMarkdown": "Select `record_id`, `primary_id`, and `amount` from `sales_records` where `category_id` is `10`.",
+  "starterQuery": "SELECT record_id, primary_id, amount FROM sales_records WHERE ...;",
+  "referenceQuery": "SELECT record_id, primary_id, amount FROM sales_records WHERE category_id = 10;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `sales_records` table.",
+    "Match `category_id = 10`.",
+    "Do not enclose numeric `10` in quotes."
+  ],
+  "solutionExplanation": "Filtering by category identifier partitions sales metrics across business departments.",
+  "tags": [
+    "where",
+    "sales"
+  ]
+}

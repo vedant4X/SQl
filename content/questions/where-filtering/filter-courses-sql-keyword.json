@@ -1,0 +1,28 @@
+{
+  "slug": "filter-courses-sql-keyword",
+  "title": "Find SQL Courses by Title",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 21,
+  "descriptionMarkdown": "Select `course_id`, `title`, and `credits` from `courses` where `title` contains `'SQL'`.",
+  "starterQuery": "SELECT course_id, title, credits FROM courses WHERE title LIKE ...;",
+  "referenceQuery": "SELECT course_id, title, credits FROM courses WHERE title LIKE '%SQL%';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `courses` table.",
+    "Use `title LIKE '%SQL%'`.",
+    "Ensure `%` is placed before and after SQL."
+  ],
+  "solutionExplanation": "Substring filtering enables catalog searches for specialized database topics.",
+  "tags": [
+    "where",
+    "like",
+    "collegedb"
+  ]
+}

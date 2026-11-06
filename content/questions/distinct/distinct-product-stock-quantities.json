@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-product-stock-quantities",
+  "title": "Distinct Product Inventory Quantities",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 28,
+  "descriptionMarkdown": "Select all distinct `stock_quantity` values from `products`.",
+  "starterQuery": "SELECT DISTINCT stock_quantity FROM ...;",
+  "referenceQuery": "SELECT DISTINCT stock_quantity FROM products;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Query `products` in `ecommercedb`.",
+    "Use `SELECT DISTINCT stock_quantity`.",
+    "Returns deduplicated stock amounts."
+  ],
+  "solutionExplanation": "Deduplicating stock quantities reveals distinct batch sizes across the product inventory.",
+  "tags": [
+    "distinct",
+    "products",
+    "ecommercedb"
+  ]
+}

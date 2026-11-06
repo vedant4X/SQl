@@ -1,0 +1,28 @@
+{
+  "slug": "filter-payments-amount-threshold",
+  "title": "Filter Major Settlement Payments",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 32,
+  "descriptionMarkdown": "Select `payment_id`, `order_id`, and `amount` from `payments` where `amount` is strictly greater than `100.00`.",
+  "starterQuery": "SELECT payment_id, order_id, amount FROM payments WHERE ...;",
+  "referenceQuery": "SELECT payment_id, order_id, amount FROM payments WHERE amount > 100.00;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `payments` table in `ecommercedb`.",
+    "Use `amount > 100.00`.",
+    "Select payment_id, order_id, and amount."
+  ],
+  "solutionExplanation": "Filtering settlement ledgers isolates high-value merchant capture amounts.",
+  "tags": [
+    "where",
+    "payments",
+    "ecommercedb"
+  ]
+}

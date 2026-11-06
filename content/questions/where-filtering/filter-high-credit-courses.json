@@ -1,0 +1,28 @@
+{
+  "slug": "filter-high-credit-courses",
+  "title": "Academic Courses with High Credits",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 6,
+  "descriptionMarkdown": "Select `course_id`, `title`, and `credits` from `courses` where `credits` is greater than or equal to `4`.",
+  "starterQuery": "SELECT course_id, title, credits FROM courses WHERE ...;",
+  "referenceQuery": "SELECT course_id, title, credits FROM courses WHERE credits >= 4;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `>=` to check for greater than or equal to.",
+    "The target column is `credits`.",
+    "Predicate: `credits >= 4`."
+  ],
+  "solutionExplanation": "Numeric threshold filters help students identify comprehensive academic courses.",
+  "tags": [
+    "where",
+    "courses",
+    "collegedb"
+  ]
+}

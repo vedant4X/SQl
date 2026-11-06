@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-airline-primary-entities",
+  "title": "Distinct High Spending Passengers",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "airline",
+  "order": 32,
+  "descriptionMarkdown": "Select all distinct `primary_id` values from `airline_records` where `amount` is greater than or equal to `200.00`.",
+  "starterQuery": "SELECT DISTINCT primary_id FROM airline_records WHERE ...;",
+  "referenceQuery": "SELECT DISTINCT primary_id FROM airline_records WHERE amount >= 200.00;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Filter with `amount >= 200.00`.",
+    "Deduplicate using `SELECT DISTINCT primary_id`.",
+    "Query `airline_records`."
+  ],
+  "solutionExplanation": "Filtering by ticket expenditure threshold and deduplicating extracts the customer base eligible for VIP promotions.",
+  "tags": [
+    "distinct",
+    "airline"
+  ]
+}

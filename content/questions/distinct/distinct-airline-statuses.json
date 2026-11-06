@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-airline-statuses",
+  "title": "Distinct Flight Booking Statuses",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "airline",
+  "order": 16,
+  "descriptionMarkdown": "Select all distinct `status` values from `airline_records`.",
+  "starterQuery": "SELECT DISTINCT status FROM ...;",
+  "referenceQuery": "SELECT DISTINCT status FROM airline_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Target table: `airline_records`.",
+    "Use `SELECT DISTINCT status`.",
+    "Only status column in output."
+  ],
+  "solutionExplanation": "Deduplicating reservation states identifies the operational statuses in air travel bookings.",
+  "tags": [
+    "distinct",
+    "airline"
+  ]
+}

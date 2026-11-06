@@ -1,0 +1,28 @@
+{
+  "slug": "select-student-enrollment-years",
+  "title": "Student Directory Overview",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 6,
+  "descriptionMarkdown": "Fetch the `student_id`, `name`, and `enrollment_year` for all students.",
+  "starterQuery": "SELECT student_id, ... FROM students;",
+  "referenceQuery": "SELECT student_id, name, enrollment_year FROM students;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The source table is `students`.",
+    "List `student_id`, `name`, and `enrollment_year`.",
+    "Ensure column names match the schema definitions."
+  ],
+  "solutionExplanation": "Student demographic tables often serve as the root for academic reporting.",
+  "tags": [
+    "select",
+    "students",
+    "collegedb"
+  ]
+}

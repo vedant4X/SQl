@@ -1,0 +1,28 @@
+{
+  "slug": "filter-employee-name-prefix",
+  "title": "Filter by Name Prefix with LIKE",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 20,
+  "descriptionMarkdown": "Select `employee_id`, `first_name`, and `last_name` from `employees` where `first_name` starts with `'A'`.",
+  "starterQuery": "SELECT employee_id, first_name, last_name FROM employees WHERE first_name LIKE ...;",
+  "referenceQuery": "SELECT employee_id, first_name, last_name FROM employees WHERE first_name LIKE 'A%';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Place the wildcard `%` after the initial letter.",
+    "Pattern: `'A%'`.",
+    "Condition: `first_name LIKE 'A%'`."
+  ],
+  "solutionExplanation": "Prefix matching using `A%` allows indexed B-tree searches on varchar columns.",
+  "tags": [
+    "where",
+    "like",
+    "employeedb"
+  ]
+}

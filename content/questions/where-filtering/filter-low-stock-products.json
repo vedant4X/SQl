@@ -1,0 +1,28 @@
+{
+  "slug": "filter-low-stock-products",
+  "title": "Identify Low Stock Inventory",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 3,
+  "descriptionMarkdown": "Select `product_id`, `title`, and `stock_quantity` from `products` where `stock_quantity` is less than or equal to `50`.",
+  "starterQuery": "SELECT product_id, title, stock_quantity FROM products WHERE ...;",
+  "referenceQuery": "SELECT product_id, title, stock_quantity FROM products WHERE stock_quantity <= 50;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use the `<=` comparison operator.",
+    "Filter on `stock_quantity` against `50`.",
+    "Select only product_id, title, and stock_quantity."
+  ],
+  "solutionExplanation": "Less than or equal operators allow establishing lower-bound replenishment thresholds.",
+  "tags": [
+    "where",
+    "comparison",
+    "ecommercedb"
+  ]
+}

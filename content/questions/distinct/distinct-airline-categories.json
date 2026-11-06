@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-airline-categories",
+  "title": "Distinct Airline Fare Categories",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "airline",
+  "order": 17,
+  "descriptionMarkdown": "Select all distinct `category_id` values from `airline_records`.",
+  "starterQuery": "SELECT DISTINCT category_id FROM ...;",
+  "referenceQuery": "SELECT DISTINCT category_id FROM airline_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Query `airline_records`.",
+    "Select unique `category_id`.",
+    "Ensure DISTINCT keyword is used."
+  ],
+  "solutionExplanation": "Distinct fare category codes represent ticket class groupings like economy or first class.",
+  "tags": [
+    "distinct",
+    "airline"
+  ]
+}

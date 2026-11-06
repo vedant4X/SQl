@@ -1,0 +1,28 @@
+{
+  "slug": "select-product-pricing-alias",
+  "title": "Format Product Listing with Aliases",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 8,
+  "descriptionMarkdown": "Select `title` as `product_name` and `price` as `unit_cost` from the `products` table.",
+  "starterQuery": "SELECT title AS ..., price AS ... FROM products;",
+  "referenceQuery": "SELECT title AS product_name, price AS unit_cost FROM products;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Assign aliases to both selected columns.",
+    "Use `title AS product_name` and `price AS unit_cost`.",
+    "Separate each aliased expression with a comma."
+  ],
+  "solutionExplanation": "Aliasing allows multiple fields to adopt semantic business names.",
+  "tags": [
+    "alias",
+    "products",
+    "ecommercedb"
+  ]
+}

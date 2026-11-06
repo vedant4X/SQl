@@ -1,0 +1,28 @@
+{
+  "slug": "filter-engineering-department",
+  "title": "Filter Employees by Department ID",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 1,
+  "descriptionMarkdown": "Select `employee_id`, `first_name`, and `last_name` from `employees` who belong to department `1`.",
+  "starterQuery": "SELECT employee_id, first_name, last_name FROM employees WHERE ...;",
+  "referenceQuery": "SELECT employee_id, first_name, last_name FROM employees WHERE department_id = 1;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use a WHERE clause to filter rows by condition.",
+    "Filter on the `department_id` column with the equality operator `=`.",
+    "The predicate is `department_id = 1`."
+  ],
+  "solutionExplanation": "The WHERE clause restricts rows returned based on a boolean predicate.",
+  "tags": [
+    "where",
+    "equality",
+    "employeedb"
+  ]
+}

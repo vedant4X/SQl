@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-professor-departments",
+  "title": "Distinct Academic Departments with Faculty",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 22,
+  "descriptionMarkdown": "Select all distinct `department_id` values from the `professors` table.",
+  "starterQuery": "SELECT DISTINCT department_id FROM ...;",
+  "referenceQuery": "SELECT DISTINCT department_id FROM professors;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Query the `professors` table in `collegedb`.",
+    "Use `SELECT DISTINCT department_id`.",
+    "Only the department_id column should be returned."
+  ],
+  "solutionExplanation": "Deduplicating department references confirms which academic units have staffed professors.",
+  "tags": [
+    "distinct",
+    "professors",
+    "collegedb"
+  ]
+}

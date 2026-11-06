@@ -1,0 +1,28 @@
+{
+  "slug": "select-net-compensation-estimate",
+  "title": "Estimate Net Compensation After Deductions",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 32,
+  "descriptionMarkdown": "Assuming an effective deduction rate of 25%, select `employee_id`, `salary`, and `salary * 0.75` aliased as `net_salary` from `salaries`.",
+  "starterQuery": "SELECT employee_id, salary, ... AS net_salary FROM salaries;",
+  "referenceQuery": "SELECT employee_id, salary, salary * 0.75 AS net_salary FROM salaries;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Multiply `salary` by `0.75` to represent 75% retained compensation.",
+    "Query the `salaries` table.",
+    "Alias the calculated expression as `net_salary`."
+  ],
+  "solutionExplanation": "Financial formulas can be evaluated row-by-row using basic arithmetic operators.",
+  "tags": [
+    "arithmetic",
+    "salaries",
+    "employeedb"
+  ]
+}

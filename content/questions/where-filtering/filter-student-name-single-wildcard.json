@@ -1,0 +1,28 @@
+{
+  "slug": "filter-student-name-single-wildcard",
+  "title": "Search Student Surnames with LIKE",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 30,
+  "descriptionMarkdown": "Select `student_id`, `name`, and `enrollment_year` from `students` where `name` contains `'Lovelace'`.",
+  "starterQuery": "SELECT student_id, name, enrollment_year FROM students WHERE name LIKE ...;",
+  "referenceQuery": "SELECT student_id, name, enrollment_year FROM students WHERE name LIKE '%Lovelace%';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `LIKE '%Lovelace%'`.",
+    "Query the `students` table in `collegedb`.",
+    "Select student_id, name, and enrollment_year."
+  ],
+  "solutionExplanation": "Searching by family name allows finding academic candidates in large enrollment rosters.",
+  "tags": [
+    "where",
+    "like",
+    "collegedb"
+  ]
+}

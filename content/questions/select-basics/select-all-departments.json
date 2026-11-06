@@ -1,0 +1,28 @@
+{
+  "slug": "select-all-departments",
+  "title": "Browse All Corporate Departments",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 1,
+  "descriptionMarkdown": "Retrieve all columns and records from the `departments` table.",
+  "starterQuery": "-- Retrieve all columns from departments\nSELECT ... FROM departments;",
+  "referenceQuery": "SELECT department_id, name FROM departments;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Identify the required source table: `departments`.",
+    "List the columns `department_id` and `name` in the SELECT clause.",
+    "Use `SELECT department_id, name FROM departments` or `SELECT * FROM departments`."
+  ],
+  "solutionExplanation": "The SELECT statement retrieves specific columns from the departments table. Explicitly specifying columns is standard practice.",
+  "tags": [
+    "select",
+    "basics",
+    "employeedb"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-employee-departments",
+  "title": "Distinct Active Department IDs",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 2,
+  "descriptionMarkdown": "Retrieve all unique `department_id` values represented in the `employees` table.",
+  "starterQuery": "SELECT DISTINCT ... FROM employees;",
+  "referenceQuery": "SELECT DISTINCT department_id FROM employees;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Add `DISTINCT` right after `SELECT`.",
+    "Target column is `department_id`.",
+    "Source table is `employees`."
+  ],
+  "solutionExplanation": "Using DISTINCT on foreign keys reveals which primary departments actually have assigned staff.",
+  "tags": [
+    "distinct",
+    "employees",
+    "employeedb"
+  ]
+}

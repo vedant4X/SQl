@@ -1,0 +1,28 @@
+{
+  "slug": "filter-order-items-bulk-quantity",
+  "title": "Bulk Order Items Filter",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 29,
+  "descriptionMarkdown": "Select `order_id`, `product_id`, `quantity`, and `unit_price` from `order_items` where `quantity` is greater than or equal to `2`.",
+  "starterQuery": "SELECT order_id, product_id, quantity, unit_price FROM order_items WHERE ...;",
+  "referenceQuery": "SELECT order_id, product_id, quantity, unit_price FROM order_items WHERE quantity >= 2;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `order_items` table.",
+    "Condition: `quantity >= 2`.",
+    "Include all four specified columns."
+  ],
+  "solutionExplanation": "Quantity thresholds isolate wholesale or multi-unit purchases for logistics packaging.",
+  "tags": [
+    "where",
+    "order_items",
+    "ecommercedb"
+  ]
+}

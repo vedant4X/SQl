@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-hospital-statuses",
+  "title": "Unique Hospital Encounter Statuses",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "hospital",
+  "order": 15,
+  "descriptionMarkdown": "Select all distinct `status` values from `hospital_records`.",
+  "starterQuery": "SELECT DISTINCT status FROM ...;",
+  "referenceQuery": "SELECT DISTINCT status FROM hospital_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Query `hospital_records`.",
+    "Deduplicate the `status` column.",
+    "No filters required."
+  ],
+  "solutionExplanation": "Auditing distinct status codes ensures consistency across medical intake flows.",
+  "tags": [
+    "distinct",
+    "hospital"
+  ]
+}

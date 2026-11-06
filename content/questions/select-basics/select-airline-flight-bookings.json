@@ -1,0 +1,27 @@
+{
+  "slug": "select-airline-flight-bookings",
+  "title": "Flight Booking Ledger",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "airline",
+  "order": 19,
+  "descriptionMarkdown": "Select `record_id`, `amount`, and `record_date` from `airline_records`.",
+  "starterQuery": "SELECT record_id, ... FROM airline_records;",
+  "referenceQuery": "SELECT record_id, amount, record_date FROM airline_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `airline_records` table.",
+    "Project `record_id`, `amount`, and `record_date`.",
+    "Ensure date column is included."
+  ],
+  "solutionExplanation": "Booking ledgers capture financial amounts and booking timestamps.",
+  "tags": [
+    "select",
+    "airline"
+  ]
+}

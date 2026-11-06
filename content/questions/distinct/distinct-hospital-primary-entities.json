@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-hospital-primary-entities",
+  "title": "Active Encounter Primary Patients",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "hospital",
+  "order": 31,
+  "descriptionMarkdown": "Select all distinct `primary_id` values from `hospital_records` where `status` is `'active'`.",
+  "starterQuery": "SELECT DISTINCT primary_id FROM hospital_records WHERE ...;",
+  "referenceQuery": "SELECT DISTINCT primary_id FROM hospital_records WHERE status = 'active';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Filter with `status = 'active'`.",
+    "Deduplicate with `SELECT DISTINCT primary_id`.",
+    "Query `hospital_records`."
+  ],
+  "solutionExplanation": "Extracting distinct patient IDs associated with active encounters identifies admitted individuals.",
+  "tags": [
+    "distinct",
+    "hospital"
+  ]
+}

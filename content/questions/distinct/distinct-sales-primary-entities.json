@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-sales-primary-entities",
+  "title": "High Value Sales Primary Accounts",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "sales",
+  "order": 30,
+  "descriptionMarkdown": "Select all distinct `primary_id` values from `sales_records` where `amount` is strictly greater than `100.00`.",
+  "starterQuery": "SELECT DISTINCT primary_id FROM sales_records WHERE ...;",
+  "referenceQuery": "SELECT DISTINCT primary_id FROM sales_records WHERE amount > 100.00;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Filter with `amount > 100.00`.",
+    "Deduplicate with `SELECT DISTINCT primary_id`.",
+    "Query `sales_records` in `sales`."
+  ],
+  "solutionExplanation": "Deduplicating accounts matching a spend threshold identifies the subset of high-value clients.",
+  "tags": [
+    "distinct",
+    "sales"
+  ]
+}

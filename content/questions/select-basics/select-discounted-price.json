@@ -1,0 +1,28 @@
+{
+  "slug": "select-discounted-price",
+  "title": "Compute Promotional Discounts",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 31,
+  "descriptionMarkdown": "Calculate a 15% discount for every product. Select `product_id`, `title`, `price`, and `price * 0.85` aliased as `sale_price` from `products`.",
+  "starterQuery": "SELECT product_id, title, price, ... AS sale_price FROM products;",
+  "referenceQuery": "SELECT product_id, title, price, price * 0.85 AS sale_price FROM products;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A 15% discount means the customer pays 85% of the original price (0.85).",
+    "Multiply `price * 0.85`.",
+    "Assign the alias `sale_price` to the calculation."
+  ],
+  "solutionExplanation": "Price markdown calculations are directly supported by scalar multiplication in SQL queries.",
+  "tags": [
+    "arithmetic",
+    "products",
+    "ecommercedb"
+  ]
+}

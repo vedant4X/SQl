@@ -1,0 +1,27 @@
+{
+  "slug": "filter-high-value-banking-transactions",
+  "title": "Large Financial Ledger Amounts",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 10,
+  "descriptionMarkdown": "Select `record_id`, `primary_id`, and `amount` from `banking_records` where `amount` is strictly greater than `500.00`.",
+  "starterQuery": "SELECT record_id, primary_id, amount FROM banking_records WHERE ...;",
+  "referenceQuery": "SELECT record_id, primary_id, amount FROM banking_records WHERE amount > 500.00;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Check `amount > 500.00`.",
+    "Select only record_id, primary_id, and amount.",
+    "Source table is `banking_records`."
+  ],
+  "solutionExplanation": "Filtering large transaction amounts helps flag transactions subject to compliance audits.",
+  "tags": [
+    "where",
+    "banking"
+  ]
+}

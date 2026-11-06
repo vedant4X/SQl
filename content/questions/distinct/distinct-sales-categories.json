@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-sales-categories",
+  "title": "Unique Sales Product Categories",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "sales",
+  "order": 18,
+  "descriptionMarkdown": "Select all distinct `category_id` values from `sales_records`.",
+  "starterQuery": "SELECT DISTINCT category_id FROM ...;",
+  "referenceQuery": "SELECT DISTINCT category_id FROM sales_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Target table is `sales_records`.",
+    "Use `SELECT DISTINCT category_id`.",
+    "Only category_id is projected."
+  ],
+  "solutionExplanation": "Isolating distinct merchandise categories audits sales division activity.",
+  "tags": [
+    "distinct",
+    "sales"
+  ]
+}

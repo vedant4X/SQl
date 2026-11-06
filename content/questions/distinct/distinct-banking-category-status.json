@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-banking-category-status",
+  "title": "Distinct Category and Status Combinations",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "banking",
+  "order": 13,
+  "descriptionMarkdown": "Select all distinct combinations of `category_id` and `status` from `banking_records`.",
+  "starterQuery": "SELECT DISTINCT category_id, ... FROM banking_records;",
+  "referenceQuery": "SELECT DISTINCT category_id, status FROM banking_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Include both `category_id` and `status` in the DISTINCT projection.",
+    "Target table is `banking_records`.",
+    "Separate columns with a comma."
+  ],
+  "solutionExplanation": "Evaluating uniqueness across compound attributes shows status distributions per category.",
+  "tags": [
+    "distinct",
+    "banking"
+  ]
+}

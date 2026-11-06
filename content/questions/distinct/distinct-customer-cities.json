@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-customer-cities",
+  "title": "Unique Customer Cities",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 1,
+  "descriptionMarkdown": "Retrieve a deduplicated list of unique cities where customers are located from the `customers` table.",
+  "starterQuery": "SELECT DISTINCT ... FROM customers;",
+  "referenceQuery": "SELECT DISTINCT city FROM customers;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Use the `DISTINCT` keyword immediately after `SELECT`.",
+    "The column to deduplicate is `city`.",
+    "Query the `customers` table."
+  ],
+  "solutionExplanation": "The DISTINCT keyword collapses duplicate rows in the result set so each unique value appears once.",
+  "tags": [
+    "distinct",
+    "customers",
+    "ecommercedb"
+  ]
+}

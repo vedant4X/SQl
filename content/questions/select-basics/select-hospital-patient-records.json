@@ -1,0 +1,27 @@
+{
+  "slug": "select-hospital-patient-records",
+  "title": "Patient Encounter Records",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "hospital",
+  "order": 17,
+  "descriptionMarkdown": "Select `record_id`, `primary_id`, `amount`, and `status` from `hospital_records`.",
+  "starterQuery": "SELECT record_id, ... FROM hospital_records;",
+  "referenceQuery": "SELECT record_id, primary_id, amount, status FROM hospital_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Target table is `hospital_records`.",
+    "List the four specified columns.",
+    "Verify column order matches requirements."
+  ],
+  "solutionExplanation": "Medical record ledgers track patient encounter costs and statuses.",
+  "tags": [
+    "select",
+    "hospital"
+  ]
+}

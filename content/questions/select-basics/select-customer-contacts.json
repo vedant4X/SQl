@@ -1,0 +1,28 @@
+{
+  "slug": "select-customer-contacts",
+  "title": "Customer Contact Directory",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 4,
+  "descriptionMarkdown": "Retrieve `customer_id`, `name`, and `email` for all registered customers.",
+  "starterQuery": "SELECT customer_id, ... FROM customers;",
+  "referenceQuery": "SELECT customer_id, name, email FROM customers;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `customers` table in the ecommerce database.",
+    "Specify `customer_id`, `name`, and `email` in the SELECT clause.",
+    "Ensure columns are comma-separated without a trailing comma."
+  ],
+  "solutionExplanation": "Selecting basic identifiers and contact information is the foundation of user directory queries.",
+  "tags": [
+    "select",
+    "customers",
+    "ecommercedb"
+  ]
+}

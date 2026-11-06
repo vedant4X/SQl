@@ -1,0 +1,28 @@
+{
+  "slug": "select-employee-job-titles",
+  "title": "Employee Official Titles",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 28,
+  "descriptionMarkdown": "Select `employee_id`, `title`, and `from_date` as `effective_date` from `titles`.",
+  "starterQuery": "SELECT employee_id, title, ... FROM titles;",
+  "referenceQuery": "SELECT employee_id, title, from_date AS effective_date FROM titles;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `titles` table.",
+    "Select employee_id, title, and from_date.",
+    "Alias `from_date` as `effective_date`."
+  ],
+  "solutionExplanation": "Effective dating allows tracking title and career progression over time.",
+  "tags": [
+    "alias",
+    "titles",
+    "employeedb"
+  ]
+}

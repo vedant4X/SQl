@@ -1,0 +1,28 @@
+{
+  "slug": "filter-enrollments-grades-assigned",
+  "title": "Filter Graded Enrollments",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 23,
+  "descriptionMarkdown": "Select `student_id`, `course_id`, and `grade` from `enrollments` where `grade` IS NOT NULL.",
+  "starterQuery": "SELECT student_id, course_id, grade FROM enrollments WHERE ...;",
+  "referenceQuery": "SELECT student_id, course_id, grade FROM enrollments WHERE grade IS NOT NULL;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `IS NOT NULL` to exclude missing grades.",
+    "Target table is `enrollments`.",
+    "Condition: `grade IS NOT NULL`."
+  ],
+  "solutionExplanation": "Using IS NOT NULL filters records where evaluations have officially been posted.",
+  "tags": [
+    "where",
+    "null",
+    "collegedb"
+  ]
+}

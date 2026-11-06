@@ -1,0 +1,27 @@
+{
+  "slug": "select-sales-categories-list",
+  "title": "Sales Product Categories",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "sales",
+  "order": 21,
+  "descriptionMarkdown": "Select `category_id` as `dept_code` and `category_name` as `division` from `sales_categories`.",
+  "starterQuery": "SELECT category_id AS ..., category_name AS ... FROM sales_categories;",
+  "referenceQuery": "SELECT category_id AS dept_code, category_name AS division FROM sales_categories;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query `sales_categories`.",
+    "Use `AS dept_code` for `category_id`.",
+    "Use `AS division` for `category_name`."
+  ],
+  "solutionExplanation": "Aliases allow mapping technical column names to business domain terminology.",
+  "tags": [
+    "alias",
+    "sales"
+  ]
+}

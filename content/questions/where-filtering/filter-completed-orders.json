@@ -1,0 +1,28 @@
+{
+  "slug": "filter-completed-orders",
+  "title": "List Completed Customer Orders",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 4,
+  "descriptionMarkdown": "Select `order_id`, `customer_id`, and `order_date` from `orders` where `status` is `'completed'`.",
+  "starterQuery": "SELECT order_id, customer_id, order_date FROM orders WHERE ...;",
+  "referenceQuery": "SELECT order_id, customer_id, order_date FROM orders WHERE status = 'completed';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "String literals in SQL must be wrapped in single quotes: `'completed'`.",
+    "Test equality using `status = 'completed'`.",
+    "Do not project the status column in the SELECT list."
+  ],
+  "solutionExplanation": "Filtering against string statuses identifies orders in specific lifecycle stages.",
+  "tags": [
+    "where",
+    "status",
+    "ecommercedb"
+  ]
+}

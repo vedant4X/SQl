@@ -1,0 +1,28 @@
+{
+  "slug": "select-constant-literal-label",
+  "title": "Tag Records with Literal Label",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 30,
+  "descriptionMarkdown": "Select `employee_id`, `first_name`, and a static string literal `'Full-Time'` aliased as `employment_type` from `employees`.",
+  "starterQuery": "SELECT employee_id, first_name, ... AS employment_type FROM employees;",
+  "referenceQuery": "SELECT employee_id, first_name, 'Full-Time' AS employment_type FROM employees;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Literal strings in SQL are enclosed in single quotes like `'Full-Time'`.",
+    "Place the literal expression in the SELECT list.",
+    "Alias the literal column as `employment_type`."
+  ],
+  "solutionExplanation": "String literals in SELECT statements inject constant meta tags into query results.",
+  "tags": [
+    "literal",
+    "employees",
+    "employeedb"
+  ]
+}

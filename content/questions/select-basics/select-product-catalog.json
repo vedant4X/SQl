@@ -1,0 +1,28 @@
+{
+  "slug": "select-product-catalog",
+  "title": "Retrieve Product Names and Prices",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 3,
+  "descriptionMarkdown": "Query the `products` table to fetch the `title`, `price`, and `stock_quantity` of every catalog item.",
+  "starterQuery": "SELECT title, ... FROM products;",
+  "referenceQuery": "SELECT title, price, stock_quantity FROM products;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The products table contains product catalog details.",
+    "Include `title`, `price`, and `stock_quantity` in your projection list.",
+    "Do not apply any WHERE filtering; fetch all catalog rows."
+  ],
+  "solutionExplanation": "Column projection allows you to extract attributes of interest while excluding primary keys or audit timestamps when not needed.",
+  "tags": [
+    "select",
+    "products",
+    "ecommercedb"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "slug": "select-concat-employee-full-name",
+  "title": "Concatenate Employee Full Names",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 11,
+  "descriptionMarkdown": "Use the `CONCAT` function to combine `first_name`, a space `' '`, and `last_name` into a column aliased as `full_name`, alongside `employee_id`.",
+  "starterQuery": "SELECT employee_id, CONCAT(...) AS full_name FROM employees;",
+  "referenceQuery": "SELECT employee_id, CONCAT(first_name, ' ', last_name) AS full_name FROM employees;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "In MySQL, use `CONCAT(arg1, arg2, arg3)` to join strings.",
+    "Pass three arguments: `first_name`, `' '`, and `last_name`.",
+    "Alias the concatenated result as `full_name`."
+  ],
+  "solutionExplanation": "The CONCAT function joins multiple string arguments in order without adding automatic separators.",
+  "tags": [
+    "concat",
+    "employees",
+    "employeedb"
+  ]
+}

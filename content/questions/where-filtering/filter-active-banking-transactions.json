@@ -1,0 +1,27 @@
+{
+  "slug": "filter-active-banking-transactions",
+  "title": "Active Banking Records",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 9,
+  "descriptionMarkdown": "Select `record_id`, `amount`, and `status` from `banking_records` where `status` is `'active'`.",
+  "starterQuery": "SELECT record_id, amount, status FROM banking_records WHERE ...;",
+  "referenceQuery": "SELECT record_id, amount, status FROM banking_records WHERE status = 'active';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query `banking_records`.",
+    "Match `status = 'active'`.",
+    "Enclose `'active'` in single quotes."
+  ],
+  "solutionExplanation": "Status filtering filters live transactions from archived or deleted entries.",
+  "tags": [
+    "where",
+    "banking"
+  ]
+}

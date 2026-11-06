@@ -1,0 +1,28 @@
+{
+  "slug": "filter-salaries-range",
+  "title": "Compensation Band Filter with BETWEEN",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 14,
+  "descriptionMarkdown": "Select `employee_id` and `salary` from `salaries` where `salary` is BETWEEN `60000.00` AND `100000.00`.",
+  "starterQuery": "SELECT employee_id, salary FROM salaries WHERE salary BETWEEN ...;",
+  "referenceQuery": "SELECT employee_id, salary FROM salaries WHERE salary BETWEEN 60000.00 AND 100000.00;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `salaries` table.",
+    "Specify `salary BETWEEN 60000.00 AND 100000.00`.",
+    "Both boundary values are inclusive."
+  ],
+  "solutionExplanation": "BETWEEN filters continuous values within lower and upper bounds inclusive.",
+  "tags": [
+    "where",
+    "between",
+    "employeedb"
+  ]
+}

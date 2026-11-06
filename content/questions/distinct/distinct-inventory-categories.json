@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-inventory-categories",
+  "title": "Distinct Warehouse Category Identifiers",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "inventory",
+  "order": 21,
+  "descriptionMarkdown": "Select all distinct `category_id` values from `inventory_records`.",
+  "starterQuery": "SELECT DISTINCT category_id FROM ...;",
+  "referenceQuery": "SELECT DISTINCT category_id FROM inventory_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Select unique `category_id` from `inventory_records`.",
+    "Use `SELECT DISTINCT`.",
+    "No where clause required."
+  ],
+  "solutionExplanation": "Extracting distinct category IDs maps active storage sections in the fulfillment center.",
+  "tags": [
+    "distinct",
+    "inventory"
+  ]
+}

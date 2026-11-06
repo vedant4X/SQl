@@ -1,0 +1,28 @@
+{
+  "slug": "filter-products-price-range",
+  "title": "Price Filtering with BETWEEN",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 13,
+  "descriptionMarkdown": "Select `product_id`, `title`, and `price` from `products` where `price` is BETWEEN `50.00` AND `200.00`.",
+  "starterQuery": "SELECT product_id, title, price FROM products WHERE price BETWEEN ...;",
+  "referenceQuery": "SELECT product_id, title, price FROM products WHERE price BETWEEN 50.00 AND 200.00;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The `BETWEEN` operator specifies an inclusive range.",
+    "Syntax: `column BETWEEN low AND high`.",
+    "Use `price BETWEEN 50.00 AND 200.00`."
+  ],
+  "solutionExplanation": "BETWEEN provides a concise syntax equivalent to `col >= low AND col <= high`.",
+  "tags": [
+    "where",
+    "between",
+    "ecommercedb"
+  ]
+}

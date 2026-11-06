@@ -1,0 +1,28 @@
+{
+  "slug": "select-student-grades-projection",
+  "title": "Student Course Grades",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 27,
+  "descriptionMarkdown": "Select `student_id`, `course_id`, and `grade` from `enrollments`.",
+  "starterQuery": "SELECT student_id, ... FROM enrollments;",
+  "referenceQuery": "SELECT student_id, course_id, grade FROM enrollments;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `enrollments` junction table.",
+    "Select student_id, course_id, and grade.",
+    "Do not filter out null grades."
+  ],
+  "solutionExplanation": "Enrollment records model the relationship between students and courses alongside evaluation outcomes.",
+  "tags": [
+    "select",
+    "enrollments",
+    "collegedb"
+  ]
+}

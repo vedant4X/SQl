@@ -1,0 +1,28 @@
+{
+  "slug": "filter-high-earning-employees",
+  "title": "Personnel with Top Tier Salaries",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 8,
+  "descriptionMarkdown": "Select `employee_id` and `salary` from `salaries` where `salary` is greater than or equal to `80000.00`.",
+  "starterQuery": "SELECT employee_id, salary FROM salaries WHERE ...;",
+  "referenceQuery": "SELECT employee_id, salary FROM salaries WHERE salary >= 80000.00;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `salaries` table.",
+    "Use `>=` against `80000.00`.",
+    "Condition: `salary >= 80000.00`."
+  ],
+  "solutionExplanation": "Salary threshold filters support executive and high-bracket compensation analysis.",
+  "tags": [
+    "where",
+    "salaries",
+    "employeedb"
+  ]
+}

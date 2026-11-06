@@ -1,0 +1,27 @@
+{
+  "slug": "select-sales-transactions",
+  "title": "Sales Register Log",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "sales",
+  "order": 20,
+  "descriptionMarkdown": "Select `record_id`, `primary_id`, `category_id`, and `amount` from `sales_records`.",
+  "starterQuery": "SELECT record_id, ... FROM sales_records;",
+  "referenceQuery": "SELECT record_id, primary_id, category_id, amount FROM sales_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Select from `sales_records`.",
+    "Include transaction identifier, customer identifier, category, and monetary amount.",
+    "No where clause needed."
+  ],
+  "solutionExplanation": "Sales ledgers log transaction occurrences across categories and customers.",
+  "tags": [
+    "select",
+    "sales"
+  ]
+}

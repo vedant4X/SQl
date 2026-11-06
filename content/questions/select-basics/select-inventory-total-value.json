@@ -1,0 +1,28 @@
+{
+  "slug": "select-inventory-total-value",
+  "title": "Compute Inventory Stock Value",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 13,
+  "descriptionMarkdown": "Compute the total stock value of each item by multiplying `price` by `stock_quantity`. Select `title`, `price`, `stock_quantity`, and `price * stock_quantity` aliased as `total_value` from `products`.",
+  "starterQuery": "SELECT title, price, stock_quantity, ... AS total_value FROM products;",
+  "referenceQuery": "SELECT title, price, stock_quantity, price * stock_quantity AS total_value FROM products;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Select the four requested columns.",
+    "Multiply two columns together: `price * stock_quantity`.",
+    "Alias the product expression as `total_value`."
+  ],
+  "solutionExplanation": "Multiplying price by quantity is standard for valuation projections in inventory datasets.",
+  "tags": [
+    "arithmetic",
+    "inventory",
+    "ecommercedb"
+  ]
+}

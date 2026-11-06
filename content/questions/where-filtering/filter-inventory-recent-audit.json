@@ -1,0 +1,28 @@
+{
+  "slug": "filter-inventory-recent-audit",
+  "title": "Search Verified Warehouse Audits",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "inventory",
+  "order": 28,
+  "descriptionMarkdown": "Select `audit_id`, `record_id`, and `notes` from `inventory_audit` where `notes` contains `'verified'`.",
+  "starterQuery": "SELECT audit_id, record_id, notes FROM inventory_audit WHERE notes LIKE ...;",
+  "referenceQuery": "SELECT audit_id, record_id, notes FROM inventory_audit WHERE notes LIKE '%verified%';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query `inventory_audit`.",
+    "Use `notes LIKE '%verified%'`.",
+    "Surround verified with `%` signs."
+  ],
+  "solutionExplanation": "Free-text searches inside audit logs identify supervisor notes and inspection logs.",
+  "tags": [
+    "where",
+    "like",
+    "inventory"
+  ]
+}

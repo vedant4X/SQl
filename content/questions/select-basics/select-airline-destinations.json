@@ -1,0 +1,27 @@
+{
+  "slug": "select-airline-destinations",
+  "title": "Airline Primary Entities",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "airline",
+  "order": 18,
+  "descriptionMarkdown": "Select `id` as `airline_id` and `name` as `carrier_name` from `airline_primary`.",
+  "starterQuery": "SELECT id AS airline_id, ... FROM airline_primary;",
+  "referenceQuery": "SELECT id AS airline_id, name AS carrier_name FROM airline_primary;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query `airline_primary`.",
+    "Alias `id` to `airline_id`.",
+    "Alias `name` to `carrier_name`."
+  ],
+  "solutionExplanation": "Renaming identifiers with contextual prefixes aids clarity in downstream reports.",
+  "tags": [
+    "alias",
+    "airline"
+  ]
+}

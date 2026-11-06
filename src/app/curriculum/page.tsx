@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Layers } from "lucide-react";
+import { ArrowRight, BookOpen, Layers, CheckCircle, Database, SlidersHorizontal, Filter } from "lucide-react";
 import { BRAND_NAME } from "@/config/brand";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { getCurriculumLevels } from "@/server/curriculum/catalog";
+import { getCurriculumLevels, getAllTopics } from "@/server/curriculum/catalog";
 
 export const metadata: Metadata = {
   title: `Curriculum - ${BRAND_NAME}`,
   description: "Browse 10 fully open MySQL 8.4 curriculum tiers and interactive practice topics.",
 };
 
+const TOPIC_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  "select-basics": Database,
+  "where-filtering": SlidersHorizontal,
+  distinct: Filter,
+};
+
 export default function CurriculumPage() {
   const levels = getCurriculumLevels();
+  const topics = getAllTopics();
 
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text">
@@ -33,45 +40,121 @@ export default function CurriculumPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {levels.map((lvl) => (
-            <div
-              key={lvl.level}
-              className="rounded-card bg-surface border border-border p-6 flex flex-col justify-between hover:border-accent/40 transition-colors"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-mono font-semibold text-accent uppercase tracking-wider">
-                    Level 0{lvl.level}
-                  </span>
-                  <span className="text-xs font-mono text-text-muted flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                    {lvl.topicCount} Topics
-                  </span>
-                </div>
-                <h2 className="text-xl font-bold text-text mb-1">{lvl.title}</h2>
-                <p className="text-xs font-medium text-text-muted uppercase tracking-wider mb-3">
-                  {lvl.subtitle}
-                </p>
-                <p className="text-sm text-text-muted leading-relaxed">
-                  {lvl.description}
-                </p>
-              </div>
-
-              <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
-                <span className="text-xs font-mono text-text-muted">
-                  Fully Unlocked
-                </span>
-                <Link
-                  href={`/practice/employee-salaries-above-average`}
-                  className="text-sm font-medium text-accent inline-flex items-center gap-1.5 hover:underline focus-ring rounded"
-                >
-                  Start Level 0{lvl.level} <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-              </div>
+        {/* Level 1 Active Topics Highlight */}
+        <section className="mb-14">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <span className="text-xs font-mono font-semibold text-accent uppercase tracking-wider block mb-1">
+                Level 01 Available Topics
+              </span>
+              <h2 className="text-2xl font-bold text-text">SQL Fundamentals Practice Modules</h2>
             </div>
-          ))}
-        </div>
+            <span className="text-xs font-mono text-text-muted bg-surface px-3 py-1.5 rounded-full border border-border">
+              96 Interactive Problems
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {topics.map((t) => {
+              const IconComponent = TOPIC_ICONS[t.slug] || Layers;
+              return (
+                <div
+                  key={t.slug}
+                  className="rounded-card bg-surface border border-border p-6 flex flex-col justify-between hover:border-accent/50 transition-all hover:bg-surface-raised"
+                >
+                  <div>
+                    <div className="w-10 h-10 rounded-lg bg-surface-raised flex items-center justify-center text-accent mb-4 border border-border">
+                      <IconComponent className="w-5 h-5" />
+                    </div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-mono text-text-muted uppercase">
+                        Module 0{t.order}
+                      </span>
+                      <span className="text-xs font-mono text-accent font-medium">
+                        {t.questionCount} Questions
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-bold text-text mb-1">{t.title}</h3>
+                    <p className="text-xs font-mono text-text-muted uppercase tracking-wider mb-3">
+                      {t.subtitle}
+                    </p>
+                    <p className="text-sm text-text-muted leading-relaxed">
+                      {t.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
+                    <span className="text-xs font-mono text-text-muted flex items-center gap-1">
+                      <CheckCircle className="w-3.5 h-3.5 text-accent" /> Unlocked
+                    </span>
+                    <Link
+                      href={`/curriculum/${t.slug}`}
+                      className="text-sm font-medium text-accent inline-flex items-center gap-1.5 hover:underline focus-ring rounded"
+                    >
+                      View Problems <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 10 Curriculum Levels Overview */}
+        <section>
+          <div className="mb-6">
+            <span className="text-xs font-mono font-semibold text-accent uppercase tracking-wider block mb-1">
+              Curriculum Roadmap
+            </span>
+            <h2 className="text-2xl font-bold text-text">All 10 Mastery Tiers</h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {levels.map((lvl) => (
+              <div
+                key={lvl.level}
+                className="rounded-card bg-surface border border-border p-6 flex flex-col justify-between hover:border-accent/40 transition-colors"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-mono font-semibold text-accent uppercase tracking-wider">
+                      Level {lvl.level < 10 ? `0${lvl.level}` : lvl.level}
+                    </span>
+                    <span className="text-xs font-mono text-text-muted flex items-center gap-1.5">
+                      <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                      {lvl.topicCount} Topics
+                    </span>
+                  </div>
+                  <h3 className="text-xl font-bold text-text mb-1">{lvl.title}</h3>
+                  <p className="text-xs font-medium text-text-muted uppercase tracking-wider mb-3">
+                    {lvl.subtitle}
+                  </p>
+                  <p className="text-sm text-text-muted leading-relaxed">
+                    {lvl.description}
+                  </p>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
+                  <span className="text-xs font-mono text-text-muted">
+                    {lvl.questionCount > 0 ? `${lvl.questionCount} Questions Available` : "Open Curriculum"}
+                  </span>
+                  {lvl.level === 1 ? (
+                    <Link
+                      href="/curriculum/select-basics"
+                      className="text-sm font-medium text-accent inline-flex items-center gap-1.5 hover:underline focus-ring rounded"
+                    >
+                      Start Level 01 <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                  ) : (
+                    <span className="text-xs font-mono text-text-muted uppercase tracking-wider">
+                      Fully Unlocked
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
 
       <Footer />

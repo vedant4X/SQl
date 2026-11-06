@@ -1,8 +1,30 @@
 import fs from "node:fs";
 import path from "node:path";
+import mysql from "mysql2/promise";
 import { z } from "zod";
 
+function loadEnv() {
+  const envPath = path.resolve(process.cwd(), ".env.local");
+  if (fs.existsSync(envPath)) {
+    const lines = fs.readFileSync(envPath, "utf8").split("\n");
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eqIdx = trimmed.indexOf("=");
+      if (eqIdx !== -1) {
+        const k = trimmed.slice(0, eqIdx).trim();
+        const v = trimmed.slice(eqIdx + 1).trim();
+        if (!process.env[k]) {
+          process.env[k] = v;
+        }
+      }
+    }
+  }
+}
+loadEnv();
+
 const contentDir = path.resolve(process.cwd(), "content/questions");
+const datasetsDir = path.resolve(process.cwd(), "datasets");
 
 const questionSchema = z.object({
   slug: z.string().min(1),
@@ -45,12 +67,13 @@ async function validateContent() {
   console.log(`Validating ${files.length} content files...`);
 
   if (files.length === 0) {
-    console.log("No content files found yet (Phase 0 empty state). Validation passed.");
+    console.log("No content files found yet. Validation passed.");
     return;
   }
 
   const slugs = new Set();
   const errors = [];
+  const validQuestions = [];
 
   for (const file of files) {
     const rel = path.relative(process.cwd(), file);
@@ -67,6 +90,12 @@ async function validateContent() {
         errors.push(`${rel}: Duplicate slug '${q.slug}'`);
       }
       slugs.add(q.slug);
+
+      // Check dataset folder exists
+      const dsPath = path.join(datasetsDir, q.dataset);
+      if (!fs.existsSync(dsPath)) {
+        errors.push(`${rel}: Dataset '${q.dataset}' does not exist under datasets/`);
+      }
 
       if (q.starterQuery.trim() === q.referenceQuery.trim()) {
         errors.push(`${rel}: starterQuery must differ from referenceQuery`);
@@ -95,8 +124,52 @@ async function validateContent() {
       if (/\bLIMIT\b/i.test(q.referenceQuery) && !/\bORDER\s+BY\b/i.test(q.referenceQuery)) {
         errors.push(`${rel}: referenceQuery uses LIMIT without ORDER BY`);
       }
+
+      validQuestions.push({ rel, question: q });
     } catch (err) {
       errors.push(`${rel} parse error: ${err.message}`);
+    }
+  }
+
+  // Database validation against real MySQL if database connection available
+  const dbPassword = process.env.MYSQL_RO_PASSWORD || process.env.MYSQL_ADMIN_PASSWORD;
+  if (dbPassword) {
+    let conn;
+    try {
+      conn = await mysql.createConnection({
+        host: process.env.MYSQL_HOST || "localhost",
+        port: parseInt(process.env.MYSQL_PORT || "3306", 10),
+        user: process.env.MYSQL_RO_USER || "quro_ro_user",
+        password: dbPassword,
+        timezone: "Z",
+        charset: "utf8mb4"
+      });
+
+      console.log(`Testing reference queries on MySQL against sample, hidden1, and hidden2...`);
+
+      for (const { rel, question: q } of validQuestions) {
+        for (const variant of ["sample", "hidden1", "hidden2"]) {
+          const schema = `ds_${q.dataset}_${variant}`;
+          try {
+            await conn.query(`USE ${schema}`);
+            await conn.query(`SET SESSION max_execution_time = 5000`);
+            await conn.query(`START TRANSACTION READ ONLY`);
+            const [rows] = await conn.query(q.referenceQuery);
+            await conn.query(`ROLLBACK`);
+
+            if (variant === "sample" && (!rows || rows.length === 0)) {
+              errors.push(`${rel}: Reference query on ${schema} returned 0 rows (must return >= 1 sample row)`);
+            }
+          } catch (qErr) {
+            await conn.query(`ROLLBACK`).catch(() => {});
+            errors.push(`${rel} execution error on ${schema}: ${qErr.message}`);
+          }
+        }
+      }
+    } catch (dbErr) {
+      errors.push(`MySQL connection failed during content validation: ${dbErr.message}`);
+    } finally {
+      if (conn) await conn.end().catch(() => {});
     }
   }
 

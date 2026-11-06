@@ -1,0 +1,28 @@
+{
+  "slug": "filter-customer-city-or",
+  "title": "Regional Customer Targeting with OR",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 12,
+  "descriptionMarkdown": "Select `customer_id`, `name`, and `city` from `customers` who live in `'New York'` OR `'Seattle'`.",
+  "starterQuery": "SELECT customer_id, name, city FROM customers WHERE city = 'New York' OR ...;",
+  "referenceQuery": "SELECT customer_id, name, city FROM customers WHERE city = 'New York' OR city = 'Seattle';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Combine conditions using the `OR` keyword.",
+    "You must repeat the column name on both sides: `city = 'New York' OR city = 'Seattle'`.",
+    "Enclose city names in single quotes."
+  ],
+  "solutionExplanation": "The OR operator evaluates to true if either operand evaluates to true.",
+  "tags": [
+    "where",
+    "or",
+    "ecommercedb"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "slug": "select-professor-faculties",
+  "title": "Faculty Professor Names",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 26,
+  "descriptionMarkdown": "Select `professor_id`, `name`, and `department_id` from `professors`.",
+  "starterQuery": "SELECT professor_id, ... FROM professors;",
+  "referenceQuery": "SELECT professor_id, name, department_id FROM professors;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Target table is `professors` in `collegedb`.",
+    "Select professor identifier, faculty name, and department reference.",
+    "Ensure comma separation between columns."
+  ],
+  "solutionExplanation": "Faculty registries map educators to their assigned academic departments.",
+  "tags": [
+    "select",
+    "professors",
+    "collegedb"
+  ]
+}

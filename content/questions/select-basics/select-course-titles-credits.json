@@ -1,0 +1,28 @@
+{
+  "slug": "select-course-titles-credits",
+  "title": "Academic Course Offerings",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 5,
+  "descriptionMarkdown": "Display the `title` and `credits` of all courses listed in the `courses` table.",
+  "starterQuery": "SELECT title, ... FROM courses;",
+  "referenceQuery": "SELECT title, credits FROM courses;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `courses` table.",
+    "Select only `title` and `credits`.",
+    "Notice that foreign key professor_id is omitted from this projection."
+  ],
+  "solutionExplanation": "Choosing relevant attributes keeps relational views clear and uncluttered.",
+  "tags": [
+    "select",
+    "courses",
+    "collegedb"
+  ]
+}

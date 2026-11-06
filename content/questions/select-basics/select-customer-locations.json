@@ -1,0 +1,28 @@
+{
+  "slug": "select-customer-locations",
+  "title": "Customer City Projections",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 24,
+  "descriptionMarkdown": "Select `name` and `city` from `customers`.",
+  "starterQuery": "SELECT name, ... FROM customers;",
+  "referenceQuery": "SELECT name, city FROM customers;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Target table is `customers` in `ecommercedb`.",
+    "Include only customer name and their associated city.",
+    "Omit primary key and email."
+  ],
+  "solutionExplanation": "Geographic projections extract regional attributes from customer profile tables.",
+  "tags": [
+    "select",
+    "customers",
+    "ecommercedb"
+  ]
+}

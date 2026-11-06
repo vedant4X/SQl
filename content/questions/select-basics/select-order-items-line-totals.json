@@ -1,0 +1,28 @@
+{
+  "slug": "select-order-items-line-totals",
+  "title": "Compute Order Item Subtotals",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 29,
+  "descriptionMarkdown": "Select `order_id`, `product_id`, `quantity`, `unit_price`, and calculate `quantity * unit_price` aliased as `line_total` from `order_items`.",
+  "starterQuery": "SELECT order_id, product_id, quantity, unit_price, ... AS line_total FROM order_items;",
+  "referenceQuery": "SELECT order_id, product_id, quantity, unit_price, quantity * unit_price AS line_total FROM order_items;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query `order_items` in `ecommercedb`.",
+    "Multiply `quantity` by `unit_price`.",
+    "Alias the multiplied calculation as `line_total`."
+  ],
+  "solutionExplanation": "Multiplying item quantity by unit price computes the extended line total before discounts or taxes.",
+  "tags": [
+    "arithmetic",
+    "order_items",
+    "ecommercedb"
+  ]
+}

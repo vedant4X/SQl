@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-course-credits",
+  "title": "Distinct Course Credit Options",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 4,
+  "descriptionMarkdown": "Select all distinct `credits` values offered in the `courses` table.",
+  "starterQuery": "SELECT DISTINCT credits FROM ...;",
+  "referenceQuery": "SELECT DISTINCT credits FROM courses;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Use `DISTINCT` on the `credits` column.",
+    "Target table: `courses` in `collegedb`.",
+    "No where clause required."
+  ],
+  "solutionExplanation": "Distinct numeric projections show the distribution of credit options across the curriculum.",
+  "tags": [
+    "distinct",
+    "courses",
+    "collegedb"
+  ]
+}

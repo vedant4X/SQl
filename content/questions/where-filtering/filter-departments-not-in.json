@@ -1,0 +1,28 @@
+{
+  "slug": "filter-departments-not-in",
+  "title": "Exclude Departments with NOT IN",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 17,
+  "descriptionMarkdown": "Select `employee_id`, `first_name`, and `department_id` from `employees` whose `department_id` is NOT IN `(1, 2)`.",
+  "starterQuery": "SELECT employee_id, first_name, department_id FROM employees WHERE department_id NOT IN (...);",
+  "referenceQuery": "SELECT employee_id, first_name, department_id FROM employees WHERE department_id NOT IN (1, 2);",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `NOT IN` followed by comma-separated values in parentheses.",
+    "Values are integer IDs: `(1, 2)`.",
+    "Condition: `department_id NOT IN (1, 2)`."
+  ],
+  "solutionExplanation": "NOT IN excludes rows whose attributes match any value in the provided set.",
+  "tags": [
+    "where",
+    "not-in",
+    "employeedb"
+  ]
+}

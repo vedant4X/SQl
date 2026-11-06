@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-inventory-statuses",
+  "title": "Unique Warehouse Inventory Statuses",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "inventory",
+  "order": 20,
+  "descriptionMarkdown": "Select all distinct `status` values from `inventory_records`.",
+  "starterQuery": "SELECT DISTINCT status FROM ...;",
+  "referenceQuery": "SELECT DISTINCT status FROM inventory_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Query `inventory_records`.",
+    "Deduplicate `status`.",
+    "Verify table name spelling."
+  ],
+  "solutionExplanation": "Warehouse inventory statuses report stock conditions like available, reserved, or damaged.",
+  "tags": [
+    "distinct",
+    "inventory"
+  ]
+}

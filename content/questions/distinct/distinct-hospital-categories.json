@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-hospital-categories",
+  "title": "Distinct Hospital Encounter Categories",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "hospital",
+  "order": 14,
+  "descriptionMarkdown": "Select all distinct `category_id` values from `hospital_records`.",
+  "starterQuery": "SELECT DISTINCT category_id FROM ...;",
+  "referenceQuery": "SELECT DISTINCT category_id FROM hospital_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Query `hospital_records`.",
+    "Use `SELECT DISTINCT category_id`.",
+    "Returns unique department codes."
+  ],
+  "solutionExplanation": "Extracting distinct clinical categories identifies all active hospital billing categories.",
+  "tags": [
+    "distinct",
+    "hospital"
+  ]
+}

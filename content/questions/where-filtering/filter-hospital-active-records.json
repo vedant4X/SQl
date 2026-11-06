@@ -1,0 +1,27 @@
+{
+  "slug": "filter-hospital-active-records",
+  "title": "Active Clinical Records Filter",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "hospital",
+  "order": 24,
+  "descriptionMarkdown": "Select `record_id`, `primary_id`, `amount`, and `status` from `hospital_records` where `status` is `'active'`.",
+  "starterQuery": "SELECT record_id, primary_id, amount, status FROM hospital_records WHERE ...;",
+  "referenceQuery": "SELECT record_id, primary_id, amount, status FROM hospital_records WHERE status = 'active';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Source table is `hospital_records`.",
+    "Condition is `status = 'active'`.",
+    "Verify status string literal is lowercase."
+  ],
+  "solutionExplanation": "Operational views filter on active statuses to support ongoing medical workflows.",
+  "tags": [
+    "where",
+    "hospital"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "slug": "filter-customers-email-domain",
+  "title": "Match Email Domain with LIKE",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 18,
+  "descriptionMarkdown": "Select `customer_id`, `name`, and `email` from `customers` whose `email` ends with `'@example.com'`.",
+  "starterQuery": "SELECT customer_id, name, email FROM customers WHERE email LIKE ...;",
+  "referenceQuery": "SELECT customer_id, name, email FROM customers WHERE email LIKE '%@example.com';",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The `%` wildcard in SQL matches zero or more characters.",
+    "Place `%` at the start of the string to match any preceding text: `'%@example.com'`.",
+    "Use the `LIKE` operator with the pattern."
+  ],
+  "solutionExplanation": "The LIKE operator enables wildcard pattern matching; % matches any sequence of characters.",
+  "tags": [
+    "where",
+    "like",
+    "ecommercedb"
+  ]
+}

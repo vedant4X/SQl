@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-banking-categories",
+  "title": "Distinct Transaction Categories in Banking",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 11,
+  "descriptionMarkdown": "Select all distinct `category_id` values from `banking_records`.",
+  "starterQuery": "SELECT DISTINCT category_id FROM ...;",
+  "referenceQuery": "SELECT DISTINCT category_id FROM banking_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Query `banking_records`.",
+    "Deduplicate `category_id`.",
+    "Only one column in output."
+  ],
+  "solutionExplanation": "Distinct category queries determine which classification codes are in active operational use.",
+  "tags": [
+    "distinct",
+    "banking"
+  ]
+}

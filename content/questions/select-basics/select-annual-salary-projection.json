@@ -1,0 +1,28 @@
+{
+  "slug": "select-annual-salary-projection",
+  "title": "Project Monthly Compensation",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 10,
+  "descriptionMarkdown": "Select `employee_id`, `salary`, and compute monthly salary as `salary / 12` aliased as `monthly_pay` from `salaries`.",
+  "starterQuery": "SELECT employee_id, salary, ... AS monthly_pay FROM salaries;",
+  "referenceQuery": "SELECT employee_id, salary, salary / 12 AS monthly_pay FROM salaries;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `salaries` table.",
+    "Divide the annual `salary` by `12`.",
+    "Alias the resulting calculation as `monthly_pay`."
+  ],
+  "solutionExplanation": "Dividing annual numeric values by periods is common for reporting periodic financial metrics.",
+  "tags": [
+    "arithmetic",
+    "salaries",
+    "employeedb"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "slug": "filter-recent-enrollment-year",
+  "title": "Cohort Students Enrolled in 2022",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 7,
+  "descriptionMarkdown": "Select `student_id`, `name`, and `enrollment_year` from `students` who enrolled in year `2022`.",
+  "starterQuery": "SELECT student_id, name, enrollment_year FROM students WHERE ...;",
+  "referenceQuery": "SELECT student_id, name, enrollment_year FROM students WHERE enrollment_year = 2022;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Filter the integer column `enrollment_year`.",
+    "Compare with the literal `2022`.",
+    "Condition: `enrollment_year = 2022`."
+  ],
+  "solutionExplanation": "Exact matching on integer year attributes isolates specific admission cohorts.",
+  "tags": [
+    "where",
+    "students",
+    "collegedb"
+  ]
+}

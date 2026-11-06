@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-unit-prices",
+  "title": "Distinct Unit Prices Billed on Orders",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 29,
+  "descriptionMarkdown": "Select all distinct `unit_price` values from `order_items`.",
+  "starterQuery": "SELECT DISTINCT unit_price FROM ...;",
+  "referenceQuery": "SELECT DISTINCT unit_price FROM order_items;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Query `order_items` table.",
+    "Project `SELECT DISTINCT unit_price`.",
+    "No where clause required."
+  ],
+  "solutionExplanation": "Historical unit prices may differ from current catalog prices; DISTINCT audits billed price variations.",
+  "tags": [
+    "distinct",
+    "order_items",
+    "ecommercedb"
+  ]
+}

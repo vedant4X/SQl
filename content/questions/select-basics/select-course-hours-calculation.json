@@ -1,0 +1,28 @@
+{
+  "slug": "select-course-hours-calculation",
+  "title": "Calculate Total Lecture Hours",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 12,
+  "descriptionMarkdown": "Assuming each credit corresponds to 15 lecture hours per semester, select `title` and calculate `credits * 15` aliased as `total_hours` from `courses`.",
+  "starterQuery": "SELECT title, ... AS total_hours FROM courses;",
+  "referenceQuery": "SELECT title, credits * 15 AS total_hours FROM courses;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `courses` table.",
+    "Multiply `credits` by the constant `15`.",
+    "Assign the alias `total_hours` to the multiplication."
+  ],
+  "solutionExplanation": "Scalar multiplication against integer columns yields scaled domain representations.",
+  "tags": [
+    "arithmetic",
+    "courses",
+    "collegedb"
+  ]
+}

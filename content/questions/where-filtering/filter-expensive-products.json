@@ -1,0 +1,28 @@
+{
+  "slug": "filter-expensive-products",
+  "title": "Find High-Value Products",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 2,
+  "descriptionMarkdown": "Select `product_id`, `title`, and `price` from `products` where `price` is strictly greater than `100.00`.",
+  "starterQuery": "SELECT product_id, title, price FROM products WHERE ...;",
+  "referenceQuery": "SELECT product_id, title, price FROM products WHERE price > 100.00;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use the greater-than operator `>` in your WHERE clause.",
+    "Check against the numeric literal `100.00`.",
+    "Filter condition: `price > 100.00`."
+  ],
+  "solutionExplanation": "Comparison operators (> , < , >= , <=) filter numeric columns against threshold values.",
+  "tags": [
+    "where",
+    "comparison",
+    "ecommercedb"
+  ]
+}

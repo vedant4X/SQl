@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-banking-statuses",
+  "title": "Unique Status Codes in Banking Ledger",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 12,
+  "descriptionMarkdown": "Select all distinct `status` values from `banking_records`.",
+  "starterQuery": "SELECT DISTINCT status FROM ...;",
+  "referenceQuery": "SELECT DISTINCT status FROM banking_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Select unique `status` from `banking_records`.",
+    "Verify table name.",
+    "No where clause required."
+  ],
+  "solutionExplanation": "Deduplicating status values audits valid transaction lifecycle phases.",
+  "tags": [
+    "distinct",
+    "banking"
+  ]
+}

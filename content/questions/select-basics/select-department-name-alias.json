@@ -1,0 +1,28 @@
+{
+  "slug": "select-department-name-alias",
+  "title": "Rename Department Column with AS",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 7,
+  "descriptionMarkdown": "Select `department_id` and rename `name` as `department_name` from the `departments` table.",
+  "starterQuery": "SELECT department_id, name AS ... FROM departments;",
+  "referenceQuery": "SELECT department_id, name AS department_name FROM departments;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use the `AS` keyword to assign an alias to a column.",
+    "Write `name AS department_name` in the SELECT clause.",
+    "Keep `department_id` without an alias."
+  ],
+  "solutionExplanation": "Aliases allow column names to be adapted for user-facing presentations or downstream data integrations.",
+  "tags": [
+    "alias",
+    "departments",
+    "employeedb"
+  ]
+}

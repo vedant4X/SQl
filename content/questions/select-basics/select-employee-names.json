@@ -1,0 +1,28 @@
+{
+  "slug": "select-employee-names",
+  "title": "List Employee Names and Hire Dates",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 2,
+  "descriptionMarkdown": "Select the `first_name`, `last_name`, and `hire_date` of all personnel from the `employees` table.",
+  "starterQuery": "SELECT first_name, ... FROM employees;",
+  "referenceQuery": "SELECT first_name, last_name, hire_date FROM employees;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Select only the three requested columns separated by commas.",
+    "Ensure you are querying the `employees` table.",
+    "Check spelling of column names: `first_name`, `last_name`, and `hire_date`."
+  ],
+  "solutionExplanation": "Projecting only necessary columns reduces data transfer and ensures deterministic results.",
+  "tags": [
+    "select",
+    "employees",
+    "employeedb"
+  ]
+}

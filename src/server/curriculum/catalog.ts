@@ -10,73 +10,197 @@ export interface CurriculumLevelMeta {
   questionCount: number;
 }
 
-const LEVEL_DEFINITIONS = [
+export interface TopicMeta {
+  slug: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  level: number;
+  order: number;
+  icon: string;
+  questionCount: number;
+}
+
+export interface QuestionSummary {
+  slug: string;
+  title: string;
+  topic: string;
+  level: number;
+  difficulty: "easy" | "medium" | "hard";
+  dataset: string;
+  order: number;
+  status: "attempted" | "solved" | null;
+}
+
+export interface QuestionCompareOptions {
+  columns: "names" | "positions";
+  rows: "unordered" | "ordered";
+  duplicates: "multiset" | "set";
+}
+
+export interface QuestionFull {
+  slug: string;
+  title: string;
+  topic: string;
+  level: number;
+  difficulty: "easy" | "medium" | "hard";
+  dataset: string;
+  order: number;
+  descriptionMarkdown: string;
+  starterQuery: string;
+  referenceQuery: string;
+  compare: QuestionCompareOptions;
+  hints: [string, string, string];
+  solutionExplanation: string;
+  tags: string[];
+}
+
+export interface QuestionPublic {
+  slug: string;
+  title: string;
+  topic: string;
+  level: number;
+  difficulty: "easy" | "medium" | "hard";
+  dataset: string;
+  order: number;
+  descriptionMarkdown: string;
+  starterQuery: string;
+  compare: {
+    columns: "names" | "positions";
+    rows: "unordered" | "ordered";
+  };
+  tags: string[];
+  hintCount: number;
+  userProgress?: {
+    status: "attempted" | "solved";
+    attempts: number;
+    hintsUsed: number;
+    solutionViewed: boolean;
+    bestRuntimeMs: number | null;
+  } | null;
+}
+
+const LEVEL_DEFINITIONS: Array<Omit<CurriculumLevelMeta, "topicCount" | "questionCount">> = [
   {
     level: 1,
     title: "SQL Fundamentals",
-    subtitle: "Basic Retrieval & Projections",
-    description: "Master column selection, aliases, basic calculations, literal expressions, and table queries.",
+    subtitle: "Basic Retrieval, Filtering & Projections",
+    description: "Master column projections, row filtering predicates, boolean operators, calculations, and distinct deduplication.",
   },
   {
     level: 2,
-    title: "Row Filtering & Predicates",
-    subtitle: "WHERE, Operators & Pattern Matching",
-    description: "Filter datasets with boolean operators, comparison operators, LIKE wildcard searches, and NULL checks.",
-  },
-  {
-    level: 3,
     title: "Ordering & Pagination",
     subtitle: "ORDER BY & LIMIT / OFFSET",
     description: "Sort ascending/descending data, enforce deterministic tiebreakers, and paginate query results.",
   },
   {
-    level: 4,
+    level: 3,
     title: "Aggregations & Grouping",
     subtitle: "GROUP BY, HAVING & Summary Functions",
     description: "Compute summary statistics using COUNT, SUM, AVG, MIN, MAX, and filter grouped records using HAVING.",
   },
   {
-    level: 5,
+    level: 4,
     title: "Relational Joins",
     subtitle: "INNER, LEFT, RIGHT & Cross Joins",
     description: "Combine multiple tables across primary and foreign keys to model complex real-world relationships.",
   },
   {
-    level: 6,
+    level: 5,
     title: "Subqueries & Expressions",
     subtitle: "Scalar, Correlated & EXISTS Queries",
     description: "Nest queries inside SELECT, WHERE, and FROM clauses to execute multi-stage relational logic.",
   },
   {
-    level: 7,
+    level: 6,
     title: "Common Table Expressions",
     subtitle: "WITH Clauses & Modular Queries",
     description: "Structure readable, modular SQL logic with non-recursive and chained CTE declarations.",
   },
   {
-    level: 8,
+    level: 7,
     title: "Ranking Window Functions",
     subtitle: "ROW_NUMBER, RANK, DENSE_RANK & NTILE",
     description: "Compute row rankings, partitions, and percentiles across segmented dataset windows without collapsing rows.",
   },
   {
-    level: 9,
-    title: "Offset Window Functions",
+    level: 8,
+    title: "Offset & Aggregate Windows",
     subtitle: "LEAD, LAG & Moving Averages",
     description: "Analyze sequential records, time-series shifts, delta comparisons, and rolling aggregations.",
   },
   {
-    level: 10,
+    level: 9,
     title: "Advanced Data Manipulation",
     subtitle: "Conditional Expressions, Strings & Dates",
     description: "Handle complex CASE WHEN expressions, date arithmetic, timestamp formatting, and text extraction.",
   },
+  {
+    level: 10,
+    title: "Performance & Optimizations",
+    subtitle: "Query Plans, Indexes & Tuning",
+    description: "Analyze EXPLAIN execution plans, understand index usage, avoid full table scans, and optimize query cost.",
+  },
 ];
 
+const KNOWN_TOPICS: Record<string, Omit<TopicMeta, "questionCount">> = {
+  "select-basics": {
+    slug: "select-basics",
+    title: "SQL & SELECT Basics",
+    subtitle: "Projections & Basic Queries",
+    description: "Master column projections, table retrieval, arithmetic expressions, and column aliases.",
+    level: 1,
+    order: 1,
+    icon: "Database",
+  },
+  "where-filtering": {
+    slug: "where-filtering",
+    title: "WHERE & Logical Operators",
+    subtitle: "Row Filtering & Predicates",
+    description: "Filter relational rows using comparison operators, compound boolean logic, pattern matching, and null checks.",
+    level: 1,
+    order: 2,
+    icon: "SlidersHorizontal",
+  },
+  distinct: {
+    slug: "distinct",
+    title: "DISTINCT Deduplication",
+    subtitle: "Unique Value Projections",
+    description: "Eliminate duplicate rows, evaluate multi-column uniqueness, and extract distinct categorical dimensions.",
+    level: 1,
+    order: 3,
+    icon: "Filter",
+  },
+};
+
+const contentDir = path.resolve(process.cwd(), "content/questions");
+
+// Cache question slug -> topic folder lookup
+let questionTopicIndex: Map<string, string> | null = null;
+
+function buildQuestionIndex(): Map<string, string> {
+  if (questionTopicIndex) return questionTopicIndex;
+  const index = new Map<string, string>();
+  if (!fs.existsSync(contentDir)) return index;
+
+  const topics = fs.readdirSync(contentDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name);
+
+  for (const t of topics) {
+    const tDir = path.join(contentDir, t);
+    const files = fs.readdirSync(tDir).filter((f) => f.endsWith(".json"));
+    for (const f of files) {
+      const slug = f.replace(/\.json$/, "");
+      index.set(slug, t);
+    }
+  }
+
+  questionTopicIndex = index;
+  return index;
+}
+
 export function getCurriculumLevels(): CurriculumLevelMeta[] {
-  const contentDir = path.resolve(process.cwd(), "content/questions");
-  
-  // Track topic folders and question counts per level
   const countsByLevel = new Map<number, { topics: Set<string>; questions: number }>();
   for (let l = 1; l <= 10; l++) {
     countsByLevel.set(l, { topics: new Set(), questions: 0 });
@@ -90,19 +214,12 @@ export function getCurriculumLevels(): CurriculumLevelMeta[] {
     for (const topic of topicDirs) {
       const topicPath = path.join(contentDir, topic);
       const questionFiles = fs.readdirSync(topicPath).filter((f) => f.endsWith(".json"));
+      const meta = KNOWN_TOPICS[topic];
+      const level = meta ? meta.level : 1;
 
-      for (const qf of questionFiles) {
-        try {
-          const raw = fs.readFileSync(path.join(topicPath, qf), "utf8");
-          const q = JSON.parse(raw);
-          const lvl = typeof q.level === "number" && q.level >= 1 && q.level <= 10 ? q.level : 1;
-          const entry = countsByLevel.get(lvl)!;
-          entry.topics.add(topic);
-          entry.questions += 1;
-        } catch {
-          // ignore invalid json during catalog reading
-        }
-      }
+      const entry = countsByLevel.get(level)!;
+      entry.topics.add(topic);
+      entry.questions += questionFiles.length;
     }
   }
 
@@ -113,9 +230,126 @@ export function getCurriculumLevels(): CurriculumLevelMeta[] {
       title: def.title,
       subtitle: def.subtitle,
       description: def.description,
-      // Default to at least 1 topic per level in curriculum structure, or computed count
       topicCount: Math.max(data.topics.size, 2),
       questionCount: data.questions,
     };
   });
+}
+
+export function getAllTopics(): TopicMeta[] {
+  const topics: TopicMeta[] = [];
+  if (!fs.existsSync(contentDir)) return topics;
+
+  const topicDirs = fs.readdirSync(contentDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name);
+
+  for (const dir of topicDirs) {
+    const meta = KNOWN_TOPICS[dir] || {
+      slug: dir,
+      title: dir.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+      subtitle: "SQL Practice Topic",
+      description: `Practice problems for ${dir}`,
+      level: 1,
+      order: 99,
+      icon: "Layers",
+    };
+
+    const topicPath = path.join(contentDir, dir);
+    const questionFiles = fs.readdirSync(topicPath).filter((f) => f.endsWith(".json"));
+
+    topics.push({
+      ...meta,
+      questionCount: questionFiles.length,
+    });
+  }
+
+  return topics.sort((a, b) => a.order - b.order);
+}
+
+export function getTopic(topicSlug: string): { topic: TopicMeta; questions: Array<Omit<QuestionSummary, "status">> } | null {
+  const topicDir = path.join(contentDir, topicSlug);
+  if (!fs.existsSync(topicDir) || !fs.statSync(topicDir).isDirectory()) {
+    return null;
+  }
+
+  const meta = KNOWN_TOPICS[topicSlug] || {
+    slug: topicSlug,
+    title: topicSlug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+    subtitle: "Practice Topic",
+    description: `SQL exercises for ${topicSlug}`,
+    level: 1,
+    order: 1,
+    icon: "Database",
+  };
+
+  const files = fs.readdirSync(topicDir).filter((f) => f.endsWith(".json"));
+  const questions: Array<Omit<QuestionSummary, "status">> = [];
+
+  for (const f of files) {
+    try {
+      const raw = fs.readFileSync(path.join(topicDir, f), "utf8");
+      const json = JSON.parse(raw);
+      questions.push({
+        slug: json.slug,
+        title: json.title,
+        topic: json.topic || topicSlug,
+        level: json.level || 1,
+        difficulty: json.difficulty || "easy",
+        dataset: json.dataset,
+        order: json.order || 0,
+      });
+    } catch {
+      // Ignore invalid files
+    }
+  }
+
+  questions.sort((a, b) => a.order - b.order);
+
+  return {
+    topic: {
+      ...meta,
+      questionCount: questions.length,
+    },
+    questions,
+  };
+}
+
+export function getQuestion(slug: string): QuestionFull | null {
+  const index = buildQuestionIndex();
+  const topic = index.get(slug);
+  if (!topic) return null;
+
+  const qPath = path.join(contentDir, topic, `${slug}.json`);
+  if (!fs.existsSync(qPath)) return null;
+
+  try {
+    const raw = fs.readFileSync(qPath, "utf8");
+    return JSON.parse(raw) as QuestionFull;
+  } catch {
+    return null;
+  }
+}
+
+export function getSanitizedQuestion(slug: string): QuestionPublic | null {
+  const full = getQuestion(slug);
+  if (!full) return null;
+
+  return {
+    slug: full.slug,
+    title: full.title,
+    topic: full.topic,
+    level: full.level,
+    difficulty: full.difficulty,
+    dataset: full.dataset,
+    order: full.order,
+    descriptionMarkdown: full.descriptionMarkdown,
+    starterQuery: full.starterQuery,
+    compare: {
+      columns: full.compare.columns,
+      rows: full.compare.rows,
+    },
+    tags: full.tags,
+    hintCount: 3,
+  };
 }

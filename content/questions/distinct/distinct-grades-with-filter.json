@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-grades-with-filter",
+  "title": "Distinct Non-Null Letter Grades",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 26,
+  "descriptionMarkdown": "Select all distinct `grade` values from `enrollments` where `grade` IS NOT NULL.",
+  "starterQuery": "SELECT DISTINCT grade FROM enrollments WHERE ...;",
+  "referenceQuery": "SELECT DISTINCT grade FROM enrollments WHERE grade IS NOT NULL;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Exclude null grades using `WHERE grade IS NOT NULL`.",
+    "Deduplicate with `SELECT DISTINCT grade`.",
+    "Source table is `enrollments`."
+  ],
+  "solutionExplanation": "Combining IS NOT NULL and DISTINCT ensures only defined grading rubric values are returned.",
+  "tags": [
+    "distinct",
+    "null",
+    "collegedb"
+  ]
+}

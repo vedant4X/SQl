@@ -1,0 +1,28 @@
+{
+  "slug": "distinct-order-item-quantities",
+  "title": "Unique Line Item Quantities",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 9,
+  "descriptionMarkdown": "Select all distinct `quantity` values from `order_items`.",
+  "starterQuery": "SELECT DISTINCT quantity FROM ...;",
+  "referenceQuery": "SELECT DISTINCT quantity FROM order_items;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Target table: `order_items`.",
+    "Select unique values of `quantity`.",
+    "Use `DISTINCT` keyword."
+  ],
+  "solutionExplanation": "Identifying unique quantity volumes reveals typical shopping cart purchase sizes.",
+  "tags": [
+    "distinct",
+    "order_items",
+    "ecommercedb"
+  ]
+}
