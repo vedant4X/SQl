@@ -92,4 +92,11 @@ export const env: Env = new Proxy({} as Env, {
     }
     return (_env as unknown as Record<string, unknown>)[prop];
   },
+  set(_target, prop: string, value: unknown) {
+    if (!_env) {
+      _env = parseEnv(process.env);
+    }
+    (_env as unknown as Record<string, unknown>)[prop] = value;
+    return true;
+  },
 });

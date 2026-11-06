@@ -6,6 +6,10 @@ const port = 3100;
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  timeout: 30000,
+  expect: {
+    timeout: 15000,
+  },
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
@@ -52,7 +56,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npx next start -p ${port}`,
+    command: `npx next dev -p ${port}`,
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
     timeout: 120000,

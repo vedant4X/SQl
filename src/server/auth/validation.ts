@@ -111,3 +111,53 @@ export const registerInputSchema = z.object({
     message: "Password must be 8-72 bytes containing at least one letter and one number",
   }),
 });
+
+// Zod schema for login input
+export const loginInputSchema = z.object({
+  identifier: z
+    .string()
+    .max(254, "Identifier exceeds maximum length")
+    .refine((val) => !val.includes("\0"), "Identifier cannot contain NUL character"),
+  password: z
+    .string()
+    .refine((val) => !val.includes("\0"), "Password cannot contain NUL character"),
+});
+
+// Zod schema for forgot password input
+export const forgotInputSchema = z.object({
+  email: z
+    .string()
+    .max(254)
+    .refine((val) => !val.includes("\0"), "Email cannot contain NUL character")
+    .refine((val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(val)), "Invalid email address"),
+});
+
+// Zod schema for reset password input
+export const resetInputSchema = z.object({
+  email: z
+    .string()
+    .max(254)
+    .refine((val) => !val.includes("\0"), "Email cannot contain NUL character")
+    .refine((val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(val)), "Invalid email address"),
+  code: z
+    .string()
+    .regex(/^\d{6}$/, "Code must be a 6-digit number"),
+  newPassword: z.string().refine((val) => validatePassword(val).valid, {
+    message: "Password must be 8-72 bytes containing at least one letter and one number",
+  }),
+});
+
+/**
+ * Formats Zod errors into a clean key-value record for field-specific error reporting.
+ */
+export function formatZodErrors(error: z.ZodError): Record<string, string> {
+  const fields: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = issue.path.join(".") || "form";
+    if (!fields[key]) {
+      fields[key] = issue.message;
+    }
+  }
+  return fields;
+}
+

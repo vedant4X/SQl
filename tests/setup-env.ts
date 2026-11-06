@@ -21,3 +21,6 @@ for (const file of envFiles) {
     }
   }
 }
+
+// Enable TRUST_PROXY in test environment so integration tests can isolate client IPs
+process.env.TRUST_PROXY = "true";
