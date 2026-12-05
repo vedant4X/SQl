@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-movie-streaming-named-window",
+  "title": "Reuse a Named WINDOW Specification",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "medium",
+  "dataset": "movie_streaming",
+  "order": 20,
+  "descriptionMarkdown": "Partition `movie_streaming_records` by `status` and order by `amount` descending, using a named `WINDOW w AS (PARTITION BY status ORDER BY amount DESC)` (or equivalent inline `OVER`) to compute both `RANK() OVER w AS status_rank` and `DENSE_RANK() OVER w AS status_dense_rank`. Return `status`, `record_id`, `amount`, `status_rank`, and `status_dense_rank` (exact column order and aliases), ordered by `status` ascending, `status_rank` ascending, and `record_id` ascending.",
+  "starterQuery": "SELECT status, record_id, amount,\n  RANK() OVER w AS status_rank,\n  DENSE_RANK() OVER w AS status_dense_rank\nFROM movie_streaming_records\nWINDOW w AS (PARTITION BY status ORDER BY amount DESC)\nORDER BY ...;",
+  "referenceQuery": "SELECT status, record_id, amount, RANK() OVER w AS status_rank, DENSE_RANK() OVER w AS status_dense_rank FROM movie_streaming_records WINDOW w AS (PARTITION BY status ORDER BY amount DESC) ORDER BY status ASC, status_rank ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "In SQL, the `WINDOW` clause goes after `FROM`/`WHERE`/`GROUP BY`/`HAVING` and before `ORDER BY`.",
+    "Reference the named window with `OVER w`.",
+    "Order final output by `status ASC, status_rank ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "A named WINDOW clause avoids repeating identical PARTITION BY and ORDER BY specs across multiple window functions.",
+  "tags": ["named-window", "rank", "dense-rank", "movie_streaming"]
+}

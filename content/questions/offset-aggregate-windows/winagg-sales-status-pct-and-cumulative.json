@@ -1,0 +1,24 @@
+{
+  "slug": "winagg-sales-status-pct-and-cumulative",
+  "title": "Partitioned Running Total and Share by Status",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "hard",
+  "dataset": "sales",
+  "order": 31,
+  "descriptionMarkdown": "From `sales_records`, partition by `status` and order by `record_date` ascending and `record_id` ascending to calculate `status_running_total` (`SUM(amount) OVER (PARTITION BY status ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`) and `status_share_pct` (`ROUND((amount * 100.0) / status_total, 2)` where `status_total = SUM(amount) OVER (PARTITION BY status)`, or `0.00` when `status_total = 0`). Return `status`, `record_id`, `record_date`, `amount`, `status_running_total`, and `status_share_pct` (exact column order and aliases), ordered by `status` ascending, `record_date` ascending, and `record_id` ascending.",
+  "starterQuery": "WITH calc AS (\n  SELECT status, record_id, record_date, amount,\n    ... AS status_running_total,\n    ... AS status_total\n  FROM sales_records\n)\nSELECT status, record_id, record_date, amount, status_running_total,\n  ... AS status_share_pct\nFROM calc\nORDER BY status ASC, record_date ASC, record_id ASC;",
+  "referenceQuery": "WITH calc AS (SELECT status, record_id, record_date, amount, SUM(amount) OVER (PARTITION BY status ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS status_running_total, SUM(amount) OVER (PARTITION BY status) AS status_total FROM sales_records) SELECT status, record_id, record_date, amount, status_running_total, COALESCE(ROUND((amount * 100.0) / NULLIF(status_total, 0), 2), 0.00) AS status_share_pct FROM calc ORDER BY status ASC, record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Notice one window inside `OVER (PARTITION BY status ...)` uses an `ORDER BY ... ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` frame, while `status_total` omits `ORDER BY` to sum the whole status.",
+    "Guard division by zero with `NULLIF(status_total, 0)` and `COALESCE(..., 0.00)`.",
+    "Order by `status ASC, record_date ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "Combining cumulative and full-partition SUM windows over the same PARTITION BY key yields both progress-to-date and full share metrics.",
+  "tags": ["running-total", "aggregate-window", "partition-by", "sales"]
+}

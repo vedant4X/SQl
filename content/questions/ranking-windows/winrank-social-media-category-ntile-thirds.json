@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-social-media-category-ntile-thirds",
+  "title": "Partitioned Tertiles Within Social Media Categories",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "medium",
+  "dataset": "social_media",
+  "order": 22,
+  "descriptionMarkdown": "Partition `social_media_records` by `category_id` and split each partition into up to 3 buckets using `NTILE(3) OVER (PARTITION BY category_id ORDER BY amount DESC, record_id ASC) AS cat_tier`. Return `record_id`, `category_id`, `amount`, and `cat_tier` (exact column order and alias), ordered by `category_id` ascending, `cat_tier` ascending, and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, category_id, amount,\n  NTILE(3) OVER (PARTITION BY category_id ORDER BY amount DESC, record_id ASC) AS cat_tier\nFROM social_media_records\nORDER BY ...;",
+  "referenceQuery": "SELECT record_id, category_id, amount, NTILE(3) OVER (PARTITION BY category_id ORDER BY amount DESC, record_id ASC) AS cat_tier FROM social_media_records ORDER BY category_id ASC, cat_tier ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Include `PARTITION BY category_id` inside `NTILE(3) OVER (...)`.",
+    "Include `record_id ASC` inside the window `ORDER BY` for deterministic tie splitting.",
+    "Sort by `category_id ASC, cat_tier ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "Partitioned NTILE computes independent quantile buckets within each category.",
+  "tags": ["ntile", "partition-by", "social_media"]
+}

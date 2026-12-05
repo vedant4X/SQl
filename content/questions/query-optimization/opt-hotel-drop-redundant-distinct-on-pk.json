@@ -1,0 +1,24 @@
+{
+  "slug": "opt-hotel-drop-redundant-distinct-on-pk",
+  "title": "Eliminate Unnecessary DISTINCT Over Primary Key",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "easy",
+  "dataset": "hotel",
+  "order": 10,
+  "descriptionMarkdown": "Because `record_id` is the `PRIMARY KEY` of `hotel_records`, rows in the result are already guaranteed unique. Remove the unnecessary `DISTINCT` sort/deduplication step from this query:\n\n```sql\nSELECT DISTINCT record_id, primary_id, amount\nFROM hotel_records\nWHERE amount >= 100\nORDER BY record_id ASC;\n```\n\nReturn `record_id`, `primary_id`, and `amount` (exact column order), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, primary_id, amount\nFROM hotel_records\nWHERE ...\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, primary_id, amount FROM hotel_records WHERE amount >= 100 ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Simply omit `DISTINCT` when selecting a primary key or unique key column without multiplying joins.",
+    "Keep `WHERE amount >= 100` intact to filter qualifying records.",
+    "Order by `record_id ASC`."
+  ],
+  "solutionExplanation": "Redundant DISTINCT clauses confuse readers and can force temporary deduplication buffers even when row uniqueness is structurally guaranteed.",
+  "tags": ["distinct", "pk", "hotel"]
+}

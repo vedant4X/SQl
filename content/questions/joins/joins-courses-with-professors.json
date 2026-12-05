@@ -1,0 +1,24 @@
+{
+  "slug": "joins-courses-with-professors",
+  "title": "Courses and Their Assigned Professors",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 5,
+  "descriptionMarkdown": "Use an `INNER JOIN` between `courses` and `professors` on `professor_id`. Return `course_id`, `title`, and `professors.name AS professor_name` (exact column order and alias), ordered by `course_id` ascending.",
+  "starterQuery": "SELECT c.course_id, c.title, p.name AS professor_name\nFROM courses c\nINNER JOIN professors p ON ...\nORDER BY ...;",
+  "referenceQuery": "SELECT c.course_id, c.title, p.name AS professor_name FROM courses c INNER JOIN professors p ON c.professor_id = p.professor_id ORDER BY c.course_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Join `courses c` and `professors p` on `c.professor_id = p.professor_id`.",
+    "Alias `p.name` as `professor_name`.",
+    "Order by `c.course_id ASC`."
+  ],
+  "solutionExplanation": "Joining courses to professors maps each course's foreign key to its instructor's name.",
+  "tags": ["inner-join", "collegedb"]
+}

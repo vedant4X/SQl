@@ -1,0 +1,24 @@
+{
+  "slug": "joins-employees-with-departments",
+  "title": "Employees Matched to Their Department Names",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 1,
+  "descriptionMarkdown": "Use an `INNER JOIN` between `employees` and `departments` on `department_id` to retrieve `employee_id`, `first_name`, and `departments.name AS department_name` (in that exact column order and alias). Exclude unassigned employees (`department_id IS NULL`) via the inner join, ordered by `employee_id` ascending.",
+  "starterQuery": "SELECT e.employee_id, e.first_name, d.name AS department_name\nFROM employees e\nINNER JOIN departments d ON ...\nORDER BY ...;",
+  "referenceQuery": "SELECT e.employee_id, e.first_name, d.name AS department_name FROM employees e INNER JOIN departments d ON e.department_id = d.department_id ORDER BY e.employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Alias `employees` as `e` and `departments` as `d`.",
+    "Join on `e.department_id = d.department_id` using `INNER JOIN`, which automatically excludes rows where `department_id` is `NULL`.",
+    "Alias `d.name` as `department_name` and sort by `e.employee_id ASC`."
+  ],
+  "solutionExplanation": "An INNER JOIN returns only rows that satisfy the equality predicate e.department_id = d.department_id, dropping NULLs.",
+  "tags": ["inner-join", "employeedb"]
+}

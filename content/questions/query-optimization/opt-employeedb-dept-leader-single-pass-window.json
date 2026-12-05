@@ -1,0 +1,24 @@
+{
+  "slug": "opt-employeedb-dept-leader-single-pass-window",
+  "title": "Collapse Triple Department Join Subqueries Into One Window CTE",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 32,
+  "descriptionMarkdown": "This query repeats the `employees` + `salaries` join three times to fetch each department's highest-paid employee(s) alongside the department average salary. Rewrite it as a single join pass inside a CTE using `RANK()` and `AVG() OVER (PARTITION BY e.department_id)`:\n\n```sql\nSELECT e.department_id, d.name AS department_name, e.employee_id, s.salary,\n  (\n    SELECT ROUND(AVG(s2.salary), 2)\n    FROM employees e2\n    INNER JOIN salaries s2 ON e2.employee_id = s2.employee_id\n    WHERE e2.department_id = e.department_id\n  ) AS dept_avg_salary\nFROM employees e\nINNER JOIN departments d ON e.department_id = d.department_id\nINNER JOIN salaries s ON e.employee_id = s.employee_id\nWHERE s.salary = (\n  SELECT MAX(s3.salary)\n  FROM employees e3\n  INNER JOIN salaries s3 ON e3.employee_id = s3.employee_id\n  WHERE e3.department_id = e.department_id\n)\nORDER BY e.department_id ASC, e.employee_id ASC;\n```\n\nReturn `department_id`, `department_name`, `employee_id`, `salary`, and `dept_avg_salary` (exact column order and aliases), ordered by `department_id` ascending and `employee_id` ascending.",
+  "starterQuery": "WITH dept_sal AS (\n  SELECT e.department_id, d.name AS department_name, e.employee_id, s.salary,\n    ROUND(AVG(s.salary) OVER (PARTITION BY e.department_id), 2) AS dept_avg_salary,\n    ... AS dept_rank\n  FROM employees e\n  INNER JOIN departments d ON e.department_id = d.department_id\n  INNER JOIN salaries s ON e.employee_id = s.employee_id\n)\nSELECT department_id, department_name, employee_id, salary, dept_avg_salary\nFROM dept_sal\nWHERE ...\nORDER BY department_id ASC, employee_id ASC;",
+  "referenceQuery": "WITH dept_sal AS (SELECT e.department_id, d.name AS department_name, e.employee_id, s.salary, ROUND(AVG(s.salary) OVER (PARTITION BY e.department_id), 2) AS dept_avg_salary, RANK() OVER (PARTITION BY e.department_id ORDER BY s.salary DESC) AS dept_rank FROM employees e INNER JOIN departments d ON e.department_id = d.department_id INNER JOIN salaries s ON e.employee_id = s.employee_id) SELECT department_id, department_name, employee_id, salary, dept_avg_salary FROM dept_sal WHERE dept_rank = 1 ORDER BY department_id ASC, employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `RANK() OVER (PARTITION BY e.department_id ORDER BY s.salary DESC)` so ties for top salary are kept identically to `s.salary = MAX(...)`.",
+    "Calculate `ROUND(AVG(s.salary) OVER (PARTITION BY e.department_id), 2)` in the same CTE before filtering `WHERE dept_rank = 1`.",
+    "Order by `department_id ASC, employee_id ASC`."
+  ],
+  "solutionExplanation": "Computing partitioned window RANK and AVG over one base join eliminates repeated correlated sub-scans over employees and salaries.",
+  "tags": ["window-rewrite", "cte", "rank", "employeedb"]
+}

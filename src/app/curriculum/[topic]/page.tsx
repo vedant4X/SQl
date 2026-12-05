@@ -76,7 +76,7 @@ export default async function TopicPage({ params }: PageProps) {
         <div className="mb-8">
           <Link
             href="/curriculum"
-            className="text-xs font-mono text-text-muted hover:text-accent inline-flex items-center gap-1.5 focus-ring rounded mb-4"
+            className="text-xs font-mono text-text-muted hover:text-accent-ink inline-flex items-center gap-1.5 focus-ring rounded mb-4"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Curriculum
           </Link>
@@ -84,8 +84,8 @@ export default async function TopicPage({ params }: PageProps) {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-8">
             <div className="max-w-2xl">
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-xs font-mono font-semibold text-accent uppercase tracking-wider">
-                  Level 0{topic.level} Module
+                <span className="text-xs font-mono font-semibold text-accent-ink uppercase tracking-wider">
+                  Level {topic.level < 10 ? `0${topic.level}` : topic.level} Module
                 </span>
                 <span className="text-xs font-mono text-text-muted">•</span>
                 <span className="text-xs font-mono text-text-muted uppercase">
@@ -103,7 +103,7 @@ export default async function TopicPage({ params }: PageProps) {
             <div className="flex items-center gap-3">
               <div className="rounded-lg bg-surface border border-border px-4 py-3 text-right">
                 <span className="text-xs font-mono text-text-muted block">Progress</span>
-                <span className="text-lg font-bold font-mono text-accent">
+                <span className="text-lg font-bold font-mono text-accent-ink">
                   {solvedCount} / {questions.length}
                 </span>
                 <span className="text-xs font-mono text-text-muted ml-1">Solved</span>
@@ -139,7 +139,7 @@ export default async function TopicPage({ params }: PageProps) {
                     {q.order < 10 ? `0${q.order}` : q.order}
                   </span>
                   <div className="min-w-0">
-                    <h2 className="text-base font-semibold text-text group-hover:text-accent transition-colors truncate">
+                    <h2 className="text-base font-semibold text-text group-hover:text-accent-ink transition-colors truncate">
                       {q.title}
                     </h2>
                     <span className="text-xs font-mono text-text-muted sm:hidden block mt-0.5">
@@ -159,8 +159,8 @@ export default async function TopicPage({ params }: PageProps) {
                       q.difficulty === "easy"
                         ? "text-text border-border bg-surface-raised"
                         : q.difficulty === "medium"
-                        ? "text-accent border-accent/30 bg-surface-raised"
-                        : "text-accent border-accent/60 bg-surface-raised font-bold"
+                        ? "text-accent-ink border-accent/40 bg-surface-raised"
+                        : "bg-accent text-on-accent border-accent font-bold"
                     }`}
                   >
                     {q.difficulty.toUpperCase()}
@@ -168,17 +168,17 @@ export default async function TopicPage({ params }: PageProps) {
 
                   <div className="flex items-center gap-2 w-24 justify-end">
                     {isSolved ? (
-                      <span className="text-xs font-mono text-accent inline-flex items-center gap-1">
-                        <CheckCircle2 className="w-4 h-4 text-accent" />
+                      <span className="text-xs font-mono text-accent-ink inline-flex items-center gap-1">
+                        <CheckCircle2 className="w-4 h-4 text-accent-ink" />
                         <span className="hidden sm:inline">Solved</span>
                       </span>
                     ) : isAttempted ? (
                       <span className="text-xs font-mono text-text-muted inline-flex items-center gap-1">
-                        <Circle className="w-4 h-4 text-accent/60" />
+                        <Circle className="w-4 h-4 text-accent-ink/70" />
                         <span className="hidden sm:inline">Tried</span>
                       </span>
                     ) : (
-                      <span className="text-xs font-mono text-accent inline-flex items-center gap-1 group-hover:underline">
+                      <span className="text-xs font-mono text-accent-ink inline-flex items-center gap-1 group-hover:underline">
                         <span>Solve</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </span>

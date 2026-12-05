@@ -1,0 +1,24 @@
+{
+  "slug": "joins-collegedb-department-course-enrollment-stats",
+  "title": "Academic Department Course and Enrollment Funnel",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 30,
+  "descriptionMarkdown": "Starting from `departments`, chain `LEFT JOIN`s to `professors` (`department_id = department_id`), `courses` (`professor_id = professor_id`), and `enrollments` (`course_id = course_id`). Return `department_id`, `departments.name AS department_name`, `COUNT(DISTINCT courses.course_id) AS course_count`, and `COUNT(enrollments.student_id) AS enrollment_count` (exact column order and aliases), ordered by `department_id` ascending.",
+  "starterQuery": "SELECT d.department_id, d.name AS department_name,\n  COUNT(DISTINCT c.course_id) AS course_count,\n  COUNT(e.student_id) AS enrollment_count\nFROM departments d\nLEFT JOIN professors p ON ...\nLEFT JOIN courses c ON ...\nLEFT JOIN enrollments e ON ...\nGROUP BY ...\nORDER BY d.department_id ASC;",
+  "referenceQuery": "SELECT d.department_id, d.name AS department_name, COUNT(DISTINCT c.course_id) AS course_count, COUNT(e.student_id) AS enrollment_count FROM departments d LEFT JOIN professors p ON d.department_id = p.department_id LEFT JOIN courses c ON p.professor_id = c.professor_id LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY d.department_id, d.name ORDER BY d.department_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Every hop down the hierarchy (`departments -> professors -> courses -> enrollments`) should stay a `LEFT JOIN`.",
+    "Use `COUNT(DISTINCT c.course_id)` so courses with multiple students count once.",
+    "Use `COUNT(e.student_id)` (not `*`) so empty courses yield `0` enrollments, and sort by `d.department_id ASC`."
+  ],
+  "solutionExplanation": "Four-table outer join hierarchies accurately count distinct mid-level entities alongside bottom-level occurrences without losing empty branches.",
+  "tags": ["multi-join", "left-join", "count-distinct", "collegedb"]
+}

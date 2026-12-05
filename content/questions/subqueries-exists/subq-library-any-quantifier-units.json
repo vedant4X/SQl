@@ -1,0 +1,24 @@
+{
+  "slug": "subq-library-any-quantifier-units",
+  "title": "Library Units Meeting Threshold via ANY",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "medium",
+  "dataset": "library",
+  "order": 18,
+  "descriptionMarkdown": "Retrieve `id` and `name` (exact column order) from `library_primary` for units matching any `primary_id` in `library_records` whose `amount >= 150.00`, using `= ANY (...)`. Order by `id` ascending.",
+  "starterQuery": "SELECT id, name\nFROM library_primary\nWHERE id = ANY (...)\nORDER BY id ASC;",
+  "referenceQuery": "SELECT id, name FROM library_primary WHERE id = ANY (SELECT primary_id FROM library_records WHERE amount >= 150.00) ORDER BY id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "In SQL, `= ANY (subquery)` behaves equivalently to `IN (subquery)`.",
+    "Select `primary_id` from `library_records WHERE amount >= 150.00` inside the subquery.",
+    "Order by `id ASC`."
+  ],
+  "solutionExplanation": "= ANY succeeds whenever the outer ID matches at least one row produced by the subquery.",
+  "tags": ["any-quantifier", "subquery", "library"]
+}

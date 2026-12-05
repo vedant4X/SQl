@@ -1,0 +1,24 @@
+{
+  "slug": "opt-library-exists-instead-of-distinct-join",
+  "title": "Replace Join + DISTINCT with EXISTS Semi-Join",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "medium",
+  "dataset": "library",
+  "order": 13,
+  "descriptionMarkdown": "Joining child rows only to discard duplicates with `DISTINCT` causes row multiplication before deduplication. Rewrite this query using an `EXISTS` semi-join:\n\n```sql\nSELECT DISTINCT p.id, p.name\nFROM library_primary p\nINNER JOIN library_records r ON p.id = r.primary_id\nORDER BY p.id ASC;\n```\n\nReturn `id` and `name` (exact column order), ordered by `id` ascending.",
+  "starterQuery": "SELECT p.id, p.name\nFROM library_primary p\nWHERE EXISTS (\n  ...\n)\nORDER BY p.id ASC;",
+  "referenceQuery": "SELECT p.id, p.name FROM library_primary p WHERE EXISTS (SELECT 1 FROM library_records r WHERE r.primary_id = p.id) ORDER BY p.id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Remove `DISTINCT` and the `INNER JOIN library_records`.",
+    "Filter `library_primary p` with `WHERE EXISTS (SELECT 1 FROM library_records r WHERE r.primary_id = p.id)` so evaluation short-circuits on the first matching child row.",
+    "Order by `p.id ASC`."
+  ],
+  "solutionExplanation": "EXISTS performs a semi-join that stops scanning child records as soon as one match is found, avoiding join fan-out and DISTINCT sorting.",
+  "tags": ["exists", "semi-join", "distinct-elimination", "library"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "csd-hr-coalesce-audit-notes",
+  "title": "Default Missing Audit Notes with COALESCE",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "easy",
+  "dataset": "hr",
+  "order": 12,
+  "descriptionMarkdown": "Left join `hr_records` (`r`) with `hr_audit` (`a`) on `r.record_id = a.record_id`. Replace missing audit notes using `COALESCE(a.notes, 'No Audit') AS audit_note`. Return `r.record_id`, `r.amount`, and `audit_note` (exact column order and aliases), ordered by `r.record_id` ascending.",
+  "starterQuery": "SELECT r.record_id, r.amount,\n  ... AS audit_note\nFROM hr_records r\nLEFT JOIN hr_audit a ON ...\nORDER BY r.record_id ASC;",
+  "referenceQuery": "SELECT r.record_id, r.amount, COALESCE(a.notes, 'No Audit') AS audit_note FROM hr_records r LEFT JOIN hr_audit a ON r.record_id = a.record_id ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `LEFT JOIN hr_audit a ON r.record_id = a.record_id` so records without audit entries remain.",
+    "Wrap `a.notes` in `COALESCE(a.notes, 'No Audit') AS audit_note`.",
+    "Order by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "COALESCE replaces NULL values introduced by outer joins with clear fallback labels.",
+  "tags": ["coalesce", "null-handling", "hr"]
+}

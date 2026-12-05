@@ -1,0 +1,24 @@
+{
+  "slug": "cte-ecommercedb-product-sold-summary",
+  "title": "Product Units Sold via Left-Joined CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 12,
+  "descriptionMarkdown": "Create a CTE summing `quantity AS units_sold` per `product_id` in `order_items`, then `LEFT JOIN` it from `products`. Return `product_id`, `title`, and `COALESCE(units_sold, 0) AS units_sold` (exact column order and alias), ordered by `units_sold` descending and `product_id` ascending.",
+  "starterQuery": "WITH product_sales AS (\n  SELECT product_id, SUM(quantity) AS units_sold\n  FROM order_items\n  GROUP BY product_id\n)\nSELECT p.product_id, p.title, COALESCE(ps.units_sold, 0) AS units_sold\nFROM products p\nLEFT JOIN product_sales ps ON ...;",
+  "referenceQuery": "WITH product_sales AS (SELECT product_id, SUM(quantity) AS units_sold FROM order_items GROUP BY product_id) SELECT p.product_id, p.title, COALESCE(ps.units_sold, 0) AS units_sold FROM products p LEFT JOIN product_sales ps ON p.product_id = ps.product_id ORDER BY units_sold DESC, p.product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Aggregate `order_items` inside `product_sales` first.",
+    "Use `LEFT JOIN` from `products` so unsold items appear with `0` via `COALESCE`.",
+    "Sort by `units_sold DESC, p.product_id ASC`."
+  ],
+  "solutionExplanation": "Combining a grouped CTE with an outer LEFT JOIN cleanly isolates sales summarization from full-catalog reporting.",
+  "tags": ["cte", "left-join", "ecommercedb"]
+}

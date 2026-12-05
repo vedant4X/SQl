@@ -102,10 +102,10 @@ export function areCellsEqual(a: unknown, b: unknown): boolean {
   }
 
   // Number vs numeric string (e.g. DECIMAL string from mysql2 vs number)
-  if (typeof a === "number" && typeof b === "string" && !isNaN(Number(b))) {
+  if (typeof a === "number" && typeof b === "string" && b.trim() !== "" && !isNaN(Number(b))) {
     return areCellsEqual(a, Number(b));
   }
-  if (typeof a === "string" && typeof b === "number" && !isNaN(Number(a))) {
+  if (typeof a === "string" && typeof b === "number" && a.trim() !== "" && !isNaN(Number(a))) {
     return areCellsEqual(Number(a), b);
   }
 
@@ -151,15 +151,17 @@ export function compareResults(
   if (columnMode === "names") {
     const actualLower = actual.columns.map((c) => c.toLowerCase());
     const expectedLower = expected.columns.map((c) => c.toLowerCase());
+    const usedIndices = new Set<number>();
 
     for (let i = 0; i < expectedLower.length; i++) {
-      const idx = actualLower.indexOf(expectedLower[i]);
+      const idx = actualLower.findIndex((col, colIdx) => col === expectedLower[i] && !usedIndices.has(colIdx));
       if (idx === -1) {
         return {
           matches: false,
           reason: `Missing expected column "${expected.columns[i]}".`,
         };
       }
+      usedIndices.add(idx);
       columnMapping.push(idx);
     }
   } else {
@@ -183,15 +185,45 @@ export function compareResults(
 
   // 4. Set deduplication if requested (DISTINCT)
   if (duplicateMode === "set") {
-    const actSet = Array.from(new Set(reorderedActualRows.map(canonicalizeRow))).sort();
-    const expSet = Array.from(new Set(expectedRows.map(canonicalizeRow))).sort();
+    const dedupeOrdered = (rows: unknown[][]) => {
+      const seen = new Set<string>();
+      const out: unknown[][] = [];
+      for (const r of rows) {
+        const key = canonicalizeRow(r);
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(r);
+        }
+      }
+      return out;
+    };
 
-    if (actSet.length !== expSet.length) {
+    const actDeduped = dedupeOrdered(reorderedActualRows);
+    const expDeduped = dedupeOrdered(expectedRows);
+
+    if (actDeduped.length !== expDeduped.length) {
       return {
         matches: false,
-        reason: `Expected ${expSet.length} distinct rows, got ${actSet.length}.`,
+        reason: `Expected ${expDeduped.length} distinct rows, got ${actDeduped.length}.`,
       };
     }
+
+    if (rowMode === "ordered") {
+      for (let r = 0; r < expDeduped.length; r++) {
+        for (let c = 0; c < expDeduped[r].length; c++) {
+          if (!areCellsEqual(actDeduped[r][c], expDeduped[r][c])) {
+            return {
+              matches: false,
+              reason: `Mismatch at row ${r + 1}, column "${expected.columns[c]}".`,
+            };
+          }
+        }
+      }
+      return { matches: true };
+    }
+
+    const actSet = actDeduped.map(canonicalizeRow).sort();
+    const expSet = expDeduped.map(canonicalizeRow).sort();
     for (let i = 0; i < expSet.length; i++) {
       if (actSet[i] !== expSet[i]) {
         return {
@@ -220,16 +252,27 @@ export function compareResults(
     return { matches: true };
   }
 
-  // 6. Unordered multiset mode: sort canonicalized rows and compare
-  const actSorted = reorderedActualRows.map(canonicalizeRow).sort();
-  const expSorted = expectedRows.map(canonicalizeRow).sort();
+  // 6. Unordered multiset mode: sort by canonicalized representation, then fall back to tolerance-aware cell check
+  const actSorted = [...reorderedActualRows].sort((a, b) =>
+    canonicalizeRow(a).localeCompare(canonicalizeRow(b))
+  );
+  const expSorted = [...expectedRows].sort((a, b) =>
+    canonicalizeRow(a).localeCompare(canonicalizeRow(b))
+  );
 
   for (let i = 0; i < expSorted.length; i++) {
-    if (actSorted[i] !== expSorted[i]) {
-      return {
-        matches: false,
-        reason: "Row content mismatch in unordered results.",
-      };
+    const actKey = canonicalizeRow(actSorted[i]);
+    const expKey = canonicalizeRow(expSorted[i]);
+    if (actKey !== expKey) {
+      const cellsMatch = expSorted[i].every((expCell, c) =>
+        areCellsEqual(actSorted[i][c], expCell)
+      );
+      if (!cellsMatch) {
+        return {
+          matches: false,
+          reason: "Row content mismatch in unordered results.",
+        };
+      }
     }
   }
 

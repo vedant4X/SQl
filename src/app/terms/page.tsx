@@ -94,10 +94,10 @@ export default function TermsPage() {
           </section>
 
           <div className="pt-8 border-t border-border flex justify-between items-center text-sm">
-            <Link href="/" className="text-text-muted hover:text-accent transition-colors focus-ring">
+            <Link href="/" className="text-text-muted hover:text-accent-ink transition-colors focus-ring">
               ← Return to Quro
             </Link>
-            <Link href="/privacy" className="text-text-muted hover:text-accent transition-colors focus-ring">
+            <Link href="/privacy" className="text-text-muted hover:text-accent-ink transition-colors focus-ring">
               Read Privacy Policy →
             </Link>
           </div>

@@ -1,0 +1,24 @@
+{
+  "slug": "order-finance-top-record",
+  "title": "Single Largest Finance Record",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "easy",
+  "dataset": "finance",
+  "order": 9,
+  "descriptionMarkdown": "Retrieve `record_id` and `amount` (in that column order) for the single highest-amount row in `finance_records`. If multiple rows tie for highest `amount`, pick the smallest `record_id`.",
+  "starterQuery": "SELECT record_id, amount\nFROM finance_records\nORDER BY ...\nLIMIT ...;",
+  "referenceQuery": "SELECT record_id, amount FROM finance_records ORDER BY amount DESC, record_id ASC LIMIT 1;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Sort `finance_records` by `amount DESC` so the highest record comes first.",
+    "Include `record_id ASC` in `ORDER BY` to break ties consistently.",
+    "Restrict the result set to a single row using `LIMIT 1`."
+  ],
+  "solutionExplanation": "ORDER BY combined with LIMIT 1 retrieves the extreme row deterministically without subqueries.",
+  "tags": ["order-by", "limit", "finance"]
+}

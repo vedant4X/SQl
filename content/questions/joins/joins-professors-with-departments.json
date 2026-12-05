@@ -1,0 +1,24 @@
+{
+  "slug": "joins-professors-with-departments",
+  "title": "Faculty Roster with Department Names",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 9,
+  "descriptionMarkdown": "Use a `LEFT JOIN` from `professors` to `departments` on `department_id` so faculty without a department (if any) are preserved. Return `professor_id`, `professors.name AS professor_name`, and `departments.name AS department_name` (exact column order and aliases), ordered by `professor_id` ascending.",
+  "starterQuery": "SELECT p.professor_id, p.name AS professor_name, d.name AS department_name\nFROM professors p\nLEFT JOIN departments d ON ...\nORDER BY ...;",
+  "referenceQuery": "SELECT p.professor_id, p.name AS professor_name, d.name AS department_name FROM professors p LEFT JOIN departments d ON p.department_id = d.department_id ORDER BY p.professor_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Keep `professors p` on the left side of `LEFT JOIN departments d`.",
+    "Join on `p.department_id = d.department_id`.",
+    "Alias `p.name` as `professor_name` and `d.name` as `department_name`, sorted by `p.professor_id ASC`."
+  ],
+  "solutionExplanation": "LEFT JOIN keeps every professor row even when department_id is NULL.",
+  "tags": ["left-join", "collegedb"]
+}

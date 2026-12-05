@@ -1,0 +1,24 @@
+{
+  "slug": "order-employees-skip-first-page",
+  "title": "Paginate Employees Skipping Earliest Hire",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 31,
+  "descriptionMarkdown": "From `employees`, return `employee_id`, `first_name`, `last_name`, and `hire_date` (in that column order), ordered by `hire_date` ascending and `employee_id` ascending. Skip the 1st row and return up to the next 3 rows.",
+  "starterQuery": "SELECT employee_id, first_name, last_name, hire_date\nFROM employees\nORDER BY ...\nLIMIT 3 OFFSET 1;",
+  "referenceQuery": "SELECT employee_id, first_name, last_name, hire_date FROM employees ORDER BY hire_date ASC, employee_id ASC LIMIT 3 OFFSET 1;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Sort earliest-hired employees first with `hire_date ASC, employee_id ASC`.",
+    "Skip the first row using `OFFSET 1`.",
+    "Cap the slice at 3 rows using `LIMIT 3 OFFSET 1`."
+  ],
+  "solutionExplanation": "LIMIT 3 OFFSET 1 skips the leading row and returns up to three subsequent rows cleanly even on smaller tables.",
+  "tags": ["pagination", "offset", "employeedb"]
+}

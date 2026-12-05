@@ -1,0 +1,24 @@
+{
+  "slug": "cte-collegedb-professor-course-counts",
+  "title": "Faculty Course Counts and Total Credits CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 3,
+  "descriptionMarkdown": "Build a CTE aggregating `courses` (where `professor_id IS NOT NULL`) by `professor_id` to compute `course_count` and `total_credits`. Join the CTE with `professors` to return `professor_id`, `professors.name AS professor_name`, `course_count`, and `total_credits` (exact column order and aliases), ordered by `professor_id` ascending.",
+  "starterQuery": "WITH course_stats AS (\n  SELECT professor_id, COUNT(*) AS course_count, SUM(credits) AS total_credits\n  FROM courses\n  WHERE professor_id IS NOT NULL\n  GROUP BY professor_id\n)\nSELECT ...\nFROM professors p\nINNER JOIN course_stats cs ON ...;",
+  "referenceQuery": "WITH course_stats AS (SELECT professor_id, COUNT(*) AS course_count, SUM(credits) AS total_credits FROM courses WHERE professor_id IS NOT NULL GROUP BY professor_id) SELECT p.professor_id, p.name AS professor_name, cs.course_count, cs.total_credits FROM professors p INNER JOIN course_stats cs ON p.professor_id = cs.professor_id ORDER BY p.professor_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Compute `COUNT(*) AS course_count` and `SUM(credits) AS total_credits` inside the CTE.",
+    "Join `professors p` to the CTE on `p.professor_id = cs.professor_id`.",
+    "Order by `p.professor_id ASC`."
+  ],
+  "solutionExplanation": "Aggregating in a CTE lets the outer query retrieve instructor names cleanly without repeating p.name in GROUP BY.",
+  "tags": ["cte", "collegedb"]
+}

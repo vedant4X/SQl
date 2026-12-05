@@ -36,6 +36,7 @@ describe("Guest Progress & Playground Merge Tests (Section 11B & 18)", () => {
   });
 
   afterAll(async () => {
+    await appConn.query("DELETE FROM user_drafts WHERE user_id = ?", [testUserId]);
     await appConn.query("DELETE FROM playgrounds WHERE owner_id = ?", [testUserId]);
     await appConn.query("DELETE FROM users WHERE id = ?", [testUserId]);
     await appConn.end();
@@ -131,5 +132,103 @@ describe("Guest Progress & Playground Merge Tests (Section 11B & 18)", () => {
 
     const res = await mergeGuestHandler(req);
     expect(res.status).toBe(401);
+  });
+
+  it("POST /api/auth/merge-guest merges localStorage question & playground drafts without overwriting newer account drafts", async () => {
+    const accountNewerTime = new Date(Date.now() - 10_000);
+    const localOlderIso = new Date(Date.now() - 60_000).toISOString();
+    const accountOlderTime = new Date(Date.now() - 60_000);
+    const localNewerIso = new Date(Date.now() - 5_000).toISOString();
+
+    // Seed: select-all-departments has NEWER account draft; distinct-airline-categories has OLDER account draft
+    await appConn.query(
+      `INSERT INTO user_drafts (user_id, question_id, draft_text, updated_at)
+       VALUES (?, 'select-all-departments', 'SELECT id FROM departments; -- account newer', ?),
+              (?, 'distinct-airline-categories', 'SELECT category FROM airlines; -- account older', ?)
+       ON DUPLICATE KEY UPDATE draft_text = VALUES(draft_text), updated_at = VALUES(updated_at)`,
+      [
+        testUserId,
+        formatUtcDateTime(accountNewerTime),
+        testUserId,
+        formatUtcDateTime(accountOlderTime),
+      ]
+    );
+
+    // Ensure select-airline-destinations already has an account draft to verify undated null never overwrites
+    await appConn.query(
+      `INSERT INTO user_drafts (user_id, question_id, draft_text, updated_at)
+       VALUES (?, 'select-airline-destinations', 'SELECT destination FROM flights; -- saved', ?)
+       ON DUPLICATE KEY UPDATE draft_text = VALUES(draft_text), updated_at = VALUES(updated_at)`,
+      [testUserId, formatUtcDateTime(accountOlderTime)]
+    );
+
+    const req = new Request(`${env.APP_BASE_URL}/api/auth/merge-guest`, {
+      method: "POST",
+      headers: {
+        origin: env.APP_BASE_URL,
+        "content-type": "application/json",
+        cookie: userSessionCookie,
+      },
+      body: JSON.stringify({
+        drafts: [
+          // Older than account draft -> MUST NOT overwrite
+          {
+            key: "select-all-departments",
+            draftText: "SELECT * FROM stale_guest;",
+            updatedAt: localOlderIso,
+          },
+          // Newer than account draft -> MUST overwrite
+          {
+            key: "distinct-airline-categories",
+            draftText: "SELECT DISTINCT category FROM airlines;",
+            updatedAt: localNewerIso,
+          },
+          // Playground draft where account has no row -> MUST insert
+          {
+            key: "__playground__",
+            draftText: "CREATE TABLE merged_notes (id INT);",
+            updatedAt: localNewerIso,
+          },
+          // Undated draft when account draft already exists -> MUST NOT overwrite
+          {
+            key: "select-airline-destinations",
+            draftText: "SELECT 1;",
+            updatedAt: null,
+          },
+          // Unknown question key -> MUST be ignored safely
+          {
+            key: "nonexistent-fake-slug-xyz",
+            draftText: "DROP TABLE users;",
+            updatedAt: localNewerIso,
+          },
+        ],
+      }),
+    });
+
+    const res = await mergeGuestHandler(req);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.ok).toBe(true);
+    // distinct-airline-categories (updated) + __playground__ (inserted) = 2 merged; select-all-departments + select-airline-destinations + nonexistent = 3 skipped
+    expect(body.data.mergedDrafts).toBe(2);
+    expect(body.data.skippedDrafts).toBe(3);
+
+    const [rows] = await appConn.query<mysql.RowDataPacket[]>(
+      "SELECT question_id, draft_text FROM user_drafts WHERE user_id = ?",
+      [testUserId]
+    );
+    const map = new Map(rows.map((r) => [String(r.question_id), String(r.draft_text)]));
+
+    expect(map.get("select-all-departments")).toBe(
+      "SELECT id FROM departments; -- account newer"
+    );
+    expect(map.get("select-airline-destinations")).toBe(
+      "SELECT destination FROM flights; -- saved"
+    );
+    expect(map.get("distinct-airline-categories")).toBe(
+      "SELECT DISTINCT category FROM airlines;"
+    );
+    expect(map.get("__playground__")).toBe("CREATE TABLE merged_notes (id INT);");
+    expect(map.has("nonexistent-fake-slug-xyz")).toBe(false);
   });
 });

@@ -1,0 +1,24 @@
+{
+  "slug": "opt-ecommercedb-preagg-order-items-vs-correlated",
+  "title": "Pre-Aggregate Order Line Revenue Before Customer Summary",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 31,
+  "descriptionMarkdown": "Rewrite these nested correlated order-count and multi-table revenue subqueries using two clean CTEs (`order_sums` aggregating `order_items` per `order_id`, then `cust_stats` aggregating `orders` joined to `order_sums` per `customer_id`), left-joined onto `customers`:\n\n```sql\nSELECT c.customer_id, c.name,\n  (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.customer_id) AS order_count,\n  (\n    SELECT COALESCE(SUM(oi.quantity * oi.unit_price), 0.00)\n    FROM orders o\n    INNER JOIN order_items oi ON o.order_id = oi.order_id\n    WHERE o.customer_id = c.customer_id\n  ) AS total_spent\nFROM customers c\nORDER BY c.customer_id ASC;\n```\n\nReturn `customer_id`, `name`, `order_count`, and `total_spent` (exact column order and aliases), ordered by `customer_id` ascending.",
+  "starterQuery": "WITH order_sums AS (\n  SELECT order_id, SUM(quantity * unit_price) AS order_total\n  FROM order_items\n  GROUP BY order_id\n), cust_stats AS (\n  SELECT o.customer_id, COUNT(*) AS order_count, SUM(COALESCE(os.order_total, 0.00)) AS total_spent\n  FROM orders o\n  LEFT JOIN order_sums os ON o.order_id = os.order_id\n  GROUP BY o.customer_id\n)\nSELECT ...\nFROM customers c\n...\nORDER BY c.customer_id ASC;",
+  "referenceQuery": "WITH order_sums AS (SELECT order_id, SUM(quantity * unit_price) AS order_total FROM order_items GROUP BY order_id), cust_stats AS (SELECT o.customer_id, COUNT(*) AS order_count, SUM(COALESCE(os.order_total, 0.00)) AS total_spent FROM orders o LEFT JOIN order_sums os ON o.order_id = os.order_id GROUP BY o.customer_id) SELECT c.customer_id, c.name, COALESCE(cs.order_count, 0) AS order_count, COALESCE(cs.total_spent, 0.00) AS total_spent FROM customers c LEFT JOIN cust_stats cs ON c.customer_id = cs.customer_id ORDER BY c.customer_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Pre-aggregating `order_items` per `order_id` first prevents inflating `order_count` when an order has multiple line items.",
+    "Left-join `cust_stats` onto `customers c` and wrap both metrics in `COALESCE`.",
+    "Order by `c.customer_id ASC`."
+  ],
+  "solutionExplanation": "Staged bottom-up CTE aggregation avoids line-item row multiplication, COUNT(DISTINCT) overhead, and correlated customer subqueries.",
+  "tags": ["cte", "pre-aggregation", "ecommercedb"]
+}

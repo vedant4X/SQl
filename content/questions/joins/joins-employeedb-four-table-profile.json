@@ -1,0 +1,24 @@
+{
+  "slug": "joins-employeedb-four-table-profile",
+  "title": "Complete Employee Profile Across Four Tables",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 29,
+  "descriptionMarkdown": "Build a unified profile for every employee in `employees` by left-joining `departments` (`department_id = department_id`), joining `salaries` (`employee_id = employee_id`), and joining `titles` (`employee_id = employee_id`). Return `employee_id`, `CONCAT(first_name, ' ', last_name) AS full_name`, `COALESCE(departments.name, 'Unassigned') AS department_name`, `title`, and `salary` (exact column order and aliases), ordered by `salary` descending and `employee_id` ascending.",
+  "starterQuery": "SELECT e.employee_id, CONCAT(e.first_name, ' ', e.last_name) AS full_name,\n  COALESCE(d.name, 'Unassigned') AS department_name, t.title, s.salary\nFROM employees e\nLEFT JOIN departments d ON ...\nINNER JOIN salaries s ON ...\nINNER JOIN titles t ON ...\nORDER BY ...;",
+  "referenceQuery": "SELECT e.employee_id, CONCAT(e.first_name, ' ', e.last_name) AS full_name, COALESCE(d.name, 'Unassigned') AS department_name, t.title, s.salary FROM employees e LEFT JOIN departments d ON e.department_id = d.department_id INNER JOIN salaries s ON e.employee_id = s.employee_id INNER JOIN titles t ON e.employee_id = t.employee_id ORDER BY s.salary DESC, e.employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Must use `LEFT JOIN` for `departments` so unassigned staff still appear, while inner-joining `salaries` and `titles` on `employee_id`.",
+    "Concatenate names using `CONCAT(e.first_name, ' ', e.last_name) AS full_name` and fallback department to `'Unassigned'`.",
+    "Sort by `s.salary DESC, e.employee_id ASC`."
+  ],
+  "solutionExplanation": "Combining LEFT JOIN for optional attributes with INNER JOINs for required tables assembles complete employee records without dropping unassigned staff.",
+  "tags": ["multi-join", "left-join", "employeedb"]
+}

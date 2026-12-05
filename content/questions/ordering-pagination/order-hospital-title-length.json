@@ -1,0 +1,24 @@
+{
+  "slug": "order-hospital-title-length",
+  "title": "Hospital Units by Name Character Length",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "hospital",
+  "order": 20,
+  "descriptionMarkdown": "Return `id`, `name`, and `CHAR_LENGTH(name) AS name_length` (in that exact column order and alias) from `hospital_primary`, ordered by `name_length` descending, then `name` ascending, and `id` ascending.",
+  "starterQuery": "SELECT id, name, CHAR_LENGTH(name) AS name_length\nFROM hospital_primary\nORDER BY ...;",
+  "referenceQuery": "SELECT id, name, CHAR_LENGTH(name) AS name_length FROM hospital_primary ORDER BY name_length DESC, name ASC, id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `CHAR_LENGTH(name)` and alias it as `name_length`.",
+    "Sort longest names first with `name_length DESC`.",
+    "Equal-length names should break ties alphabetically by `name ASC`, then `id ASC`."
+  ],
+  "solutionExplanation": "CHAR_LENGTH counts characters rather than raw UTF-8 bytes, providing a clean primary sort expression.",
+  "tags": ["char-length", "order-by", "hospital"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-courses-prof-rank-credits",
+  "title": "Number Courses per Professor by Credit Load",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 24,
+  "descriptionMarkdown": "From `courses` (excluding `professor_id IS NULL`), assign each course a `ROW_NUMBER()` partitioned by `professor_id` ordered by `credits` descending and `course_id` ascending. Return `professor_id`, `course_id`, `title`, `credits`, and `prof_course_num` (exact column order and alias), ordered by `professor_id` ascending and `prof_course_num` ascending.",
+  "starterQuery": "SELECT professor_id, course_id, title, credits,\n  ROW_NUMBER() OVER (PARTITION BY professor_id ORDER BY credits DESC, course_id ASC) AS prof_course_num\nFROM courses\nWHERE professor_id IS NOT NULL\nORDER BY ...;",
+  "referenceQuery": "SELECT professor_id, course_id, title, credits, ROW_NUMBER() OVER (PARTITION BY professor_id ORDER BY credits DESC, course_id ASC) AS prof_course_num FROM courses WHERE professor_id IS NOT NULL ORDER BY professor_id ASC, prof_course_num ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Filter `WHERE professor_id IS NOT NULL` first.",
+    "Use `ROW_NUMBER() OVER (PARTITION BY professor_id ORDER BY credits DESC, course_id ASC) AS prof_course_num`.",
+    "Order by `professor_id ASC, prof_course_num ASC`."
+  ],
+  "solutionExplanation": "Partitioned ROW_NUMBER() sequences courses within each instructor's teaching catalog cleanly.",
+  "tags": ["row-number", "partition-by", "collegedb"]
+}

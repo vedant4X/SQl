@@ -1,0 +1,24 @@
+{
+  "slug": "cte-hospital-audited-flag",
+  "title": "Tag Audited Hospital Records via Distinct CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "easy",
+  "dataset": "hospital",
+  "order": 8,
+  "descriptionMarkdown": "Define a CTE of `DISTINCT record_id` values present in `hospital_audit`. Left-join `hospital_records` to this CTE to return `record_id`, `amount`, and `CASE WHEN audited.record_id IS NOT NULL THEN 1 ELSE 0 END AS is_audited` (exact column order and alias), ordered by `record_id` ascending.",
+  "starterQuery": "WITH audited_ids AS (\n  SELECT DISTINCT record_id FROM hospital_audit\n)\nSELECT r.record_id, r.amount, ...\nFROM hospital_records r\nLEFT JOIN audited_ids a ON r.record_id = a.record_id\nORDER BY r.record_id ASC;",
+  "referenceQuery": "WITH audited_ids AS (SELECT DISTINCT record_id FROM hospital_audit) SELECT r.record_id, r.amount, CASE WHEN a.record_id IS NOT NULL THEN 1 ELSE 0 END AS is_audited FROM hospital_records r LEFT JOIN audited_ids a ON r.record_id = a.record_id ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Deduplicating `record_id` in the CTE guarantees joining it will never duplicate rows in `hospital_records`.",
+    "Use `CASE WHEN a.record_id IS NOT NULL THEN 1 ELSE 0 END AS is_audited`.",
+    "Order by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "Pre-deduplicating child keys inside a CTE allows safe LEFT JOIN existence tagging without grouping.",
+  "tags": ["cte", "left-join", "hospital"]
+}

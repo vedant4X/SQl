@@ -1,0 +1,28 @@
+{
+  "slug": "winrank-employeedb-dept-top-and-bottom-earner",
+  "title": "Department Highest and Lowest Row Selection via Dual Ranks",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 31,
+  "descriptionMarkdown": "For assigned employees (`employees.department_id IS NOT NULL`), join `employees` and `salaries` and assign inside each `department_id`: `high_rn = ROW_NUMBER() OVER (PARTITION BY department_id ORDER BY salary DESC, employee_id ASC)` and `low_rn = ROW_NUMBER() OVER (PARTITION BY department_id ORDER BY salary ASC, employee_id ASC)`. Filter to rows where `high_rn = 1 OR low_rn = 1`. Return `department_id`, `employee_id`, `salary`, `high_rn`, and `low_rn` (exact column order and aliases), ordered by `department_id` ascending, `salary` descending, and `employee_id` ascending.",
+  "starterQuery": "WITH ranked AS (\n  SELECT e.department_id, e.employee_id, s.salary,\n    ... AS high_rn,\n    ... AS low_rn\n  FROM employees e\n  INNER JOIN salaries s ON e.employee_id = s.employee_id\n  WHERE e.department_id IS NOT NULL\n)\nSELECT department_id, employee_id, salary, high_rn, low_rn\nFROM ranked\nWHERE ...\nORDER BY department_id ASC, salary DESC, employee_id ASC;",
+  "referenceQuery": "WITH ranked AS (SELECT e.department_id, e.employee_id, s.salary, ROW_NUMBER() OVER (PARTITION BY e.department_id ORDER BY s.salary DESC, e.employee_id ASC) AS high_rn, ROW_NUMBER() OVER (PARTITION BY e.department_id ORDER BY s.salary ASC, e.employee_id ASC) AS low_rn FROM employees e INNER JOIN salaries s ON e.employee_id = s.employee_id WHERE e.department_id IS NOT NULL) SELECT department_id, employee_id, salary, high_rn, low_rn FROM ranked WHERE high_rn = 1 OR low_rn = 1 ORDER BY department_id ASC, salary DESC, employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Compute ascending and descending `ROW_NUMBER()` partitions in the same CTE scan.",
+    "Filter `WHERE high_rn = 1 OR low_rn = 1` in the outer query; a single-member department naturally satisfies both without duplicating.",
+    "Sort by `department_id ASC, salary DESC, employee_id ASC`."
+  ],
+  "solutionExplanation": "Pairing opposite-direction ROW_NUMBER() partitions captures both top and bottom extremes per group in one pass.",
+  "tags": [
+    "row-number",
+    "partition-by",
+    "employeedb"
+  ]
+}

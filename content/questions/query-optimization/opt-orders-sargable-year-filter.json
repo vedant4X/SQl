@@ -1,0 +1,24 @@
+{
+  "slug": "opt-orders-sargable-year-filter",
+  "title": "Replace YEAR(order_date) with SARGable Date Range",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 2,
+  "descriptionMarkdown": "Optimize this query so an index on `order_date` can perform a range scan instead of calling `YEAR()` on every row:\n\n```sql\nSELECT order_id, customer_id, order_date, status\nFROM orders\nWHERE YEAR(order_date) = 2023\nORDER BY order_id ASC;\n```\n\nReturn `order_id`, `customer_id`, `order_date`, and `status` (exact column order), ordered by `order_id` ascending.",
+  "starterQuery": "SELECT order_id, customer_id, order_date, status\nFROM orders\nWHERE order_date >= ... AND order_date < ...\nORDER BY order_id ASC;",
+  "referenceQuery": "SELECT order_id, customer_id, order_date, status FROM orders WHERE order_date >= '2023-01-01' AND order_date < '2024-01-01' ORDER BY order_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use a half-open date interval: `order_date >= '2023-01-01' AND order_date < '2024-01-01'`.",
+    "Do not wrap `order_date` in `YEAR()` or `DATE_FORMAT()`.",
+    "Order by `order_id ASC`."
+  ],
+  "solutionExplanation": "Half-open date ranges (>= Jan 1 AND < next Jan 1) allow B-tree index range scans while safely covering both DATE and DATETIME columns.",
+  "tags": ["sargable", "dates", "ecommercedb"]
+}

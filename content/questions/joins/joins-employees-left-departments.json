@@ -1,0 +1,24 @@
+{
+  "slug": "joins-employees-left-departments",
+  "title": "All Employees Including Unassigned Staff",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 13,
+  "descriptionMarkdown": "List every employee in `employees` using a `LEFT JOIN` to `departments` on `department_id`. Return `employee_id`, `first_name`, and `COALESCE(departments.name, 'Unassigned') AS department_name` (exact column order and alias), ordered by `employee_id` ascending.",
+  "starterQuery": "SELECT e.employee_id, e.first_name, COALESCE(d.name, 'Unassigned') AS department_name\nFROM employees e\nLEFT JOIN departments d ON ...\nORDER BY ...;",
+  "referenceQuery": "SELECT e.employee_id, e.first_name, COALESCE(d.name, 'Unassigned') AS department_name FROM employees e LEFT JOIN departments d ON e.department_id = d.department_id ORDER BY e.employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `LEFT JOIN departments d ON e.department_id = d.department_id` so unassigned employees are not lost.",
+    "Wrap `d.name` in `COALESCE(d.name, 'Unassigned')`.",
+    "Sort by `e.employee_id ASC`."
+  ],
+  "solutionExplanation": "LEFT JOIN preserves unmatched employee rows with NULL department names, which COALESCE replaces cleanly.",
+  "tags": ["left-join", "coalesce", "employeedb"]
+}

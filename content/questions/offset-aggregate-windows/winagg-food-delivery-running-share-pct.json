@@ -1,0 +1,24 @@
+{
+  "slug": "winagg-food-delivery-running-share-pct",
+  "title": "Cumulative Amount and Running Share Percentage",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "medium",
+  "dataset": "food_delivery",
+  "order": 24,
+  "descriptionMarkdown": "From `food_delivery_records`, ordered by `record_date` ascending and `record_id` ascending, compute the running sum `cumulative_amount` (`ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`) and its percentage of the overall table total `cumulative_pct` rounded to 2 decimal places (`ROUND((cumulative_amount * 100.0) / overall_total, 2)`). Return `record_id`, `record_date`, `amount`, `cumulative_amount`, and `cumulative_pct` (exact column order and aliases), ordered by `record_date` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date, amount,\n  ... AS cumulative_amount,\n  ... AS cumulative_pct\nFROM food_delivery_records\nORDER BY record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, amount, SUM(amount) OVER (ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative_amount, ROUND((SUM(amount) OVER (ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) * 100.0) / SUM(amount) OVER (), 2) AS cumulative_pct FROM food_delivery_records ORDER BY record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Divide the running `SUM(amount) OVER (ORDER BY ... ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)` by `SUM(amount) OVER ()`.",
+    "Multiply by `100.0` before dividing and round to 2 decimals.",
+    "Order by `record_date ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "Combining a cumulative frame SUM with an empty OVER() grand total produces Pareto / cumulative contribution curves.",
+  "tags": ["running-total", "cumulative-pct", "food_delivery"]
+}

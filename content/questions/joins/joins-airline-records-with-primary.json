@@ -1,0 +1,24 @@
+{
+  "slug": "joins-airline-records-with-primary",
+  "title": "Airline Records with Primary Unit Names",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "easy",
+  "dataset": "airline",
+  "order": 6,
+  "descriptionMarkdown": "Join `airline_records` with `airline_primary` (`primary_id = id`). Return `record_id`, `airline_primary.name AS primary_name`, `amount`, and `status` (exact column order and alias), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT r.record_id, p.name AS primary_name, r.amount, r.status\nFROM airline_records r\nINNER JOIN airline_primary p ON ...\nORDER BY ...;",
+  "referenceQuery": "SELECT r.record_id, p.name AS primary_name, r.amount, r.status FROM airline_records r INNER JOIN airline_primary p ON r.primary_id = p.id ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Note the primary key of `airline_primary` is `id`, matching `airline_records.primary_id`.",
+    "Alias `p.name` as `primary_name`.",
+    "Sort by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "Foreign keys do not always have the same column name as the referenced primary key (primary_id = id).",
+  "tags": ["inner-join", "airline"]
+}

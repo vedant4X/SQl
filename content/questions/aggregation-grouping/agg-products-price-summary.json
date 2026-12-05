@@ -1,0 +1,24 @@
+{
+  "slug": "agg-products-price-summary",
+  "title": "Product Catalog Price and Stock Summary",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 3,
+  "descriptionMarkdown": "Summarize the `products` table by returning `product_count` (total products), `avg_price` (`ROUND(AVG(price), 2)`), and `total_stock` (sum of `stock_quantity`) in that exact column order and aliases.",
+  "starterQuery": "SELECT COUNT(*) AS product_count, ... AS avg_price, ... AS total_stock\nFROM products;",
+  "referenceQuery": "SELECT COUNT(*) AS product_count, ROUND(AVG(price), 2) AS avg_price, SUM(stock_quantity) AS total_stock FROM products;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Combine `COUNT(*)`, `AVG(price)`, and `SUM(stock_quantity)` in a single query on `products`.",
+    "Wrap `AVG(price)` in `ROUND(..., 2)` so averages match to two decimal places.",
+    "Ensure exact column aliases: `product_count`, `avg_price`, and `total_stock`."
+  ],
+  "solutionExplanation": "Multiple summary aggregates can be computed together in one scan of the products table.",
+  "tags": ["count", "avg", "sum", "ecommercedb"]
+}

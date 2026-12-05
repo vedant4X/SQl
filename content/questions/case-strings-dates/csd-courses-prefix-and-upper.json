@@ -1,0 +1,24 @@
+{
+  "slug": "csd-courses-prefix-and-upper",
+  "title": "Uppercase Course Titles and Character Counts",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 5,
+  "descriptionMarkdown": "From `courses`, transform each `title` to uppercase (`upper_title`) and measure its character length using `CHAR_LENGTH(title)` (`title_length`). Return `course_id`, `upper_title`, and `title_length` (exact column order and aliases), ordered by `course_id` ascending.",
+  "starterQuery": "SELECT course_id,\n  ... AS upper_title,\n  ... AS title_length\nFROM courses\nORDER BY course_id ASC;",
+  "referenceQuery": "SELECT course_id, UPPER(title) AS upper_title, CHAR_LENGTH(title) AS title_length FROM courses ORDER BY course_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `UPPER(title) AS upper_title` and `CHAR_LENGTH(title) AS title_length`.",
+    "`CHAR_LENGTH` counts characters (unlike `LENGTH`, which counts UTF-8 bytes).",
+    "Order by `course_id ASC`."
+  ],
+  "solutionExplanation": "UPPER standardizes text casing while CHAR_LENGTH safely returns logical character length for validation or formatting.",
+  "tags": ["strings", "upper", "char-length", "collegedb"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "cte-hr-chained-unit-share",
+  "title": "Unit Revenue Share via Chained CTEs",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "medium",
+  "dataset": "hr",
+  "order": 13,
+  "descriptionMarkdown": "Use two CTEs: `unit_totals` summing `amount AS unit_total` per `primary_id` in `hr_records`, and `grand_total` summing `unit_total AS total_amount` from `unit_totals`. Join `hr_primary` with `unit_totals` and cross-join `grand_total` to return `id AS primary_id`, `name AS unit_name`, `unit_total`, and `ROUND(100.0 * unit_total / total_amount, 2) AS pct_of_total` (exact column order and aliases), ordered by `unit_total` descending and `primary_id` ascending.",
+  "starterQuery": "WITH unit_totals AS (\n  SELECT primary_id, SUM(amount) AS unit_total FROM hr_records GROUP BY primary_id\n),\ngrand_total AS (\n  SELECT SUM(unit_total) AS total_amount FROM unit_totals\n)\nSELECT p.id AS primary_id, p.name AS unit_name, ut.unit_total, ...\nFROM hr_primary p\nINNER JOIN unit_totals ut ON p.id = ut.primary_id\nCROSS JOIN grand_total gt\nORDER BY ...;",
+  "referenceQuery": "WITH unit_totals AS (SELECT primary_id, SUM(amount) AS unit_total FROM hr_records GROUP BY primary_id), grand_total AS (SELECT SUM(unit_total) AS total_amount FROM unit_totals) SELECT p.id AS primary_id, p.name AS unit_name, ut.unit_total, ROUND(100.0 * ut.unit_total / gt.total_amount, 2) AS pct_of_total FROM hr_primary p INNER JOIN unit_totals ut ON p.id = ut.primary_id CROSS JOIN grand_total gt ORDER BY ut.unit_total DESC, primary_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Chain CTEs separated by commas after a single `WITH` keyword.",
+    "Let `grand_total` reference `unit_totals` instead of rescanning `hr_records`.",
+    "Order by `ut.unit_total DESC, p.id ASC`."
+  ],
+  "solutionExplanation": "Chained CTEs allow later CTEs to reuse earlier aggregations, simplifying share-of-total math cleanly.",
+  "tags": ["chained-cte", "percentage", "hr"]
+}

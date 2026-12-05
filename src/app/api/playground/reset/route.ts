@@ -1,0 +1,62 @@
+import crypto from "node:crypto";
+import { apiError, apiSuccess } from "@/server/api/response";
+import { validateCsrf } from "@/server/auth/csrf";
+import { checkRateLimit } from "@/server/auth/rate-limit";
+import { resetSandbox } from "@/server/playground/provisioner";
+import {
+  attachMintedGuestCookie,
+  resolvePlaygroundIdentity,
+  serializeSandboxState,
+} from "@/server/playground/identity";
+import { measureSandboxUsage } from "@/server/playground/runner";
+
+export async function POST(req: Request) {
+  const csrf = validateCsrf(req);
+  if (!csrf.valid) {
+    return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
+  }
+
+  const identity = await resolvePlaygroundIdentity(req, true);
+  if (!identity) {
+    return apiError("Could not resolve sandbox identity.", 400, "IDENTITY_ERROR");
+  }
+
+  try {
+    const rate = await checkRateLimit(
+      `playground:reset:${identity.ownerType}:${identity.ownerId}`,
+      6,
+      600
+    );
+    if (!rate.allowed) {
+      return apiError(
+        "Reset rate limit exceeded. Please wait before resetting again.",
+        429,
+        "RATE_LIMITED",
+        undefined,
+        rate.retryAfter ? { "Retry-After": String(rate.retryAfter) } : undefined
+      );
+    }
+
+    const sandbox = await resetSandbox(identity.ownerType, identity.ownerId);
+    const usage = await measureSandboxUsage(sandbox.schemaName);
+
+    const res = apiSuccess(
+      {
+        sandbox: serializeSandboxState(sandbox, usage),
+      },
+      200
+    );
+    return attachMintedGuestCookie(res, identity.mintedGuestId);
+  } catch (err) {
+    const requestId = crypto.randomUUID();
+    console.error(`[API:PLAYGROUND:RESET:${requestId}]`, err);
+    return apiError(
+      "Failed to reset sandbox.",
+      500,
+      "INTERNAL_ERROR",
+      undefined,
+      undefined,
+      requestId
+    );
+  }
+}

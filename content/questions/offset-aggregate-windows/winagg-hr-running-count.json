@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-hr-running-count",
+  "title": "Cumulative Chronological Record Counter",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "easy",
+  "dataset": "hr",
+  "order": 11,
+  "descriptionMarkdown": "Compute a chronological cumulative transaction count across `hr_records` ordered by `record_date` ascending and `record_id` ascending using `COUNT(*) OVER (ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative_count`. Return `record_id`, `record_date`, and `cumulative_count` (exact column order and alias), ordered by `record_date` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date,\n  ... AS cumulative_count\nFROM hr_records\nORDER BY record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, COUNT(*) OVER (ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative_count FROM hr_records ORDER BY record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `COUNT(*) OVER (...)` with explicit `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`.",
+    "Order by `record_date ASC, record_id ASC`.",
+    "Alias the running counter `cumulative_count`."
+  ],
+  "solutionExplanation": "Cumulative COUNT(*) tracks running event volume over time.",
+  "tags": [
+    "running-count",
+    "window-frame",
+    "hr"
+  ]
+}

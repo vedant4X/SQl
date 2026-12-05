@@ -121,7 +121,7 @@ export default async function PracticePage({ params }: PracticePageProps) {
   const safeHints = question.hints.slice(0, hintsAllowedCount);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
+    <div className="min-h-screen flex flex-col bg-bg text-text">
       <Navbar />
       <main id="main-content" className="flex-1 flex flex-col overflow-hidden">
         <PracticeClient

@@ -1,0 +1,24 @@
+{
+  "slug": "opt-hospital-sargable-half-year-range",
+  "title": "Replace YEAR and MONTH Calls with SARGable Date Bounds",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "easy",
+  "dataset": "hospital",
+  "order": 9,
+  "descriptionMarkdown": "Rewrite this non-SARGable filter into a single SARGable date range so an index on `record_date` can be used:\n\n```sql\nSELECT record_id, primary_id, record_date\nFROM hospital_records\nWHERE YEAR(record_date) = 2023 AND MONTH(record_date) <= 6\nORDER BY record_id ASC;\n```\n\nReturn `record_id`, `primary_id`, and `record_date` (exact column order), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, primary_id, record_date\nFROM hospital_records\nWHERE record_date >= ... AND record_date < ...\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, primary_id, record_date FROM hospital_records WHERE record_date >= '2023-01-01' AND record_date < '2023-07-01' ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Months 1 through 6 of 2023 correspond strictly to `record_date >= '2023-01-01' AND record_date < '2023-07-01'`.",
+    "Avoid calling `YEAR()` or `MONTH()` on `record_date`.",
+    "Order by `record_id ASC`."
+  ],
+  "solutionExplanation": "Replacing multiple date-part function calls with one half-open range interval allows B-tree index range scanning.",
+  "tags": ["sargable", "dates", "hospital"]
+}

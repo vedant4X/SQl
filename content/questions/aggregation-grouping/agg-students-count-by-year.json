@@ -1,0 +1,24 @@
+{
+  "slug": "agg-students-count-by-year",
+  "title": "Student Cohort Size by Enrollment Year",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 9,
+  "descriptionMarkdown": "Count how many students enrolled each year in `students`. Return `enrollment_year` and `student_count` (in that exact column order and alias), ordered by `enrollment_year` ascending.",
+  "starterQuery": "SELECT enrollment_year, COUNT(*) AS student_count\nFROM students\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT enrollment_year, COUNT(*) AS student_count FROM students GROUP BY enrollment_year ORDER BY enrollment_year ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Group `students` rows by `enrollment_year`.",
+    "Use `COUNT(*) AS student_count`.",
+    "Sort chronologically with `ORDER BY enrollment_year ASC`."
+  ],
+  "solutionExplanation": "Grouping by enrollment_year counts students per incoming cohort.",
+  "tags": ["group-by", "count", "collegedb"]
+}

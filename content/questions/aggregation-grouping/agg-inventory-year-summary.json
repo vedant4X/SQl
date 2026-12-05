@@ -1,0 +1,24 @@
+{
+  "slug": "agg-inventory-year-summary",
+  "title": "Annual Inventory Activity Rollup",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "medium",
+  "dataset": "inventory",
+  "order": 19,
+  "descriptionMarkdown": "Group `inventory_records` by calendar year of `record_date`. Return `YEAR(record_date) AS record_year`, `COUNT(*) AS record_count`, and `SUM(amount) AS total_amount` (exact column order and aliases), ordered by `record_year` ascending.",
+  "starterQuery": "SELECT YEAR(record_date) AS record_year, COUNT(*) AS record_count, SUM(amount) AS total_amount\nFROM inventory_records\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT YEAR(record_date) AS record_year, COUNT(*) AS record_count, SUM(amount) AS total_amount FROM inventory_records GROUP BY YEAR(record_date) ORDER BY record_year ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Extract the year integer with `YEAR(record_date)`.",
+    "Group by `YEAR(record_date)` (or alias `record_year`).",
+    "Order chronologically by `record_year ASC`."
+  ],
+  "solutionExplanation": "Grouping by a scalar date expression aggregates daily records into yearly summaries.",
+  "tags": ["group-by", "year", "inventory"]
+}

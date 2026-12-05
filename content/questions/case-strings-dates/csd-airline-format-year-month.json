@@ -1,0 +1,24 @@
+{
+  "slug": "csd-airline-format-year-month",
+  "title": "Extract Year and YYYY-MM Period from Record Dates",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "easy",
+  "dataset": "airline",
+  "order": 6,
+  "descriptionMarkdown": "From `airline_records`, extract `YEAR(record_date) AS record_year` and format the date as `'YYYY-MM'` using `DATE_FORMAT(record_date, '%Y-%m') AS record_month`. Return `record_id`, `record_date`, `record_year`, and `record_month` (exact column order and aliases), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date,\n  ... AS record_year,\n  ... AS record_month\nFROM airline_records\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, YEAR(record_date) AS record_year, DATE_FORMAT(record_date, '%Y-%m') AS record_month FROM airline_records ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `YEAR(record_date)` for the integer year and `DATE_FORMAT(record_date, '%Y-%m')` for zero-padded year-month text.",
+    "Exact aliases: `record_year` and `record_month`.",
+    "Order by `record_id ASC`."
+  ],
+  "solutionExplanation": "YEAR() yields a numeric year for arithmetic while DATE_FORMAT(..., '%Y-%m') builds sortable month bucket keys.",
+  "tags": ["dates", "date-format", "airline"]
+}

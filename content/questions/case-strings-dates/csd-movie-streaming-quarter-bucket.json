@@ -1,0 +1,24 @@
+{
+  "slug": "csd-movie-streaming-quarter-bucket",
+  "title": "Group Records by Calendar Year and Quarter",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "medium",
+  "dataset": "movie_streaming",
+  "order": 17,
+  "descriptionMarkdown": "From `movie_streaming_records`, group rows by calendar year and quarter (`YEAR(record_date)` and `QUARTER(record_date)`), formatting `quarter_label` as `CONCAT(YEAR(record_date), '-Q', QUARTER(record_date))`. Return `YEAR(record_date) AS record_year`, `QUARTER(record_date) AS record_quarter`, `quarter_label`, `COUNT(*) AS record_count`, and `SUM(amount) AS total_amount` (exact column order and aliases), ordered by `record_year` ascending and `record_quarter` ascending.",
+  "starterQuery": "SELECT YEAR(record_date) AS record_year,\n  QUARTER(record_date) AS record_quarter,\n  ... AS quarter_label,\n  COUNT(*) AS record_count,\n  SUM(amount) AS total_amount\nFROM movie_streaming_records\nGROUP BY ...\nORDER BY record_year ASC, record_quarter ASC;",
+  "referenceQuery": "SELECT YEAR(record_date) AS record_year, QUARTER(record_date) AS record_quarter, CONCAT(YEAR(record_date), '-Q', QUARTER(record_date)) AS quarter_label, COUNT(*) AS record_count, SUM(amount) AS total_amount FROM movie_streaming_records GROUP BY YEAR(record_date), QUARTER(record_date), CONCAT(YEAR(record_date), '-Q', QUARTER(record_date)) ORDER BY record_year ASC, record_quarter ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Include all non-aggregated `SELECT` expressions (`YEAR(record_date)`, `QUARTER(record_date)`, `CONCAT(...)`) in the `GROUP BY` clause.",
+    "Use `QUARTER(record_date)` which returns 1 through 4 in MySQL.",
+    "Order by `record_year ASC, record_quarter ASC`."
+  ],
+  "solutionExplanation": "Extracting YEAR and QUARTER integers alongside formatted labels supports both human-readable reporting and proper chronological sorting.",
+  "tags": ["dates", "quarter", "grouping", "movie_streaming"]
+}

@@ -140,8 +140,15 @@ html.js .reveal-visible {
 @media (prefers-reduced-motion: reduce) {
   .blob-1,
   .blob-2,
-  .blob-3 {
+  .blob-3,
+  .animate-pulse,
+  .animate-spin,
+  .animate-bounce {
     animation: none !important;
+  }
+
+  .nav-link::after {
+    transition: none !important;
   }
 
   html.js .reveal-init {

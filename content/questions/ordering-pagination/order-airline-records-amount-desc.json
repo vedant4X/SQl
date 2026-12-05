@@ -1,0 +1,24 @@
+{
+  "slug": "order-airline-records-amount-desc",
+  "title": "Rank Airline Transactions by Amount",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "easy",
+  "dataset": "airline",
+  "order": 4,
+  "descriptionMarkdown": "Retrieve `record_id`, `status`, and `amount` (in that column order) from `airline_records`, ordered by `amount` descending, with ties broken by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, status, amount\nFROM airline_records\nORDER BY ...;",
+  "referenceQuery": "SELECT record_id, status, amount FROM airline_records ORDER BY amount DESC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `airline_records` table for `record_id`, `status`, and `amount`.",
+    "Order by `amount` from largest to smallest.",
+    "Break any identical amount values with `record_id ASC`."
+  ],
+  "solutionExplanation": "Sorting monetary amounts descending surfaces high-value records immediately while keeping primary key order on ties.",
+  "tags": ["order-by", "desc", "airline"]
+}

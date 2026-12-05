@@ -1,0 +1,24 @@
+{
+  "slug": "subq-orders-not-exists-bulk-quantity",
+  "title": "Products Never Ordered in Multi-Unit Quantities",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 20,
+  "descriptionMarkdown": "Using `NOT EXISTS`, return `product_id`, `title`, and `price` (exact column order) from `products` for items that do not appear in any `order_items` row with `quantity > 1`, ordered by `product_id` ascending.",
+  "starterQuery": "SELECT p.product_id, p.title, p.price\nFROM products p\nWHERE NOT EXISTS (...)\nORDER BY p.product_id ASC;",
+  "referenceQuery": "SELECT p.product_id, p.title, p.price FROM products p WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.product_id AND oi.quantity > 1) ORDER BY p.product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Check for the absence of bulk orders (`oi.quantity > 1`) matching `oi.product_id = p.product_id` inside `NOT EXISTS`.",
+    "Note that products with zero orders at all also satisfy `NOT EXISTS`.",
+    "Order by `p.product_id ASC`."
+  ],
+  "solutionExplanation": "Putting oi.quantity > 1 inside NOT EXISTS finds both low-quantity sellers and completely unordered products.",
+  "tags": ["not-exists", "ecommercedb"]
+}

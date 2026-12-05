@@ -1,0 +1,24 @@
+{
+  "slug": "subq-courses-in-highest-credits",
+  "title": "Courses with Maximum Credit Weight",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 4,
+  "descriptionMarkdown": "Find every course in `courses` whose `credits` equals the highest `credits` offered across `courses`. Return `course_id`, `title`, and `credits` (exact column order), sorted by `course_id` ascending.",
+  "starterQuery": "SELECT course_id, title, credits\nFROM courses\nWHERE credits = (...)\nORDER BY course_id ASC;",
+  "referenceQuery": "SELECT course_id, title, credits FROM courses WHERE credits = (SELECT MAX(credits) FROM courses) ORDER BY course_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Evaluate the highest credit value via `(SELECT MAX(credits) FROM courses)`.",
+    "Match `WHERE credits = (...)` so all tied top-credit courses are returned.",
+    "Order by `course_id ASC`."
+  ],
+  "solutionExplanation": "Matching against MAX(credits) via subquery preserves all tied courses unlike LIMIT 1.",
+  "tags": ["scalar-subquery", "max", "collegedb"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "winagg-collegedb-dept-first-prof",
+  "title": "First Alphabetical Professor per Department",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 20,
+  "descriptionMarkdown": "Inner join `professors` (`p`) with `departments` (`d`) on `p.department_id = d.department_id`. Partition by `d.department_id` and order within each partition by `p.name` ascending and `p.professor_id` ascending to find `FIRST_VALUE(p.name)` as `lead_alpha_professor`. Return `d.department_id`, `d.name AS department_name`, `p.professor_id`, `p.name AS professor_name`, and `lead_alpha_professor` (exact column order and aliases), ordered by `d.department_id` ascending, `p.name` ascending, and `p.professor_id` ascending.",
+  "starterQuery": "SELECT d.department_id, d.name AS department_name, p.professor_id, p.name AS professor_name,\n  ... AS lead_alpha_professor\nFROM professors p\nINNER JOIN departments d ON p.department_id = d.department_id\nORDER BY d.department_id ASC, p.name ASC, p.professor_id ASC;",
+  "referenceQuery": "SELECT d.department_id, d.name AS department_name, p.professor_id, p.name AS professor_name, FIRST_VALUE(p.name) OVER (PARTITION BY d.department_id ORDER BY p.name ASC, p.professor_id ASC) AS lead_alpha_professor FROM professors p INNER JOIN departments d ON p.department_id = d.department_id ORDER BY d.department_id ASC, p.name ASC, p.professor_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Partition by `d.department_id` and order by `p.name ASC, p.professor_id ASC` inside `FIRST_VALUE(p.name) OVER (...)`.",
+    "Include exact aliases: `department_name`, `professor_name`, `lead_alpha_professor`.",
+    "Order output by `d.department_id ASC, p.name ASC, p.professor_id ASC`."
+  ],
+  "solutionExplanation": "FIRST_VALUE() over a name-sorted partition attaches the first alphabetical faculty member's name to every department colleague.",
+  "tags": ["first-value", "partition-by", "collegedb"]
+}

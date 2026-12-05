@@ -1,0 +1,24 @@
+{
+  "slug": "subq-professors-with-courses-exists",
+  "title": "Active Teaching Faculty via EXISTS",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 12,
+  "descriptionMarkdown": "Using `EXISTS`, return `professor_id` and `name` (in that exact column order) from `professors` for instructors assigned to at least one course in `courses`, ordered by `professor_id` ascending.",
+  "starterQuery": "SELECT p.professor_id, p.name\nFROM professors p\nWHERE EXISTS (...)\nORDER BY p.professor_id ASC;",
+  "referenceQuery": "SELECT p.professor_id, p.name FROM professors p WHERE EXISTS (SELECT 1 FROM courses c WHERE c.professor_id = p.professor_id) ORDER BY p.professor_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Match `c.professor_id = p.professor_id` inside `EXISTS (SELECT 1 FROM courses c ...)`.",
+    "Because `EXISTS` checks truthiness, each professor appears at most once.",
+    "Order by `p.professor_id ASC`."
+  ],
+  "solutionExplanation": "EXISTS keeps one row per matching professor regardless of how many courses they teach.",
+  "tags": ["exists", "collegedb"]
+}

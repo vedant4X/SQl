@@ -23,7 +23,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-      className="p-2 rounded-full border border-border text-text hover:text-accent transition-colors focus-ring"
+      className="p-2 rounded-full border border-border text-text hover:text-accent-ink transition-colors focus-ring"
     >
       {theme === "dark" ? (
         <Sun className="w-4 h-4" aria-hidden="true" />

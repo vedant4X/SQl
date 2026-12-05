@@ -1,0 +1,24 @@
+{
+  "slug": "cte-ecommercedb-order-line-totals",
+  "title": "Order Totals Enriched via CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 2,
+  "descriptionMarkdown": "Use a CTE to sum `quantity * unit_price AS order_total` per `order_id` in `order_items`, then join that CTE to `orders`. Return `order_id`, `status`, and `order_total` (exact column order and alias), ordered by `order_total` descending and `order_id` ascending.",
+  "starterQuery": "WITH order_totals AS (\n  SELECT order_id, SUM(quantity * unit_price) AS order_total\n  FROM order_items\n  GROUP BY order_id\n)\nSELECT ...\nFROM orders o\nINNER JOIN order_totals ot ON ...;",
+  "referenceQuery": "WITH order_totals AS (SELECT order_id, SUM(quantity * unit_price) AS order_total FROM order_items GROUP BY order_id) SELECT o.order_id, o.status, ot.order_total FROM orders o INNER JOIN order_totals ot ON o.order_id = ot.order_id ORDER BY ot.order_total DESC, o.order_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Aggregate `order_items` inside the CTE `order_totals` grouped by `order_id`.",
+    "Join `orders o` with `order_totals ot` on `o.order_id = ot.order_id`.",
+    "Sort by `ot.order_total DESC, o.order_id ASC`."
+  ],
+  "solutionExplanation": "Pre-aggregating line items in a CTE avoids putting order_items columns into the outer GROUP BY.",
+  "tags": ["cte", "aggregation", "ecommercedb"]
+}

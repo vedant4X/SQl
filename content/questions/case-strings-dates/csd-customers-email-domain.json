@@ -1,0 +1,24 @@
+{
+  "slug": "csd-customers-email-domain",
+  "title": "Extract Customer Email Domain with SUBSTRING_INDEX",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 3,
+  "descriptionMarkdown": "From `customers`, extract the lowercase email domain after the `@` character using `LOWER(SUBSTRING_INDEX(email, '@', -1)) AS email_domain`. Return `customer_id`, `name`, and `email_domain` (exact column order and aliases), ordered by `customer_id` ascending.",
+  "starterQuery": "SELECT customer_id, name,\n  ... AS email_domain\nFROM customers\nORDER BY customer_id ASC;",
+  "referenceQuery": "SELECT customer_id, name, LOWER(SUBSTRING_INDEX(email, '@', -1)) AS email_domain FROM customers ORDER BY customer_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `SUBSTRING_INDEX(email, '@', -1)` with `-1` to capture everything after `@`.",
+    "Wrap the result in `LOWER(...)` and alias it as `email_domain`.",
+    "Order by `customer_id ASC`."
+  ],
+  "solutionExplanation": "SUBSTRING_INDEX with a negative count parses trailing string segments cleanly in MySQL.",
+  "tags": ["strings", "substring-index", "ecommercedb"]
+}

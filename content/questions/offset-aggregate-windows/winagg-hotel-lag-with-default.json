@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-hotel-lag-with-default",
+  "title": "Previous Record Amount with Zero Default",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "easy",
+  "dataset": "hotel",
+  "order": 9,
+  "descriptionMarkdown": "Across `hotel_records` ordered by `record_date` ascending and `record_id` ascending, use `LAG(amount, 1, 0.00)` so the first row defaults to `0.00` instead of `NULL`. Return `record_id`, `record_date`, `amount`, and `prev_amount_or_zero` (exact column order and alias), ordered by `record_date` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date, amount,\n  ... AS prev_amount_or_zero\nFROM hotel_records\nORDER BY record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, amount, LAG(amount, 1, 0.00) OVER (ORDER BY record_date ASC, record_id ASC) AS prev_amount_or_zero FROM hotel_records ORDER BY record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "`LAG(expr, offset, default)` accepts a third argument used when no preceding row exists.",
+    "Pass `0.00` as the default value.",
+    "Keep window and outer `ORDER BY` identical: `record_date ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "Supplying a default argument to LAG() avoids NULL handling in subsequent arithmetic.",
+  "tags": [
+    "lag",
+    "offset-window",
+    "hotel"
+  ]
+}

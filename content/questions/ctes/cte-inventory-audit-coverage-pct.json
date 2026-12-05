@@ -1,0 +1,24 @@
+{
+  "slug": "cte-inventory-audit-coverage-pct",
+  "title": "Unit Audit Coverage Percentage via Multi-CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "hard",
+  "dataset": "inventory",
+  "order": 30,
+  "descriptionMarkdown": "Use two CTEs grouped by `primary_id`: `unit_records` counting all rows in `inventory_records` (`total_records`), and `unit_audited` counting `DISTINCT r.record_id` in `inventory_records` joined with `inventory_audit` (`audited_records`). Left-join both from `inventory_primary` to return `id AS primary_id`, `name AS unit_name`, `COALESCE(total_records, 0) AS total_records`, `COALESCE(audited_records, 0) AS audited_records`, and `ROUND(CASE WHEN COALESCE(total_records, 0) = 0 THEN 0 ELSE 100.0 * COALESCE(audited_records, 0) / total_records END, 2) AS audit_coverage_pct` (exact column order and aliases), ordered by `primary_id` ascending.",
+  "starterQuery": "WITH unit_records AS (...),\nunit_audited AS (...)\nSELECT p.id AS primary_id, p.name AS unit_name,\n  COALESCE(ur.total_records, 0) AS total_records,\n  COALESCE(ua.audited_records, 0) AS audited_records,\n  ...\nFROM inventory_primary p\nLEFT JOIN unit_records ur ON ...\nLEFT JOIN unit_audited ua ON ...\nORDER BY p.id ASC;",
+  "referenceQuery": "WITH unit_records AS (SELECT primary_id, COUNT(*) AS total_records FROM inventory_records GROUP BY primary_id), unit_audited AS (SELECT r.primary_id, COUNT(DISTINCT r.record_id) AS audited_records FROM inventory_records r INNER JOIN inventory_audit a ON r.record_id = a.record_id GROUP BY r.primary_id) SELECT p.id AS primary_id, p.name AS unit_name, COALESCE(ur.total_records, 0) AS total_records, COALESCE(ua.audited_records, 0) AS audited_records, ROUND(CASE WHEN COALESCE(ur.total_records, 0) = 0 THEN 0 ELSE 100.0 * COALESCE(ua.audited_records, 0) / ur.total_records END, 2) AS audit_coverage_pct FROM inventory_primary p LEFT JOIN unit_records ur ON p.id = ur.primary_id LEFT JOIN unit_audited ua ON p.id = ua.primary_id ORDER BY p.id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Guard against division by zero using `CASE WHEN COALESCE(ur.total_records, 0) = 0 THEN 0 ...`.",
+    "Use `COUNT(DISTINCT r.record_id)` inside `unit_audited` so multiple audits on one record count once.",
+    "Order by `p.id ASC`."
+  ],
+  "solutionExplanation": "Guarding denominators alongside independent sibling CTEs computes exact percentage compliance cleanly.",
+  "tags": ["multi-cte", "percentage", "inventory"]
+}

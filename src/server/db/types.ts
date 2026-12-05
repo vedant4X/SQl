@@ -116,6 +116,21 @@ export interface PlaygroundRow {
   owner_type: "user" | "guest";
   owner_id: string;
   schema_name: string;
+  db_user: string | null;
+  db_password_enc: string | null;
+  status: "active" | "provisioning" | "deleting";
+  storage_bytes_used: number;
+  table_count: number;
   created_at: Date | string;
   last_used_at: Date | string;
+}
+
+export interface AdminAuditLogRow {
+  id: string;
+  admin_user_id: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  details_json: string | Record<string, unknown>;
+  created_at: Date | string;
 }

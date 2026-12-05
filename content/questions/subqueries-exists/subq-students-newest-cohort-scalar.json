@@ -1,0 +1,24 @@
+{
+  "slug": "subq-students-newest-cohort-scalar",
+  "title": "Students from the Most Recent Enrollment Cohort",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 21,
+  "descriptionMarkdown": "Find every student in `students` belonging to the latest `enrollment_year` recorded in `students` using a scalar subquery. Return `student_id`, `name`, and `enrollment_year` (exact column order), ordered by `student_id` ascending.",
+  "starterQuery": "SELECT student_id, name, enrollment_year\nFROM students\nWHERE enrollment_year = (...)\nORDER BY student_id ASC;",
+  "referenceQuery": "SELECT student_id, name, enrollment_year FROM students WHERE enrollment_year = (SELECT MAX(enrollment_year) FROM students) ORDER BY student_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Look up the latest cohort year dynamically via `(SELECT MAX(enrollment_year) FROM students)`.",
+    "Do not hardcode a year literal such as `2023`.",
+    "Sort by `student_id ASC`."
+  ],
+  "solutionExplanation": "Scalar subqueries let filters adapt dynamically to the latest year stored in any test dataset.",
+  "tags": ["scalar-subquery", "collegedb"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "csd-food-delivery-date-add-30-days",
+  "title": "Shift Dates with DATE_ADD and LAST_DAY",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "easy",
+  "dataset": "food_delivery",
+  "order": 9,
+  "descriptionMarkdown": "From `food_delivery_records`, compute `DATE_ADD(record_date, INTERVAL 30 DAY) AS due_date` and the last calendar day of each record's month `LAST_DAY(record_date) AS month_end_date`. Return `record_id`, `record_date`, `due_date`, and `month_end_date` (exact column order and aliases), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date,\n  ... AS due_date,\n  ... AS month_end_date\nFROM food_delivery_records\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, DATE_ADD(record_date, INTERVAL 30 DAY) AS due_date, LAST_DAY(record_date) AS month_end_date FROM food_delivery_records ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `DATE_ADD(record_date, INTERVAL 30 DAY)` to add 30 days.",
+    "Use `LAST_DAY(record_date)` to compute month-end billing boundaries automatically (including leap years).",
+    "Order by `record_id ASC`."
+  ],
+  "solutionExplanation": "DATE_ADD handles calendar-aware day shifts while LAST_DAY computes exact month endings without hardcoding month lengths.",
+  "tags": ["dates", "date-add", "last-day", "food_delivery"]
+}

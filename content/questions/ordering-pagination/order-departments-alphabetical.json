@@ -1,0 +1,24 @@
+{
+  "slug": "order-departments-alphabetical",
+  "title": "Sort Corporate Departments Alphabetically",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 1,
+  "descriptionMarkdown": "Retrieve `department_id` and `name` (in that column order) for all rows in `departments`, ordered alphabetically by `name` ascending, with ties broken by `department_id` ascending.",
+  "starterQuery": "SELECT department_id, name\nFROM departments\nORDER BY ...;",
+  "referenceQuery": "SELECT department_id, name FROM departments ORDER BY name ASC, department_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Specify both `department_id` and `name` from `departments`.",
+    "Use `ORDER BY` on the `name` column in ascending order.",
+    "Include `department_id ASC` as a secondary sort key for deterministic tie-breaking."
+  ],
+  "solutionExplanation": "ORDER BY sorts rows sequentially by the listed expressions, defaulting to ASC when direction is omitted.",
+  "tags": ["order-by", "asc", "employeedb"]
+}

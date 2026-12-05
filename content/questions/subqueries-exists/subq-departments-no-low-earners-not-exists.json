@@ -1,0 +1,24 @@
+{
+  "slug": "subq-departments-no-low-earners-not-exists",
+  "title": "Departments Without Any Sub-80k Salaries (NULL-Safe Anti-Join)",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 25,
+  "descriptionMarkdown": "Find every department in `departments` (`department_id`, `name` in that exact column order) that does NOT have any employee earning strictly less than `80000.00` in `salaries`. Use `NOT EXISTS` so employees with `NULL` `department_id` cannot poison the filter. Order by `department_id` ascending.",
+  "starterQuery": "SELECT d.department_id, d.name\nFROM departments d\nWHERE NOT EXISTS (...)\nORDER BY d.department_id ASC;",
+  "referenceQuery": "SELECT d.department_id, d.name FROM departments d WHERE NOT EXISTS (SELECT 1 FROM employees e INNER JOIN salaries s ON e.employee_id = s.employee_id WHERE e.department_id = d.department_id AND s.salary < 80000.00) ORDER BY d.department_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Why is `NOT IN` dangerous here? An unassigned employee earning `< 80000` has `department_id = NULL`, causing `NOT IN` to return empty sets.",
+    "Join `employees e` with `salaries s` inside `NOT EXISTS` where `e.department_id = d.department_id AND s.salary < 80000.00`.",
+    "Order by `d.department_id ASC`."
+  ],
+  "solutionExplanation": "Correlated NOT EXISTS inspects salary rows matching each department without failing when unrelated rows contain NULL department_id.",
+  "tags": ["not-exists", "null-safety", "employeedb"]
+}

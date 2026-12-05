@@ -1,0 +1,24 @@
+{
+  "slug": "opt-inventory-union-all-instead-of-union",
+  "title": "Collapse Multi-Branch UNION Into Single-Scan IN List",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "easy",
+  "dataset": "inventory",
+  "order": 12,
+  "descriptionMarkdown": "This query scans `inventory_records` three times and pays for a `UNION` deduplication sort even though the `status` branches are disjoint. Rewrite it as a single scan using `IN (...)`:\n\n```sql\nSELECT record_id, status, amount FROM inventory_records WHERE status = 'active'\nUNION\nSELECT record_id, status, amount FROM inventory_records WHERE status = 'cancelled'\nUNION\nSELECT record_id, status, amount FROM inventory_records WHERE status = 'completed'\nORDER BY record_id ASC;\n```\n\nReturn `record_id`, `status`, and `amount` (exact column order), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, status, amount\nFROM inventory_records\nWHERE ...\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, status, amount FROM inventory_records WHERE status IN ('active', 'cancelled', 'completed') ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Replace the three separate `SELECT ... UNION SELECT ...` blocks with one `SELECT` using `WHERE status IN ('active', 'cancelled', 'completed')`.",
+    "Because `record_id` is unique per row anyway, merging into one query removes two extra table passes and the union temp sort.",
+    "Order by `record_id ASC`."
+  ],
+  "solutionExplanation": "Merging disjoint same-table UNION branches into a single IN predicate cuts I/O from three scans down to one.",
+  "tags": ["union-elimination", "in-list", "inventory"]
+}

@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-order-items-share-of-order",
+  "title": "Order Line Totals Alongside Full Order Total Window",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 12,
+  "descriptionMarkdown": "From `order_items`, calculate each line item's `quantity * unit_price AS line_total` alongside the parent order's total `SUM(quantity * unit_price) OVER (PARTITION BY order_id) AS order_total`. Return `order_id`, `product_id`, `line_total`, and `order_total` (exact column order and aliases), ordered by `order_id` ascending and `product_id` ascending.",
+  "starterQuery": "SELECT order_id, product_id,\n  ... AS line_total,\n  ... AS order_total\nFROM order_items\nORDER BY order_id ASC, product_id ASC;",
+  "referenceQuery": "SELECT order_id, product_id, quantity * unit_price AS line_total, SUM(quantity * unit_price) OVER (PARTITION BY order_id) AS order_total FROM order_items ORDER BY order_id ASC, product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Keep line-item detail (`order_id, product_id`) uncollapsed while partitioning `SUM(quantity * unit_price)` by `order_id`.",
+    "Exact aliases: `line_total` and `order_total`.",
+    "Sort by `order_id ASC, product_id ASC`."
+  ],
+  "solutionExplanation": "Windowed SUM() OVER (PARTITION BY order_id) computes parent totals directly on detail rows.",
+  "tags": [
+    "aggregate-window",
+    "partition-by",
+    "ecommercedb"
+  ]
+}

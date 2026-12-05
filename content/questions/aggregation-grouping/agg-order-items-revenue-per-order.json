@@ -1,0 +1,24 @@
+{
+  "slug": "agg-order-items-revenue-per-order",
+  "title": "Total Units and Revenue per Order",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 16,
+  "descriptionMarkdown": "Aggregate `order_items` by `order_id` to compute `order_id`, `total_units` (`SUM(quantity)`), and `order_total` (`SUM(quantity * unit_price)`), in that exact column order and aliases, ordered by `order_total` descending and `order_id` ascending.",
+  "starterQuery": "SELECT order_id, SUM(quantity) AS total_units, SUM(...) AS order_total\nFROM order_items\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT order_id, SUM(quantity) AS total_units, SUM(quantity * unit_price) AS order_total FROM order_items GROUP BY order_id ORDER BY order_total DESC, order_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Group `order_items` by `order_id`.",
+    "Multiply `quantity * unit_price` inside `SUM(...)`, not `SUM(quantity) * SUM(unit_price)`.",
+    "Order by `order_total DESC, order_id ASC`."
+  ],
+  "solutionExplanation": "Summing row-level expressions inside SUM(quantity * unit_price) accurately rolls up multi-line orders.",
+  "tags": ["sum", "group-by", "ecommercedb"]
+}

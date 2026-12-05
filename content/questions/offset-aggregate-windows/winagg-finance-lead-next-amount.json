@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-finance-lead-next-amount",
+  "title": "Next Transaction Amount Using LEAD()",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "easy",
+  "dataset": "finance",
+  "order": 6,
+  "descriptionMarkdown": "Across `finance_records` ordered by `record_date` ascending and `record_id` ascending, look ahead one row using `LEAD(amount, 1)` (returning `NULL` for the final row). Return `record_id`, `record_date`, `amount`, and `next_amount` (exact column order and alias), ordered by `record_date` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date, amount,\n  ... AS next_amount\nFROM finance_records\nORDER BY record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, amount, LEAD(amount, 1) OVER (ORDER BY record_date ASC, record_id ASC) AS next_amount FROM finance_records ORDER BY record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "`LEAD(amount, 1)` fetches the value from the row immediately after the current row.",
+    "Keep window ordering deterministic with `ORDER BY record_date ASC, record_id ASC`.",
+    "Return `record_id`, `record_date`, `amount`, and `next_amount`."
+  ],
+  "solutionExplanation": "LEAD() peeks forward across ordered partitions cleanly, returning NULL when past the last row.",
+  "tags": [
+    "lead",
+    "offset-window",
+    "finance"
+  ]
+}

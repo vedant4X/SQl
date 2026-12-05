@@ -1,0 +1,24 @@
+{
+  "slug": "joins-courses-professors-departments",
+  "title": "Courses Linked to Professors and Academic Departments",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 18,
+  "descriptionMarkdown": "Starting from `courses`, left-join `professors` on `professor_id` and then left-join `departments` on `professors.department_id = departments.department_id`. Return `course_id`, `courses.title AS course_title`, `professors.name AS professor_name`, and `departments.name AS department_name` (exact column order and aliases), ordered by `course_id` ascending.",
+  "starterQuery": "SELECT c.course_id, c.title AS course_title, p.name AS professor_name, d.name AS department_name\nFROM courses c\nLEFT JOIN professors p ON ...\nLEFT JOIN departments d ON ...\nORDER BY c.course_id ASC;",
+  "referenceQuery": "SELECT c.course_id, c.title AS course_title, p.name AS professor_name, d.name AS department_name FROM courses c LEFT JOIN professors p ON c.professor_id = p.professor_id LEFT JOIN departments d ON p.department_id = d.department_id ORDER BY c.course_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Keep chaining `LEFT JOIN` after the first `LEFT JOIN`; switching to `INNER JOIN` on `departments` would drop courses whose professor has `NULL` department_id.",
+    "Match `c.professor_id = p.professor_id` and `p.department_id = d.department_id`.",
+    "Sort by `c.course_id ASC`."
+  ],
+  "solutionExplanation": "Chaining LEFT JOIN across normalized hierarchy tables prevents losing outer rows due to intermediate NULL foreign keys.",
+  "tags": ["multi-join", "left-join", "collegedb"]
+}

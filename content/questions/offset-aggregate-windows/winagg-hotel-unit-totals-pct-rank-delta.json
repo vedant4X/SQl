@@ -1,0 +1,24 @@
+{
+  "slug": "winagg-hotel-unit-totals-pct-rank-delta",
+  "title": "Unit Total Gap Below Leading Unit",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "hard",
+  "dataset": "hotel",
+  "order": 26,
+  "descriptionMarkdown": "Aggregate `hotel_primary` (`p`) left-joined to `hotel_records` (`r`) on `p.id = r.primary_id` to compute `COALESCE(SUM(r.amount), 0.00) AS total_amount` for each unit. Then apply `FIRST_VALUE(total_amount) OVER (ORDER BY total_amount DESC, primary_id ASC)` as `top_unit_total` and calculate `top_unit_total - total_amount AS gap_from_leader`. Return `primary_id`, `unit_name`, `total_amount`, `top_unit_total`, and `gap_from_leader` (exact column order and aliases), ordered by `total_amount` descending and `primary_id` ascending.",
+  "starterQuery": "WITH unit_totals AS (\n  SELECT p.id AS primary_id, p.name AS unit_name, ...\n  FROM hotel_primary p\n  ...\n  GROUP BY p.id, p.name\n)\nSELECT primary_id, unit_name, total_amount,\n  ... AS top_unit_total,\n  ... AS gap_from_leader\nFROM unit_totals\nORDER BY total_amount DESC, primary_id ASC;",
+  "referenceQuery": "WITH unit_totals AS (SELECT p.id AS primary_id, p.name AS unit_name, COALESCE(SUM(r.amount), 0.00) AS total_amount FROM hotel_primary p LEFT JOIN hotel_records r ON p.id = r.primary_id GROUP BY p.id, p.name) SELECT primary_id, unit_name, total_amount, FIRST_VALUE(total_amount) OVER (ORDER BY total_amount DESC, primary_id ASC) AS top_unit_total, FIRST_VALUE(total_amount) OVER (ORDER BY total_amount DESC, primary_id ASC) - total_amount AS gap_from_leader FROM unit_totals ORDER BY total_amount DESC, primary_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Aggregate unit sums in a CTE first using `LEFT JOIN` and `COALESCE(SUM(r.amount), 0.00)`.",
+    "In the outer query, `FIRST_VALUE(total_amount) OVER (ORDER BY total_amount DESC, primary_id ASC)` captures the highest unit total on every row.",
+    "Order the final result by `total_amount DESC, primary_id ASC`."
+  ],
+  "solutionExplanation": "Staging aggregates in a CTE lets window functions benchmark every primary entity against the overall leader in a single outer pass.",
+  "tags": ["first-value", "cte", "aggregation", "hotel"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-inventory-percent-rank",
+  "title": "Relative Standing with PERCENT_RANK()",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "medium",
+  "dataset": "inventory",
+  "order": 18,
+  "descriptionMarkdown": "Compute `PERCENT_RANK()` across `inventory_records` ordered by `amount` ascending. Return `record_id`, `amount`, and `ROUND(PERCENT_RANK() OVER (ORDER BY amount ASC), 4) AS amount_pct_rank` (exact column order and alias), ordered by `amount_pct_rank` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, amount,\n  ROUND(PERCENT_RANK() OVER (ORDER BY amount ASC), 4) AS amount_pct_rank\nFROM inventory_records\nORDER BY ...;",
+  "referenceQuery": "SELECT record_id, amount, ROUND(PERCENT_RANK() OVER (ORDER BY amount ASC), 4) AS amount_pct_rank FROM inventory_records ORDER BY amount_pct_rank ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "`PERCENT_RANK()` computes `(rank - 1) / (total_rows - 1)` returning `0` on single-row partitions or lowest rank.",
+    "Round with `ROUND(..., 4)` and alias as `amount_pct_rank`.",
+    "Sort by `amount_pct_rank ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "PERCENT_RANK() expresses relative percentile position from 0.0 to 1.0 across the ordered window.",
+  "tags": ["percent-rank", "window-function", "inventory"]
+}

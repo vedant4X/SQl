@@ -1,0 +1,24 @@
+{
+  "slug": "csd-inventory-conditional-sum-pivot",
+  "title": "Pivot Status Totals Using Conditional SUM(CASE)",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "medium",
+  "dataset": "inventory",
+  "order": 13,
+  "descriptionMarkdown": "Inner join `inventory_records` (`r`) with `inventory_categories` (`c`) on `r.category_id = c.category_id` and group by `c.category_id`, `c.category_name`. Use conditional aggregation with `SUM(CASE ...)` to compute `completed_amount` (sum of `r.amount` when `r.status = 'completed'`, else `0.00`) and `other_amount` (sum of `r.amount` when `r.status <> 'completed'`, else `0.00`). Return `c.category_id`, `c.category_name`, `completed_amount`, and `other_amount` (exact column order and aliases), ordered by `c.category_id` ascending.",
+  "starterQuery": "SELECT c.category_id, c.category_name,\n  SUM(CASE WHEN ... THEN r.amount ELSE 0.00 END) AS completed_amount,\n  SUM(CASE WHEN ... THEN r.amount ELSE 0.00 END) AS other_amount\nFROM inventory_records r\nINNER JOIN inventory_categories c ON ...\nGROUP BY c.category_id, c.category_name\nORDER BY c.category_id ASC;",
+  "referenceQuery": "SELECT c.category_id, c.category_name, SUM(CASE WHEN r.status = 'completed' THEN r.amount ELSE 0.00 END) AS completed_amount, SUM(CASE WHEN r.status <> 'completed' THEN r.amount ELSE 0.00 END) AS other_amount FROM inventory_records r INNER JOIN inventory_categories c ON r.category_id = c.category_id GROUP BY c.category_id, c.category_name ORDER BY c.category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Put `CASE WHEN r.status = 'completed' THEN r.amount ELSE 0.00 END` inside `SUM(...)`.",
+    "For `other_amount`, check `r.status <> 'completed'` (or `!= 'completed'`).",
+    "Group by `c.category_id, c.category_name` and order by `c.category_id ASC`."
+  ],
+  "solutionExplanation": "Conditional aggregation pivots row statuses into side-by-side summary columns in a single table scan.",
+  "tags": ["case", "conditional-aggregation", "inventory"]
+}

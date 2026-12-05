@@ -1,0 +1,24 @@
+{
+  "slug": "agg-ecommercedb-weighted-avg-unit-price",
+  "title": "Weighted Average Selling Price per Product",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 26,
+  "descriptionMarkdown": "From `order_items`, group by `product_id` and compute `product_id`, `SUM(quantity) AS units_sold`, and `ROUND(SUM(quantity * unit_price) / SUM(quantity), 2) AS weighted_avg_price` (exact column order and aliases), ordered by `product_id` ascending.",
+  "starterQuery": "SELECT product_id, SUM(quantity) AS units_sold, ROUND(..., 2) AS weighted_avg_price\nFROM order_items\nGROUP BY product_id\nORDER BY product_id ASC;",
+  "referenceQuery": "SELECT product_id, SUM(quantity) AS units_sold, ROUND(SUM(quantity * unit_price) / SUM(quantity), 2) AS weighted_avg_price FROM order_items GROUP BY product_id ORDER BY product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A plain `AVG(unit_price)` weights each row equally instead of by units sold.",
+    "Divide total line revenue `SUM(quantity * unit_price)` by `SUM(quantity)`.",
+    "Wrap the ratio in `ROUND(..., 2)` and order by `product_id ASC`."
+  ],
+  "solutionExplanation": "Weighted averages require dividing summed weighted values by the summed weights rather than averaging unit prices directly.",
+  "tags": ["weighted-average", "group-by", "ecommercedb"]
+}

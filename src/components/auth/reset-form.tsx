@@ -61,7 +61,7 @@ export function ResetForm() {
           role="status"
           className="p-4 rounded-lg bg-surface border border-accent/30 text-text text-sm"
         >
-          <p className="font-semibold text-accent mb-1">Password reset successful!</p>
+          <p className="font-semibold text-accent-ink mb-1">Password reset successful!</p>
           <p className="text-text-muted">Redirecting you to the sign-in page...</p>
         </div>
         <Link
@@ -79,7 +79,7 @@ export function ResetForm() {
       {error && (
         <div
           role="alert"
-          className="p-3 rounded-lg bg-surface border border-accent/40 text-accent text-sm"
+          className="p-3 rounded-lg bg-surface border border-accent/40 text-accent-ink text-sm"
         >
           {error}
         </div>
@@ -100,12 +100,12 @@ export function ResetForm() {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted/50 focus-ring"
+          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted focus-ring"
           placeholder="you@example.com"
           aria-invalid={Boolean(fieldErrors.email)}
         />
         {fieldErrors.email && (
-          <p className="text-xs text-accent mt-1">{fieldErrors.email}</p>
+          <p className="text-xs text-accent-ink mt-1">{fieldErrors.email}</p>
         )}
       </div>
 
@@ -125,12 +125,12 @@ export function ResetForm() {
           maxLength={6}
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text font-mono text-center tracking-widest text-lg placeholder-text-muted/50 focus-ring"
+          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text font-mono text-center tracking-widest text-lg placeholder-text-muted focus-ring"
           placeholder="123456"
           aria-invalid={Boolean(fieldErrors.code)}
         />
         {fieldErrors.code && (
-          <p className="text-xs text-accent mt-1">{fieldErrors.code}</p>
+          <p className="text-xs text-accent-ink mt-1">{fieldErrors.code}</p>
         )}
       </div>
 
@@ -149,7 +149,7 @@ export function ResetForm() {
           autoComplete="new-password"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted/50 focus-ring"
+          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted focus-ring"
           placeholder="••••••••••••"
           aria-invalid={Boolean(fieldErrors.newPassword)}
         />
@@ -157,7 +157,7 @@ export function ResetForm() {
           8 to 72 bytes, with at least one letter and one number.
         </p>
         {fieldErrors.newPassword && (
-          <p className="text-xs text-accent mt-1">{fieldErrors.newPassword}</p>
+          <p className="text-xs text-accent-ink mt-1">{fieldErrors.newPassword}</p>
         )}
       </div>
 

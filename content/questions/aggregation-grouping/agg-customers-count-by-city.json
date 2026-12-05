@@ -1,0 +1,24 @@
+{
+  "slug": "agg-customers-count-by-city",
+  "title": "Customer Counts per City",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 8,
+  "descriptionMarkdown": "Count the number of customers in each `city` from `customers`. Return `city` and `customer_count` (in that column order and alias), ordered by `customer_count` descending and `city` ascending.",
+  "starterQuery": "SELECT city, COUNT(*) AS customer_count\nFROM customers\nGROUP BY city\nORDER BY ...;",
+  "referenceQuery": "SELECT city, COUNT(*) AS customer_count FROM customers GROUP BY city ORDER BY customer_count DESC, city ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Group the `customers` table by `city`.",
+    "Use `COUNT(*) AS customer_count`.",
+    "Sort largest cities first with `customer_count DESC, city ASC`."
+  ],
+  "solutionExplanation": "ORDER BY can sort grouped rows directly by the aggregated alias customer_count.",
+  "tags": ["group-by", "order-by", "ecommercedb"]
+}

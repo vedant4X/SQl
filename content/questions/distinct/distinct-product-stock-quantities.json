@@ -12,7 +12,7 @@
   "compare": {
     "columns": "names",
     "rows": "unordered",
-    "duplicates": "set"
+    "duplicates": "multiset"
   },
   "hints": [
     "Query `products` in `ecommercedb`.",

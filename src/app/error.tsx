@@ -20,9 +20,9 @@ export default function ErrorBoundary({
     <div className="min-h-screen flex flex-col bg-bg text-text">
       <Navbar />
 
-      <main className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+      <main id="main-content" className="flex-1 flex flex-col items-center justify-center p-6 text-center">
         <div className="max-w-md mx-auto">
-          <span className="text-xs font-mono uppercase tracking-widest text-accent mb-2 block">
+          <span className="text-xs font-mono uppercase tracking-widest text-accent-ink mb-2 block">
             EXECUTION FAULT
           </span>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-text mb-4">

@@ -1,0 +1,24 @@
+{
+  "slug": "csd-social-media-category-slug-and-counts",
+  "title": "Generate Category URL Slugs and Positive Counts",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "medium",
+  "dataset": "social_media",
+  "order": 19,
+  "descriptionMarkdown": "Inner join `social_media_categories` (`c`) with `social_media_records` (`r`) on `c.category_id = r.category_id`. Generate `category_slug` as `LOWER(REPLACE(TRIM(c.category_name), ' ', '-'))` and group by `c.category_id` and `category_slug`. Return `c.category_id`, `category_slug`, `COUNT(*) AS total_records`, and `SUM(CASE WHEN r.amount > 0 THEN 1 ELSE 0 END) AS positive_amount_count` (exact column order and aliases), ordered by `c.category_id` ascending.",
+  "starterQuery": "SELECT c.category_id,\n  ... AS category_slug,\n  COUNT(*) AS total_records,\n  SUM(CASE WHEN ... THEN 1 ELSE 0 END) AS positive_amount_count\nFROM social_media_categories c\nINNER JOIN social_media_records r ON c.category_id = r.category_id\nGROUP BY c.category_id, category_slug\nORDER BY c.category_id ASC;",
+  "referenceQuery": "SELECT c.category_id, LOWER(REPLACE(TRIM(c.category_name), ' ', '-')) AS category_slug, COUNT(*) AS total_records, SUM(CASE WHEN r.amount > 0 THEN 1 ELSE 0 END) AS positive_amount_count FROM social_media_categories c INNER JOIN social_media_records r ON c.category_id = r.category_id GROUP BY c.category_id, LOWER(REPLACE(TRIM(c.category_name), ' ', '-')) ORDER BY c.category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Chain `TRIM`, `REPLACE(..., ' ', '-')`, and `LOWER` for `category_slug`.",
+    "Use `SUM(CASE WHEN r.amount > 0 THEN 1 ELSE 0 END)` to count strictly positive records cleanly.",
+    "Order by `c.category_id ASC`."
+  ],
+  "solutionExplanation": "String normalization paired with conditional SUM counting transforms taxonomy names into clean URL keys with activity counts.",
+  "tags": ["strings", "replace", "conditional-aggregation", "social_media"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "csd-salaries-band-case",
+  "title": "Classify Salaries into Compensation Bands",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 1,
+  "descriptionMarkdown": "From `salaries`, classify each row into a `salary_band` using `CASE`: `'High'` when `salary >= 95000`, `'Mid'` when `salary >= 75000`, and `'Entry'` otherwise. Return `employee_id`, `salary`, and `salary_band` (exact column order and aliases), ordered by `employee_id` ascending.",
+  "starterQuery": "SELECT employee_id, salary,\n  CASE\n    ...\n  END AS salary_band\nFROM salaries\nORDER BY employee_id ASC;",
+  "referenceQuery": "SELECT employee_id, salary, CASE WHEN salary >= 95000 THEN 'High' WHEN salary >= 75000 THEN 'Mid' ELSE 'Entry' END AS salary_band FROM salaries ORDER BY employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Evaluate thresholds in descending order inside `CASE WHEN salary >= 95000 THEN 'High' WHEN salary >= 75000 THEN 'Mid' ELSE 'Entry' END`.",
+    "Exact column alias: `salary_band`.",
+    "Order by `employee_id ASC`."
+  ],
+  "solutionExplanation": "CASE expressions evaluate WHEN branches top-to-bottom and return the first matching tier label.",
+  "tags": ["case", "classification", "employeedb"]
+}

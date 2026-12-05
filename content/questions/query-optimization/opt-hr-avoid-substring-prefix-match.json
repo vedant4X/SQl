@@ -1,0 +1,24 @@
+{
+  "slug": "opt-hr-avoid-substring-prefix-match",
+  "title": "Replace CAST LIKE Prefix Filter with Date Range",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "easy",
+  "dataset": "hr",
+  "order": 11,
+  "descriptionMarkdown": "Rewrite this query so it avoids string casting and pattern matching on `record_date`, using a SARGable date range instead:\n\n```sql\nSELECT record_id, record_date, amount\nFROM hr_records\nWHERE CAST(record_date AS CHAR) LIKE '2023-%'\nORDER BY record_id ASC;\n```\n\nReturn `record_id`, `record_date`, and `amount` (exact column order), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date, amount\nFROM hr_records\nWHERE ...\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, amount FROM hr_records WHERE record_date >= '2023-01-01' AND record_date < '2024-01-01' ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Casting a `DATE` to `CHAR` prevents using indexes on `record_date`.",
+    "Use `record_date >= '2023-01-01' AND record_date < '2024-01-01'`.",
+    "Order by `record_id ASC`."
+  ],
+  "solutionExplanation": "Explicit date range bounds keep comparison types aligned with the column type and preserve index usability.",
+  "tags": ["sargable", "dates", "hr"]
+}

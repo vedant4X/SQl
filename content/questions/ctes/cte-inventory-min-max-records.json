@@ -1,0 +1,24 @@
+{
+  "slug": "cte-inventory-min-max-records",
+  "title": "Identify Extreme Inventory Records via Bounds CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "easy",
+  "dataset": "inventory",
+  "order": 11,
+  "descriptionMarkdown": "Define a single-row CTE computing `MAX(amount) AS max_amount` and `MIN(amount) AS min_amount` from `inventory_records`. Cross-join `inventory_records` with this CTE to return rows matching either bound: `record_id`, `amount`, and `bound_type` (`'MAX'` when `amount = max_amount`, `'MIN'` otherwise — so `'MAX'` takes precedence if a single row equals both), in that exact column order and aliases, ordered by `record_id` ascending.",
+  "starterQuery": "WITH bounds AS (\n  SELECT MAX(amount) AS max_amount, MIN(amount) AS min_amount FROM inventory_records\n)\nSELECT r.record_id, r.amount, ...\nFROM inventory_records r\nCROSS JOIN bounds b\nWHERE ...;",
+  "referenceQuery": "WITH bounds AS (SELECT MAX(amount) AS max_amount, MIN(amount) AS min_amount FROM inventory_records) SELECT r.record_id, r.amount, CASE WHEN r.amount = b.max_amount THEN 'MAX' ELSE 'MIN' END AS bound_type FROM inventory_records r CROSS JOIN bounds b WHERE r.amount = b.max_amount OR r.amount = b.min_amount ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Compute both `MAX(amount)` and `MIN(amount)` in a single scan inside `bounds`.",
+    "Filter `WHERE r.amount = b.max_amount OR r.amount = b.min_amount`.",
+    "Check `WHEN r.amount = b.max_amount THEN 'MAX'` first inside `CASE`."
+  ],
+  "solutionExplanation": "A single-row CTE computes both extremes at once, avoiding redundant repeated scalar subqueries.",
+  "tags": ["cte", "case", "inventory"]
+}

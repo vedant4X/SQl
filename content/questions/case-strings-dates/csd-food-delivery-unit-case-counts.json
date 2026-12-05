@@ -1,0 +1,24 @@
+{
+  "slug": "csd-food-delivery-unit-case-counts",
+  "title": "Cross-Tabulate Record Status Counts per Unit",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "medium",
+  "dataset": "food_delivery",
+  "order": 24,
+  "descriptionMarkdown": "Left join `food_delivery_primary` (`p`) with `food_delivery_records` (`r`) on `p.id = r.primary_id` and group by `p.id`, `p.name`. Use conditional aggregation (`SUM(CASE WHEN r.status = ... THEN 1 ELSE 0 END)`) to count `'active'` (`active_count`), `'completed'` (`completed_count`), and `'cancelled'` (`cancelled_count`) records per unit. Return `p.id AS primary_id`, `p.name AS unit_name`, `active_count`, `completed_count`, and `cancelled_count` (exact column order and aliases), ordered by `p.id` ascending.",
+  "starterQuery": "SELECT p.id AS primary_id, p.name AS unit_name,\n  SUM(CASE WHEN ... THEN 1 ELSE 0 END) AS active_count,\n  SUM(CASE WHEN ... THEN 1 ELSE 0 END) AS completed_count,\n  SUM(CASE WHEN ... THEN 1 ELSE 0 END) AS cancelled_count\nFROM food_delivery_primary p\nLEFT JOIN food_delivery_records r ON p.id = r.primary_id\nGROUP BY p.id, p.name\nORDER BY p.id ASC;",
+  "referenceQuery": "SELECT p.id AS primary_id, p.name AS unit_name, SUM(CASE WHEN r.status = 'active' THEN 1 ELSE 0 END) AS active_count, SUM(CASE WHEN r.status = 'completed' THEN 1 ELSE 0 END) AS completed_count, SUM(CASE WHEN r.status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled_count FROM food_delivery_primary p LEFT JOIN food_delivery_records r ON p.id = r.primary_id GROUP BY p.id, p.name ORDER BY p.id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Using `THEN 1 ELSE 0` inside `SUM(...)` guarantees `0` instead of `NULL` even when a unit has no records for a given status.",
+    "Alias `p.id AS primary_id` and `p.name AS unit_name`.",
+    "Order by `p.id ASC`."
+  ],
+  "solutionExplanation": "SUM(CASE WHEN ... THEN 1 ELSE 0 END) creates reliable pivoted counts across multiple category values in one pass.",
+  "tags": ["case", "conditional-aggregation", "food_delivery"]
+}

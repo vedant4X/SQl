@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-salaries-row-number",
+  "title": "Assign Sequential Salary Row Numbers",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 1,
+  "descriptionMarkdown": "Use `ROW_NUMBER()` over `salaries` ordered by `salary` descending and `employee_id` ascending. Return `employee_id`, `salary`, and `ROW_NUMBER() OVER (ORDER BY salary DESC, employee_id ASC) AS salary_row_num` (exact column order and alias), ordered by `salary_row_num` ascending.",
+  "starterQuery": "SELECT employee_id, salary,\n  ROW_NUMBER() OVER (...) AS salary_row_num\nFROM salaries\nORDER BY salary_row_num ASC;",
+  "referenceQuery": "SELECT employee_id, salary, ROW_NUMBER() OVER (ORDER BY salary DESC, employee_id ASC) AS salary_row_num FROM salaries ORDER BY salary_row_num ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Window functions use `OVER (ORDER BY ...)` without collapsing rows.",
+    "Include `employee_id ASC` inside `OVER (ORDER BY ...)` to break salary ties deterministically.",
+    "Alias the window column as `salary_row_num` and sort by `salary_row_num ASC`."
+  ],
+  "solutionExplanation": "ROW_NUMBER() assigns strictly consecutive 1, 2, 3... sequence integers across the ordered window even when salary values tie.",
+  "tags": ["row-number", "window-function", "employeedb"]
+}

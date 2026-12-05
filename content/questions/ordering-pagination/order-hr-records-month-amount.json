@@ -1,0 +1,24 @@
+{
+  "slug": "order-hr-records-month-amount",
+  "title": "Chronological HR Records with High-Value Tiebreak",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "hr",
+  "order": 21,
+  "descriptionMarkdown": "Retrieve `record_id`, `record_date`, and `amount` (in that column order) from `hr_records`, sorted by `record_date` descending, then `amount` descending, and finally `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date, amount\nFROM hr_records\nORDER BY ...;",
+  "referenceQuery": "SELECT record_id, record_date, amount FROM hr_records ORDER BY record_date DESC, amount DESC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query `hr_records` selecting `record_id`, `record_date`, and `amount`.",
+    "Order newest dates first using `record_date DESC`.",
+    "Break same-day ties using `amount DESC, record_id ASC`."
+  ],
+  "solutionExplanation": "Layering date descending with amount descending surfaces the highest-value recent records first.",
+  "tags": ["order-by", "date", "hr"]
+}

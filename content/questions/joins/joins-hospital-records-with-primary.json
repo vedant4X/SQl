@@ -1,0 +1,24 @@
+{
+  "slug": "joins-hospital-records-with-primary",
+  "title": "Hospital Records Linked to Facility Name",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "easy",
+  "dataset": "hospital",
+  "order": 12,
+  "descriptionMarkdown": "Join `hospital_records` with `hospital_primary` (`primary_id = id`). Return `record_id`, `hospital_primary.name AS unit_name`, `record_date`, and `amount` (exact column order and alias), ordered by `record_date` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT r.record_id, p.name AS unit_name, r.record_date, r.amount\nFROM hospital_records r\nINNER JOIN hospital_primary p ON ...\nORDER BY ...;",
+  "referenceQuery": "SELECT r.record_id, p.name AS unit_name, r.record_date, r.amount FROM hospital_records r INNER JOIN hospital_primary p ON r.primary_id = p.id ORDER BY r.record_date ASC, r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Match `r.primary_id = p.id`.",
+    "Select `r.record_id`, `p.name AS unit_name`, `r.record_date`, and `r.amount`.",
+    "Order by `r.record_date ASC, r.record_id ASC`."
+  ],
+  "solutionExplanation": "Joining hospital_records to hospital_primary retrieves unit labels alongside transaction dates and amounts.",
+  "tags": ["inner-join", "hospital"]
+}

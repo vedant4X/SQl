@@ -1,0 +1,24 @@
+{
+  "slug": "csd-students-cohort-label-case",
+  "title": "Classify Student Cohorts and Count Graded Enrollments",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 20,
+  "descriptionMarkdown": "Left join `students` (`s`) with `enrollments` (`e`) on `s.student_id = e.student_id`, and group by `s.student_id`, `s.name`, and `s.enrollment_year`. Label `cohort_status` as `'Senior Cohort'` when `s.enrollment_year <= 2022` and `'Recent Cohort'` otherwise, and count enrollments having a non-null grade via `SUM(CASE WHEN e.grade IS NOT NULL THEN 1 ELSE 0 END) AS graded_count`. Return `s.student_id`, `s.name`, `cohort_status`, and `graded_count` (exact column order and aliases), ordered by `s.student_id` ascending.",
+  "starterQuery": "SELECT s.student_id, s.name,\n  CASE WHEN ... THEN 'Senior Cohort' ELSE 'Recent Cohort' END AS cohort_status,\n  SUM(CASE WHEN ... THEN 1 ELSE 0 END) AS graded_count\nFROM students s\nLEFT JOIN enrollments e ON ...\nGROUP BY s.student_id, s.name, s.enrollment_year\nORDER BY s.student_id ASC;",
+  "referenceQuery": "SELECT s.student_id, s.name, CASE WHEN s.enrollment_year <= 2022 THEN 'Senior Cohort' ELSE 'Recent Cohort' END AS cohort_status, SUM(CASE WHEN e.grade IS NOT NULL THEN 1 ELSE 0 END) AS graded_count FROM students s LEFT JOIN enrollments e ON s.student_id = e.student_id GROUP BY s.student_id, s.name, s.enrollment_year ORDER BY s.student_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `LEFT JOIN enrollments` so students with zero enrollments still appear with `graded_count = 0`.",
+    "`COUNT(e.grade)` also skips `NULL` grades, or use `SUM(CASE WHEN e.grade IS NOT NULL THEN 1 ELSE 0 END)`.",
+    "Order by `s.student_id ASC`."
+  ],
+  "solutionExplanation": "LEFT JOIN combined with NULL-aware counting preserves students who have not yet completed graded coursework.",
+  "tags": ["case", "null-handling", "collegedb"]
+}

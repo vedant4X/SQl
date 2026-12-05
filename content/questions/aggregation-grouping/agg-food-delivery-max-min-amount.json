@@ -1,0 +1,24 @@
+{
+  "slug": "agg-food-delivery-max-min-amount",
+  "title": "Minimum and Maximum Delivery Amounts by Status",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "easy",
+  "dataset": "food_delivery",
+  "order": 10,
+  "descriptionMarkdown": "Group `food_delivery_records` by `status`, returning `status`, `MIN(amount) AS min_amount`, and `MAX(amount) AS max_amount` in that exact column order and aliases, ordered by `status` ascending.",
+  "starterQuery": "SELECT status, MIN(amount) AS min_amount, MAX(amount) AS max_amount\nFROM food_delivery_records\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT status, MIN(amount) AS min_amount, MAX(amount) AS max_amount FROM food_delivery_records GROUP BY status ORDER BY status ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Group `food_delivery_records` by `status`.",
+    "Compute both `MIN(amount)` and `MAX(amount)` per group.",
+    "Order alphabetically by `status ASC`."
+  ],
+  "solutionExplanation": "Multiple aggregate functions can share a single GROUP BY clause to inspect spread within each category.",
+  "tags": ["group-by", "min", "max", "food_delivery"]
+}

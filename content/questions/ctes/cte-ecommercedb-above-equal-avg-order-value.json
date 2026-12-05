@@ -1,0 +1,24 @@
+{
+  "slug": "cte-ecommercedb-above-equal-avg-order-value",
+  "title": "Orders Meeting Average Order Value Benchmark CTEs",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 24,
+  "descriptionMarkdown": "Chain two CTEs: `order_values` calculating `SUM(quantity * unit_price) AS order_total` per `order_id` from `order_items`, and `avg_ov` calculating `AVG(order_total) AS avg_order_total`. Return `order_id` and `order_total` (exact column order and aliases) for orders where `order_total >= avg_order_total`, ordered by `order_total` descending and `order_id` ascending.",
+  "starterQuery": "WITH order_values AS (...),\navg_ov AS (...)\nSELECT ov.order_id, ov.order_total\nFROM order_values ov\nCROSS JOIN avg_ov ao\nWHERE ...;",
+  "referenceQuery": "WITH order_values AS (SELECT order_id, SUM(quantity * unit_price) AS order_total FROM order_items GROUP BY order_id), avg_ov AS (SELECT AVG(order_total) AS avg_order_total FROM order_values) SELECT ov.order_id, ov.order_total FROM order_values ov CROSS JOIN avg_ov ao WHERE ov.order_total >= ao.avg_order_total ORDER BY ov.order_total DESC, ov.order_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Sum line totals inside `order_values` first.",
+    "Compute the mean order value across `order_values` in `avg_ov`.",
+    "Cross-join both CTEs, filter `ov.order_total >= ao.avg_order_total`, and sort by `ov.order_total DESC, ov.order_id ASC`."
+  ],
+  "solutionExplanation": "Reusing order_values both to compute the average benchmark and to filter qualifying orders prevents scanning order_items twice in SQL.",
+  "tags": ["chained-cte", "avg", "ecommercedb"]
+}

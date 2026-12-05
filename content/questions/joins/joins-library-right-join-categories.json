@@ -1,0 +1,24 @@
+{
+  "slug": "joins-library-right-join-categories",
+  "title": "Library Category Counts Using RIGHT JOIN",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "medium",
+  "dataset": "library",
+  "order": 22,
+  "descriptionMarkdown": "Using `library_records` on the left and a `RIGHT JOIN` to `library_categories` on `category_id`, ensure every category appears with its record count (`0` if unmatched). Return `category_id`, `category_name`, and `COUNT(library_records.record_id) AS record_count` (exact column order and alias), ordered by `category_id` ascending.",
+  "starterQuery": "SELECT c.category_id, c.category_name, COUNT(r.record_id) AS record_count\nFROM library_records r\nRIGHT JOIN library_categories c ON ...\nGROUP BY ...\nORDER BY c.category_id ASC;",
+  "referenceQuery": "SELECT c.category_id, c.category_name, COUNT(r.record_id) AS record_count FROM library_records r RIGHT JOIN library_categories c ON r.category_id = c.category_id GROUP BY c.category_id, c.category_name ORDER BY c.category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "In `FROM library_records r RIGHT JOIN library_categories c`, all rows from `c` are preserved.",
+    "Count `r.record_id` rather than `*` so unmatched categories return `0`.",
+    "Group by `c.category_id, c.category_name` and sort by `c.category_id ASC`."
+  ],
+  "solutionExplanation": "RIGHT JOIN is the mirror of LEFT JOIN, keeping every row from the right-hand dimension table.",
+  "tags": ["right-join", "group-by", "library"]
+}

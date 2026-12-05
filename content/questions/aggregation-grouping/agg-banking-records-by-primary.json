@@ -1,0 +1,24 @@
+{
+  "slug": "agg-banking-records-by-primary",
+  "title": "Banking Record Volume per Unit",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 6,
+  "descriptionMarkdown": "Group `banking_records` by `primary_id`, returning `primary_id`, `record_count`, and `total_amount` (sum of `amount`) in that exact column order and aliases, ordered by `primary_id` ascending.",
+  "starterQuery": "SELECT primary_id, COUNT(*) AS record_count, SUM(amount) AS total_amount\nFROM banking_records\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT primary_id, COUNT(*) AS record_count, SUM(amount) AS total_amount FROM banking_records GROUP BY primary_id ORDER BY primary_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Group `banking_records` by the foreign key `primary_id`.",
+    "Calculate row count and total amount per group.",
+    "Order results by `primary_id ASC`."
+  ],
+  "solutionExplanation": "Grouping directly on a foreign key lets you aggregate child rows without needing a join when names are not required.",
+  "tags": ["group-by", "sum", "banking"]
+}

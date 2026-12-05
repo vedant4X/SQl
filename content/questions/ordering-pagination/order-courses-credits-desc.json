@@ -1,0 +1,24 @@
+{
+  "slug": "order-courses-credits-desc",
+  "title": "Order Courses by Credits and Title",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 3,
+  "descriptionMarkdown": "Retrieve `course_id`, `title`, and `credits` (in that column order) from `courses`, ordered by `credits` descending, then `title` ascending, and finally `course_id` ascending.",
+  "starterQuery": "SELECT course_id, title, credits\nFROM courses\nORDER BY ...;",
+  "referenceQuery": "SELECT course_id, title, credits FROM courses ORDER BY credits DESC, title ASC, course_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Multi-column `ORDER BY` separates sort expressions with commas.",
+    "Sort first by `credits DESC`, then by `title ASC`.",
+    "Append `course_id ASC` as the final tiebreaker."
+  ],
+  "solutionExplanation": "Each comma-separated column in ORDER BY acts as a tiebreaker for identical values in earlier sort keys.",
+  "tags": ["order-by", "multi-column", "collegedb"]
+}

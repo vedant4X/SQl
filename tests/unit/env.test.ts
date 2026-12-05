@@ -105,4 +105,19 @@ describe("Environment Validation (src/server/env.ts)", () => {
     expect(parsed.MYSQL_SSL).toBe(true);
     expect(parsed.EMAIL_PROVIDER).toBe("resend");
   });
+
+  it("case 9: parses optional MYSQL_SSL_CA and MYSQL_POOL_LIMIT overrides", () => {
+    const withSslAndPool = {
+      ...baseValidEnv,
+      NODE_ENV: "production",
+      MYSQL_SSL: "true",
+      MYSQL_SSL_CA: "-----BEGIN CERTIFICATE-----\\nABC\\n-----END CERTIFICATE-----",
+      MYSQL_POOL_LIMIT: "2",
+      EMAIL_PROVIDER: "resend",
+      EMAIL_API_KEY: "re_valid_resend_api_key_12345",
+    };
+    const parsed = parseEnv(withSslAndPool);
+    expect(parsed.MYSQL_POOL_LIMIT).toBe(2);
+    expect(parsed.MYSQL_SSL_CA).toContain("BEGIN CERTIFICATE");
+  });
 });

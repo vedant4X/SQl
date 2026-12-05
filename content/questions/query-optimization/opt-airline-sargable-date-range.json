@@ -1,0 +1,24 @@
+{
+  "slug": "opt-airline-sargable-date-range",
+  "title": "Eliminate DATE_FORMAT From Date Filter",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "easy",
+  "dataset": "airline",
+  "order": 3,
+  "descriptionMarkdown": "Rewrite this query without `DATE_FORMAT()` so the date predicate is SARGable:\n\n```sql\nSELECT record_id, record_date, amount\nFROM airline_records\nWHERE DATE_FORMAT(record_date, '%Y-%m') BETWEEN '2023-01' AND '2023-06'\nORDER BY record_date ASC, record_id ASC;\n```\n\nReturn `record_id`, `record_date`, and `amount` (exact column order), ordered by `record_date` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date, amount\nFROM airline_records\nWHERE ...\nORDER BY record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, amount FROM airline_records WHERE record_date >= '2023-01-01' AND record_date < '2023-07-01' ORDER BY record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Months `'2023-01'` through `'2023-06'` correspond to `record_date >= '2023-01-01' AND record_date < '2023-07-01'`.",
+    "Keep `record_date` unwrapped on the left side of comparisons.",
+    "Order by `record_date ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "Formatting every date into strings forces a full table scan; equivalent date boundaries use existing indexes directly.",
+  "tags": ["sargable", "dates", "airline"]
+}

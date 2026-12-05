@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-banking-partition-by-primary",
+  "title": "Rank Transactions Within Each Banking Unit",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 7,
+  "descriptionMarkdown": "Partition `banking_records` by `primary_id` and assign `ROW_NUMBER()` ordered by `amount` descending and `record_id` ascending within each partition. Return `primary_id`, `record_id`, `amount`, and `unit_row_num` (exact column order and alias), ordered by `primary_id` ascending and `unit_row_num` ascending.",
+  "starterQuery": "SELECT primary_id, record_id, amount,\n  ROW_NUMBER() OVER (PARTITION BY primary_id ORDER BY amount DESC, record_id ASC) AS unit_row_num\nFROM banking_records\nORDER BY ...;",
+  "referenceQuery": "SELECT primary_id, record_id, amount, ROW_NUMBER() OVER (PARTITION BY primary_id ORDER BY amount DESC, record_id ASC) AS unit_row_num FROM banking_records ORDER BY primary_id ASC, unit_row_num ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Add `PARTITION BY primary_id` inside `OVER (...)` so numbering restarts at `1` for every unit.",
+    "Break ties within a partition using `record_id ASC`.",
+    "Order output rows by `primary_id ASC, unit_row_num ASC`."
+  ],
+  "solutionExplanation": "PARTITION BY splits rows into independent windows per primary_id while keeping every row intact.",
+  "tags": ["partition-by", "row-number", "banking"]
+}

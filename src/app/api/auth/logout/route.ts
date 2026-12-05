@@ -1,6 +1,7 @@
 import { validateCsrf } from "@/server/auth/csrf";
 import { SESSION_COOKIE_NAME, revokeSession } from "@/server/auth/session";
 import { apiSuccess, apiError } from "@/server/api/response";
+import { env } from "@/server/env";
 
 export async function POST(req: Request) {
   const csrf = validateCsrf(req);
@@ -25,6 +26,7 @@ export async function POST(req: Request) {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
+    secure: env.NODE_ENV === "production",
     maxAge: 0,
     expires: new Date(0),
   });

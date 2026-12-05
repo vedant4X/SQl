@@ -1,84 +1,82 @@
 import type { Metadata } from "next";
-import { Terminal, Play, RotateCcw } from "lucide-react";
+import { cookies } from "next/headers";
+import type { RowDataPacket } from "mysql2";
 import { BRAND_NAME } from "@/config/brand";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { PLAYGROUND_DRAFT_KEY } from "@/lib/drafts";
+import { getAppPool } from "@/server/db/pools";
+import { GUEST_COOKIE_NAME } from "@/server/auth/guest";
+import { SESSION_COOKIE_NAME, validateSession } from "@/server/auth/session";
+import {
+  findActiveSandboxRow,
+  getSandboxQuotas,
+  type SandboxOwnerType,
+} from "@/server/playground/provisioner";
+import { measureSandboxUsage } from "@/server/playground/runner";
+import { PlaygroundClient, type SandboxClientState } from "@/components/playground/PlaygroundClient";
 
 export const metadata: Metadata = {
   title: `Freeform Playground - ${BRAND_NAME}`,
   description: "Interactive MySQL 8.4 sandbox playground for freeform schema creation and querying.",
 };
 
-export default function PlaygroundPage() {
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function PlaygroundPage() {
+  const cookieStore = await cookies();
+  const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const session = sessionToken ? await validateSession(sessionToken) : null;
+  const rawGuest = cookieStore.get(GUEST_COOKIE_NAME)?.value;
+  const guestId = rawGuest && UUID_RE.test(rawGuest) ? rawGuest : null;
+
+  const ownerType: SandboxOwnerType = session ? "user" : "guest";
+  const ownerId = session ? session.userId : guestId;
+  const quotas = getSandboxQuotas(ownerType);
+
+  let initialSandbox: SandboxClientState | null = null;
+  if (ownerId) {
+    const row = await findActiveSandboxRow(ownerType, ownerId);
+    if (row && row.db_user) {
+      const usage = await measureSandboxUsage(row.schema_name);
+      initialSandbox = {
+        id: row.id,
+        ownerType,
+        tableCount: usage.tableCount,
+        maxTables: quotas.maxTables,
+        storageBytesUsed: usage.usedBytes,
+        maxBytes: quotas.maxBytes,
+        tables: usage.tables,
+      };
+    }
+  }
+
+  let initialDraft: string | null = null;
+  if (session) {
+    const appPool = getAppPool();
+    const [draftRows] = await appPool.query<RowDataPacket[]>(
+      "SELECT draft_text FROM user_drafts WHERE user_id = ? AND question_id = ?",
+      [session.userId, PLAYGROUND_DRAFT_KEY]
+    );
+    if (draftRows.length > 0) {
+      initialDraft = String(draftRows[0].draft_text);
+    }
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text">
       <Navbar />
 
-      <main id="main-content" className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 flex flex-col">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-border gap-4 mb-6">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-accent mb-1">
-              <Terminal className="w-4 h-4" aria-hidden="true" />
-              <span>ISOLATED SANDBOX</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text">
-              Freeform SQL Playground
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className="px-4 py-2 rounded-full border border-border hover:border-accent text-text text-sm font-medium inline-flex items-center gap-2 focus-ring"
-            >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              Reset Schema
-            </button>
-            <button
-              type="button"
-              className="btn-sweep px-5 py-2 rounded-full bg-accent text-on-accent text-sm font-semibold inline-flex items-center gap-2 focus-ring shadow-sm"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-              Run Query
-            </button>
-          </div>
-        </div>
-
-        {/* Workspace Container */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[450px]">
-          <div className="rounded-card bg-surface border border-border p-4 flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-border text-xs font-mono text-text-muted">
-              <span>SQL EDITOR</span>
-              <span>MySQL 8.4</span>
-            </div>
-            <div className="flex-1 pt-4 font-mono text-sm text-text-muted flex flex-col justify-between">
-              <pre className="text-text leading-relaxed">
-{`-- Create tables and run experimental queries
-CREATE TABLE notes (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  content VARCHAR(255) NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-INSERT INTO notes (content) VALUES ('Welcome to Quro Playground!');
-SELECT * FROM notes;`}
-              </pre>
-              <div className="text-xs text-text-muted pt-4 border-t border-border">
-                Statements are executed sequentially inside your private sandbox schema.
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-card bg-surface border border-border p-4 flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-border text-xs font-mono text-text-muted">
-              <span>OUTPUT & RESULTS</span>
-              <span>0 rows</span>
-            </div>
-            <div className="flex-1 flex items-center justify-center text-center p-8 text-text-muted text-sm font-mono">
-              Ready to execute. Write SQL on the left and click Run Query.
-            </div>
-          </div>
-        </div>
+      <main id="main-content" className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8">
+        <PlaygroundClient
+          initialSandbox={initialSandbox}
+          initialQuotas={{
+            maxBytes: quotas.maxBytes,
+            maxTables: quotas.maxTables,
+          }}
+          initialDraft={initialDraft}
+          isAuthenticated={Boolean(session)}
+        />
       </main>
 
       <Footer />

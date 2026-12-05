@@ -12,7 +12,7 @@
   "compare": {
     "columns": "names",
     "rows": "unordered",
-    "duplicates": "set"
+    "duplicates": "multiset"
   },
   "hints": [
     "DISTINCT applies across ALL columns in the projection list.",

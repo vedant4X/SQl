@@ -1,0 +1,24 @@
+{
+  "slug": "joins-students-left-enrollments-count",
+  "title": "Course Load per Student Including Unenrolled",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 17,
+  "descriptionMarkdown": "Use a `LEFT JOIN` from `students` to `enrollments` on `student_id` so students with zero enrollments still appear with count `0`. Return `student_id`, `students.name AS student_name`, and `COUNT(enrollments.course_id) AS course_count` (exact column order and aliases), ordered by `course_count` descending and `student_id` ascending.",
+  "starterQuery": "SELECT s.student_id, s.name AS student_name, COUNT(e.course_id) AS course_count\nFROM students s\nLEFT JOIN enrollments e ON ...\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT s.student_id, s.name AS student_name, COUNT(e.course_id) AS course_count FROM students s LEFT JOIN enrollments e ON s.student_id = e.student_id GROUP BY s.student_id, s.name ORDER BY course_count DESC, s.student_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Left-join `students s` to `enrollments e` on `s.student_id = e.student_id`.",
+    "Count `e.course_id` (not `*`) so an unenrolled student reports `0`.",
+    "Group by `s.student_id, s.name` and order by `course_count DESC, s.student_id ASC`."
+  ],
+  "solutionExplanation": "LEFT JOIN paired with COUNT(e.course_id) safely handles empty enrollment sets without dropping students.",
+  "tags": ["left-join", "group-by", "collegedb"]
+}

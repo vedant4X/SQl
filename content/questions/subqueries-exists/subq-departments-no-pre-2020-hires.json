@@ -1,0 +1,24 @@
+{
+  "slug": "subq-departments-no-pre-2020-hires",
+  "title": "Departments Without Pre-2020 Hires (NULL-Safe)",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 15,
+  "descriptionMarkdown": "Return `department_id` and `name` (exact column order) from `departments` for departments that have no employee in `employees` hired before `'2020-01-01'`. Use `NOT EXISTS` so any `NULL` `department_id` values in `employees` cannot break exclusion logic, ordered by `department_id` ascending.",
+  "starterQuery": "SELECT d.department_id, d.name\nFROM departments d\nWHERE NOT EXISTS (...)\nORDER BY d.department_id ASC;",
+  "referenceQuery": "SELECT d.department_id, d.name FROM departments d WHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.department_id = d.department_id AND e.hire_date < '2020-01-01') ORDER BY d.department_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "An unfiltered `NOT IN (SELECT department_id FROM employees ...)` evaluates to UNKNOWN if a matching row has `NULL` `department_id`.",
+    "Inside `NOT EXISTS`, filter `e.department_id = d.department_id AND e.hire_date < '2020-01-01'`.",
+    "Sort by `d.department_id ASC`."
+  ],
+  "solutionExplanation": "NOT EXISTS tests strict row correlation with three-valued NULL safety unlike nullable NOT IN subqueries.",
+  "tags": ["not-exists", "null-safety", "employeedb"]
+}

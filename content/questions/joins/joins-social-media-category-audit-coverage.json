@@ -1,0 +1,24 @@
+{
+  "slug": "joins-social-media-category-audit-coverage",
+  "title": "Category Record vs Audit Coverage",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "hard",
+  "dataset": "social_media",
+  "order": 28,
+  "descriptionMarkdown": "Starting from `social_media_categories`, left-join `social_media_records` (`category_id = category_id`) and left-join `social_media_audit` (`record_id = record_id`). Return `category_id`, `category_name`, `COUNT(DISTINCT social_media_records.record_id) AS record_count`, and `COUNT(social_media_audit.audit_id) AS audit_count` (exact column order and aliases), ordered by `category_id` ascending.",
+  "starterQuery": "SELECT c.category_id, c.category_name,\n  COUNT(DISTINCT r.record_id) AS record_count,\n  COUNT(a.audit_id) AS audit_count\nFROM social_media_categories c\nLEFT JOIN social_media_records r ON ...\nLEFT JOIN social_media_audit a ON ...\nGROUP BY ...\nORDER BY c.category_id ASC;",
+  "referenceQuery": "SELECT c.category_id, c.category_name, COUNT(DISTINCT r.record_id) AS record_count, COUNT(a.audit_id) AS audit_count FROM social_media_categories c LEFT JOIN social_media_records r ON c.category_id = r.category_id LEFT JOIN social_media_audit a ON r.record_id = a.record_id GROUP BY c.category_id, c.category_name ORDER BY c.category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Chain two `LEFT JOIN` clauses from `social_media_categories c` through `social_media_records r` to `social_media_audit a`.",
+    "Use `COUNT(DISTINCT r.record_id)` so multiple audits on one record cannot inflate `record_count`.",
+    "Group by `c.category_id, c.category_name` and sort by `c.category_id ASC`."
+  ],
+  "solutionExplanation": "Chained LEFT JOINs with COUNT(DISTINCT ...) safely summarize multi-level parent-child-grandchild coverage.",
+  "tags": ["multi-join", "count-distinct", "social_media"]
+}

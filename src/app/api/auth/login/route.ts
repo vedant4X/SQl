@@ -38,8 +38,11 @@ export async function POST(req: Request) {
 
   const { identifier, password } = parsed.data;
 
-  // Rate limiting per IP and identifier
-  const rateLimit = await checkLoginRateLimit(clientIp, identifier.trim().toLowerCase());
+  // Rate limiting per IP and NFKC-normalized identifier
+  const rateLimit = await checkLoginRateLimit(
+    clientIp,
+    identifier.normalize("NFKC").trim().toLowerCase()
+  );
   if (!rateLimit.allowed) {
     const retryAfter = rateLimit.retryAfter || 60;
     return apiError(

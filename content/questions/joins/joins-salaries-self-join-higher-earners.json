@@ -1,0 +1,24 @@
+{
+  "slug": "joins-salaries-self-join-higher-earners",
+  "title": "Count Strictly Higher Salaries via Self-Join",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 31,
+  "descriptionMarkdown": "Using a self-join on `salaries` (`s1 LEFT JOIN salaries s2 ON s1.salary < s2.salary`), determine for every salary row how many other salary rows are strictly greater. Return `s1.employee_id`, `s1.salary`, and `COUNT(s2.employee_id) AS higher_earners_count` (exact column order and alias), ordered by `s1.salary` descending and `s1.employee_id` ascending.",
+  "starterQuery": "SELECT s1.employee_id, s1.salary, COUNT(s2.employee_id) AS higher_earners_count\nFROM salaries s1\nLEFT JOIN salaries s2 ON ...\nGROUP BY s1.employee_id, s1.salary\nORDER BY ...;",
+  "referenceQuery": "SELECT s1.employee_id, s1.salary, COUNT(s2.employee_id) AS higher_earners_count FROM salaries s1 LEFT JOIN salaries s2 ON s1.salary < s2.salary GROUP BY s1.employee_id, s1.salary ORDER BY s1.salary DESC, s1.employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "An `INNER JOIN` on `s1.salary < s2.salary` would drop the highest earner(s), so use `LEFT JOIN`.",
+    "Count `s2.employee_id` so top earners report `0` instead of `1`.",
+    "Group by `s1.employee_id, s1.salary` and sort by `s1.salary DESC, s1.employee_id ASC`."
+  ],
+  "solutionExplanation": "A non-equi self LEFT JOIN (<) counts strictly higher peers while preserving the top earner with count 0.",
+  "tags": ["self-join", "left-join", "non-equi-join", "employeedb"]
+}

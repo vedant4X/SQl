@@ -1,0 +1,24 @@
+{
+  "slug": "winagg-employeedb-hire-salary-trajectory",
+  "title": "Chronological Hire Salary Trajectory and Baseline",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 32,
+  "descriptionMarkdown": "Join `employees` (`e`) with `salaries` (`s`) on `e.employee_id = s.employee_id` and left-join `departments` (`d`) on `e.department_id = d.department_id` (`COALESCE(d.name, 'Unassigned') AS department_name`). Order chronologically across the company by `e.hire_date` ascending and `e.employee_id` ascending to compute: `prev_hire_salary` via `LAG(s.salary, 1)`, `two_hire_moving_avg` (`ROUND(AVG(s.salary) OVER (... ROWS BETWEEN 1 PRECEDING AND CURRENT ROW), 2)`), and `diff_from_first_hire` (`s.salary - FIRST_VALUE(s.salary) OVER (...)`). Return `e.employee_id`, `department_name`, `e.hire_date`, `s.salary`, `prev_hire_salary`, `two_hire_moving_avg`, and `diff_from_first_hire` (exact column order and aliases), ordered by `e.hire_date` ascending and `e.employee_id` ascending.",
+  "starterQuery": "SELECT e.employee_id,\n  COALESCE(d.name, 'Unassigned') AS department_name,\n  e.hire_date, s.salary,\n  ... AS prev_hire_salary,\n  ... AS two_hire_moving_avg,\n  ... AS diff_from_first_hire\nFROM employees e\nINNER JOIN salaries s ON e.employee_id = s.employee_id\nLEFT JOIN departments d ON e.department_id = d.department_id\nORDER BY e.hire_date ASC, e.employee_id ASC;",
+  "referenceQuery": "SELECT e.employee_id, COALESCE(d.name, 'Unassigned') AS department_name, e.hire_date, s.salary, LAG(s.salary, 1) OVER (ORDER BY e.hire_date ASC, e.employee_id ASC) AS prev_hire_salary, ROUND(AVG(s.salary) OVER (ORDER BY e.hire_date ASC, e.employee_id ASC ROWS BETWEEN 1 PRECEDING AND CURRENT ROW), 2) AS two_hire_moving_avg, s.salary - FIRST_VALUE(s.salary) OVER (ORDER BY e.hire_date ASC, e.employee_id ASC) AS diff_from_first_hire FROM employees e INNER JOIN salaries s ON e.employee_id = s.employee_id LEFT JOIN departments d ON e.department_id = d.department_id ORDER BY e.hire_date ASC, e.employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "All three window functions share the chronological ordering `ORDER BY e.hire_date ASC, e.employee_id ASC`.",
+    "Use `LEFT JOIN departments` with `COALESCE(d.name, 'Unassigned')` so unassigned employees are preserved.",
+    "Use `ROWS BETWEEN 1 PRECEDING AND CURRENT ROW` for `two_hire_moving_avg`."
+  ],
+  "solutionExplanation": "LAG, a 2-row moving AVG, and FIRST_VALUE over the same timeline track sequential changes, smoothed trend, and cumulative drift from the baseline hire.",
+  "tags": ["lag", "moving-average", "first-value", "employeedb"]
+}

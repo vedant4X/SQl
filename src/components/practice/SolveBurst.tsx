@@ -52,11 +52,11 @@ export function SolveBurst({ onComplete }: { onComplete?: () => void }) {
         data-testid="solve-burst-reduced"
         className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-black/40"
       >
-        <div className="bg-surface border-2 border-primary-500 text-foreground px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3">
-          <CheckCircle2 className="w-8 h-8 text-primary-500" />
+        <div className="bg-bg border-2 border-accent text-text px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3">
+          <CheckCircle2 className="w-8 h-8 text-accent-ink" />
           <div>
-            <div className="font-bold text-lg text-primary-500">Solved!</div>
-            <div className="text-sm text-foreground/80">All test cases passed</div>
+            <div className="font-bold text-lg text-accent-ink">Solved!</div>
+            <div className="text-sm text-text-muted">All test cases passed</div>
           </div>
         </div>
       </div>
@@ -70,7 +70,7 @@ export function SolveBurst({ onComplete }: { onComplete?: () => void }) {
     >
       <div className="relative flex items-center justify-center">
         {/* Central Burst Icon */}
-        <div className="animate-scale-in flex items-center justify-center w-20 h-20 rounded-full bg-primary-500/20 border-2 border-primary-500 shadow-lg text-primary-500">
+        <div className="animate-scale-in flex items-center justify-center w-20 h-20 rounded-full bg-accent/20 border-2 border-accent shadow-lg text-accent-ink">
           <Sparkles className="w-10 h-10 animate-spin" style={{ animationDuration: "3s" }} />
         </div>
 

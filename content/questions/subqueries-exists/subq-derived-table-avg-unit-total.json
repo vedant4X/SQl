@@ -1,0 +1,28 @@
+{
+  "slug": "subq-derived-table-avg-unit-total",
+  "title": "Highest and Lowest Unit Totals via Derived Table",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "medium",
+  "dataset": "movie_streaming",
+  "order": 19,
+  "descriptionMarkdown": "Using a derived table in `FROM` that sums `amount` per `primary_id` in `movie_streaming_records`, compute `MAX(unit_total) AS top_unit_total` and `MIN(unit_total) AS lowest_unit_total` (exact column order and aliases) across all active units.",
+  "starterQuery": "SELECT MAX(...) AS top_unit_total, MIN(...) AS lowest_unit_total\nFROM (\n  SELECT primary_id, ... AS unit_total\n  FROM movie_streaming_records\n  GROUP BY primary_id\n) t;",
+  "referenceQuery": "SELECT MAX(t.unit_total) AS top_unit_total, MIN(t.unit_total) AS lowest_unit_total FROM (SELECT primary_id, SUM(amount) AS unit_total FROM movie_streaming_records GROUP BY primary_id) t;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "MySQL forbids nesting aggregate calls like `MAX(SUM(amount))` directly in one query block.",
+    "Compute `SUM(amount) AS unit_total` inside an inline `FROM (...) t` subquery first.",
+    "Apply `MAX(t.unit_total) AS top_unit_total` and `MIN(t.unit_total) AS lowest_unit_total` in the outer query."
+  ],
+  "solutionExplanation": "Derived tables in FROM allow two-stage aggregation (aggregate of an aggregate) cleanly without CTEs.",
+  "tags": [
+    "derived-table",
+    "subquery",
+    "movie_streaming"
+  ]
+}

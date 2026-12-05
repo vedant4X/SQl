@@ -1,0 +1,24 @@
+{
+  "slug": "order-movie-streaming-categories-desc",
+  "title": "Reverse Alphabetical Streaming Categories",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "movie_streaming",
+  "order": 24,
+  "descriptionMarkdown": "Retrieve `category_id` and `category_name` (in that column order) from `movie_streaming_categories`, sorted by `category_name` descending and `category_id` ascending as tiebreaker.",
+  "starterQuery": "SELECT category_id, category_name\nFROM movie_streaming_categories\nORDER BY ...;",
+  "referenceQuery": "SELECT category_id, category_name FROM movie_streaming_categories ORDER BY category_name DESC, category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Select `category_id` and `category_name` from `movie_streaming_categories`.",
+    "Sort strings Z-to-A using `category_name DESC`.",
+    "Include `category_id ASC` as a secondary sort key."
+  ],
+  "solutionExplanation": "Mixing DESC on one column and ASC on a tiebreaker column is standard when primary values might collide.",
+  "tags": ["order-by", "desc", "movie_streaming"]
+}

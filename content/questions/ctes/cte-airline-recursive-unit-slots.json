@@ -1,0 +1,24 @@
+{
+  "slug": "cte-airline-recursive-unit-slots",
+  "title": "Generate Unit Slot Calendar 1 to 5 via Recursive CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "medium",
+  "dataset": "airline",
+  "order": 21,
+  "descriptionMarkdown": "Use a `WITH RECURSIVE` CTE to generate integers `1` through `5` (`unit_slot`), then `LEFT JOIN` `airline_records` (`primary_id = unit_slot`) to count records per slot (`0` if absent). Return `unit_slot` and `COUNT(airline_records.record_id) AS record_count` (exact column order and aliases), ordered by `unit_slot` ascending.",
+  "starterQuery": "WITH RECURSIVE slots AS (\n  SELECT 1 AS unit_slot\n  UNION ALL\n  SELECT unit_slot + 1 FROM slots WHERE unit_slot < 5\n)\nSELECT s.unit_slot, COUNT(r.record_id) AS record_count\nFROM slots s\nLEFT JOIN airline_records r ON ...\nGROUP BY ...\nORDER BY s.unit_slot ASC;",
+  "referenceQuery": "WITH RECURSIVE slots AS (SELECT 1 AS unit_slot UNION ALL SELECT unit_slot + 1 FROM slots WHERE unit_slot < 5) SELECT s.unit_slot, COUNT(r.record_id) AS record_count FROM slots s LEFT JOIN airline_records r ON s.unit_slot = r.primary_id GROUP BY s.unit_slot ORDER BY s.unit_slot ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Anchor member: `SELECT 1 AS unit_slot`; recursive member: `SELECT unit_slot + 1 FROM slots WHERE unit_slot < 5`.",
+    "Left-join `airline_records r` on `s.unit_slot = r.primary_id`.",
+    "Count `r.record_id` grouped and sorted by `s.unit_slot ASC`."
+  ],
+  "solutionExplanation": "WITH RECURSIVE generates a dense sequence table in SQL so missing IDs still appear with zero counts.",
+  "tags": ["recursive-cte", "airline"]
+}

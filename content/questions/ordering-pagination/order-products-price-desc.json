@@ -1,0 +1,24 @@
+{
+  "slug": "order-products-price-desc",
+  "title": "Catalog Products by Highest Price",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 2,
+  "descriptionMarkdown": "List `product_id`, `title`, and `price` (in that column order) from `products`, sorted by `price` descending, breaking any price ties by `product_id` ascending.",
+  "starterQuery": "SELECT product_id, title, price\nFROM products\nORDER BY ...;",
+  "referenceQuery": "SELECT product_id, title, price FROM products ORDER BY price DESC, product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Select `product_id`, `title`, and `price` from the `products` table.",
+    "Use `DESC` after `price` to place the most expensive items first.",
+    "Add `, product_id ASC` at the end of `ORDER BY` to break ties deterministically."
+  ],
+  "solutionExplanation": "DESC sorts numeric values from highest to lowest, while a unique ID tiebreaker keeps equal-price rows in predictable order.",
+  "tags": ["order-by", "desc", "ecommercedb"]
+}

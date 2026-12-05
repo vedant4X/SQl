@@ -1,0 +1,29 @@
+{
+  "slug": "winrank-banking-rank-delta-amount-vs-date",
+  "title": "Signed Delta Between Amount Rank and Recency Number",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "hard",
+  "dataset": "banking",
+  "order": 28,
+  "descriptionMarkdown": "Across `banking_records`, compute `RANK() OVER (ORDER BY amount DESC) AS amount_rank` and `ROW_NUMBER() OVER (ORDER BY record_date DESC, record_id ASC) AS recency_num`. Because MySQL window rankings are unsigned integers and subtracting unsigned values can overflow on negatives, cast both to `SIGNED` to compute `CAST(amount_rank AS SIGNED) - CAST(recency_num AS SIGNED) AS rank_delta`. Return `record_id`, `amount_rank`, `recency_num`, and `rank_delta` (exact column order and aliases), ordered by `record_id` ascending.",
+  "starterQuery": "WITH ranked AS (\n  SELECT record_id,\n    ... AS amount_rank,\n    ... AS recency_num\n  FROM banking_records\n)\nSELECT record_id, amount_rank, recency_num,\n  ... AS rank_delta\nFROM ranked\nORDER BY record_id ASC;",
+  "referenceQuery": "WITH ranked AS (SELECT record_id, RANK() OVER (ORDER BY amount DESC) AS amount_rank, ROW_NUMBER() OVER (ORDER BY record_date DESC, record_id ASC) AS recency_num FROM banking_records) SELECT record_id, amount_rank, recency_num, CAST(amount_rank AS SIGNED) - CAST(recency_num AS SIGNED) AS rank_delta FROM ranked ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "In MySQL 8.4, `RANK()` and `ROW_NUMBER()` return `BIGINT UNSIGNED`, so subtracting a larger value throws error 1690 unless cast to `SIGNED`.",
+    "Wrap both sides with `CAST(... AS SIGNED)` before subtracting.",
+    "Sort outer rows by `record_id ASC`."
+  ],
+  "solutionExplanation": "Casting unsigned window rank outputs to SIGNED avoids MySQL arithmetic underflow errors when computing rank differences.",
+  "tags": [
+    "rank",
+    "row-number",
+    "mysql-signed",
+    "banking"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "agg-social-media-records-by-month",
+  "title": "Monthly Social Media Activity Metrics",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "medium",
+  "dataset": "social_media",
+  "order": 23,
+  "descriptionMarkdown": "Aggregate `social_media_records` by `YYYY-MM` month string derived from `record_date`. Return `DATE_FORMAT(record_date, '%Y-%m') AS record_month`, `COUNT(*) AS record_count`, and `SUM(amount) AS total_amount` (exact column order and aliases), ordered by `record_month` ascending.",
+  "starterQuery": "SELECT DATE_FORMAT(record_date, '%Y-%m') AS record_month, COUNT(*) AS record_count, SUM(amount) AS total_amount\nFROM social_media_records\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT DATE_FORMAT(record_date, '%Y-%m') AS record_month, COUNT(*) AS record_count, SUM(amount) AS total_amount FROM social_media_records GROUP BY DATE_FORMAT(record_date, '%Y-%m') ORDER BY record_month ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Format dates as `'YYYY-MM'` using `DATE_FORMAT(record_date, '%Y-%m')`.",
+    "Repeat `DATE_FORMAT(record_date, '%Y-%m')` in `GROUP BY` to satisfy `only_full_group_by`.",
+    "Order chronologically by `record_month ASC`."
+  ],
+  "solutionExplanation": "Zero-padded %Y-%m strings sort both chronologically and lexicographically when grouping by month.",
+  "tags": ["date-format", "group-by", "social_media"]
+}

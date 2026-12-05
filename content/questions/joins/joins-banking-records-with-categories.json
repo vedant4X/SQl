@@ -1,0 +1,24 @@
+{
+  "slug": "joins-banking-records-with-categories",
+  "title": "Banking Records with Category Labels",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 7,
+  "descriptionMarkdown": "Join `banking_records` with `banking_categories` on `category_id`. Return `record_id`, `category_name`, and `amount` (in that exact column order), sorted by `record_id` ascending.",
+  "starterQuery": "SELECT r.record_id, c.category_name, r.amount\nFROM banking_records r\nINNER JOIN banking_categories c ON ...\nORDER BY ...;",
+  "referenceQuery": "SELECT r.record_id, c.category_name, r.amount FROM banking_records r INNER JOIN banking_categories c ON r.category_id = c.category_id ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Join `banking_records r` with `banking_categories c` on `r.category_id = c.category_id`.",
+    "Return `r.record_id`, `c.category_name`, and `r.amount`.",
+    "Order by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "Joining a fact table to a category lookup table enriches numeric records with readable category names.",
+  "tags": ["inner-join", "banking"]
+}

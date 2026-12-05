@@ -1,0 +1,24 @@
+{
+  "slug": "joins-departments-left-filter-in-on",
+  "title": "Departments with Recent Hire Count (ON vs WHERE Filter)",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 25,
+  "descriptionMarkdown": "List every department from `departments` along with the count of its employees hired on or after `'2021-01-01'` (returning `0` if a department has no recent hires). Return `department_id`, `departments.name AS department_name`, and `COUNT(employees.employee_id) AS recent_hires` (exact column order and aliases), ordered by `department_id` ascending.",
+  "starterQuery": "SELECT d.department_id, d.name AS department_name, COUNT(e.employee_id) AS recent_hires\nFROM departments d\nLEFT JOIN employees e ON d.department_id = e.department_id AND ...\nGROUP BY ...\nORDER BY d.department_id ASC;",
+  "referenceQuery": "SELECT d.department_id, d.name AS department_name, COUNT(e.employee_id) AS recent_hires FROM departments d LEFT JOIN employees e ON d.department_id = e.department_id AND e.hire_date >= '2021-01-01' GROUP BY d.department_id, d.name ORDER BY d.department_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Placing `e.hire_date >= '2021-01-01'` in `WHERE` turns the `LEFT JOIN` into an `INNER JOIN` and drops departments with zero recent hires.",
+    "Move the hire-date predicate directly into the `LEFT JOIN ... ON` condition.",
+    "Group by `d.department_id, d.name` and count `e.employee_id`, ordered by `d.department_id ASC`."
+  ],
+  "solutionExplanation": "Filtering the nullable table inside the ON clause preserves unmatched left-table rows before grouping.",
+  "tags": ["left-join", "on-vs-where", "employeedb"]
+}

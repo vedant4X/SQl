@@ -14,6 +14,7 @@ import { HintSolutionModal } from "@/components/practice/HintSolutionModal";
 import { GuestSubmitModal } from "@/components/practice/GuestSubmitModal";
 import { SolveBurst } from "@/components/practice/SolveBurst";
 import { playSolveChime } from "@/lib/audio/chime";
+import { readLocalQuestionDraft, writeLocalQuestionDraft } from "@/lib/drafts";
 
 export interface PracticeClientProps {
   question: {
@@ -52,14 +53,18 @@ export function PracticeClient({
   initialProgress,
   user,
 }: PracticeClientProps) {
-  // Query text: prioritize saved draft, then initialProgress last solved query, then starter query
-  const [query, setQuery] = useState<string>(() => {
-    if (typeof window !== "undefined" && !user) {
-      const local = localStorage.getItem(`quro_draft_${question.slug}`);
-      if (local) return local;
+  // Query text: initialize cleanly from SSR props so hydration matches, then restore guest localStorage on mount
+  const [query, setQuery] = useState<string>(
+    () => initialDraft || initialProgress?.lastSolvedQuery || question.starterQuery
+  );
+
+  useEffect(() => {
+    if (user) return;
+    const local = readLocalQuestionDraft(question.slug);
+    if (local) {
+      setQuery(local.text);
     }
-    return initialDraft || initialProgress?.lastSolvedQuery || question.starterQuery;
-  });
+  }, [question.slug, user]);
 
   const [isRunning, setIsRunning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -79,9 +84,7 @@ export function PracticeClient({
   const saveDraft = useCallback(
     (draft: string) => {
       if (!user) {
-        if (typeof window !== "undefined") {
-          localStorage.setItem(`quro_draft_${question.slug}`, draft);
-        }
+        writeLocalQuestionDraft(question.slug, draft);
         return;
       }
 
@@ -96,6 +99,11 @@ export function PracticeClient({
 
   const handleQueryChange = (val: string) => {
     setQuery(val);
+    if (!user) {
+      // Persist guest edits immediately with timestamp so rapid navigation to /login merges cleanly
+      writeLocalQuestionDraft(question.slug, val);
+      return;
+    }
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
     saveTimeoutRef.current = setTimeout(() => {
       saveDraft(val);
@@ -164,6 +172,10 @@ export function PracticeClient({
       setSubmitResult(data);
 
       if (data.verdict === "correct") {
+        if (saveTimeoutRef.current) {
+          clearTimeout(saveTimeoutRef.current);
+          saveTimeoutRef.current = null;
+        }
         setIsSolved(true);
         setShowBurst(true);
         playSolveChime();
@@ -195,23 +207,24 @@ export function PracticeClient({
         <div className="flex items-center gap-3">
           <Link
             href={`/curriculum/${question.topicSlug}`}
-            className="flex items-center gap-1 text-xs text-foreground/60 hover:text-foreground p-1 rounded hover:bg-surface-muted transition-colors"
+            aria-label="Back to topic questions"
+            className="flex items-center gap-1 text-xs text-text-muted hover:text-text p-1 rounded hover:bg-surface-raised transition-colors focus-ring"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">Back to Topic</span>
           </Link>
 
           <div className="h-4 w-px bg-border" />
 
           <div className="flex items-center gap-2">
-            <span className="text-xs uppercase font-mono px-2 py-0.5 rounded bg-primary-500/10 text-primary-500 font-bold border border-primary-500/20">
+            <span className="text-xs uppercase font-mono px-2 py-0.5 rounded bg-accent text-on-accent font-bold border border-accent">
               Level {question.level}
             </span>
-            <h1 className="font-semibold text-foreground text-sm truncate max-w-[200px] sm:max-w-md">
+            <h1 className="font-semibold text-text text-sm truncate max-w-[200px] sm:max-w-md">
               {question.title}
             </h1>
             {isSolved && (
-              <span className="flex items-center gap-1 text-xs text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 font-medium">
+              <span className="flex items-center gap-1 text-xs bg-accent text-on-accent px-2 py-0.5 rounded border border-accent font-medium">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 Solved
               </span>
@@ -224,9 +237,9 @@ export function PracticeClient({
           <button
             type="button"
             onClick={() => setShowSchemaDrawer(!showSchemaDrawer)}
-            className="hidden md:flex lg:hidden items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg bg-surface border border-border text-foreground hover:bg-surface-muted"
+            className="hidden md:flex lg:hidden items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg bg-surface border border-border text-text hover:bg-surface-raised focus-ring"
           >
-            <Database className="w-3.5 h-3.5 text-primary-500" />
+            <Database className="w-3.5 h-3.5 text-accent-ink" />
             <span>Schema</span>
           </button>
         </div>
@@ -239,8 +252,8 @@ export function PracticeClient({
           onClick={() => setMobileTab("problem")}
           className={`flex-1 py-2 text-center border-b-2 transition-colors ${
             mobileTab === "problem"
-              ? "border-primary-500 text-primary-500"
-              : "border-transparent text-foreground/60"
+              ? "border-accent text-accent-ink"
+              : "border-transparent text-text-muted"
           }`}
         >
           Problem & Hints
@@ -250,8 +263,8 @@ export function PracticeClient({
           onClick={() => setMobileTab("editor")}
           className={`flex-1 py-2 text-center border-b-2 transition-colors ${
             mobileTab === "editor"
-              ? "border-primary-500 text-primary-500"
-              : "border-transparent text-foreground/60"
+              ? "border-accent text-accent-ink"
+              : "border-transparent text-text-muted"
           }`}
         >
           Editor & Results
@@ -261,8 +274,8 @@ export function PracticeClient({
           onClick={() => setMobileTab("schema")}
           className={`flex-1 py-2 text-center border-b-2 transition-colors ${
             mobileTab === "schema"
-              ? "border-primary-500 text-primary-500"
-              : "border-transparent text-foreground/60"
+              ? "border-accent text-accent-ink"
+              : "border-transparent text-text-muted"
           }`}
         >
           Schema
@@ -279,24 +292,24 @@ export function PracticeClient({
         >
           {/* Problem Card */}
           <div className="border border-border rounded-xl bg-surface p-4 shadow-sm space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-border/60">
-              <span className="text-xs font-mono uppercase text-foreground/50">
+            <div className="flex items-center justify-between pb-2 border-b border-border">
+              <span className="text-xs font-mono uppercase text-text-muted">
                 Dataset: {question.dataset}
               </span>
               <span
                 className={`text-xs font-bold uppercase px-2 py-0.5 rounded ${
                   question.difficulty === "easy"
-                    ? "text-emerald-400 bg-emerald-500/10"
+                    ? "bg-surface-raised border border-border text-text"
                     : question.difficulty === "medium"
-                    ? "text-amber-400 bg-amber-500/10"
-                    : "text-rose-400 bg-rose-500/10"
+                    ? "text-accent-ink bg-surface-raised border border-accent/30"
+                    : "bg-accent text-on-accent"
                 }`}
               >
                 {question.difficulty}
               </span>
             </div>
 
-            <div className="prose prose-invert prose-sm max-w-none text-foreground/90 leading-relaxed font-sans text-sm whitespace-pre-wrap">
+            <div className="prose prose-invert prose-sm max-w-none text-text leading-relaxed font-sans text-sm whitespace-pre-wrap">
               {question.descriptionMarkdown}
             </div>
           </div>
@@ -359,13 +372,23 @@ export function PracticeClient({
 
       {/* Tablet Slide-out Schema Drawer */}
       {showSchemaDrawer && (
-        <div className="fixed inset-0 z-40 lg:hidden flex justify-end bg-black/60 backdrop-blur-sm">
-          <div className="w-[340px] max-w-full h-full bg-surface border-l border-border p-3 shadow-2xl flex flex-col">
+        <div
+          className="fixed inset-0 z-40 lg:hidden flex justify-end bg-black/60 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowSchemaDrawer(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Database schema"
+            className="w-[340px] max-w-full h-full bg-bg text-text border-l border-border p-3 shadow-2xl flex flex-col"
+          >
             <div className="flex justify-end pb-2">
               <button
                 type="button"
                 onClick={() => setShowSchemaDrawer(false)}
-                className="px-2 py-1 text-xs font-semibold rounded bg-surface-muted text-foreground"
+                className="px-2 py-1 text-xs font-semibold rounded bg-surface-raised text-text border border-border focus-ring"
               >
                 Close Drawer
               </button>

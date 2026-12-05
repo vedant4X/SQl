@@ -1,0 +1,24 @@
+{
+  "slug": "cte-hospital-recursive-quarterly-spine",
+  "title": "2023 Quarterly Hospital Totals via Recursive CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "hard",
+  "dataset": "hospital",
+  "order": 29,
+  "descriptionMarkdown": "Generate quarters `1` through `4` using `WITH RECURSIVE` (`quarter_num`), then `LEFT JOIN` `hospital_records` for year `2023` matching `YEAR(record_date) = 2023 AND QUARTER(record_date) = quarter_num` inside the `ON` clause. Return `quarter_num`, `COUNT(record_id) AS record_count`, and `COALESCE(SUM(amount), 0.00) AS total_amount` (exact column order and aliases), ordered by `quarter_num` ascending.",
+  "starterQuery": "WITH RECURSIVE quarters AS (\n  SELECT 1 AS quarter_num\n  UNION ALL\n  SELECT quarter_num + 1 FROM quarters WHERE quarter_num < 4\n)\nSELECT q.quarter_num, COUNT(r.record_id) AS record_count, COALESCE(SUM(r.amount), 0.00) AS total_amount\nFROM quarters q\nLEFT JOIN hospital_records r ON ...\nGROUP BY q.quarter_num\nORDER BY q.quarter_num ASC;",
+  "referenceQuery": "WITH RECURSIVE quarters AS (SELECT 1 AS quarter_num UNION ALL SELECT quarter_num + 1 FROM quarters WHERE quarter_num < 4) SELECT q.quarter_num, COUNT(r.record_id) AS record_count, COALESCE(SUM(r.amount), 0.00) AS total_amount FROM quarters q LEFT JOIN hospital_records r ON YEAR(r.record_date) = 2023 AND QUARTER(r.record_date) = q.quarter_num GROUP BY q.quarter_num ORDER BY q.quarter_num ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Build `1, 2, 3, 4` recursively inside `quarters`.",
+    "Put both `YEAR(r.record_date) = 2023` and `QUARTER(r.record_date) = q.quarter_num` inside the `LEFT JOIN ... ON` condition so empty quarters keep `0` / `0.00`.",
+    "Sort by `q.quarter_num ASC`."
+  ],
+  "solutionExplanation": "A 4-quarter recursive dimension paired with ON-clause filtering handles zero-activity quarters cleanly.",
+  "tags": ["recursive-cte", "quarter", "hospital"]
+}

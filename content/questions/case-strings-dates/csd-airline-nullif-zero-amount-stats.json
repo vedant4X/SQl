@@ -1,0 +1,24 @@
+{
+  "slug": "csd-airline-nullif-zero-amount-stats",
+  "title": "Exclude Zero Amounts From Averages Using NULLIF",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "medium",
+  "dataset": "airline",
+  "order": 21,
+  "descriptionMarkdown": "From `airline_records`, summarize the full table in a single row using `NULLIF(amount, 0.00)` so zero-dollar records are omitted from the non-zero count and average: return `COUNT(*) AS total_rows`, `COUNT(NULLIF(amount, 0.00)) AS non_zero_rows`, and `COALESCE(ROUND(AVG(NULLIF(amount, 0.00)), 2), 0.00) AS avg_non_zero_amount` (exact column order and aliases).",
+  "starterQuery": "SELECT COUNT(*) AS total_rows,\n  COUNT(...) AS non_zero_rows,\n  COALESCE(ROUND(AVG(...), 2), 0.00) AS avg_non_zero_amount\nFROM airline_records;",
+  "referenceQuery": "SELECT COUNT(*) AS total_rows, COUNT(NULLIF(amount, 0.00)) AS non_zero_rows, COALESCE(ROUND(AVG(NULLIF(amount, 0.00)), 2), 0.00) AS avg_non_zero_amount FROM airline_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "`NULLIF(amount, 0.00)` returns `NULL` when `amount` equals `0.00`, causing `COUNT(...)` and `AVG(...)` to ignore zero rows.",
+    "Wrap `ROUND(AVG(...), 2)` in `COALESCE(..., 0.00)` as a safe fallback.",
+    "Exact aliases: `total_rows`, `non_zero_rows`, `avg_non_zero_amount`."
+  ],
+  "solutionExplanation": "NULLIF turns sentinel zero values into SQL NULLs so aggregate functions naturally skip them without filtering out the whole row.",
+  "tags": ["nullif", "coalesce", "aggregation", "airline"]
+}

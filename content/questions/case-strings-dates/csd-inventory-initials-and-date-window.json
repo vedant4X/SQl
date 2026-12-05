@@ -1,0 +1,24 @@
+{
+  "slug": "csd-inventory-initials-and-date-window",
+  "title": "Category Prefix Codes, Month Offsets, and Amount Tiers",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "hard",
+  "dataset": "inventory",
+  "order": 28,
+  "descriptionMarkdown": "Inner join `inventory_records` (`r`) with `inventory_categories` (`c`) on `r.category_id = c.category_id`. Extract `UPPER(LEFT(TRIM(c.category_name), 3)) AS cat_tag`, calculate `TIMESTAMPDIFF(MONTH, '2023-01-01', r.record_date) AS months_since_jan2023`, and bucket `amount_tier` via `CASE` (`'Zero'` when `r.amount = 0`, `'Standard'` when `r.amount < 1000`, `'Large'` otherwise). Return `r.record_id`, `cat_tag`, `r.record_date`, `months_since_jan2023`, and `amount_tier` (exact column order and aliases), ordered by `r.record_id` ascending.",
+  "starterQuery": "SELECT r.record_id,\n  ... AS cat_tag,\n  r.record_date,\n  ... AS months_since_jan2023,\n  CASE\n    ...\n  END AS amount_tier\nFROM inventory_records r\nINNER JOIN inventory_categories c ON r.category_id = c.category_id\nORDER BY r.record_id ASC;",
+  "referenceQuery": "SELECT r.record_id, UPPER(LEFT(TRIM(c.category_name), 3)) AS cat_tag, r.record_date, TIMESTAMPDIFF(MONTH, '2023-01-01', r.record_date) AS months_since_jan2023, CASE WHEN r.amount = 0 THEN 'Zero' WHEN r.amount < 1000 THEN 'Standard' ELSE 'Large' END AS amount_tier FROM inventory_records r INNER JOIN inventory_categories c ON r.category_id = c.category_id ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Trim spaces before slicing: `UPPER(LEFT(TRIM(c.category_name), 3))`.",
+    "`TIMESTAMPDIFF(MONTH, '2023-01-01', r.record_date)` computes whole months elapsed from Jan 1, 2023 (negative for earlier dates).",
+    "Order by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "Combining text prefix slicing, month-index timestamps, and threshold tiers builds standardized analytics feature tables.",
+  "tags": ["strings", "timestampdiff", "case", "inventory"]
+}

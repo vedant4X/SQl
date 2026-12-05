@@ -1,0 +1,24 @@
+{
+  "slug": "joins-finance-three-way-basic",
+  "title": "Three-Way Finance Record Directory",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "easy",
+  "dataset": "finance",
+  "order": 8,
+  "descriptionMarkdown": "Join `finance_records` with both `finance_primary` (`primary_id = id`) and `finance_categories` (`category_id = category_id`). Return `record_id`, `finance_primary.name AS unit_name`, `category_name`, and `amount` (exact column order and alias), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT r.record_id, p.name AS unit_name, c.category_name, r.amount\nFROM finance_records r\nINNER JOIN finance_primary p ON ...\nINNER JOIN finance_categories c ON ...\nORDER BY r.record_id ASC;",
+  "referenceQuery": "SELECT r.record_id, p.name AS unit_name, c.category_name, r.amount FROM finance_records r INNER JOIN finance_primary p ON r.primary_id = p.id INNER JOIN finance_categories c ON r.category_id = c.category_id ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Chain two `INNER JOIN` clauses from `finance_records r`.",
+    "Match `r.primary_id = p.id` and `r.category_id = c.category_id`.",
+    "Alias `p.name` as `unit_name` and sort by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "Chaining INNER JOIN clauses connects multiple normalized dimension tables to a central records table.",
+  "tags": ["multi-join", "inner-join", "finance"]
+}

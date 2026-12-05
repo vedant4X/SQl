@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-food-delivery-partition-sum",
+  "title": "Primary Unit Total Attached to Every Delivery Row",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "easy",
+  "dataset": "food_delivery",
+  "order": 7,
+  "descriptionMarkdown": "From `food_delivery_records`, return `record_id`, `primary_id`, `amount`, and `SUM(amount) OVER (PARTITION BY primary_id) AS unit_total_amount` (exact column order and alias), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, primary_id, amount,\n  ... AS unit_total_amount\nFROM food_delivery_records\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, primary_id, amount, SUM(amount) OVER (PARTITION BY primary_id) AS unit_total_amount FROM food_delivery_records ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Partition `SUM(amount)` by `primary_id` without an `ORDER BY` inside `OVER` so the full unit sum appears on every row.",
+    "Alias the total column as `unit_total_amount`.",
+    "Sort by `record_id ASC`."
+  ],
+  "solutionExplanation": "Partitioning without ORDER BY computes the total over the entire partition for each row in that unit.",
+  "tags": [
+    "aggregate-window",
+    "partition-by",
+    "food_delivery"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "opt-social-media-single-pass-conditional-agg",
+  "title": "Combine Repeated Filtered Subqueries Into Single-Pass Scan",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "medium",
+  "dataset": "social_media",
+  "order": 16,
+  "descriptionMarkdown": "Rewrite these three separate scalar scans over `social_media_records` into a single full-table pass using `SUM(CASE ...)`:\n\n```sql\nSELECT\n  (SELECT COUNT(*) FROM social_media_records WHERE amount >= 100) AS high_value_count,\n  (SELECT COUNT(*) FROM social_media_records WHERE amount < 100) AS low_value_count,\n  (SELECT SUM(amount) FROM social_media_records) AS total_amount;\n```\n\nReturn `high_value_count`, `low_value_count`, and `total_amount` (exact column order and aliases).",
+  "starterQuery": "SELECT\n  SUM(CASE WHEN ... THEN 1 ELSE 0 END) AS high_value_count,\n  SUM(CASE WHEN ... THEN 1 ELSE 0 END) AS low_value_count,\n  ... AS total_amount\nFROM social_media_records;",
+  "referenceQuery": "SELECT SUM(CASE WHEN amount >= 100 THEN 1 ELSE 0 END) AS high_value_count, SUM(CASE WHEN amount < 100 THEN 1 ELSE 0 END) AS low_value_count, SUM(amount) AS total_amount FROM social_media_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Scan `social_media_records` once in `FROM` and compute both bucket counts via `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`.",
+    "Keep `SUM(amount) AS total_amount` unconditional.",
+    "Exact aliases: `high_value_count`, `low_value_count`, `total_amount`."
+  ],
+  "solutionExplanation": "Single-pass conditional aggregation slashes table I/O by computing multiple filtered metrics simultaneously in one scan.",
+  "tags": ["single-pass", "conditional-aggregation", "social_media"]
+}

@@ -6,21 +6,30 @@ import { format as formatSql } from "sql-formatter";
 import { Play, Send, Sparkles, RotateCcw, Code, AlertCircle } from "lucide-react";
 
 // Dynamically import Monaco Editor without SSR
-const MonacoEditor = dynamic(
-  () => import("@monaco-editor/react").then((mod) => mod.default),
-  { ssr: false }
-);
+const MonacoEditor = dynamic(() => import("./MonacoClient"), {
+  ssr: false,
+  loading: () => (
+    <div
+      role="status"
+      className="w-full h-full flex items-center justify-center bg-bg text-text-muted text-xs font-mono"
+    >
+      Loading SQL editor...
+    </div>
+  ),
+});
 
 interface SqlEditorProps {
   value: string;
   onChange: (val: string) => void;
   onRun: () => void;
-  onSubmit: () => void;
+  onSubmit?: () => void;
   onReset: () => void;
   isRunning?: boolean;
   isSubmitting?: boolean;
   starterQuery?: string;
   theme?: "dark" | "light" | string;
+  showSubmit?: boolean;
+  runLabel?: string;
 }
 
 export function SqlEditor({
@@ -31,11 +40,34 @@ export function SqlEditor({
   onReset,
   isRunning = false,
   isSubmitting = false,
-  theme = "dark",
+  theme,
+  showSubmit = true,
+  runLabel = "Run (Sample)",
 }: SqlEditorProps) {
   const [useMonaco, setUseMonaco] = useState(true);
   const [monacoLoaded, setMonacoLoaded] = useState(false);
   const [monacoError, setMonacoError] = useState(false);
+  const [resolvedTheme, setResolvedTheme] = useState<"dark" | "light">(
+    theme === "light" ? "light" : "dark"
+  );
+
+  useEffect(() => {
+    if (theme) {
+      setResolvedTheme(theme === "light" ? "light" : "dark");
+      return;
+    }
+    const readDocTheme = () => {
+      const current = document.documentElement.dataset.theme;
+      setResolvedTheme(current === "light" ? "light" : "dark");
+    };
+    readDocTheme();
+    const observer = new MutationObserver(readDocTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, [theme]);
   const editorRef = useRef<unknown>(null);
 
   // Fallback timer: if Monaco fails to mount within 4 seconds, fall back to plain textarea
@@ -63,24 +95,24 @@ export function SqlEditor({
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
       e.preventDefault();
       if (e.shiftKey) {
-        if (!isSubmitting) onSubmit();
+        if (showSubmit && !isSubmitting) onSubmit?.();
       } else {
         if (!isRunning) onRun();
       }
     }
   };
 
-  const monacoThemeName = theme === "light" ? "vs" : "vs-dark";
+  const monacoThemeName = resolvedTheme === "light" ? "quro-light" : "quro-dark";
 
   return (
     <div className="flex flex-col h-full bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
       {/* Editor Header / Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-surface-muted border-b border-border text-sm">
-        <div className="flex items-center gap-2 font-mono text-xs text-foreground/70">
-          <Code className="w-4 h-4 text-primary-500" />
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-surface-raised border-b border-border text-sm">
+        <div className="flex items-center gap-2 font-mono text-xs text-text-muted">
+          <Code className="w-4 h-4 text-accent-ink" />
           <span>MySQL 8.4 Editor</span>
           {monacoError && (
-            <span className="flex items-center gap-1 text-[11px] text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded">
+            <span className="flex items-center gap-1 text-[11px] text-accent-ink bg-surface border border-accent/30 px-2 py-0.5 rounded">
               <AlertCircle className="w-3 h-3" />
               Plain editor active
             </span>
@@ -92,9 +124,9 @@ export function SqlEditor({
             type="button"
             onClick={handleFormat}
             title="Format SQL (Indent & Style)"
-            className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg text-foreground/80 hover:text-foreground hover:bg-surface border border-transparent hover:border-border transition-colors"
+            className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg text-text-muted hover:text-text hover:bg-surface border border-transparent hover:border-border transition-colors focus-ring"
           >
-            <Sparkles className="w-3.5 h-3.5 text-primary-500" />
+            <Sparkles className="w-3.5 h-3.5 text-accent-ink" />
             <span className="hidden sm:inline">Format</span>
           </button>
 
@@ -102,7 +134,7 @@ export function SqlEditor({
             type="button"
             onClick={onReset}
             title="Reset to starter query"
-            className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg text-foreground/80 hover:text-foreground hover:bg-surface border border-transparent hover:border-border transition-colors"
+            className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg text-text-muted hover:text-text hover:bg-surface border border-transparent hover:border-border transition-colors focus-ring"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Reset</span>
@@ -110,11 +142,15 @@ export function SqlEditor({
 
           <button
             type="button"
-            onClick={() => setUseMonaco(!useMonaco)}
+            onClick={() => {
+              const nextUseMonaco = !useMonaco;
+              if (nextUseMonaco) setMonacoError(false);
+              setUseMonaco(nextUseMonaco);
+            }}
             title="Toggle between Monaco and Plain Editor"
-            className="px-2 py-1 text-xs text-foreground/60 hover:text-foreground rounded transition-colors"
+            className="px-2 py-1 text-xs text-text-muted hover:text-text rounded transition-colors focus-ring"
           >
-            {useMonaco ? "Plain Mode" : "Monaco Mode"}
+            {useMonaco && !monacoError ? "Plain Mode" : "Monaco Mode"}
           </button>
         </div>
       </div>
@@ -130,7 +166,7 @@ export function SqlEditor({
             options={{
               minimap: { enabled: false },
               fontSize: 14,
-              fontFamily: "var(--font-mono), monospace",
+              fontFamily: "var(--font-jetbrains-mono), monospace",
               lineNumbers: "on",
               automaticLayout: true,
               scrollBeyondLastLine: false,
@@ -152,7 +188,7 @@ export function SqlEditor({
               editor.addCommand(
                 monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.Enter,
                 () => {
-                  onSubmit();
+                  onSubmit?.();
                 }
               );
             }}
@@ -161,7 +197,7 @@ export function SqlEditor({
           <textarea
             aria-label="SQL Editor"
             data-testid="sql-fallback-textarea"
-            className="w-full h-full p-4 font-mono text-sm bg-surface text-foreground resize-none focus:outline-none focus:ring-1 focus:ring-primary-500"
+            className="w-full h-full p-4 font-mono text-sm bg-bg text-text resize-none focus:outline-none focus-ring"
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -172,17 +208,21 @@ export function SqlEditor({
       </div>
 
       {/* Editor Action Footer */}
-      <div className="flex items-center justify-between px-3 py-2.5 bg-surface-muted border-t border-border">
-        <div className="text-xs text-foreground/50 hidden md:block">
+      <div className="flex items-center justify-between px-3 py-2.5 bg-surface-raised border-t border-border">
+        <div className="text-xs text-text-muted hidden md:block">
           <kbd className="px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] mr-1">
             Ctrl+Enter
           </kbd>
           to Run
-          <span className="mx-2">•</span>
-          <kbd className="px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] mr-1">
-            Ctrl+Shift+Enter
-          </kbd>
-          to Submit
+          {showSubmit && (
+            <>
+              <span className="mx-2">•</span>
+              <kbd className="px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] mr-1">
+                Ctrl+Shift+Enter
+              </kbd>
+              to Submit
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-2 ml-auto">
@@ -191,22 +231,24 @@ export function SqlEditor({
             data-testid="run-query-btn"
             disabled={isRunning || isSubmitting}
             onClick={onRun}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-surface border border-border text-foreground hover:bg-surface-muted hover:border-primary-500/50 disabled:opacity-50 transition-all shadow-sm"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-surface border border-border text-text hover:bg-surface-raised hover:border-accent/50 disabled:opacity-50 transition-all shadow-sm focus-ring"
           >
-            <Play className={`w-4 h-4 text-emerald-400 ${isRunning ? "animate-spin" : ""}`} />
-            <span>{isRunning ? "Running..." : "Run (Sample)"}</span>
+            <Play className={`w-4 h-4 text-accent-ink ${isRunning ? "animate-spin" : ""}`} />
+            <span>{isRunning ? "Running..." : runLabel}</span>
           </button>
 
-          <button
-            type="button"
-            data-testid="submit-query-btn"
-            disabled={isRunning || isSubmitting}
-            onClick={onSubmit}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-primary-500 text-primary-foreground hover:bg-primary-600 disabled:opacity-50 transition-all shadow-sm"
-          >
-            <Send className={`w-4 h-4 ${isSubmitting ? "animate-pulse" : ""}`} />
-            <span>{isSubmitting ? "Submitting..." : "Submit"}</span>
-          </button>
+          {showSubmit && onSubmit && (
+            <button
+              type="button"
+              data-testid="submit-query-btn"
+              disabled={isRunning || isSubmitting}
+              onClick={onSubmit}
+              className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-accent text-on-accent hover:opacity-90 disabled:opacity-50 transition-all shadow-sm focus-ring"
+            >
+              <Send className={`w-4 h-4 ${isSubmitting ? "animate-pulse" : ""}`} />
+              <span>{isSubmitting ? "Submitting..." : "Submit"}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

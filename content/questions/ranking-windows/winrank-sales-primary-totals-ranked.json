@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-sales-primary-totals-ranked",
+  "title": "Rank Aggregated Primary Unit Sales Totals",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "medium",
+  "dataset": "sales",
+  "order": 21,
+  "descriptionMarkdown": "Group `sales_records` by `primary_id` and rank units by their aggregated `SUM(amount)` descending using `RANK() OVER (ORDER BY SUM(amount) DESC)`. Return `primary_id`, `SUM(amount) AS total_amount`, and `unit_rank` (exact column order and aliases), ordered by `unit_rank` ascending and `primary_id` ascending.",
+  "starterQuery": "SELECT primary_id, SUM(amount) AS total_amount,\n  RANK() OVER (ORDER BY SUM(amount) DESC) AS unit_rank\nFROM sales_records\nGROUP BY primary_id\nORDER BY ...;",
+  "referenceQuery": "SELECT primary_id, SUM(amount) AS total_amount, RANK() OVER (ORDER BY SUM(amount) DESC) AS unit_rank FROM sales_records GROUP BY primary_id ORDER BY unit_rank ASC, primary_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Window functions evaluate AFTER `GROUP BY` and `HAVING`, so `SUM(amount)` can be ranked directly in `SELECT`.",
+    "Compute `RANK() OVER (ORDER BY SUM(amount) DESC) AS unit_rank`.",
+    "Order by `unit_rank ASC, primary_id ASC`."
+  ],
+  "solutionExplanation": "Because window evaluation occurs post-GROUP BY, ranking functions can reference group aggregates directly in one query.",
+  "tags": ["group-by", "rank", "sales"]
+}

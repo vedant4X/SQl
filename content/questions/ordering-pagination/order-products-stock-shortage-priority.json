@@ -1,0 +1,24 @@
+{
+  "slug": "order-products-stock-shortage-priority",
+  "title": "Reorder Restock Urgency Queue",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 30,
+  "descriptionMarkdown": "Return `product_id`, `title`, `stock_quantity`, and `price` (in that column order) from `products`, prioritizing restock urgency: tier 0 for `stock_quantity = 0`, tier 1 for `stock_quantity < 50`, and tier 2 otherwise. Within the same tier, sort by `stock_quantity` ascending, then `price` descending, and `product_id` ascending.",
+  "starterQuery": "SELECT product_id, title, stock_quantity, price\nFROM products\nORDER BY ...;",
+  "referenceQuery": "SELECT product_id, title, stock_quantity, price FROM products ORDER BY CASE WHEN stock_quantity = 0 THEN 0 WHEN stock_quantity < 50 THEN 1 ELSE 2 END ASC, stock_quantity ASC, price DESC, product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Order your `CASE` branches from most specific (`stock_quantity = 0`) to broader (`stock_quantity < 50`, then `ELSE 2`).",
+    "After tier sorting, break ties with `stock_quantity ASC, price DESC`.",
+    "Finish with `product_id ASC`."
+  ],
+  "solutionExplanation": "Evaluated top-to-bottom, the CASE expression buckets out-of-stock, low-stock, and healthy-stock products before numeric sorting.",
+  "tags": ["case", "order-by", "ecommercedb"]
+}

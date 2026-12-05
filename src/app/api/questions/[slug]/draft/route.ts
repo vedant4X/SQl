@@ -4,6 +4,7 @@ import { validateCsrf } from "@/server/auth/csrf";
 import { getSessionFromRequest } from "@/server/auth/session";
 import { getAppPool } from "@/server/db/pools";
 import { formatUtcDateTime } from "@/server/db";
+import { PLAYGROUND_DRAFT_KEY } from "@/lib/drafts";
 
 export async function GET(
   req: Request,
@@ -15,6 +16,9 @@ export async function GET(
   }
 
   const { slug } = await props.params;
+  if (slug === PLAYGROUND_DRAFT_KEY) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
   const pool = getAppPool();
 
   const [rows] = await pool.query<RowDataPacket[]>(
@@ -50,6 +54,9 @@ export async function PUT(
   }
 
   const { slug } = await props.params;
+  if (slug === PLAYGROUND_DRAFT_KEY) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
 
   let body: { draftText?: string };
   try {

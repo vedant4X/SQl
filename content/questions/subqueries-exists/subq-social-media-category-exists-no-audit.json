@@ -1,0 +1,24 @@
+{
+  "slug": "subq-social-media-category-exists-no-audit",
+  "title": "Categories Containing Unaudited Social Media Records",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "medium",
+  "dataset": "social_media",
+  "order": 23,
+  "descriptionMarkdown": "Find every category in `social_media_categories` (`category_id`, `category_name` in that exact column order) that is linked to at least one row in `social_media_records` which has no matching row in `social_media_audit`, using nested `EXISTS` and `NOT EXISTS`. Order by `category_id` ascending.",
+  "starterQuery": "SELECT c.category_id, c.category_name\nFROM social_media_categories c\nWHERE EXISTS (\n  SELECT 1 FROM social_media_records r\n  WHERE r.category_id = c.category_id AND NOT EXISTS (...)\n)\nORDER BY c.category_id ASC;",
+  "referenceQuery": "SELECT c.category_id, c.category_name FROM social_media_categories c WHERE EXISTS (SELECT 1 FROM social_media_records r WHERE r.category_id = c.category_id AND NOT EXISTS (SELECT 1 FROM social_media_audit a WHERE a.record_id = r.record_id)) ORDER BY c.category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Outer `EXISTS` checks whether category `c` has a record `r` in `social_media_records`.",
+    "Inside that record subquery, nest `AND NOT EXISTS (SELECT 1 FROM social_media_audit a WHERE a.record_id = r.record_id)`.",
+    "Order by `c.category_id ASC`."
+  ],
+  "solutionExplanation": "Nesting NOT EXISTS inside EXISTS expresses existential-plus-absence conditions cleanly across parent-child-grandchild tables.",
+  "tags": ["nested-subquery", "exists", "not-exists", "social_media"]
+}

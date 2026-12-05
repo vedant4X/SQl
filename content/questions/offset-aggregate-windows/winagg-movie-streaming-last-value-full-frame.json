@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-movie-streaming-last-value-full-frame",
+  "title": "Latest Unit Amount Across Full Partition Using LAST_VALUE()",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "medium",
+  "dataset": "movie_streaming",
+  "order": 15,
+  "descriptionMarkdown": "Partition `movie_streaming_records` by `primary_id` ordered by `record_date` ascending and `record_id` ascending, and retrieve the true final `amount` of each unit's entire partition (`LAST_VALUE(amount)`) by specifying the full frame `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`. Return `primary_id`, `record_id`, `record_date`, `amount`, and `latest_unit_amount` (exact column order and alias), ordered by `primary_id` ascending, `record_date` ascending, and `record_id` ascending.",
+  "starterQuery": "SELECT primary_id, record_id, record_date, amount,\n  ... AS latest_unit_amount\nFROM movie_streaming_records\nORDER BY primary_id ASC, record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT primary_id, record_id, record_date, amount, LAST_VALUE(amount) OVER (PARTITION BY primary_id ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS latest_unit_amount FROM movie_streaming_records ORDER BY primary_id ASC, record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "By default, `LAST_VALUE()` with `ORDER BY` stops at `CURRENT ROW` and just echoes the current row's amount.",
+    "You MUST add `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` so every row sees the end of its partition.",
+    "Order output by `primary_id ASC, record_date ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "Extending the frame to UNBOUNDED FOLLOWING fixes the classic LAST_VALUE() default-frame pitfall.",
+  "tags": [
+    "last-value",
+    "window-frame",
+    "movie_streaming"
+  ]
+}

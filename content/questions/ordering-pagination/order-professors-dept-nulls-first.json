@@ -1,0 +1,24 @@
+{
+  "slug": "order-professors-dept-nulls-first",
+  "title": "Faculty Roster with Unassigned First",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 18,
+  "descriptionMarkdown": "Return `professor_id`, `department_id`, and `name` (in that column order) from `professors`, sorted by `department_id` ascending (keeping any `NULL` `department_id` values first), then `name` ascending, and `professor_id` ascending.",
+  "starterQuery": "SELECT professor_id, department_id, name\nFROM professors\nORDER BY ...;",
+  "referenceQuery": "SELECT professor_id, department_id, name FROM professors ORDER BY department_id ASC, name ASC, professor_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "In MySQL ascending order, `NULL` values naturally precede non-NULL numbers.",
+    "Sort first by `department_id ASC`.",
+    "Add `, name ASC, professor_id ASC` as deterministic tiebreakers."
+  ],
+  "solutionExplanation": "MySQL places NULL values first during ASC sorting, followed by numeric department_id order and alphabetical professor names.",
+  "tags": ["nulls-first", "order-by", "collegedb"]
+}

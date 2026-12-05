@@ -1,0 +1,24 @@
+{
+  "slug": "cte-employeedb-dept-avg-vs-company-avg",
+  "title": "Department Average vs Company Average Variance CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 15,
+  "descriptionMarkdown": "Using CTEs, compute raw `AVG(s.salary) AS dept_avg` per non-NULL `department_id` and raw `AVG(salary) AS company_avg` across all `salaries`. Join with `departments` and return `department_id`, `name AS department_name`, `ROUND(dept_avg, 2) AS dept_avg_salary`, and `ROUND(dept_avg - company_avg, 2) AS diff_from_company` (exact column order and aliases), ordered by `department_id` ascending.",
+  "starterQuery": "WITH dept_avgs AS (\n  SELECT e.department_id, AVG(s.salary) AS dept_avg\n  FROM employees e\n  INNER JOIN salaries s ON e.employee_id = s.employee_id\n  WHERE e.department_id IS NOT NULL\n  GROUP BY e.department_id\n),\ncompany_stat AS (\n  SELECT AVG(salary) AS company_avg FROM salaries\n)\nSELECT ...;",
+  "referenceQuery": "WITH dept_avgs AS (SELECT e.department_id, AVG(s.salary) AS dept_avg FROM employees e INNER JOIN salaries s ON e.employee_id = s.employee_id WHERE e.department_id IS NOT NULL GROUP BY e.department_id), company_stat AS (SELECT AVG(salary) AS company_avg FROM salaries) SELECT d.department_id, d.name AS department_name, ROUND(da.dept_avg, 2) AS dept_avg_salary, ROUND(da.dept_avg - cs.company_avg, 2) AS diff_from_company FROM departments d INNER JOIN dept_avgs da ON d.department_id = da.department_id CROSS JOIN company_stat cs ORDER BY d.department_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Keep full precision (`AVG(...)`) inside the two CTEs before rounding only in the final `SELECT`.",
+    "Join `departments d` to `dept_avgs da` and `CROSS JOIN company_stat cs`.",
+    "Order by `d.department_id ASC`."
+  ],
+  "solutionExplanation": "Two independent CTEs can benchmark department averages against the overall company mean in a clean single query.",
+  "tags": ["multi-cte", "avg", "employeedb"]
+}

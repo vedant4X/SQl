@@ -1,0 +1,24 @@
+{
+  "slug": "csd-banking-days-before-2025",
+  "title": "Days Until Fixed Reference Date with DATEDIFF",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 7,
+  "descriptionMarkdown": "From `banking_records`, calculate the number of days from each `record_date` up to the fixed reference date `'2025-01-01'` using `DATEDIFF('2025-01-01', record_date) AS days_until_2025`. Return `record_id`, `record_date`, and `days_until_2025` (exact column order and aliases), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date,\n  ... AS days_until_2025\nFROM banking_records\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, DATEDIFF('2025-01-01', record_date) AS days_until_2025 FROM banking_records ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "In MySQL, `DATEDIFF(end_date, start_date)` returns `end_date - start_date` in days.",
+    "Pass `'2025-01-01'` first and `record_date` second so earlier dates produce positive numbers.",
+    "Order by `record_id ASC`."
+  ],
+  "solutionExplanation": "Pinning DATEDIFF to a fixed literal date guarantees deterministic, reproducible results across every run.",
+  "tags": ["dates", "datediff", "banking"]
+}

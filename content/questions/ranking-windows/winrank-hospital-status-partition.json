@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-hospital-status-partition",
+  "title": "Dense Rank Hospital Records Within Each Status",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "easy",
+  "dataset": "hospital",
+  "order": 11,
+  "descriptionMarkdown": "Partition `hospital_records` by `status` and compute `DENSE_RANK() OVER (PARTITION BY status ORDER BY amount DESC) AS status_dense_rank`. Return `status`, `record_id`, `amount`, and `status_dense_rank` (exact column order and alias), ordered by `status` ascending, `status_dense_rank` ascending, and `record_id` ascending.",
+  "starterQuery": "SELECT status, record_id, amount,\n  DENSE_RANK() OVER (PARTITION BY status ORDER BY amount DESC) AS status_dense_rank\nFROM hospital_records\nORDER BY ...;",
+  "referenceQuery": "SELECT status, record_id, amount, DENSE_RANK() OVER (PARTITION BY status ORDER BY amount DESC) AS status_dense_rank FROM hospital_records ORDER BY status ASC, status_dense_rank ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Partition by `status` and sort by `amount DESC` inside `DENSE_RANK() OVER (...)`.",
+    "Do not put `record_id` inside `OVER`, or tied amounts will receive different ranks.",
+    "Order by `status ASC, status_dense_rank ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "Partitioned DENSE_RANK() segments status groups cleanly while assigning identical dense tier numbers on amount ties.",
+  "tags": ["partition-by", "dense-rank", "hospital"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-library-cume-dist",
+  "title": "Cumulative Distribution with CUME_DIST()",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "medium",
+  "dataset": "library",
+  "order": 19,
+  "descriptionMarkdown": "Evaluate `CUME_DIST()` over `library_records` ordered by `amount` ascending. Return `record_id`, `amount`, and `ROUND(CUME_DIST() OVER (ORDER BY amount ASC), 4) AS amount_cume_dist` (exact column order and alias), ordered by `amount_cume_dist` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, amount,\n  ROUND(CUME_DIST() OVER (ORDER BY amount ASC), 4) AS amount_cume_dist\nFROM library_records\nORDER BY ...;",
+  "referenceQuery": "SELECT record_id, amount, ROUND(CUME_DIST() OVER (ORDER BY amount ASC), 4) AS amount_cume_dist FROM library_records ORDER BY amount_cume_dist ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "`CUME_DIST()` returns the fraction of rows less than or equal to the current row value (always in `(0, 1]`).",
+    "Order inside `OVER (...)` by `amount ASC` and wrap with `ROUND(..., 4)`.",
+    "Order output rows by `amount_cume_dist ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "CUME_DIST() calculates empirical CDF values cleanly without manual count-less-or-equal subqueries.",
+  "tags": ["cume-dist", "window-function", "library"]
+}

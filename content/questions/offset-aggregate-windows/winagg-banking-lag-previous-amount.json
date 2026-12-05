@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-banking-lag-previous-amount",
+  "title": "Previous Transaction Amount Using LAG()",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 5,
+  "descriptionMarkdown": "For each row in `banking_records` ordered chronologically by `record_date` ascending and `record_id` ascending, retrieve the prior row's `amount` (`NULL` for the first row) using `LAG(amount, 1)`. Return `record_id`, `record_date`, `amount`, and `prev_amount` (exact column order and alias), ordered by `record_date` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date, amount,\n  ... AS prev_amount\nFROM banking_records\nORDER BY record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, amount, LAG(amount, 1) OVER (ORDER BY record_date ASC, record_id ASC) AS prev_amount FROM banking_records ORDER BY record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "`LAG(amount, 1) OVER (ORDER BY record_date ASC, record_id ASC)` reads the immediately preceding row.",
+    "Leave the default third argument omitted so the earliest row returns `NULL`.",
+    "Sort output by `record_date ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "LAG(col, 1) retrieves values from the previous row in window order without requiring a self-join.",
+  "tags": [
+    "lag",
+    "offset-window",
+    "banking"
+  ]
+}

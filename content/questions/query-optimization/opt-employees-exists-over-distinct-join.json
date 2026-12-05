@@ -1,0 +1,24 @@
+{
+  "slug": "opt-employees-exists-over-distinct-join",
+  "title": "Replace Join + DISTINCT Departments with EXISTS",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 17,
+  "descriptionMarkdown": "Rewrite this query so active departments are found with an `EXISTS` semi-join rather than joining every employee row and deduplicating with `DISTINCT`:\n\n```sql\nSELECT DISTINCT d.department_id, d.name\nFROM departments d\nINNER JOIN employees e ON d.department_id = e.department_id\nORDER BY d.department_id ASC;\n```\n\nReturn `department_id` and `name` (exact column order), ordered by `department_id` ascending.",
+  "starterQuery": "SELECT d.department_id, d.name\nFROM departments d\nWHERE EXISTS (\n  ...\n)\nORDER BY d.department_id ASC;",
+  "referenceQuery": "SELECT d.department_id, d.name FROM departments d WHERE EXISTS (SELECT 1 FROM employees e WHERE e.department_id = d.department_id) ORDER BY d.department_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Keep `departments d` alone in `FROM` and remove `DISTINCT`.",
+    "Add `WHERE EXISTS (SELECT 1 FROM employees e WHERE e.department_id = d.department_id)`.",
+    "Order by `d.department_id ASC`."
+  ],
+  "solutionExplanation": "An EXISTS semi-join stops scanning employees as soon as the first member of each department is found, avoiding intermediate fan-out and DISTINCT sorting.",
+  "tags": ["exists", "semi-join", "employeedb"]
+}

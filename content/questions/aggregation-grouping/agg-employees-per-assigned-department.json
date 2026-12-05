@@ -1,0 +1,24 @@
+{
+  "slug": "agg-employees-per-assigned-department",
+  "title": "Headcount per Assigned Department",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 14,
+  "descriptionMarkdown": "Count how many employees belong to each non-NULL `department_id` in `employees`. Exclude employees whose `department_id` is `NULL`, return `department_id` and `employee_count` (in that column order and alias), and order by `employee_count` descending and `department_id` ascending.",
+  "starterQuery": "SELECT department_id, COUNT(*) AS employee_count\nFROM employees\nWHERE ...\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT department_id, COUNT(*) AS employee_count FROM employees WHERE department_id IS NOT NULL GROUP BY department_id ORDER BY employee_count DESC, department_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Filter out unassigned employees before grouping using `WHERE department_id IS NOT NULL`.",
+    "Group by `department_id` and count rows with `COUNT(*) AS employee_count`.",
+    "Sort by `employee_count DESC, department_id ASC`."
+  ],
+  "solutionExplanation": "Filtering out NULL keys with WHERE before GROUP BY avoids creating an unwanted NULL group.",
+  "tags": ["where", "group-by", "null-handling", "employeedb"]
+}

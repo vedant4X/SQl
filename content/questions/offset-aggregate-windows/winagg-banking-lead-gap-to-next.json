@@ -1,0 +1,24 @@
+{
+  "slug": "winagg-banking-lead-gap-to-next",
+  "title": "Next Unit Record Amount and Forward Delta",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "medium",
+  "dataset": "banking",
+  "order": 22,
+  "descriptionMarkdown": "From `banking_records`, partition by `primary_id` and order within each unit by `record_date` ascending and `record_id` ascending. Use `LEAD(amount, 1)` to return `next_amount` and `next_amount - amount` as `change_to_next`. Return `primary_id`, `record_id`, `record_date`, `amount`, `next_amount`, and `change_to_next` (exact column order and aliases), ordered by `primary_id` ascending, `record_date` ascending, and `record_id` ascending.",
+  "starterQuery": "SELECT primary_id, record_id, record_date, amount,\n  ... AS next_amount,\n  ... AS change_to_next\nFROM banking_records\nORDER BY primary_id ASC, record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT primary_id, record_id, record_date, amount, LEAD(amount, 1) OVER (PARTITION BY primary_id ORDER BY record_date ASC, record_id ASC) AS next_amount, LEAD(amount, 1) OVER (PARTITION BY primary_id ORDER BY record_date ASC, record_id ASC) - amount AS change_to_next FROM banking_records ORDER BY primary_id ASC, record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Partition `LEAD(amount, 1)` by `primary_id` and order by `record_date ASC, record_id ASC`.",
+    "`change_to_next` is `next_amount - amount` (not `amount - next_amount`).",
+    "Leave the last row per unit as `NULL`."
+  ],
+  "solutionExplanation": "Partitioned LEAD() enables forward-looking differences per entity without bleeding values across unit boundaries.",
+  "tags": ["lead", "partition-by", "banking"]
+}

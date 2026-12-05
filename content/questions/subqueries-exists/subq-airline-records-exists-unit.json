@@ -1,0 +1,24 @@
+{
+  "slug": "subq-airline-records-exists-unit",
+  "title": "Airline Units Having At Least One Record via EXISTS",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "easy",
+  "dataset": "airline",
+  "order": 5,
+  "descriptionMarkdown": "Using `EXISTS`, retrieve `id` and `name` (in that exact column order) from `airline_primary` for units that have at least one matching row in `airline_records` (`primary_id = id`). Order by `id` ascending.",
+  "starterQuery": "SELECT p.id, p.name\nFROM airline_primary p\nWHERE EXISTS (...)\nORDER BY p.id ASC;",
+  "referenceQuery": "SELECT p.id, p.name FROM airline_primary p WHERE EXISTS (SELECT 1 FROM airline_records r WHERE r.primary_id = p.id) ORDER BY p.id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Alias `airline_primary` as `p` in the outer query.",
+    "Inside `EXISTS (...)`, check `SELECT 1 FROM airline_records r WHERE r.primary_id = p.id`.",
+    "Sort by `p.id ASC`."
+  ],
+  "solutionExplanation": "EXISTS performs a semi-join: it emits each parent unit once without creating duplicates when multiple child records exist.",
+  "tags": ["exists", "correlated-subquery", "airline"]
+}

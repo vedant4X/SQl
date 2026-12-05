@@ -1,0 +1,28 @@
+{
+  "slug": "winrank-students-ntile-halves",
+  "title": "Split Students into Two Halves with NTILE(2)",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 9,
+  "descriptionMarkdown": "Partition no further than the whole `students` table and bucket rows into 2 equal-size groups using `NTILE(2) OVER (ORDER BY enrollment_year DESC, student_id ASC) AS cohort_half`. Return `student_id`, `name`, `enrollment_year`, and `cohort_half` (exact column order and alias), ordered by `cohort_half` ascending and `student_id` ascending.",
+  "starterQuery": "SELECT student_id, name, enrollment_year,\n  ... AS cohort_half\nFROM students\nORDER BY cohort_half ASC, student_id ASC;",
+  "referenceQuery": "SELECT student_id, name, enrollment_year, NTILE(2) OVER (ORDER BY enrollment_year DESC, student_id ASC) AS cohort_half FROM students ORDER BY cohort_half ASC, student_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `NTILE(2)` with `ORDER BY enrollment_year DESC, student_id ASC` inside `OVER (...)`.",
+    "Include `cohort_half` as the 4th output column.",
+    "Order final output by `cohort_half ASC, student_id ASC`."
+  ],
+  "solutionExplanation": "NTILE(N) divides sorted rows evenly into N numbered buckets starting at 1.",
+  "tags": [
+    "ntile",
+    "window-function",
+    "collegedb"
+  ]
+}

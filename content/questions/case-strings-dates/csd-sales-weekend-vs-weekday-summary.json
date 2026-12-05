@@ -1,0 +1,24 @@
+{
+  "slug": "csd-sales-weekend-vs-weekday-summary",
+  "title": "Aggregate Sales by Weekday vs Weekend",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "medium",
+  "dataset": "sales",
+  "order": 18,
+  "descriptionMarkdown": "From `sales_records`, bucket dates into `day_type` (`'Weekend'` when `DAYOFWEEK(record_date) IN (1, 7)` — Sunday=1, Saturday=7 in MySQL — and `'Weekday'` otherwise), then group by `day_type`. Return `day_type`, `COUNT(*) AS record_count`, and `SUM(amount) AS total_amount` (exact column order and aliases), ordered by `day_type` ascending.",
+  "starterQuery": "SELECT CASE\n    ...\n  END AS day_type,\n  COUNT(*) AS record_count,\n  SUM(amount) AS total_amount\nFROM sales_records\nGROUP BY day_type\nORDER BY day_type ASC;",
+  "referenceQuery": "SELECT CASE WHEN DAYOFWEEK(record_date) IN (1, 7) THEN 'Weekend' ELSE 'Weekday' END AS day_type, COUNT(*) AS record_count, SUM(amount) AS total_amount FROM sales_records GROUP BY CASE WHEN DAYOFWEEK(record_date) IN (1, 7) THEN 'Weekend' ELSE 'Weekday' END ORDER BY day_type ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "MySQL's `DAYOFWEEK()` returns `1` for Sunday and `7` for Saturday.",
+    "Group by the exact `CASE ... END` expression (or column alias in MySQL) and sort by `day_type ASC`.",
+    "Exact aliases: `day_type`, `record_count`, `total_amount`."
+  ],
+  "solutionExplanation": "Grouping by a CASE expression classifies events into custom calendar segments before aggregation.",
+  "tags": ["case", "dates", "dayofweek", "sales"]
+}

@@ -2,27 +2,9 @@ import mysql from "mysql2/promise";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { getCliSslConfig, loadCliEnv } from "./lib/mysql-cli.mjs";
 
-function loadEnv() {
-  const envPath = path.resolve(process.cwd(), ".env.local");
-  if (fs.existsSync(envPath)) {
-    const lines = fs.readFileSync(envPath, "utf8").split("\n");
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("#")) continue;
-      const eqIdx = trimmed.indexOf("=");
-      if (eqIdx !== -1) {
-        const k = trimmed.slice(0, eqIdx).trim();
-        const v = trimmed.slice(eqIdx + 1).trim();
-        if (!process.env[k]) {
-          process.env[k] = v;
-        }
-      }
-    }
-  }
-}
-
-loadEnv();
+loadCliEnv();
 
 async function runMigrations() {
   const host = process.env.MYSQL_HOST || "localhost";
@@ -45,6 +27,7 @@ async function runMigrations() {
     charset: "utf8mb4",
     timezone: "Z",
     multipleStatements: true,
+    ssl: getCliSslConfig(),
   });
 
   try {

@@ -1,0 +1,24 @@
+{
+  "slug": "joins-order-items-with-products",
+  "title": "Order Line Items with Product Titles",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 4,
+  "descriptionMarkdown": "Join `order_items` with `products` on `product_id`. Return `order_id`, `products.title AS product_title`, `quantity`, and `unit_price` (exact column order and alias), ordered by `order_id` ascending and `product_title` ascending.",
+  "starterQuery": "SELECT oi.order_id, p.title AS product_title, oi.quantity, oi.unit_price\nFROM order_items oi\nINNER JOIN products p ON ...\nORDER BY ...;",
+  "referenceQuery": "SELECT oi.order_id, p.title AS product_title, oi.quantity, oi.unit_price FROM order_items oi INNER JOIN products p ON oi.product_id = p.product_id ORDER BY oi.order_id ASC, p.title ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Match `oi.product_id = p.product_id`.",
+    "Alias `p.title` as `product_title`.",
+    "Order by `oi.order_id ASC, p.title ASC`."
+  ],
+  "solutionExplanation": "Joining line items with products attaches catalog product titles to purchased quantities.",
+  "tags": ["inner-join", "ecommercedb"]
+}

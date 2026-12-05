@@ -1,0 +1,24 @@
+{
+  "slug": "agg-finance-completion-rate",
+  "title": "Completion Percentage and Settled Volume per Unit",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "finance",
+  "order": 29,
+  "descriptionMarkdown": "For each `primary_id` in `finance_records`, compute `primary_id`, `ROUND(100.0 * SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) / COUNT(*), 2) AS completed_pct`, and `ROUND(SUM(CASE WHEN status = 'completed' THEN amount ELSE 0 END), 2) AS completed_amount` (exact column order and aliases), ordered by `completed_pct` descending and `primary_id` ascending.",
+  "starterQuery": "SELECT primary_id,\n  ROUND(100.0 * SUM(...) / COUNT(*), 2) AS completed_pct,\n  ROUND(SUM(...), 2) AS completed_amount\nFROM finance_records\nGROUP BY primary_id\nORDER BY ...;",
+  "referenceQuery": "SELECT primary_id, ROUND(100.0 * SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) / COUNT(*), 2) AS completed_pct, ROUND(SUM(CASE WHEN status = 'completed' THEN amount ELSE 0 END), 2) AS completed_amount FROM finance_records GROUP BY primary_id ORDER BY completed_pct DESC, primary_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Do not filter out non-completed rows in `WHERE`, because `COUNT(*)` must include all records for each `primary_id`.",
+    "Multiply by `100.0` before dividing by `COUNT(*)` inside `ROUND(..., 2)`.",
+    "Use `ELSE 0` in the `amount` `CASE` expression so units with 0 completed rows report `0.00` instead of `NULL`."
+  ],
+  "solutionExplanation": "Conditional sums divided by COUNT(*) yield accurate percentages while keeping zero-completion groups intact.",
+  "tags": ["conditional-aggregation", "percentage", "finance"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "agg-employeedb-hire-year-having",
+  "title": "Annual Hiring Cohort vs Department Assignment",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 25,
+  "descriptionMarkdown": "Group `employees` by the calendar year of `hire_date`. Return `YEAR(hire_date) AS hire_year`, `COUNT(*) AS hired_count`, and `COUNT(department_id) AS assigned_count` (exact column order and aliases), ordered by `hire_year` ascending.",
+  "starterQuery": "SELECT YEAR(hire_date) AS hire_year, COUNT(*) AS hired_count, COUNT(department_id) AS assigned_count\nFROM employees\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT YEAR(hire_date) AS hire_year, COUNT(*) AS hired_count, COUNT(department_id) AS assigned_count FROM employees GROUP BY YEAR(hire_date) ORDER BY hire_year ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Group `employees` by `YEAR(hire_date)`.",
+    "Use `COUNT(*)` for all hires in that year and `COUNT(department_id)` for non-NULL department assignments.",
+    "Order chronologically with `ORDER BY hire_year ASC`."
+  ],
+  "solutionExplanation": "Pairing COUNT(*) and COUNT(nullable_col) inside a grouped time query tracks both total hires and complete department assignments per year.",
+  "tags": ["year", "null-handling", "employeedb"]
+}

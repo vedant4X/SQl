@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Terminal, Database, CheckCircle2, Cpu, ArrowRight } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { SkipToContent } from "@/components/skip-to-content";
 import { HeroBlobs } from "@/components/hero-blobs";
 import { HeroSlider } from "@/components/hero-slider";
 import { LenisScroller } from "@/components/lenis-scroller";
@@ -17,7 +16,6 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text selection:bg-accent selection:text-on-accent">
-      <SkipToContent />
       <LenisScroller />
 
       {/* Hero Section: Full-bleed Deep Graphite (min 100vh, min 640px) */}
@@ -25,7 +23,7 @@ export default function LandingPage() {
         <HeroBlobs />
         <Navbar />
 
-        <div className="relative z-10 flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 flex flex-col justify-center">
+        <div data-theme="dark" className="relative z-10 flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 flex flex-col justify-center">
           <HeroSlider />
         </div>
       </section>
@@ -63,7 +61,7 @@ export default function LandingPage() {
                     highlighting and automatic query formatting.
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-graphite/[0.08] text-xs font-mono text-graphite/60">
+                <div className="mt-6 pt-4 border-t border-graphite/[0.08] text-xs font-mono text-graphite/75">
                   Single-statement SELECT / WITH
                 </div>
               </div>
@@ -83,7 +81,7 @@ export default function LandingPage() {
                     output shapes, columns, and row counts before submission.
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-graphite/[0.08] text-xs font-mono text-graphite/60">
+                <div className="mt-6 pt-4 border-t border-graphite/[0.08] text-xs font-mono text-graphite/75">
                   Instant execution & preview
                 </div>
               </div>
@@ -103,7 +101,7 @@ export default function LandingPage() {
                     edge cases, ties, boundary dates, and empty joins.
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-graphite/[0.08] text-xs font-mono text-graphite/60">
+                <div className="mt-6 pt-4 border-t border-graphite/[0.08] text-xs font-mono text-graphite/75">
                   Zero trivial or hardcoded bypasses
                 </div>
               </div>
@@ -132,7 +130,7 @@ export default function LandingPage() {
                 <SpotlightCard key={ds.name} className="reveal-init flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <span className="text-xs uppercase font-mono px-2.5 py-1 rounded bg-surface-raised border border-border text-accent">
+                      <span className="text-xs uppercase font-mono px-2.5 py-1 rounded bg-surface-raised border border-border text-accent-ink">
                         {ds.category}
                       </span>
                       <span className="text-xs font-mono text-text-muted">
@@ -146,7 +144,7 @@ export default function LandingPage() {
                   </div>
                   <div className="pt-4 border-t border-border flex items-center justify-between text-xs font-mono text-text-muted">
                     <span>Schema: {ds.name}</span>
-                    <span className="text-accent flex items-center gap-1">
+                    <span className="text-accent-ink flex items-center gap-1">
                       Ready <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
                   </div>
@@ -160,7 +158,7 @@ export default function LandingPage() {
         <section className="w-full py-20 md:py-28 bg-surface border-t border-border">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <ScrollReveal className="text-center max-w-2xl mx-auto mb-16">
-              <span className="reveal-init inline-block text-xs font-semibold tracking-widest uppercase text-accent mb-3 font-mono">
+              <span className="reveal-init inline-block text-xs font-semibold tracking-widest uppercase text-accent-ink mb-3 font-mono">
                 PROGRESSION
               </span>
               <h2 className="reveal-init text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-text mb-4">
@@ -180,7 +178,7 @@ export default function LandingPage() {
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-mono text-accent font-semibold tracking-wider uppercase">
+                      <span className="text-xs font-mono text-accent-ink font-semibold tracking-wider uppercase">
                         Level 0{lvl.level}
                       </span>
                       <span className="text-xs font-mono text-text-muted">
@@ -202,7 +200,7 @@ export default function LandingPage() {
                     </span>
                     <Link
                       href="/curriculum"
-                      className="text-sm font-medium text-accent inline-flex items-center gap-1.5 hover:underline focus-ring rounded"
+                      className="text-sm font-medium text-accent-ink inline-flex items-center gap-1.5 hover:underline focus-ring rounded"
                     >
                       Explore topics <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>

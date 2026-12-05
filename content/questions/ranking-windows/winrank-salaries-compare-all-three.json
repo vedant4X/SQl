@@ -1,0 +1,29 @@
+{
+  "slug": "winrank-salaries-compare-all-three",
+  "title": "Side-by-Side Comparison: ROW_NUMBER, RANK, and DENSE_RANK",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 16,
+  "descriptionMarkdown": "Across `salaries`, compute all three ranking styles side by side: `ROW_NUMBER() OVER (ORDER BY salary DESC, employee_id ASC) AS rn`, `RANK() OVER (ORDER BY salary DESC) AS rnk`, and `DENSE_RANK() OVER (ORDER BY salary DESC) AS drnk`. Return `employee_id`, `salary`, `rn`, `rnk`, and `drnk` (exact column order and aliases), ordered by `rn` ascending.",
+  "starterQuery": "SELECT employee_id, salary,\n  ... AS rn,\n  ... AS rnk,\n  ... AS drnk\nFROM salaries\nORDER BY rn ASC;",
+  "referenceQuery": "SELECT employee_id, salary, ROW_NUMBER() OVER (ORDER BY salary DESC, employee_id ASC) AS rn, RANK() OVER (ORDER BY salary DESC) AS rnk, DENSE_RANK() OVER (ORDER BY salary DESC) AS drnk FROM salaries ORDER BY rn ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Include `employee_id ASC` inside `ROW_NUMBER() OVER (...)` so ties stay deterministic.",
+    "Omit `employee_id` inside `RANK()` and `DENSE_RANK()` so equal salaries actually share ranks.",
+    "Order by `rn ASC`."
+  ],
+  "solutionExplanation": "Evaluating all three ranking functions side by side highlights how ties diverge between unique row numbers, sparse gaps, and dense tiers.",
+  "tags": [
+    "row-number",
+    "rank",
+    "dense-rank",
+    "employeedb"
+  ]
+}

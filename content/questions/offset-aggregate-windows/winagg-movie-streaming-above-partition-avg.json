@@ -1,0 +1,24 @@
+{
+  "slug": "winagg-movie-streaming-above-partition-avg",
+  "title": "Records At or Above Unit Window Average",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "hard",
+  "dataset": "movie_streaming",
+  "order": 30,
+  "descriptionMarkdown": "Join `movie_streaming_records` (`r`) with `movie_streaming_primary` (`p`) on `r.primary_id = p.id`, compute `ROUND(AVG(r.amount) OVER (PARTITION BY r.primary_id), 2) AS unit_avg_amount`, and filter to keep only rows where `r.amount >= unit_avg_amount`. Return `primary_id`, `unit_name`, `record_id`, `amount`, and `unit_avg_amount` (exact column order and aliases), ordered by `primary_id` ascending, `amount` descending, and `record_id` ascending.",
+  "starterQuery": "WITH with_avg AS (\n  SELECT r.primary_id, p.name AS unit_name, r.record_id, r.amount,\n    ... AS unit_avg_amount\n  FROM movie_streaming_records r\n  INNER JOIN movie_streaming_primary p ON r.primary_id = p.id\n)\nSELECT primary_id, unit_name, record_id, amount, unit_avg_amount\nFROM with_avg\nWHERE ...\nORDER BY primary_id ASC, amount DESC, record_id ASC;",
+  "referenceQuery": "WITH with_avg AS (SELECT r.primary_id, p.name AS unit_name, r.record_id, r.amount, ROUND(AVG(r.amount) OVER (PARTITION BY r.primary_id), 2) AS unit_avg_amount FROM movie_streaming_records r INNER JOIN movie_streaming_primary p ON r.primary_id = p.id) SELECT primary_id, unit_name, record_id, amount, unit_avg_amount FROM with_avg WHERE amount >= unit_avg_amount ORDER BY primary_id ASC, amount DESC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "SQL does not permit window functions inside `WHERE`; wrap the window expression in a CTE or derived table first.",
+    "Filter in the outer query with `WHERE amount >= unit_avg_amount`.",
+    "Order by `primary_id ASC, amount DESC, record_id ASC`."
+  ],
+  "solutionExplanation": "A CTE exposes the partitioned AVG() so the outer WHERE clause can benchmark and filter detail rows cleanly.",
+  "tags": ["aggregate-window", "cte", "partition-by", "movie_streaming"]
+}

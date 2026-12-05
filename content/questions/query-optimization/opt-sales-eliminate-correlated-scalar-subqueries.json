@@ -1,0 +1,24 @@
+{
+  "slug": "opt-sales-eliminate-correlated-scalar-subqueries",
+  "title": "Replace Multiple Correlated Subqueries with Single LEFT JOIN",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "medium",
+  "dataset": "sales",
+  "order": 15,
+  "descriptionMarkdown": "This query executes two correlated scalar subqueries per `sales_primary` row. Rewrite it into a single `LEFT JOIN` + `GROUP BY` query:\n\n```sql\nSELECT p.id AS primary_id, p.name AS unit_name,\n  (SELECT COUNT(*) FROM sales_records r WHERE r.primary_id = p.id) AS record_count,\n  (SELECT COALESCE(SUM(r.amount), 0.00) FROM sales_records r WHERE r.primary_id = p.id) AS total_amount\nFROM sales_primary p\nORDER BY p.id ASC;\n```\n\nReturn `primary_id`, `unit_name`, `record_count`, and `total_amount` (exact column order and aliases), ordered by `primary_id` ascending.",
+  "starterQuery": "SELECT p.id AS primary_id, p.name AS unit_name,\n  COUNT(r.record_id) AS record_count,\n  COALESCE(SUM(r.amount), 0.00) AS total_amount\nFROM sales_primary p\n...\nGROUP BY p.id, p.name\nORDER BY p.id ASC;",
+  "referenceQuery": "SELECT p.id AS primary_id, p.name AS unit_name, COUNT(r.record_id) AS record_count, COALESCE(SUM(r.amount), 0.00) AS total_amount FROM sales_primary p LEFT JOIN sales_records r ON p.id = r.primary_id GROUP BY p.id, p.name ORDER BY p.id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Left-join `sales_records r` on `p.id = r.primary_id` so units with zero records still return `record_count = 0` and `total_amount = 0.00`.",
+    "Use `COUNT(r.record_id)` rather than `COUNT(*)` so unmatched parent rows count as `0` instead of `1`.",
+    "Group by `p.id, p.name` and order by `p.id ASC`."
+  ],
+  "solutionExplanation": "Replacing per-row scalar subqueries with one LEFT JOIN + GROUP BY computes all summary columns in a single pass.",
+  "tags": ["join-rewrite", "left-join", "sales"]
+}

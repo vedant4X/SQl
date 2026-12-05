@@ -1,27 +1,7 @@
 import mysql from "mysql2/promise";
-import fs from "node:fs";
-import path from "node:path";
+import { getCliSslConfig, loadCliEnv } from "./lib/mysql-cli.mjs";
 
-function loadEnv() {
-  const envPath = path.resolve(process.cwd(), ".env.local");
-  if (fs.existsSync(envPath)) {
-    const lines = fs.readFileSync(envPath, "utf8").split("\n");
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("#")) continue;
-      const eqIdx = trimmed.indexOf("=");
-      if (eqIdx !== -1) {
-        const k = trimmed.slice(0, eqIdx).trim();
-        const v = trimmed.slice(eqIdx + 1).trim();
-        if (!process.env[k]) {
-          process.env[k] = v;
-        }
-      }
-    }
-  }
-}
-
-loadEnv();
+loadCliEnv();
 
 async function setupUsers() {
   const host = process.env.MYSQL_HOST || "localhost";
@@ -36,10 +16,13 @@ async function setupUsers() {
   const roUser = process.env.MYSQL_RO_USER || "quro_ro_user";
   const roPassword = process.env.MYSQL_RO_PASSWORD;
 
+  const judgeUser = process.env.MYSQL_JUDGE_USER || "quro_judge_user";
+  const judgePassword = process.env.MYSQL_JUDGE_PASSWORD;
+
   const rwUser = process.env.MYSQL_RW_USER || "quro_rw_user";
   const rwPassword = process.env.MYSQL_RW_PASSWORD;
 
-  if (!adminPassword || !appPassword || !roPassword || !rwPassword) {
+  if (!adminPassword || !appPassword || !roPassword || !judgePassword || !rwPassword) {
     console.error("Missing required database credentials in environment or .env.local.");
     process.exit(1);
   }
@@ -50,7 +33,10 @@ async function setupUsers() {
     port,
     user: adminUser,
     password: adminPassword,
+    charset: "utf8mb4",
+    timezone: "Z",
     multipleStatements: true,
+    ssl: getCliSslConfig(),
   });
 
   try {
@@ -77,7 +63,7 @@ async function setupUsers() {
       [appUser]
     );
 
-    // 3. Setup MYSQL_RO_USER with SELECT on ds\_% ONLY (No access to quro_app)
+    // 3. Setup MYSQL_RO_USER with SELECT on ds\_%\_sample ONLY (No access to hidden1, hidden2, or quro_app)
     await connection.query(
       `CREATE USER IF NOT EXISTS ?@'%' IDENTIFIED BY ?;`,
       [roUser, roPassword]
@@ -90,10 +76,36 @@ async function setupUsers() {
       `REVOKE ALL PRIVILEGES, GRANT OPTION FROM ?@'%';`,
       [roUser]
     );
-    // Escape the underscore in ds\_% so it is a literal prefix, not a single-char wildcard
+    // Restrict read-only student queries strictly to sample schemas
     await connection.query(
-      `GRANT SELECT ON \`ds\\_%\`.* TO ?@'%';`,
+      `GRANT SELECT ON \`ds\\_%\\_sample\`.* TO ?@'%';`,
       [roUser]
+    );
+
+    // 3b. Setup MYSQL_JUDGE_USER with SELECT on ds\_%\_sample, _hidden1, _hidden2 (No access to quro_app)
+    await connection.query(
+      `CREATE USER IF NOT EXISTS ?@'%' IDENTIFIED BY ?;`,
+      [judgeUser, judgePassword]
+    );
+    await connection.query(
+      `ALTER USER ?@'%' IDENTIFIED BY ?;`,
+      [judgeUser, judgePassword]
+    );
+    await connection.query(
+      `REVOKE ALL PRIVILEGES, GRANT OPTION FROM ?@'%';`,
+      [judgeUser]
+    );
+    await connection.query(
+      `GRANT SELECT ON \`ds\\_%\\_sample\`.* TO ?@'%';`,
+      [judgeUser]
+    );
+    await connection.query(
+      `GRANT SELECT ON \`ds\\_%\\_hidden1\`.* TO ?@'%';`,
+      [judgeUser]
+    );
+    await connection.query(
+      `GRANT SELECT ON \`ds\\_%\\_hidden2\`.* TO ?@'%';`,
+      [judgeUser]
     );
 
     // 4. Setup MYSQL_RW_USER with DDL & DML on play\_% ONLY
@@ -114,6 +126,32 @@ async function setupUsers() {
       `GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, INDEX ON \`play\\_%\`.* TO ?@'%';`,
       [rwUser]
     );
+
+    // 5. Optional scoped sandbox manager account for creating/dropping qp_% users and killing timed-out sandbox queries
+    const sandboxMgrUser = process.env.MYSQL_SANDBOX_MGR_USER;
+    const sandboxMgrPassword = process.env.MYSQL_SANDBOX_MGR_PASSWORD;
+    if (sandboxMgrUser && sandboxMgrPassword) {
+      await connection.query(
+        `CREATE USER IF NOT EXISTS ?@'%' IDENTIFIED BY ?;`,
+        [sandboxMgrUser, sandboxMgrPassword]
+      );
+      await connection.query(
+        `ALTER USER ?@'%' IDENTIFIED BY ?;`,
+        [sandboxMgrUser, sandboxMgrPassword]
+      );
+      await connection.query(
+        `REVOKE ALL PRIVILEGES, GRANT OPTION FROM ?@'%';`,
+        [sandboxMgrUser]
+      );
+      await connection.query(
+        `GRANT CREATE USER, PROCESS, CONNECTION_ADMIN ON *.* TO ?@'%';`,
+        [sandboxMgrUser]
+      );
+      await connection.query(
+        `GRANT ALL PRIVILEGES ON \`play\\_%\`.* TO ?@'%' WITH GRANT OPTION;`,
+        [sandboxMgrUser]
+      );
+    }
 
     await connection.query(`FLUSH PRIVILEGES;`);
 

@@ -1,0 +1,24 @@
+{
+  "slug": "order-products-inventory-value",
+  "title": "Products by Total Inventory Value",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 16,
+  "descriptionMarkdown": "Calculate `product_id`, `title`, and `price * stock_quantity AS stock_value` (in that exact column order and alias) for every product in `products`, sorted by `stock_value` descending and `product_id` ascending.",
+  "starterQuery": "SELECT product_id, title, ... AS stock_value\nFROM products\nORDER BY ...;",
+  "referenceQuery": "SELECT product_id, title, price * stock_quantity AS stock_value FROM products ORDER BY stock_value DESC, product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Multiply `price` by `stock_quantity` and alias the expression as `stock_value`.",
+    "Order by `stock_value DESC` so zero-stock items appear at the bottom.",
+    "Break ties with `product_id ASC`."
+  ],
+  "solutionExplanation": "Ordering by computed stock value ranks merchandise by capital tied up in inventory.",
+  "tags": ["computed-column", "order-by", "ecommercedb"]
+}

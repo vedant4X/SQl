@@ -1,0 +1,24 @@
+{
+  "slug": "cte-social-media-chained-monthly-peak",
+  "title": "Peak Revenue Month via Chained Monthly CTEs",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "medium",
+  "dataset": "social_media",
+  "order": 20,
+  "descriptionMarkdown": "Chain two CTEs: `monthly_totals` grouping `social_media_records` by `DATE_FORMAT(record_date, '%Y-%m') AS month_key` with `SUM(amount) AS monthly_total`, and `peak` finding `MAX(monthly_total) AS peak_total`. Return `month_key` and `monthly_total` (exact column order and aliases) for month(s) matching `peak_total`, ordered by `month_key` ascending.",
+  "starterQuery": "WITH monthly_totals AS (...),\npeak AS (...)\nSELECT mt.month_key, mt.monthly_total\nFROM monthly_totals mt\nINNER JOIN peak pk ON ...;",
+  "referenceQuery": "WITH monthly_totals AS (SELECT DATE_FORMAT(record_date, '%Y-%m') AS month_key, SUM(amount) AS monthly_total FROM social_media_records GROUP BY DATE_FORMAT(record_date, '%Y-%m')), peak AS (SELECT MAX(monthly_total) AS peak_total FROM monthly_totals) SELECT mt.month_key, mt.monthly_total FROM monthly_totals mt INNER JOIN peak pk ON mt.monthly_total = pk.peak_total ORDER BY mt.month_key ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Format dates as `'YYYY-MM'` using `DATE_FORMAT(record_date, '%Y-%m')` inside `monthly_totals`.",
+    "In `peak`, compute `MAX(monthly_total) AS peak_total`.",
+    "Join `monthly_totals` to `peak` on `mt.monthly_total = pk.peak_total`, ordered by `mt.month_key ASC`."
+  ],
+  "solutionExplanation": "Chained CTEs find all tied peak months chronologically without dropping ties.",
+  "tags": ["chained-cte", "date-format", "social_media"]
+}

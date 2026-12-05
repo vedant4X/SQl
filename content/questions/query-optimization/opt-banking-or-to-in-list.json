@@ -1,0 +1,24 @@
+{
+  "slug": "opt-banking-or-to-in-list",
+  "title": "Consolidate Repeated OR Predicates Into IN List",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 4,
+  "descriptionMarkdown": "Refactor this repetitive `OR` chain into a clean single-column `IN (...)` predicate:\n\n```sql\nSELECT record_id, status, amount\nFROM banking_records\nWHERE status = 'active' OR status = 'completed' OR status = 'cancelled'\nORDER BY record_id ASC;\n```\n\nReturn `record_id`, `status`, and `amount` (exact column order), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, status, amount\nFROM banking_records\nWHERE status IN (...)\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, status, amount FROM banking_records WHERE status IN ('active', 'completed', 'cancelled') ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Replace the three equality `OR` branches with `status IN ('active', 'completed', 'cancelled')`.",
+    "MySQL binary-searches sorted `IN` lists cleanly and can plan index range lookups per constant.",
+    "Order by `record_id ASC`."
+  ],
+  "solutionExplanation": "Single-column IN lists express discrete set membership concisely and optimize cleanly in MySQL's range optimizer.",
+  "tags": ["in-list", "where-rewrite", "banking"]
+}

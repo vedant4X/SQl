@@ -1,0 +1,24 @@
+{
+  "slug": "joins-customers-left-orders-totals",
+  "title": "Order Count per Customer Including Zero-Order Signups",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 15,
+  "descriptionMarkdown": "Include all rows in `customers` via a `LEFT JOIN` to `orders`, counting how many orders each customer has placed (`0` if none). Return `customer_id`, `customers.name AS customer_name`, and `COUNT(orders.order_id) AS order_count` (exact column order and aliases), ordered by `order_count` descending and `customer_id` ascending.",
+  "starterQuery": "SELECT c.customer_id, c.name AS customer_name, COUNT(o.order_id) AS order_count\nFROM customers c\nLEFT JOIN orders o ON ...\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT c.customer_id, c.name AS customer_name, COUNT(o.order_id) AS order_count FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name ORDER BY order_count DESC, c.customer_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Keep `customers c` on the left of `LEFT JOIN orders o ON c.customer_id = o.customer_id`.",
+    "Count `o.order_id` (`COUNT(o.order_id)`) rather than `COUNT(*)` so customers without orders get `0`.",
+    "Group by `c.customer_id, c.name` and order by `order_count DESC, c.customer_id ASC`."
+  ],
+  "solutionExplanation": "COUNT(right_table.id) pairs naturally with LEFT JOIN to produce zero counts for customers without orders.",
+  "tags": ["left-join", "group-by", "ecommercedb"]
+}

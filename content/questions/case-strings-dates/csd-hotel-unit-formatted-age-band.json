@@ -1,0 +1,24 @@
+{
+  "slug": "csd-hotel-unit-formatted-age-band",
+  "title": "Formatted Reference Codes and Launch Lifecycle Bands",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "hard",
+  "dataset": "hotel",
+  "order": 26,
+  "descriptionMarkdown": "Inner join `hotel_records` (`r`) with `hotel_primary` (`p`) on `r.primary_id = p.id`. Build `ref_code` as `UPPER(CONCAT(SUBSTRING_INDEX(p.name, ' ', 1), '-', LPAD(r.record_id, 3, '0')))`, compute `DATEDIFF(r.record_date, p.created_at) AS days_after_launch`, and assign `lifecycle_stage`: `'Pre-Launch'` when `days_after_launch < 0`, `'Launch Quarter'` when `days_after_launch BETWEEN 0 AND 90`, and `'Established'` otherwise. Return `r.record_id`, `ref_code`, `days_after_launch`, and `lifecycle_stage` (exact column order and aliases), ordered by `r.record_id` ascending.",
+  "starterQuery": "SELECT r.record_id,\n  ... AS ref_code,\n  ... AS days_after_launch,\n  CASE\n    ...\n  END AS lifecycle_stage\nFROM hotel_records r\nINNER JOIN hotel_primary p ON r.primary_id = p.id\nORDER BY r.record_id ASC;",
+  "referenceQuery": "SELECT r.record_id, UPPER(CONCAT(SUBSTRING_INDEX(p.name, ' ', 1), '-', LPAD(r.record_id, 3, '0'))) AS ref_code, DATEDIFF(r.record_date, p.created_at) AS days_after_launch, CASE WHEN DATEDIFF(r.record_date, p.created_at) < 0 THEN 'Pre-Launch' WHEN DATEDIFF(r.record_date, p.created_at) BETWEEN 0 AND 90 THEN 'Launch Quarter' ELSE 'Established' END AS lifecycle_stage FROM hotel_records r INNER JOIN hotel_primary p ON r.primary_id = p.id ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Nest `SUBSTRING_INDEX(p.name, ' ', 1)` and `LPAD(r.record_id, 3, '0')` inside `UPPER(CONCAT(..., '-', ...))`.",
+    "Use `DATEDIFF(r.record_date, p.created_at)` consistently in both the column output and `CASE` branches.",
+    "Order by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "String tokenization, zero padding, and date-delta tiering combine to produce structured audit codes and cohort stages.",
+  "tags": ["strings", "datediff", "case", "hotel"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "opt-food-delivery-push-filter-to-where",
+  "title": "Push Unaggregated HAVING Filter Into WHERE",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "easy",
+  "dataset": "food_delivery",
+  "order": 8,
+  "descriptionMarkdown": "Push the unaggregated `status` filter from `HAVING` into `WHERE` so excluded rows never enter aggregation:\n\n```sql\nSELECT status, COUNT(*) AS record_count, SUM(amount) AS total_amount\nFROM food_delivery_records\nGROUP BY status\nHAVING status <> 'pending'\nORDER BY status ASC;\n```\n\nReturn `status`, `record_count`, and `total_amount` (exact column order and aliases), ordered by `status` ascending.",
+  "starterQuery": "SELECT status, COUNT(*) AS record_count, SUM(amount) AS total_amount\nFROM food_delivery_records\nWHERE ...\nGROUP BY status\nORDER BY status ASC;",
+  "referenceQuery": "SELECT status, COUNT(*) AS record_count, SUM(amount) AS total_amount FROM food_delivery_records WHERE status <> 'pending' GROUP BY status ORDER BY status ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Move `status <> 'pending'` into `WHERE` before `GROUP BY status`.",
+    "Remove `HAVING` since no aggregate condition remains.",
+    "Order by `status ASC`."
+  ],
+  "solutionExplanation": "Filtering non-aggregated columns in WHERE reduces the working set before hashing or sorting for GROUP BY.",
+  "tags": ["having-to-where", "aggregation", "food_delivery"]
+}

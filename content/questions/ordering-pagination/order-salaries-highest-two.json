@@ -1,0 +1,24 @@
+{
+  "slug": "order-salaries-highest-two",
+  "title": "Top Two Employee Salaries",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 11,
+  "descriptionMarkdown": "Retrieve `employee_id` and `salary` (in that column order) for the top 2 rows in `salaries` sorted by `salary` descending, with ties broken by `employee_id` ascending.",
+  "starterQuery": "SELECT employee_id, salary\nFROM salaries\nORDER BY ...\nLIMIT 2;",
+  "referenceQuery": "SELECT employee_id, salary FROM salaries ORDER BY salary DESC, employee_id ASC LIMIT 2;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query `salaries` for `employee_id` and `salary`.",
+    "Sort with `salary DESC, employee_id ASC`.",
+    "Keep only the first two rows using `LIMIT 2`."
+  ],
+  "solutionExplanation": "Sorting by salary descending with an employee_id ascending tiebreaker ensures identical salaries stay ordered deterministically.",
+  "tags": ["order-by", "limit", "employeedb"]
+}

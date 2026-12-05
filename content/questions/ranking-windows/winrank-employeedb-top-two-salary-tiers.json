@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-employeedb-top-two-salary-tiers",
+  "title": "Top Two Distinct Salary Tiers Using DENSE_RANK()",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 23,
+  "descriptionMarkdown": "Find all rows in `salaries` belonging to the top 2 highest distinct salary tiers (`DENSE_RANK() OVER (ORDER BY salary DESC) <= 2`). Return `employee_id`, `salary`, and `drnk` (where `drnk` is the dense rank alias, exact column order and alias), ordered by `drnk` ascending and `employee_id` ascending.",
+  "starterQuery": "WITH ranked_sal AS (\n  SELECT employee_id, salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS drnk\n  FROM salaries\n)\nSELECT employee_id, salary, drnk\nFROM ranked_sal\nWHERE ...\nORDER BY ...;",
+  "referenceQuery": "WITH ranked_sal AS (SELECT employee_id, salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS drnk FROM salaries) SELECT employee_id, salary, drnk FROM ranked_sal WHERE drnk <= 2 ORDER BY drnk ASC, employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Wrap `DENSE_RANK() OVER (ORDER BY salary DESC) AS drnk` inside a CTE.",
+    "Keep `WHERE drnk <= 2` so all employees tied for 1st or 2nd distinct salary tier are returned.",
+    "Sort by `drnk ASC, employee_id ASC`."
+  ],
+  "solutionExplanation": "Filtering DENSE_RANK() <= N extracts the top N distinct values regardless of how many rows tie at rank 1 or 2.",
+  "tags": ["dense-rank", "top-n", "employeedb"]
+}

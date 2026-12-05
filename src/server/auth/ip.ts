@@ -9,12 +9,15 @@ export function getClientIp(req: Request | Headers): string {
   const headers = req instanceof Request ? req.headers : req;
 
   if (env.TRUST_PROXY) {
-    const xff = headers.get("x-forwarded-for");
+    const xff = headers.get("x-forwarded-for") || headers.get("x-vercel-forwarded-for");
     if (xff && xff.trim() !== "") {
       const parts = xff.split(",").map((p) => p.trim()).filter(Boolean);
       if (parts.length > 0) {
         // Must use the LAST entry, which the direct trusted proxy appended
-        return parts[parts.length - 1];
+        const candidate = parts[parts.length - 1];
+        if (/^[a-fA-F0-9.:]{3,64}$/.test(candidate)) {
+          return candidate;
+        }
       }
     }
   }

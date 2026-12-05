@@ -1,0 +1,24 @@
+{
+  "slug": "order-orders-latest-two",
+  "title": "Most Recent Customer Orders",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 12,
+  "descriptionMarkdown": "Retrieve `order_id`, `customer_id`, and `order_date` (in that column order) for up to 2 most recent orders in `orders`, ordered by `order_date` descending, then `order_id` descending.",
+  "starterQuery": "SELECT order_id, customer_id, order_date\nFROM orders\nORDER BY ...\nLIMIT 2;",
+  "referenceQuery": "SELECT order_id, customer_id, order_date FROM orders ORDER BY order_date DESC, order_id DESC LIMIT 2;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Select `order_id`, `customer_id`, and `order_date` from `orders`.",
+    "Sort newest-first with `order_date DESC`, breaking ties by `order_id DESC`.",
+    "Cap output at 2 rows using `LIMIT 2`."
+  ],
+  "solutionExplanation": "Using ORDER BY order_date DESC, order_id DESC prioritizes both newest dates and highest order IDs on the same day.",
+  "tags": ["order-by", "limit", "ecommercedb"]
+}

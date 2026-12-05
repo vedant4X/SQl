@@ -3,6 +3,8 @@ import type { RowDataPacket } from "mysql2";
 import { getAppPool } from "@/server/db/pools";
 import { formatUtcDateTime } from "@/server/db";
 import { validateCsrf } from "@/server/auth/csrf";
+import { getClientIp } from "@/server/auth/ip";
+import { checkRegisterRateLimit } from "@/server/auth/rate-limit";
 import {
   registerInputSchema,
   normalizeEmail,
@@ -18,6 +20,19 @@ export async function POST(req: Request) {
   const csrf = validateCsrf(req);
   if (!csrf.valid) {
     return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
+  }
+
+  const clientIp = getClientIp(req);
+  const rateLimit = await checkRegisterRateLimit(clientIp);
+  if (!rateLimit.allowed) {
+    const retryAfter = rateLimit.retryAfter || 60;
+    return apiError(
+      "Too many registration attempts. Please try again later.",
+      429,
+      "RATE_LIMITED",
+      undefined,
+      { "Retry-After": String(retryAfter) }
+    );
   }
 
   let body: unknown;

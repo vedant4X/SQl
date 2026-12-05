@@ -1,0 +1,24 @@
+{
+  "slug": "cte-banking-category-averages",
+  "title": "Banking Category Metrics CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 5,
+  "descriptionMarkdown": "Use a CTE grouping `banking_records` by `category_id` to compute `COUNT(*) AS record_count` and `ROUND(AVG(amount), 2) AS avg_amount`. Join with `banking_categories` and return `category_id`, `category_name`, `record_count`, and `avg_amount` (exact column order and aliases), ordered by `category_id` ascending.",
+  "starterQuery": "WITH cat_stats AS (\n  SELECT category_id, COUNT(*) AS record_count, ROUND(AVG(amount), 2) AS avg_amount\n  FROM banking_records\n  GROUP BY category_id\n)\nSELECT ...\nFROM banking_categories c\nINNER JOIN cat_stats cs ON ...;",
+  "referenceQuery": "WITH cat_stats AS (SELECT category_id, COUNT(*) AS record_count, ROUND(AVG(amount), 2) AS avg_amount FROM banking_records GROUP BY category_id) SELECT c.category_id, c.category_name, cs.record_count, cs.avg_amount FROM banking_categories c INNER JOIN cat_stats cs ON c.category_id = cs.category_id ORDER BY c.category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Compute both `COUNT(*)` and `ROUND(AVG(amount), 2)` inside the CTE.",
+    "Join `banking_categories c` on `c.category_id = cs.category_id`.",
+    "Sort by `c.category_id ASC`."
+  ],
+  "solutionExplanation": "Summarizing metrics in a CTE before joining lookup names keeps queries readable and modular.",
+  "tags": ["cte", "avg", "banking"]
+}

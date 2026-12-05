@@ -1,0 +1,24 @@
+{
+  "slug": "joins-movie-streaming-cross-matrix",
+  "title": "Full Primary Unit and Category Pair Matrix",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "medium",
+  "dataset": "movie_streaming",
+  "order": 23,
+  "descriptionMarkdown": "Generate the Cartesian product of `movie_streaming_primary` and `movie_streaming_categories` using `CROSS JOIN`. Return `id AS primary_id`, `name AS unit_name`, `category_id`, and `category_name` (exact column order and aliases), ordered by `primary_id` ascending and `category_id` ascending.",
+  "starterQuery": "SELECT p.id AS primary_id, p.name AS unit_name, c.category_id, c.category_name\nFROM movie_streaming_primary p\nCROSS JOIN movie_streaming_categories c\nORDER BY ...;",
+  "referenceQuery": "SELECT p.id AS primary_id, p.name AS unit_name, c.category_id, c.category_name FROM movie_streaming_primary p CROSS JOIN movie_streaming_categories c ORDER BY p.id ASC, c.category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "`CROSS JOIN` requires no `ON` condition because every left row pairs with every right row.",
+    "Alias `p.id` as `primary_id` and `p.name` as `unit_name`.",
+    "Order deterministically by `p.id ASC, c.category_id ASC`."
+  ],
+  "solutionExplanation": "CROSS JOIN builds all possible (unit, category) combinations, useful as scaffolding before outer-joining fact tables.",
+  "tags": ["cross-join", "movie_streaming"]
+}

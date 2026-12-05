@@ -1,0 +1,24 @@
+{
+  "slug": "agg-hospital-conditional-min-max",
+  "title": "Conditional Max Completed vs Minimum Any Amount",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "hospital",
+  "order": 30,
+  "descriptionMarkdown": "Group `hospital_records` by `category_id`. Return `category_id`, `COUNT(*) AS record_count`, `MAX(CASE WHEN status = 'completed' THEN amount END) AS max_completed_amount` (yielding `NULL` if a category has no completed record), and `MIN(amount) AS min_any_amount` (exact column order and aliases), ordered by `category_id` ascending.",
+  "starterQuery": "SELECT category_id, COUNT(*) AS record_count, MAX(CASE WHEN ... END) AS max_completed_amount, MIN(amount) AS min_any_amount\nFROM hospital_records\nGROUP BY category_id\nORDER BY category_id ASC;",
+  "referenceQuery": "SELECT category_id, COUNT(*) AS record_count, MAX(CASE WHEN status = 'completed' THEN amount END) AS max_completed_amount, MIN(amount) AS min_any_amount FROM hospital_records GROUP BY category_id ORDER BY category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Omit `ELSE` inside `MAX(CASE WHEN status = 'completed' THEN amount END)` so non-matching rows evaluate to `NULL` and are ignored by `MAX`.",
+    "Use `MIN(amount)` across all statuses in the category.",
+    "Group and order by `category_id ASC`."
+  ],
+  "solutionExplanation": "Omitting ELSE in CASE returns NULL for non-matching rows; MAX ignores NULLs and yields NULL only when no row in the group matched.",
+  "tags": ["conditional-aggregation", "null-handling", "hospital"]
+}

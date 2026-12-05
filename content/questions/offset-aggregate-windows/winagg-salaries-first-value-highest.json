@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-salaries-first-value-highest",
+  "title": "Top Salary via FIRST_VALUE() Window",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 10,
+  "descriptionMarkdown": "Attach the highest `salary` across `salaries` onto every row using `FIRST_VALUE(salary) OVER (ORDER BY salary DESC, employee_id ASC) AS top_salary`. Return `employee_id`, `salary`, and `top_salary` (exact column order and alias), ordered by `employee_id` ascending.",
+  "starterQuery": "SELECT employee_id, salary,\n  ... AS top_salary\nFROM salaries\nORDER BY employee_id ASC;",
+  "referenceQuery": "SELECT employee_id, salary, FIRST_VALUE(salary) OVER (ORDER BY salary DESC, employee_id ASC) AS top_salary FROM salaries ORDER BY employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "`FIRST_VALUE()` reads the first row in the window frame (always row 1 under the default frame).",
+    "Sort the window `ORDER BY salary DESC, employee_id ASC`.",
+    "Order final output by `employee_id ASC`."
+  ],
+  "solutionExplanation": "FIRST_VALUE() works reliably with the default frame because row 1 precedes every row in the partition.",
+  "tags": [
+    "first-value",
+    "offset-window",
+    "employeedb"
+  ]
+}

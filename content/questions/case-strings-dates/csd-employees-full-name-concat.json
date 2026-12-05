@@ -1,0 +1,24 @@
+{
+  "slug": "csd-employees-full-name-concat",
+  "title": "Build Full Name and Lowercase Handle with CONCAT",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 2,
+  "descriptionMarkdown": "From `employees`, build `full_name` as `CONCAT(first_name, ' ', last_name)` and `email_handle` as `LOWER(CONCAT(first_name, '.', last_name))`. Return `employee_id`, `full_name`, and `email_handle` (exact column order and aliases), ordered by `employee_id` ascending.",
+  "starterQuery": "SELECT employee_id,\n  ... AS full_name,\n  ... AS email_handle\nFROM employees\nORDER BY employee_id ASC;",
+  "referenceQuery": "SELECT employee_id, CONCAT(first_name, ' ', last_name) AS full_name, LOWER(CONCAT(first_name, '.', last_name)) AS email_handle FROM employees ORDER BY employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `CONCAT(first_name, ' ', last_name)` with a single space separator for `full_name`.",
+    "Wrap `CONCAT(first_name, '.', last_name)` in `LOWER(...)` for `email_handle`.",
+    "Order by `employee_id ASC`."
+  ],
+  "solutionExplanation": "CONCAT and LOWER format standardized display names and normalized identifiers directly in SQL.",
+  "tags": ["strings", "concat", "lower", "employeedb"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "opt-products-avoid-having-without-agg",
+  "title": "Remove Redundant GROUP BY + HAVING Around Primary Key",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 7,
+  "descriptionMarkdown": "Because `product_id` is already unique (`PRIMARY KEY`) in `products`, remove the redundant `GROUP BY` and `HAVING` and filter directly with `WHERE`:\n\n```sql\nSELECT product_id, title, price\nFROM products\nGROUP BY product_id, title, price\nHAVING price >= 50\nORDER BY product_id ASC;\n```\n\nReturn `product_id`, `title`, and `price` (exact column order), ordered by `product_id` ascending.",
+  "starterQuery": "SELECT product_id, title, price\nFROM products\nWHERE ...\nORDER BY product_id ASC;",
+  "referenceQuery": "SELECT product_id, title, price FROM products WHERE price >= 50 ORDER BY product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Drop `GROUP BY product_id, title, price` and `HAVING` completely.",
+    "Use `WHERE price >= 50` instead so rows are filtered directly without building a temporary grouping buffer.",
+    "Order by `product_id ASC`."
+  ],
+  "solutionExplanation": "Eliminating unnecessary GROUP BY/HAVING avoids temporary grouping tables and lets WHERE prune rows immediately.",
+  "tags": ["having-to-where", "where-rewrite", "ecommercedb"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "opt-food-delivery-running-sum-eliminate-theta-join",
+  "title": "Replace Non-Equi Triangle Join with Running SUM Window",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "medium",
+  "dataset": "food_delivery",
+  "order": 23,
+  "descriptionMarkdown": "This inequality self-join computes a running total via an expensive quadratic theta-join and `GROUP BY`. Rewrite it using a single-pass `SUM() OVER` window with `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`:\n\n```sql\nSELECT r1.record_id, r1.record_date, r1.amount, SUM(r2.amount) AS running_total\nFROM food_delivery_records r1\nINNER JOIN food_delivery_records r2\n  ON r2.record_date < r1.record_date\n  OR (r2.record_date = r1.record_date AND r2.record_id <= r1.record_id)\nGROUP BY r1.record_id, r1.record_date, r1.amount\nORDER BY r1.record_date ASC, r1.record_id ASC;\n```\n\nReturn `record_id`, `record_date`, `amount`, and `running_total` (exact column order and aliases), ordered by `record_date` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date, amount,\n  SUM(amount) OVER (...)\n  AS running_total\nFROM food_delivery_records\nORDER BY record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, amount, SUM(amount) OVER (ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total FROM food_delivery_records ORDER BY record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Drop the self-join and `GROUP BY` completely.",
+    "Use `SUM(amount) OVER (ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total`.",
+    "Order by `record_date ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "Window cumulative frames turn O(N^2) triangular self-joins into linear streaming accumulation after a single sort.",
+  "tags": ["window-rewrite", "running-total", "self-join-elimination", "food_delivery"]
+}

@@ -105,4 +105,78 @@ describe("Practice Judge Engine (Section 8)", () => {
     expect(jsonString).not.toContain("ds_employeedb_hidden1");
     expect(jsonString).not.toContain("ds_employeedb_hidden2");
   });
+
+  it("runJudgeQuery: blocks qualified hidden/cross-dataset schemas, information_schema, SLEEP, and BENCHMARK", async () => {
+    const blockedQueries = [
+      "SELECT * FROM ds_employeedb_hidden1.departments",
+      "SELECT * FROM ds_employeedb_hidden2.departments",
+      "SELECT * FROM ds_banking_sample.banking_primary",
+      "SELECT * FROM quro_app.users",
+      "SELECT TABLE_SCHEMA, TABLE_NAME FROM information_schema.TABLES",
+      "SELECT SLEEP(3)",
+      "SELECT BENCHMARK(50000000, SHA2('x', 256))",
+      "SHOW DATABASES",
+    ];
+
+    for (const sql of blockedQueries) {
+      await expect(runJudgeQuery("employeedb", "sample", sql)).rejects.toMatchObject({
+        code: "FORBIDDEN_QUERY",
+      });
+    }
+  });
+
+  it("runJudgeQuery: aborts infinite recursive CTE with RECURSION_LIMIT and truncates oversized row sets cleanly", async () => {
+    await expect(
+      runJudgeQuery(
+        "employeedb",
+        "sample",
+        "WITH RECURSIVE cte(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM cte WHERE n < 10000000) SELECT COUNT(*) FROM cte"
+      )
+    ).rejects.toMatchObject({
+      code: "RECURSION_LIMIT",
+    });
+
+    const largeRows = await runJudgeQuery(
+      "employeedb",
+      "sample",
+      "WITH RECURSIVE cte(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM cte WHERE n < 1000) SELECT a.n FROM cte a CROSS JOIN cte b LIMIT 5000"
+    );
+    expect(largeRows.truncated).toBe(true);
+    expect(largeRows.rows.length).toBe(1000);
+    expect(largeRows.rowCount).toBe(1001);
+  });
+
+  it("runJudgeQuery: rejects oversized result payloads exceeding 1 MB", async () => {
+    await expect(
+      runJudgeQuery("employeedb", "sample", "SELECT REPEAT('A', 2097152) AS blob_col")
+    ).rejects.toMatchObject({
+      code: "RESULT_TOO_LARGE",
+    });
+  });
+
+  it("judgeSubmission: rejects non-DISTINCT query on distinct topic questions", async () => {
+    const question = getQuestion("distinct-employee-departments");
+    expect(question).toBeDefined();
+
+    const withoutDistinct = await judgeSubmission(
+      question!,
+      "SELECT department_id FROM employees;"
+    );
+    expect(withoutDistinct.verdict).toBe("incorrect");
+
+    const withDistinct = await judgeSubmission(question!, question!.referenceQuery);
+    expect(withDistinct.verdict).toBe("correct");
+  });
+
+  it("runJudgeQuery: aborts huge cross joins on timeout", async () => {
+    await expect(
+      runJudgeQuery(
+        "employeedb",
+        "sample",
+        "WITH RECURSIVE cte(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM cte WHERE n < 1000) SELECT COUNT(*) FROM cte a CROSS JOIN cte b CROSS JOIN cte c CROSS JOIN cte d"
+      )
+    ).rejects.toMatchObject({
+      code: "TIMEOUT",
+    });
+  }, 15000);
 });

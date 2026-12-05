@@ -1,0 +1,28 @@
+{
+  "slug": "winrank-salaries-second-overall-earner",
+  "title": "Second Row in Enriched Salary Leaderboard",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 25,
+  "descriptionMarkdown": "Join `salaries` with `employees` and left-join `departments` (`e.department_id = d.department_id`), compute `ROW_NUMBER() OVER (ORDER BY s.salary DESC, e.employee_id ASC) AS rn`, and keep only the 2nd row (`rn = 2`). Return `employee_id`, `first_name`, `COALESCE(d.name, 'Unassigned') AS department_name`, `salary`, and `rn` (exact column order and aliases).",
+  "starterQuery": "WITH ranked AS (\n  SELECT e.employee_id, e.first_name,\n    COALESCE(d.name, 'Unassigned') AS department_name,\n    s.salary,\n    ... AS rn\n  FROM salaries s\n  ...\n)\nSELECT employee_id, first_name, department_name, salary, rn\nFROM ranked\nWHERE ...;",
+  "referenceQuery": "WITH ranked AS (SELECT e.employee_id, e.first_name, COALESCE(d.name, 'Unassigned') AS department_name, s.salary, ROW_NUMBER() OVER (ORDER BY s.salary DESC, e.employee_id ASC) AS rn FROM salaries s INNER JOIN employees e ON s.employee_id = e.employee_id LEFT JOIN departments d ON e.department_id = d.department_id) SELECT employee_id, first_name, department_name, salary, rn FROM ranked WHERE rn = 2;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Keep `departments` as a `LEFT JOIN` so unassigned employees are still included in the ranking.",
+    "Order inside `ROW_NUMBER()` by `s.salary DESC, e.employee_id ASC`.",
+    "Filter `WHERE rn = 2` outside the CTE."
+  ],
+  "solutionExplanation": "Using ROW_NUMBER() inside a CTE extracts any exact Nth ranked record cleanly with full dimensional details.",
+  "tags": [
+    "row-number",
+    "cte",
+    "employeedb"
+  ]
+}

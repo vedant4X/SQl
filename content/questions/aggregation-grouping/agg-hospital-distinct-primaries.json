@@ -1,0 +1,24 @@
+{
+  "slug": "agg-hospital-distinct-primaries",
+  "title": "Distinct Active Hospital Units",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "easy",
+  "dataset": "hospital",
+  "order": 12,
+  "descriptionMarkdown": "Count the number of distinct `primary_id` values appearing in `hospital_records` and return a single column named `active_units`.",
+  "starterQuery": "SELECT COUNT(DISTINCT ...) AS active_units\nFROM hospital_records;",
+  "referenceQuery": "SELECT COUNT(DISTINCT primary_id) AS active_units FROM hospital_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Avoid counting duplicate transactions from the same unit.",
+    "Place `DISTINCT` inside `COUNT(...)` on the `primary_id` column.",
+    "Alias the result as `active_units`."
+  ],
+  "solutionExplanation": "COUNT(DISTINCT col) counts unique non-NULL values without collapsing row groups manually.",
+  "tags": ["count-distinct", "hospital"]
+}

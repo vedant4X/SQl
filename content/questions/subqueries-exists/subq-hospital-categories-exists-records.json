@@ -1,0 +1,24 @@
+{
+  "slug": "subq-hospital-categories-exists-records",
+  "title": "Used Hospital Categories via EXISTS",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "easy",
+  "dataset": "hospital",
+  "order": 10,
+  "descriptionMarkdown": "Using `EXISTS`, find all categories in `hospital_categories` (`category_id`, `category_name` in that exact column order) that appear in at least one row of `hospital_records`, ordered by `category_id` ascending.",
+  "starterQuery": "SELECT c.category_id, c.category_name\nFROM hospital_categories c\nWHERE EXISTS (...)\nORDER BY c.category_id ASC;",
+  "referenceQuery": "SELECT c.category_id, c.category_name FROM hospital_categories c WHERE EXISTS (SELECT 1 FROM hospital_records r WHERE r.category_id = c.category_id) ORDER BY c.category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Correlate `r.category_id = c.category_id` inside `EXISTS (...)`.",
+    "Only one row in `hospital_records` needs to match for the category to be included.",
+    "Sort by `c.category_id ASC`."
+  ],
+  "solutionExplanation": "EXISTS short-circuits on the first matching child row, avoiding duplicate category rows.",
+  "tags": ["exists", "hospital"]
+}

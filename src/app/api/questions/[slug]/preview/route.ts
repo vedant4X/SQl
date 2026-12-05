@@ -4,6 +4,7 @@ import type { RowDataPacket, FieldPacket } from "mysql2";
 import { apiError, apiSuccess } from "@/server/api/response";
 import { getQuestion } from "@/server/curriculum/catalog";
 import { getRoPool } from "@/server/db/pools";
+import { validateCsrf } from "@/server/auth/csrf";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,11 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ slug: string }> }
 ) {
+  const csrf = validateCsrf(req);
+  if (!csrf.valid) {
+    return apiError(csrf.error || "Forbidden", csrf.status || 403, "CSRF_ERROR");
+  }
+
   const params = await context.params;
   const paramParsed = paramSchema.safeParse(params);
   if (!paramParsed.success) {

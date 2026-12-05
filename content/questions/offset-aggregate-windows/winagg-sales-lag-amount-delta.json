@@ -1,0 +1,24 @@
+{
+  "slug": "winagg-sales-lag-amount-delta",
+  "title": "Record-to-Record Amount Change with LAG",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "medium",
+  "dataset": "sales",
+  "order": 17,
+  "descriptionMarkdown": "From `sales_records`, order rows by `record_date` ascending with `record_id` ascending as tie-breaker, and use `LAG(amount, 1)` to retrieve the previous row's `amount` (`prev_amount`) and the difference `amount - prev_amount` (`amount_delta`). Return `record_id`, `record_date`, `amount`, `prev_amount`, and `amount_delta` (exact column order and aliases), ordered by `record_date` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date, amount,\n  ... AS prev_amount,\n  ... AS amount_delta\nFROM sales_records\nORDER BY record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, amount, LAG(amount, 1) OVER (ORDER BY record_date ASC, record_id ASC) AS prev_amount, amount - LAG(amount, 1) OVER (ORDER BY record_date ASC, record_id ASC) AS amount_delta FROM sales_records ORDER BY record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Both `prev_amount` and `amount_delta` reuse the same `LAG(amount, 1) OVER (ORDER BY record_date ASC, record_id ASC)` window specification.",
+    "Leave `prev_amount` and `amount_delta` as `NULL` for the first row (do not provide a default value).",
+    "Order by `record_date ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "Subtracting LAG(amount, 1) directly from amount computes sequential period-over-period deltas without a self-join.",
+  "tags": ["lag", "offset-window", "sales"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "agg-library-conditional-status-counts",
+  "title": "Conditional Status Counters per Library Unit",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "medium",
+  "dataset": "library",
+  "order": 20,
+  "descriptionMarkdown": "For each `primary_id` in `library_records`, count how many records are `'completed'`, how many are `'active'`, and the total records. Return `primary_id`, `completed_count`, `active_count`, and `total_count` (in that exact column order and aliases), ordered by `primary_id` ascending.",
+  "starterQuery": "SELECT primary_id,\n  SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed_count,\n  ...\nFROM library_records\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT primary_id, SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed_count, SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS active_count, COUNT(*) AS total_count FROM library_records GROUP BY primary_id ORDER BY primary_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END)` rather than `WHERE` so every `primary_id` remains visible with `0` counts.",
+    "Write an identical conditional `SUM(CASE ...)` expression for `active_count` and `COUNT(*) AS total_count`.",
+    "Group and sort by `primary_id ASC`."
+  ],
+  "solutionExplanation": "Conditional aggregation pivots status counts into separate columns inside a single GROUP BY scan.",
+  "tags": ["conditional-aggregation", "case", "library"]
+}

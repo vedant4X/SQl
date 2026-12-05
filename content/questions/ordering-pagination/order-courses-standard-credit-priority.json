@@ -1,0 +1,24 @@
+{
+  "slug": "order-courses-standard-credit-priority",
+  "title": "Four-Credit Core Courses Prioritized",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 32,
+  "descriptionMarkdown": "From `courses`, return `course_id`, `title`, `credits`, and `CASE WHEN credits = 4 THEN 1 ELSE 0 END AS is_four_credit` (exact column order and alias). Order rows with `is_four_credit` descending, then `credits` descending, then `title` ascending, and `course_id` ascending.",
+  "starterQuery": "SELECT course_id, title, credits, CASE WHEN credits = 4 THEN 1 ELSE 0 END AS is_four_credit\nFROM courses\nORDER BY ...;",
+  "referenceQuery": "SELECT course_id, title, credits, CASE WHEN credits = 4 THEN 1 ELSE 0 END AS is_four_credit FROM courses ORDER BY is_four_credit DESC, credits DESC, title ASC, course_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Project the flag column `CASE WHEN credits = 4 THEN 1 ELSE 0 END AS is_four_credit`.",
+    "Sort `is_four_credit DESC` so 4-credit courses lead.",
+    "Then apply `, credits DESC, title ASC, course_id ASC`."
+  ],
+  "solutionExplanation": "Projecting a computed sort flag lets you both display and sort by the prioritization tier cleanly.",
+  "tags": ["case", "computed-sort", "collegedb"]
+}

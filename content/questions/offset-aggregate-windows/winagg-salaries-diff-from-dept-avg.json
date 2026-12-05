@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-salaries-diff-from-dept-avg",
+  "title": "Salary Variance from Department Window Average",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 16,
+  "descriptionMarkdown": "For assigned employees (`employees.department_id IS NOT NULL`), join `employees` with `salaries` and use partitioned window functions over `department_id` to return `employee_id`, `department_id`, `salary`, `ROUND(AVG(salary) OVER (PARTITION BY department_id), 2) AS dept_avg_salary`, and `ROUND(salary - AVG(salary) OVER (PARTITION BY department_id), 2) AS diff_from_dept_avg` (exact column order and aliases), ordered by `employee_id` ascending.",
+  "starterQuery": "SELECT e.employee_id, e.department_id, s.salary,\n  ... AS dept_avg_salary,\n  ... AS diff_from_dept_avg\nFROM employees e\nINNER JOIN salaries s ON e.employee_id = s.employee_id\nWHERE e.department_id IS NOT NULL\nORDER BY e.employee_id ASC;",
+  "referenceQuery": "SELECT e.employee_id, e.department_id, s.salary, ROUND(AVG(s.salary) OVER (PARTITION BY e.department_id), 2) AS dept_avg_salary, ROUND(s.salary - AVG(s.salary) OVER (PARTITION BY e.department_id), 2) AS diff_from_dept_avg FROM employees e INNER JOIN salaries s ON e.employee_id = s.employee_id WHERE e.department_id IS NOT NULL ORDER BY e.employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Filter `WHERE e.department_id IS NOT NULL` first.",
+    "Subtract the unrounded window `AVG(s.salary) OVER (PARTITION BY e.department_id)` from `s.salary`, then wrap in `ROUND(..., 2)`.",
+    "Order by `e.employee_id ASC`."
+  ],
+  "solutionExplanation": "Windowed AVG() inside arithmetic expressions benchmarks each employee directly against peers without needing a self-join or CTE.",
+  "tags": [
+    "aggregate-window",
+    "partition-by",
+    "employeedb"
+  ]
+}

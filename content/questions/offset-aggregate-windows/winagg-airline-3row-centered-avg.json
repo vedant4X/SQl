@@ -1,0 +1,24 @@
+{
+  "slug": "winagg-airline-3row-centered-avg",
+  "title": "Centered 3-Row Moving Average of Amounts",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "medium",
+  "dataset": "airline",
+  "order": 21,
+  "descriptionMarkdown": "From `airline_records`, ordered by `record_date` ascending and `record_id` ascending, compute a centered 3-row moving average over the current row, one preceding row, and one following row (`ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING`), rounded to 2 decimal places (`centered_avg_3`). Return `record_id`, `record_date`, `amount`, and `centered_avg_3` (exact column order and aliases), ordered by `record_date` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date, amount,\n  ... AS centered_avg_3\nFROM airline_records\nORDER BY record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, amount, ROUND(AVG(amount) OVER (ORDER BY record_date ASC, record_id ASC ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING), 2) AS centered_avg_3 FROM airline_records ORDER BY record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING` in the `OVER (...)` clause.",
+    "Wrap `AVG(amount) OVER (...)` with `ROUND(..., 2) AS centered_avg_3`.",
+    "Order both the window and the query by `record_date ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "A centered ROWS frame averages up to three neighboring rows (shrinking cleanly at the start and end boundaries).",
+  "tags": ["moving-average", "window-frame", "airline"]
+}

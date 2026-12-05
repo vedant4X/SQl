@@ -1,0 +1,24 @@
+{
+  "slug": "agg-airline-records-by-status",
+  "title": "Airline Records Breakdown by Status",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "easy",
+  "dataset": "airline",
+  "order": 5,
+  "descriptionMarkdown": "Group `airline_records` by `status` and return `status`, `record_count`, and `total_amount` (the sum of `amount`) in that exact column order and aliases, ordered by `status` ascending.",
+  "starterQuery": "SELECT status, COUNT(*) AS record_count, SUM(amount) AS total_amount\nFROM airline_records\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT status, COUNT(*) AS record_count, SUM(amount) AS total_amount FROM airline_records GROUP BY status ORDER BY status ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Include `status` in both the `SELECT` list and the `GROUP BY` clause.",
+    "Compute `COUNT(*) AS record_count` and `SUM(amount) AS total_amount`.",
+    "Sort the grouped output alphabetically with `ORDER BY status ASC`."
+  ],
+  "solutionExplanation": "GROUP BY collapses rows sharing the same status into one summary row per distinct status.",
+  "tags": ["group-by", "sum", "airline"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "agg-courses-by-professor-having-credits",
+  "title": "Faculty Teaching Load of Four or More Credits",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 24,
+  "descriptionMarkdown": "From `courses`, exclude rows where `professor_id` is `NULL`, group by `professor_id`, and keep only professors teaching a total of at least `4` credits (`SUM(credits) >= 4`). Return `professor_id`, `COUNT(*) AS course_count`, and `SUM(credits) AS total_credits` (exact column order and aliases), ordered by `total_credits` descending and `professor_id` ascending.",
+  "starterQuery": "SELECT professor_id, COUNT(*) AS course_count, SUM(credits) AS total_credits\nFROM courses\nWHERE professor_id IS NOT NULL\nGROUP BY professor_id\nHAVING ...;",
+  "referenceQuery": "SELECT professor_id, COUNT(*) AS course_count, SUM(credits) AS total_credits FROM courses WHERE professor_id IS NOT NULL GROUP BY professor_id HAVING SUM(credits) >= 4 ORDER BY total_credits DESC, professor_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Filter NULL professors before grouping with `WHERE professor_id IS NOT NULL`.",
+    "Group by `professor_id` and keep groups satisfying `HAVING SUM(credits) >= 4`.",
+    "Sort by `total_credits DESC, professor_id ASC`."
+  ],
+  "solutionExplanation": "Combining WHERE (row-level NULL filter) and HAVING (group-level SUM threshold) enforces both constraints cleanly.",
+  "tags": ["having", "group-by", "collegedb"]
+}

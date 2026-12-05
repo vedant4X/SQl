@@ -1,0 +1,24 @@
+{
+  "slug": "cte-ecommercedb-customer-city-spend-share",
+  "title": "Customer Share of City Revenue via Chained CTEs",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 26,
+  "descriptionMarkdown": "Chain two CTEs: `cust_totals` joining `customers`, `orders`, and `order_items` (`INNER JOIN` — active spending customers only) to compute `customer_id`, `city`, and `SUM(quantity * unit_price) AS total_spent`; and `city_totals` summing `total_spent AS city_spent` per `city`. Return `customer_id`, `city`, `total_spent`, and `ROUND(100.0 * total_spent / city_spent, 2) AS pct_of_city_spend` (exact column order and aliases), ordered by `customer_id` ascending.",
+  "starterQuery": "WITH cust_totals AS (...),\ncity_totals AS (...)\nSELECT ct.customer_id, ct.city, ct.total_spent,\n  ROUND(100.0 * ct.total_spent / cy.city_spent, 2) AS pct_of_city_spend\nFROM cust_totals ct\nINNER JOIN city_totals cy ON ...\nORDER BY ct.customer_id ASC;",
+  "referenceQuery": "WITH cust_totals AS (SELECT c.customer_id, c.city, SUM(oi.quantity * oi.unit_price) AS total_spent FROM customers c INNER JOIN orders o ON c.customer_id = o.customer_id INNER JOIN order_items oi ON o.order_id = oi.order_id GROUP BY c.customer_id, c.city), city_totals AS (SELECT city, SUM(total_spent) AS city_spent FROM cust_totals GROUP BY city) SELECT ct.customer_id, ct.city, ct.total_spent, ROUND(100.0 * ct.total_spent / cy.city_spent, 2) AS pct_of_city_spend FROM cust_totals ct INNER JOIN city_totals cy ON ct.city = cy.city ORDER BY ct.customer_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "In `cust_totals`, keep `c.city` in `GROUP BY c.customer_id, c.city` so `city_totals` can summarize directly from `cust_totals`.",
+    "Join `cust_totals ct` with `city_totals cy` on `ct.city = cy.city`.",
+    "Order by `ct.customer_id ASC`."
+  ],
+  "solutionExplanation": "Rolling customer spending into city totals via chained CTEs computes regional share cleanly in two stages.",
+  "tags": ["chained-cte", "percentage", "ecommercedb"]
+}

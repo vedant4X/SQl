@@ -1,0 +1,28 @@
+{
+  "slug": "agg-courses-total-credits",
+  "title": "Total Course Offerings and Credits",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 4,
+  "descriptionMarkdown": "From `courses`, return `course_count` (total number of courses) and `total_credits` (sum of `credits`) in that exact column order and aliases.",
+  "starterQuery": "SELECT ... AS course_count, ... AS total_credits\nFROM courses;",
+  "referenceQuery": "SELECT COUNT(*) AS course_count, SUM(credits) AS total_credits FROM courses;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Count rows using `COUNT(*)` from `courses`.",
+    "Total credit hours using `SUM(credits)`.",
+    "Name the output columns `course_count` and `total_credits`."
+  ],
+  "solutionExplanation": "COUNT and SUM aggregate across all rows when no GROUP BY clause is present.",
+  "tags": [
+    "sum",
+    "count",
+    "collegedb"
+  ]
+}

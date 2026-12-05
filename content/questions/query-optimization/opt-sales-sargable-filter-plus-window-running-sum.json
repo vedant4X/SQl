@@ -1,0 +1,24 @@
+{
+  "slug": "opt-sales-sargable-filter-plus-window-running-sum",
+  "title": "Combine SARGable Filter Rewrite and Window Running Total",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "hard",
+  "dataset": "sales",
+  "order": 30,
+  "descriptionMarkdown": "This query suffers from two anti-patterns: non-SARGable `WHERE` predicates (`YEAR(...)`, `amount * 2`) and a correlated running-sum subquery evaluated per filtered row. Rewrite BOTH using a SARGable `WHERE` clause and `SUM() OVER` (`ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`):\n\n```sql\nSELECT r1.record_id, r1.record_date, r1.amount,\n  (\n    SELECT SUM(r2.amount)\n    FROM sales_records r2\n    WHERE YEAR(r2.record_date) = 2023\n      AND r2.amount * 2 >= 200\n      AND (r2.record_date < r1.record_date OR (r2.record_date = r1.record_date AND r2.record_id <= r1.record_id))\n  ) AS filtered_running_total\nFROM sales_records r1\nWHERE YEAR(r1.record_date) = 2023\n  AND r1.amount * 2 >= 200\nORDER BY r1.record_date ASC, r1.record_id ASC;\n```\n\nReturn `record_id`, `record_date`, `amount`, and `filtered_running_total` (exact column order and aliases), ordered by `record_date` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date, amount,\n  SUM(amount) OVER (...) AS filtered_running_total\nFROM sales_records\nWHERE record_date >= ... AND record_date < ... AND amount >= ...\nORDER BY record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, amount, SUM(amount) OVER (ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS filtered_running_total FROM sales_records WHERE record_date >= '2023-01-01' AND record_date < '2024-01-01' AND amount >= 100 ORDER BY record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Simplify `WHERE` to `record_date >= '2023-01-01' AND record_date < '2024-01-01' AND amount >= 100`.",
+    "Window functions execute after `WHERE`, so `SUM(amount) OVER (...)` automatically sums only the filtered 2023 rows >= 100.",
+    "Specify `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` inside `OVER`."
+  ],
+  "solutionExplanation": "Restoring SARGable predicates reduces scanned rows early, while a cumulative window function computes running totals in one post-filter pass.",
+  "tags": ["sargable", "window-rewrite", "running-total", "sales"]
+}

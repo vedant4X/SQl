@@ -1,0 +1,24 @@
+{
+  "slug": "agg-employees-departments-with-multiple",
+  "title": "Departments with Multiple Assigned Employees",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 15,
+  "descriptionMarkdown": "Find every non-NULL `department_id` in `employees` that has at least 2 employees (`COUNT(*) >= 2`). Return `department_id` and `employee_count` (exact column order and alias), sorted by `department_id` ascending.",
+  "starterQuery": "SELECT department_id, COUNT(*) AS employee_count\nFROM employees\nWHERE department_id IS NOT NULL\nGROUP BY department_id\nHAVING ...;",
+  "referenceQuery": "SELECT department_id, COUNT(*) AS employee_count FROM employees WHERE department_id IS NOT NULL GROUP BY department_id HAVING COUNT(*) >= 2 ORDER BY department_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Exclude `NULL` `department_id` with `WHERE department_id IS NOT NULL`.",
+    "Use `HAVING COUNT(*) >= 2` after `GROUP BY department_id` to filter aggregated groups.",
+    "Order by `department_id ASC`."
+  ],
+  "solutionExplanation": "WHERE filters individual rows prior to grouping, while HAVING filters whole groups based on their aggregate values.",
+  "tags": ["having", "group-by", "employeedb"]
+}

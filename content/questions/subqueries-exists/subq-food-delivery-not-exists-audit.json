@@ -1,0 +1,24 @@
+{
+  "slug": "subq-food-delivery-not-exists-audit",
+  "title": "Unaudited Delivery Records via NOT EXISTS",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "easy",
+  "dataset": "food_delivery",
+  "order": 9,
+  "descriptionMarkdown": "Using `NOT EXISTS`, retrieve `record_id`, `status`, and `amount` (exact column order) from `food_delivery_records` for rows that have no matching audit record in `food_delivery_audit`, ordered by `record_id` ascending.",
+  "starterQuery": "SELECT r.record_id, r.status, r.amount\nFROM food_delivery_records r\nWHERE NOT EXISTS (...)\nORDER BY r.record_id ASC;",
+  "referenceQuery": "SELECT r.record_id, r.status, r.amount FROM food_delivery_records r WHERE NOT EXISTS (SELECT 1 FROM food_delivery_audit a WHERE a.record_id = r.record_id) ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Alias `food_delivery_records` as `r` in the outer query.",
+    "Inside `NOT EXISTS`, query `food_delivery_audit a` where `a.record_id = r.record_id`.",
+    "Order by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "NOT EXISTS safely implements an anti-join and handles NULLs cleanly without the pitfalls of NOT IN.",
+  "tags": ["not-exists", "anti-join", "food_delivery"]
+}

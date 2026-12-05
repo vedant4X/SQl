@@ -1,0 +1,24 @@
+{
+  "slug": "joins-employees-with-titles",
+  "title": "Employees Paired with Job Titles",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 10,
+  "descriptionMarkdown": "Join `employees` with `titles` on `employee_id`. Return `employee_id`, `first_name`, `title`, and `from_date` (exact column order), sorted by `employee_id` ascending and `from_date` ascending.",
+  "starterQuery": "SELECT e.employee_id, e.first_name, t.title, t.from_date\nFROM employees e\nINNER JOIN titles t ON ...\nORDER BY ...;",
+  "referenceQuery": "SELECT e.employee_id, e.first_name, t.title, t.from_date FROM employees e INNER JOIN titles t ON e.employee_id = t.employee_id ORDER BY e.employee_id ASC, t.from_date ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Join `employees e` to `titles t` on `e.employee_id = t.employee_id`.",
+    "Notice `from_date` creates multiple rows if an employee holds historical titles, so order by `e.employee_id ASC, t.from_date ASC`.",
+    "Return the four columns in order."
+  ],
+  "solutionExplanation": "Joining employees to titles attaches each role title and effective date to the staff member.",
+  "tags": ["inner-join", "employeedb"]
+}

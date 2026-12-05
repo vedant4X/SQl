@@ -1,0 +1,24 @@
+{
+  "slug": "agg-movie-streaming-having-avg-above-150",
+  "title": "Categories Exceeding Average Revenue Threshold",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "medium",
+  "dataset": "movie_streaming",
+  "order": 21,
+  "descriptionMarkdown": "Group `movie_streaming_records` by `category_id` and keep only categories whose average `amount` is at least `150.00`. Return `category_id` and `ROUND(AVG(amount), 2) AS avg_amount` (exact column order and alias), ordered by `avg_amount` descending and `category_id` ascending.",
+  "starterQuery": "SELECT category_id, ROUND(AVG(amount), 2) AS avg_amount\nFROM movie_streaming_records\nGROUP BY category_id\nHAVING ...;",
+  "referenceQuery": "SELECT category_id, ROUND(AVG(amount), 2) AS avg_amount FROM movie_streaming_records GROUP BY category_id HAVING AVG(amount) >= 150.00 ORDER BY avg_amount DESC, category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Group rows by `category_id`.",
+    "Filter groups using `HAVING AVG(amount) >= 150.00`.",
+    "Return `ROUND(AVG(amount), 2) AS avg_amount` and sort by `avg_amount DESC, category_id ASC`."
+  ],
+  "solutionExplanation": "HAVING evaluates AVG(amount) per category after grouping, removing categories whose mean falls below 150.00.",
+  "tags": ["having", "avg", "movie_streaming"]
+}

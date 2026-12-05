@@ -28,17 +28,38 @@ describe("Curriculum Catalog Unit Tests", () => {
     expect(l1?.topicCount).toBe(3);
   });
 
-  it("getAllTopics returns the 3 Phase 4 topics in correct order", () => {
-    const topics = getAllTopics();
-    expect(topics).toHaveLength(3);
-    const slugs = topics.map((t) => t.slug);
-    expect(slugs).toContain("select-basics");
-    expect(slugs).toContain("where-filtering");
-    expect(slugs).toContain("distinct");
+  it("Levels 2-10 each have 32 questions across 1 topic", () => {
+    const levels = getCurriculumLevels();
+    for (let lvl = 2; lvl <= 10; lvl++) {
+      const entry = levels.find((l) => l.level === lvl);
+      expect(entry).toBeDefined();
+      expect(entry?.questionCount).toBe(32);
+      expect(entry?.topicCount).toBe(1);
+    }
+  });
 
-    topics.forEach((t) => {
+  it("getAllTopics returns all 12 topics (384 total questions) in correct order", () => {
+    const topics = getAllTopics();
+    expect(topics).toHaveLength(12);
+    const slugs = topics.map((t) => t.slug);
+    expect(slugs).toEqual([
+      "select-basics",
+      "where-filtering",
+      "distinct",
+      "ordering-pagination",
+      "aggregation-grouping",
+      "joins",
+      "subqueries-exists",
+      "ctes",
+      "ranking-windows",
+      "offset-aggregate-windows",
+      "case-strings-dates",
+      "query-optimization",
+    ]);
+
+    topics.forEach((t, idx) => {
       expect(t.questionCount).toBe(32);
-      expect(t.level).toBe(1);
+      expect(t.level).toBe(idx < 3 ? 1 : idx - 1);
     });
   });
 

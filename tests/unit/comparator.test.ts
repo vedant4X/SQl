@@ -255,4 +255,36 @@ describe("Comparator - Section 9 Comparison Rules", () => {
     expect(normalizeCell("-0.00")).toBe("__NUM__:0");
     expect(normalizeCell("-15.500")).toBe("__NUM__:-15.5");
   });
+
+  // 33. Regression: 0 never equals empty or whitespace string
+  it("does not treat 0 as equal to empty or whitespace strings", () => {
+    expect(areCellsEqual(0, "")).toBe(false);
+    expect(areCellsEqual("", 0)).toBe(false);
+    expect(areCellsEqual(0, "   ")).toBe(false);
+    expect(areCellsEqual("   ", 0)).toBe(false);
+  });
+
+  // 34. Regression: duplicate column names in 'names' mode map distinct positions
+  it("maps duplicate column names to distinct column positions in 'names' mode", () => {
+    const actual = { columns: ["id", "id"], rows: [[1, 99]] };
+    const expected = { columns: ["id", "id"], rows: [[1, 2]] };
+    const res = compareResults(actual, expected, { columns: "names" });
+    expect(res.matches).toBe(false);
+  });
+
+  // 35. Regression: unordered mode honors 1e-6 float tolerance across rounding boundaries
+  it("matches floats within 1e-6 across rounding boundaries in 'unordered' mode", () => {
+    const actual = { columns: ["v"], rows: [[1.0000004], [2.0]] };
+    const expected = { columns: ["v"], rows: [[2.0], [1.0000006]] };
+    const res = compareResults(actual, expected, { rows: "unordered" });
+    expect(res.matches).toBe(true);
+  });
+
+  // 36. Regression: ordered + set preserves first-occurrence sequence
+  it("preserves row order when rows is 'ordered' and duplicates is 'set'", () => {
+    const actual = { columns: ["v"], rows: [["b"], ["b"], ["a"]] };
+    const expected = { columns: ["v"], rows: [["a"], ["b"]] };
+    const res = compareResults(actual, expected, { rows: "ordered", duplicates: "set" });
+    expect(res.matches).toBe(false);
+  });
 });

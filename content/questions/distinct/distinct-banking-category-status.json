@@ -12,7 +12,7 @@
   "compare": {
     "columns": "names",
     "rows": "unordered",
-    "duplicates": "set"
+    "duplicates": "multiset"
   },
   "hints": [
     "Include both `category_id` and `status` in the DISTINCT projection.",

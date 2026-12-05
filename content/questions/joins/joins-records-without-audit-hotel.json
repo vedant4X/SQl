@@ -1,0 +1,24 @@
+{
+  "slug": "joins-records-without-audit-hotel",
+  "title": "Unaudited Hotel Records via Anti-Join",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "medium",
+  "dataset": "hotel",
+  "order": 16,
+  "descriptionMarkdown": "Using a `LEFT JOIN` anti-join pattern (`WHERE a.audit_id IS NULL`), find all `hotel_records` that have no corresponding row in `hotel_audit`. Return `record_id`, `status`, and `amount` (in that exact column order), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT r.record_id, r.status, r.amount\nFROM hotel_records r\nLEFT JOIN hotel_audit a ON r.record_id = a.record_id\nWHERE ...\nORDER BY r.record_id ASC;",
+  "referenceQuery": "SELECT r.record_id, r.status, r.amount FROM hotel_records r LEFT JOIN hotel_audit a ON r.record_id = a.record_id WHERE a.audit_id IS NULL ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Left-join `hotel_records r` to `hotel_audit a` on `r.record_id = a.record_id`.",
+    "Rows with no audit entry produce `NULL` across `a.*` columns.",
+    "Filter `WHERE a.audit_id IS NULL` and sort by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "The LEFT JOIN ... WHERE right_pk IS NULL pattern finds orphan or missing child rows cleanly.",
+  "tags": ["anti-join", "left-join", "hotel"]
+}

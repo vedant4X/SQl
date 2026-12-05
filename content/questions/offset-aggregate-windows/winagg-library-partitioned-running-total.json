@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-library-partitioned-running-total",
+  "title": "Partitioned Running Total per Library Unit",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "medium",
+  "dataset": "library",
+  "order": 14,
+  "descriptionMarkdown": "Partition `library_records` by `primary_id` and compute each unit's chronological cumulative `amount` (`SUM(amount) OVER (PARTITION BY primary_id ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS unit_running_total`). Return `primary_id`, `record_id`, `record_date`, `amount`, and `unit_running_total` (exact column order and alias), ordered by `primary_id` ascending, `record_date` ascending, and `record_id` ascending.",
+  "starterQuery": "SELECT primary_id, record_id, record_date, amount,\n  ... AS unit_running_total\nFROM library_records\nORDER BY primary_id ASC, record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT primary_id, record_id, record_date, amount, SUM(amount) OVER (PARTITION BY primary_id ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS unit_running_total FROM library_records ORDER BY primary_id ASC, record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Combine `PARTITION BY primary_id` with `ORDER BY record_date ASC, record_id ASC` and `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`.",
+    "The running sum resets to `0` at the start of each new `primary_id`.",
+    "Order output by `primary_id ASC, record_date ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "Combining PARTITION BY and running ROWS frames tracks cumulative totals independently per unit.",
+  "tags": [
+    "running-total",
+    "partition-by",
+    "library"
+  ]
+}

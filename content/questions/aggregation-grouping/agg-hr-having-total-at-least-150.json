@@ -1,0 +1,24 @@
+{
+  "slug": "agg-hr-having-total-at-least-150",
+  "title": "High-Volume HR Units Using HAVING",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "medium",
+  "dataset": "hr",
+  "order": 18,
+  "descriptionMarkdown": "Aggregate `hr_records` by `primary_id` to find units whose total `amount` is at least `150.00`. Return `primary_id` and `SUM(amount) AS total_amount` (exact column order and alias), ordered by `total_amount` descending and `primary_id` ascending.",
+  "starterQuery": "SELECT primary_id, SUM(amount) AS total_amount\nFROM hr_records\nGROUP BY primary_id\nHAVING ...\nORDER BY ...;",
+  "referenceQuery": "SELECT primary_id, SUM(amount) AS total_amount FROM hr_records GROUP BY primary_id HAVING SUM(amount) >= 150.00 ORDER BY total_amount DESC, primary_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Individual rows can be small, so do NOT filter with `WHERE amount >= 150.00`; filter the group sum instead.",
+    "Use `HAVING SUM(amount) >= 150.00` after `GROUP BY primary_id`.",
+    "Sort by `total_amount DESC, primary_id ASC`."
+  ],
+  "solutionExplanation": "HAVING filters grouped totals after SUM() is evaluated across each primary_id group.",
+  "tags": ["having", "sum", "hr"]
+}

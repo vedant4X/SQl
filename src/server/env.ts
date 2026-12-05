@@ -13,6 +13,8 @@ const envSchema = z
         return false;
       }, z.boolean())
       .default(false),
+    MYSQL_SSL_CA: z.string().optional(),
+    MYSQL_POOL_LIMIT: z.coerce.number().int().min(1).max(20).optional(),
     MYSQL_ADMIN_USER: z.string().min(1, "MYSQL_ADMIN_USER is required"),
     MYSQL_ADMIN_PASSWORD: z.string().min(1, "MYSQL_ADMIN_PASSWORD is required"),
     MYSQL_APP_DATABASE: z.string().min(1, "MYSQL_APP_DATABASE is required").default("quro_app"),
@@ -20,8 +22,12 @@ const envSchema = z
     MYSQL_APP_PASSWORD: z.string().min(1, "MYSQL_APP_PASSWORD is required"),
     MYSQL_RO_USER: z.string().min(1, "MYSQL_RO_USER is required"),
     MYSQL_RO_PASSWORD: z.string().min(1, "MYSQL_RO_PASSWORD is required"),
+    MYSQL_JUDGE_USER: z.string().min(1).optional(),
+    MYSQL_JUDGE_PASSWORD: z.string().min(1).optional(),
     MYSQL_RW_USER: z.string().min(1, "MYSQL_RW_USER is required"),
     MYSQL_RW_PASSWORD: z.string().min(1, "MYSQL_RW_PASSWORD is required"),
+    MYSQL_SANDBOX_MGR_USER: z.string().min(1).optional(),
+    MYSQL_SANDBOX_MGR_PASSWORD: z.string().min(1).optional(),
     SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters"),
     OTP_HMAC_SECRET: z.string().min(32, "OTP_HMAC_SECRET must be at least 32 characters"),
     CRON_SECRET: z.string().min(32, "CRON_SECRET must be at least 32 characters"),
@@ -38,6 +44,12 @@ const envSchema = z
     STATEMENT_TIMEOUT_MS: z.coerce.number().int().positive().default(5000),
     MAX_ROW_LIMIT: z.coerce.number().int().positive().default(1000),
     MAX_QUERY_LENGTH: z.coerce.number().int().positive().default(10000),
+    PLAYGROUND_STATEMENT_TIMEOUT_MS: z.coerce.number().int().positive().default(5000),
+    PLAYGROUND_MAX_STATEMENTS: z.coerce.number().int().positive().default(20),
+    PLAYGROUND_USER_MAX_BYTES: z.coerce.number().int().positive().default(10 * 1024 * 1024),
+    PLAYGROUND_GUEST_MAX_BYTES: z.coerce.number().int().positive().default(2 * 1024 * 1024),
+    PLAYGROUND_USER_MAX_TABLES: z.coerce.number().int().positive().default(15),
+    PLAYGROUND_GUEST_MAX_TABLES: z.coerce.number().int().positive().default(5),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === "production") {

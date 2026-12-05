@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-inventory-moving-avg-two",
+  "title": "Two-Period Trailing Moving Average Window",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "medium",
+  "dataset": "inventory",
+  "order": 13,
+  "descriptionMarkdown": "Across `inventory_records` ordered by `record_date` ascending and `record_id` ascending, compute a 2-row trailing moving average (previous row plus current row, i.e., `ROWS BETWEEN 1 PRECEDING AND CURRENT ROW`), rounded to 2 decimal places (`ROUND(..., 2) AS moving_avg_2`). Return `record_id`, `record_date`, `amount`, and `moving_avg_2` (exact column order and alias), ordered by `record_date` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date, amount,\n  ... AS moving_avg_2\nFROM inventory_records\nORDER BY record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, amount, ROUND(AVG(amount) OVER (ORDER BY record_date ASC, record_id ASC ROWS BETWEEN 1 PRECEDING AND CURRENT ROW), 2) AS moving_avg_2 FROM inventory_records ORDER BY record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `ROWS BETWEEN 1 PRECEDING AND CURRENT ROW` inside `AVG(amount) OVER (...)`.",
+    "On the 1st row (where no preceding row exists), `AVG` averages just the 1 row.",
+    "Wrap in `ROUND(..., 2)` and sort by `record_date ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "Sliding window frames (ROWS BETWEEN N PRECEDING AND CURRENT ROW) calculate rolling moving averages smoothly.",
+  "tags": [
+    "moving-average",
+    "window-frame",
+    "inventory"
+  ]
+}

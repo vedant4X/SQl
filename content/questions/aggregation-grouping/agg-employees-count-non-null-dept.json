@@ -1,0 +1,24 @@
+{
+  "slug": "agg-employees-count-non-null-dept",
+  "title": "Compare Total vs Assigned Employees",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 13,
+  "descriptionMarkdown": "Return `total_employees` (total row count in `employees`) and `assigned_employees` (number of employees with a non-NULL `department_id`) in that exact column order and aliases.",
+  "starterQuery": "SELECT COUNT(*) AS total_employees, COUNT(...) AS assigned_employees\nFROM employees;",
+  "referenceQuery": "SELECT COUNT(*) AS total_employees, COUNT(department_id) AS assigned_employees FROM employees;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "`COUNT(*)` counts every row, whereas `COUNT(column)` skips rows where `column` is NULL.",
+    "Select `COUNT(*) AS total_employees` and `COUNT(department_id) AS assigned_employees`.",
+    "Query the `employees` table directly without `WHERE`."
+  ],
+  "solutionExplanation": "Comparing COUNT(*) against COUNT(department_id) reveals how SQL aggregates treat NULL values differently.",
+  "tags": ["null-handling", "count", "employeedb"]
+}

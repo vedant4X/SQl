@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-finance-partition-by-category",
+  "title": "Category Revenue Rank with RANK() OVER Partition",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "easy",
+  "dataset": "finance",
+  "order": 8,
+  "descriptionMarkdown": "Partition `finance_records` by `category_id` and assign `RANK() OVER (PARTITION BY category_id ORDER BY amount DESC) AS cat_rank`. Return `category_id`, `record_id`, `amount`, and `cat_rank` (exact column order and alias), ordered by `category_id` ascending, `cat_rank` ascending, and `record_id` ascending.",
+  "starterQuery": "SELECT category_id, record_id, amount,\n  RANK() OVER (PARTITION BY category_id ORDER BY amount DESC) AS cat_rank\nFROM finance_records\nORDER BY ...;",
+  "referenceQuery": "SELECT category_id, record_id, amount, RANK() OVER (PARTITION BY category_id ORDER BY amount DESC) AS cat_rank FROM finance_records ORDER BY category_id ASC, cat_rank ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `PARTITION BY category_id` and `ORDER BY amount DESC` inside `RANK() OVER (...)`.",
+    "Alias the rank column as `cat_rank`.",
+    "Sort outer results by `category_id ASC, cat_rank ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "Partitioned RANK() restarts competitive ranking independently inside every category.",
+  "tags": ["partition-by", "rank", "finance"]
+}

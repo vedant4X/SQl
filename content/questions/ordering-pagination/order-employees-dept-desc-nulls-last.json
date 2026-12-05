@@ -1,0 +1,24 @@
+{
+  "slug": "order-employees-dept-desc-nulls-last",
+  "title": "Departments Descending with NULLs Last",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 28,
+  "descriptionMarkdown": "Retrieve `employee_id`, `department_id`, and `first_name` (in that column order) from `employees`, sorted by `department_id` descending while keeping any `NULL` `department_id` rows at the bottom, breaking ties by `first_name` ascending and then `employee_id` ascending.",
+  "starterQuery": "SELECT employee_id, department_id, first_name\nFROM employees\nORDER BY ...;",
+  "referenceQuery": "SELECT employee_id, department_id, first_name FROM employees ORDER BY department_id IS NULL ASC, department_id DESC, first_name ASC, employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Using `department_id IS NULL ASC` explicitly guarantees NULL rows stay at the end regardless of dialect quirks.",
+    "Next sort assigned departments with `department_id DESC`.",
+    "Break within-department ties by `first_name ASC, employee_id ASC`."
+  ],
+  "solutionExplanation": "Explicit NULL flagging before DESC ensures portable NULLS LAST behavior across SQL dialects.",
+  "tags": ["nulls-last", "desc", "employeedb"]
+}

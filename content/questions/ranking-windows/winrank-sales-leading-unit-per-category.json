@@ -1,0 +1,29 @@
+{
+  "slug": "winrank-sales-leading-unit-per-category",
+  "title": "Leading Sales Unit(s) Within Each Category",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "hard",
+  "dataset": "sales",
+  "order": 32,
+  "descriptionMarkdown": "Sum `sales_records.amount AS cell_total` grouped by `(category_id, primary_id)`, rank units within each `category_id` using `RANK() OVER (PARTITION BY category_id ORDER BY SUM(amount) DESC)`, and keep rank `1`. Join with `sales_categories` and `sales_primary` to return `category_id`, `category_name`, `primary_id`, `sales_primary.name AS unit_name`, and `cell_total` (exact column order and aliases), ordered by `category_id` ascending and `primary_id` ascending.",
+  "starterQuery": "WITH ranked_cells AS (\n  SELECT category_id, primary_id, SUM(amount) AS cell_total,\n    ... AS cat_rank\n  FROM sales_records\n  GROUP BY category_id, primary_id\n)\nSELECT c.category_id, c.category_name, p.id AS primary_id, p.name AS unit_name, rc.cell_total\nFROM ranked_cells rc\n...\nWHERE ...\nORDER BY c.category_id ASC, p.id ASC;",
+  "referenceQuery": "WITH ranked_cells AS (SELECT category_id, primary_id, SUM(amount) AS cell_total, RANK() OVER (PARTITION BY category_id ORDER BY SUM(amount) DESC) AS cat_rank FROM sales_records GROUP BY category_id, primary_id) SELECT c.category_id, c.category_name, p.id AS primary_id, p.name AS unit_name, rc.cell_total FROM ranked_cells rc INNER JOIN sales_categories c ON rc.category_id = c.category_id INNER JOIN sales_primary p ON rc.primary_id = p.id WHERE rc.cat_rank = 1 ORDER BY c.category_id ASC, primary_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Group `sales_records` by `(category_id, primary_id)` and apply `RANK() OVER (PARTITION BY category_id ORDER BY SUM(amount) DESC)` inside `ranked_cells`.",
+    "Filter `WHERE rc.cat_rank = 1` outside the CTE.",
+    "Join category and unit names and sort by `c.category_id ASC, p.id ASC`."
+  ],
+  "solutionExplanation": "Aggregating to (category, primary) granularity and ranking via RANK() = 1 identifies leading contributors per category.",
+  "tags": [
+    "rank",
+    "group-by",
+    "cte",
+    "sales"
+  ]
+}

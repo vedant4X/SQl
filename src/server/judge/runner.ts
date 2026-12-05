@@ -1,6 +1,10 @@
-import { getRoPool } from "@/server/db/pools";
+import type { FieldPacket, PoolConnection } from "mysql2/promise";
+import type { EventEmitter } from "node:events";
+import { getRoPool, getJudgePool } from "@/server/db/pools";
+import { env } from "@/server/env";
 import { formatFriendlyMySqlError } from "./errors";
 import { TabularData } from "./comparator";
+import { validateStudentSql } from "./validator";
 
 export interface ExecutionResult extends TabularData {
   rowCount: number;
@@ -10,6 +14,8 @@ export interface ExecutionResult extends TabularData {
 
 export const MAX_ROW_LIMIT = 1000;
 export const QUERY_TIMEOUT_MS = 5000;
+export const MAX_RESULT_BYTES = 1024 * 1024; // 1 MB output cap
+const MAX_CTE_RECURSION_DEPTH = 1000;
 
 export function sanitizeCellValue(val: unknown): unknown {
   if (val === null || val === undefined) return null;
@@ -26,6 +32,131 @@ export function sanitizeCellValue(val: unknown): unknown {
   return val;
 }
 
+function estimateCellBytes(val: unknown): number {
+  if (val === null || val === undefined) return 4;
+  if (typeof val === "string") return Buffer.byteLength(val, "utf8");
+  if (Buffer.isBuffer(val)) return val.length * 2;
+  return 16;
+}
+
+interface StreamedQueryResult {
+  columns: string[];
+  rows: unknown[][];
+  rowCount: number;
+  truncated: boolean;
+  abortedEarly: boolean;
+}
+
+function executeBoundedStreamQuery(
+  conn: PoolConnection,
+  sql: string,
+  maxRows: number,
+  maxBytes: number,
+  timeoutMs: number
+): Promise<StreamedQueryResult> {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let columns: string[] = [];
+    const rows: unknown[][] = [];
+    let rowCount = 0;
+    let totalBytes = 0;
+
+    const rawConn = (conn as unknown as { connection: { query: (opts: unknown) => EventEmitter } }).connection;
+    const queryEmitter = rawConn.query({ sql, rowsAsArray: true });
+
+    const hardTimer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      try {
+        conn.destroy();
+      } catch {
+        // ignore
+      }
+      reject({
+        code: "TIMEOUT",
+        message: "Query execution timeout: Your query exceeded the maximum allowed runtime.",
+      });
+    }, timeoutMs + 500);
+
+    const finishResolve = (result: StreamedQueryResult) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(hardTimer);
+      resolve(result);
+    };
+
+    const finishReject = (err: unknown) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(hardTimer);
+      reject(err);
+    };
+
+    queryEmitter.on("fields", (fields: FieldPacket[] | undefined) => {
+      if (Array.isArray(fields)) {
+        columns = fields.map((f) => f.name);
+      }
+    });
+
+    queryEmitter.on("result", (rawRow: unknown) => {
+      if (settled) return;
+      if (!Array.isArray(rawRow)) return;
+
+      rowCount++;
+      if (rowCount > maxRows) {
+        try {
+          conn.destroy();
+        } catch {
+          // ignore
+        }
+        finishResolve({
+          columns,
+          rows,
+          rowCount: maxRows + 1,
+          truncated: true,
+          abortedEarly: true,
+        });
+        return;
+      }
+
+      const sanitizedRow = rawRow.map((cell) => {
+        const sanitized = sanitizeCellValue(cell);
+        totalBytes += estimateCellBytes(sanitized);
+        return sanitized;
+      });
+
+      if (totalBytes > maxBytes) {
+        try {
+          conn.destroy();
+        } catch {
+          // ignore
+        }
+        finishReject({
+          code: "RESULT_TOO_LARGE",
+          message: "Query output exceeded the maximum allowed size (1 MB).",
+        });
+        return;
+      }
+
+      rows.push(sanitizedRow);
+    });
+
+    queryEmitter.on("error", (err: unknown) => {
+      finishReject(err);
+    });
+
+    queryEmitter.on("end", () => {
+      finishResolve({
+        columns,
+        rows,
+        rowCount,
+        truncated: false,
+        abortedEarly: false,
+      });
+    });
+  });
+}
+
 export async function runJudgeQuery(
   dataset: string,
   variant: "sample" | "hidden1" | "hidden2",
@@ -37,11 +168,16 @@ export async function runJudgeQuery(
   if (!["sample", "hidden1", "hidden2"].includes(variant)) {
     throw { code: "INVALID_VARIANT", message: "Invalid dataset variant." };
   }
-  if (!sql || !sql.trim()) {
-    throw { code: "EMPTY_QUERY", message: "Query text cannot be empty." };
+
+  try {
+    validateStudentSql(sql, env.MAX_QUERY_LENGTH || 10000);
+  } catch (err) {
+    throw formatFriendlyMySqlError(err);
   }
 
-  const pool = getRoPool();
+  const timeoutMs = env.STATEMENT_TIMEOUT_MS || QUERY_TIMEOUT_MS;
+  const maxRowLimit = env.MAX_ROW_LIMIT || MAX_ROW_LIMIT;
+  const pool = variant === "sample" ? getRoPool() : getJudgePool();
   const conn = await pool.getConnection();
   let isDestroyed = false;
   const startTime = performance.now();
@@ -49,51 +185,57 @@ export async function runJudgeQuery(
   try {
     const schema = `ds_${dataset}_${variant}`;
     await conn.query(`USE \`${schema}\``);
-    await conn.query(`SET SESSION max_execution_time = ${QUERY_TIMEOUT_MS}`);
+    await conn.query(`SET SESSION max_execution_time = ?`, [timeoutMs]);
+    await conn.query(`SET SESSION cte_max_recursion_depth = ?`, [MAX_CTE_RECURSION_DEPTH]);
     await conn.query(`START TRANSACTION READ ONLY`);
 
-    const [rawRows, rawFields] = await conn.query({
+    const streamed = await executeBoundedStreamQuery(
+      conn,
       sql,
-      rowsAsArray: true,
-    });
-
-    await conn.query(`ROLLBACK`);
-
-    const executionTimeMs = Math.round(performance.now() - startTime);
-    const fields = (rawFields as { name: string }[]) || [];
-    const columns = fields.map((f) => f.name);
-    const allRows = Array.isArray(rawRows) ? (rawRows as unknown[][]) : [];
-
-    const rowCount = allRows.length;
-    const truncated = rowCount > MAX_ROW_LIMIT;
-    const rows = truncated ? allRows.slice(0, MAX_ROW_LIMIT) : allRows;
-
-    const sanitizedRows = rows.map((row) =>
-      row.map((cell) => sanitizeCellValue(cell))
+      maxRowLimit,
+      MAX_RESULT_BYTES,
+      timeoutMs
     );
 
+    if (streamed.abortedEarly) {
+      isDestroyed = true;
+    } else {
+      await conn.query(`ROLLBACK`);
+    }
+
+    const executionTimeMs = Math.round(performance.now() - startTime);
+
     return {
-      columns,
-      rows: sanitizedRows,
-      rowCount,
-      truncated,
+      columns: streamed.columns,
+      rows: streamed.rows,
+      rowCount: streamed.rowCount,
+      truncated: streamed.truncated,
       executionTimeMs,
     };
   } catch (err: unknown) {
-    try {
-      await conn.query(`ROLLBACK`);
-    } catch {
-      // ignore rollback failure
-    }
-
-    const friendly = formatFriendlyMySqlError(err);
-    const errno = (err as { errno?: number })?.errno;
-    if (errno === 3024 || errno === 1317 || friendly.code === "TIMEOUT") {
+    if (
+      err &&
+      typeof err === "object" &&
+      ((err as { code?: string }).code === "TIMEOUT" ||
+        (err as { code?: string }).code === "RESULT_TOO_LARGE" ||
+        (err as { errno?: number }).errno === 3024 ||
+        (err as { errno?: number }).errno === 1317)
+    ) {
       isDestroyed = true;
-      conn.destroy();
+      try {
+        conn.destroy();
+      } catch {
+        // ignore
+      }
+    } else {
+      try {
+        await conn.query(`ROLLBACK`);
+      } catch {
+        // ignore rollback failure
+      }
     }
 
-    throw friendly;
+    throw formatFriendlyMySqlError(err);
   } finally {
     if (!isDestroyed) {
       try {

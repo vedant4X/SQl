@@ -1,0 +1,24 @@
+{
+  "slug": "agg-hotel-primary-category-matrix",
+  "title": "Hotel Unit and Category Matrix",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "medium",
+  "dataset": "hotel",
+  "order": 17,
+  "descriptionMarkdown": "Group `hotel_records` by both `primary_id` and `category_id`. Return `primary_id`, `category_id`, `COUNT(*) AS record_count`, and `SUM(amount) AS total_amount` (in that exact column order and aliases), ordered by `primary_id` ascending and `category_id` ascending.",
+  "starterQuery": "SELECT primary_id, category_id, COUNT(*) AS record_count, SUM(amount) AS total_amount\nFROM hotel_records\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT primary_id, category_id, COUNT(*) AS record_count, SUM(amount) AS total_amount FROM hotel_records GROUP BY primary_id, category_id ORDER BY primary_id ASC, category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Every non-aggregated column in `SELECT` (`primary_id` and `category_id`) must appear in `GROUP BY`.",
+    "Compute `COUNT(*) AS record_count` and `SUM(amount) AS total_amount`.",
+    "Sort by `primary_id ASC, category_id ASC`."
+  ],
+  "solutionExplanation": "Multi-column GROUP BY creates one summary row per unique (primary_id, category_id) combination.",
+  "tags": ["multi-group-by", "sum", "hotel"]
+}

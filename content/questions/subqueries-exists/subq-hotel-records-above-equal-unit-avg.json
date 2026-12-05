@@ -1,0 +1,24 @@
+{
+  "slug": "subq-hotel-records-above-equal-unit-avg",
+  "title": "Hotel Transactions Meeting Unit Average",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "medium",
+  "dataset": "hotel",
+  "order": 14,
+  "descriptionMarkdown": "From `hotel_records`, retrieve `record_id`, `primary_id`, and `amount` (exact column order) for rows whose `amount` is greater than or equal to the average `amount` for the same `primary_id`. Order by `record_id` ascending.",
+  "starterQuery": "SELECT r1.record_id, r1.primary_id, r1.amount\nFROM hotel_records r1\nWHERE r1.amount >= (...)\nORDER BY r1.record_id ASC;",
+  "referenceQuery": "SELECT r1.record_id, r1.primary_id, r1.amount FROM hotel_records r1 WHERE r1.amount >= (SELECT AVG(r2.amount) FROM hotel_records r2 WHERE r2.primary_id = r1.primary_id) ORDER BY r1.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Alias the outer `hotel_records` as `r1` and inner subquery table as `r2`.",
+    "Correlate `WHERE r2.primary_id = r1.primary_id` inside `AVG(r2.amount)`.",
+    "Order by `r1.record_id ASC`."
+  ],
+  "solutionExplanation": "Comparing against a self-correlated AVG subquery evaluates each unit against its own historical baseline.",
+  "tags": ["correlated-subquery", "hotel"]
+}

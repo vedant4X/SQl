@@ -1,0 +1,24 @@
+{
+  "slug": "opt-library-preagg-ctes-avoid-fanout",
+  "title": "Pre-Aggregate Multi-Level Counts in CTEs to Prevent Join Fan-Out",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "hard",
+  "dataset": "library",
+  "order": 28,
+  "descriptionMarkdown": "Rewrite these correlated unit and audit-join counts using two pre-aggregated CTEs (`rec_stats` on `library_records`, and `audit_stats` joining `library_audit` to `library_records`) left-joined onto `library_primary`, avoiding both correlated subqueries and fan-out multiplication:\n\n```sql\nSELECT p.id AS primary_id, p.name AS unit_name,\n  (SELECT COUNT(*) FROM library_records r WHERE r.primary_id = p.id) AS record_count,\n  (SELECT COUNT(*) FROM library_audit a INNER JOIN library_records r ON a.record_id = r.record_id WHERE r.primary_id = p.id) AS audit_count\nFROM library_primary p\nORDER BY p.id ASC;\n```\n\nReturn `primary_id`, `unit_name`, `record_count`, and `audit_count` (exact column order and aliases), ordered by `primary_id` ascending.",
+  "starterQuery": "WITH rec_stats AS (\n  SELECT primary_id, COUNT(*) AS record_count\n  FROM library_records\n  GROUP BY primary_id\n), audit_stats AS (\n  SELECT r.primary_id, COUNT(*) AS audit_count\n  FROM library_audit a\n  ...\n  GROUP BY r.primary_id\n)\nSELECT p.id AS primary_id, p.name AS unit_name,\n  ...\nFROM library_primary p\n...\nORDER BY p.id ASC;",
+  "referenceQuery": "WITH rec_stats AS (SELECT primary_id, COUNT(*) AS record_count FROM library_records GROUP BY primary_id), audit_stats AS (SELECT r.primary_id, COUNT(*) AS audit_count FROM library_audit a INNER JOIN library_records r ON a.record_id = r.record_id GROUP BY r.primary_id) SELECT p.id AS primary_id, p.name AS unit_name, COALESCE(rs.record_count, 0) AS record_count, COALESCE(aus.audit_count, 0) AS audit_count FROM library_primary p LEFT JOIN rec_stats rs ON p.id = rs.primary_id LEFT JOIN audit_stats aus ON p.id = aus.primary_id ORDER BY p.id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Pre-aggregate `rec_stats` by `primary_id` and `audit_stats` by `r.primary_id` before joining to `library_primary p`.",
+    "Wrap both joined counts in `COALESCE(..., 0)` so units with zero records or audits still return `0`.",
+    "Order by `p.id ASC`."
+  ],
+  "solutionExplanation": "Aggregating independent one-to-many branches in separate CTEs before joining guarantees 1-to-1 joins with zero cartesian fan-out.",
+  "tags": ["cte", "pre-aggregation", "fan-out", "library"]
+}

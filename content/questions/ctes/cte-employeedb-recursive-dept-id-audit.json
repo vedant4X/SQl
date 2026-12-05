@@ -1,0 +1,24 @@
+{
+  "slug": "cte-employeedb-recursive-dept-id-audit",
+  "title": "Department ID Sequence Coverage Audit via Recursive CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 32,
+  "descriptionMarkdown": "Use `WITH RECURSIVE` to generate every integer `dept_id` from `1` up to `MAX(department_id)` in `departments`. Left-join `departments` and `employees` (`e.department_id = s.dept_id`) to audit all numeric IDs: return `dept_id`, `departments.name AS department_name`, and `COUNT(employees.employee_id) AS employee_count` (exact column order and aliases), ordered by `dept_id` ascending.",
+  "starterQuery": "WITH RECURSIVE seq AS (\n  SELECT 1 AS dept_id, MAX(department_id) AS max_id FROM departments\n  UNION ALL\n  SELECT dept_id + 1, max_id FROM seq WHERE dept_id < max_id\n)\nSELECT s.dept_id, d.name AS department_name, COUNT(e.employee_id) AS employee_count\nFROM seq s\nLEFT JOIN departments d ON ...\nLEFT JOIN employees e ON ...\nGROUP BY s.dept_id, d.name\nORDER BY s.dept_id ASC;",
+  "referenceQuery": "WITH RECURSIVE seq AS (SELECT 1 AS dept_id, MAX(department_id) AS max_id FROM departments UNION ALL SELECT dept_id + 1, max_id FROM seq WHERE dept_id < max_id) SELECT s.dept_id, d.name AS department_name, COUNT(e.employee_id) AS employee_count FROM seq s LEFT JOIN departments d ON s.dept_id = d.department_id LEFT JOIN employees e ON d.department_id = e.department_id GROUP BY s.dept_id, d.name ORDER BY s.dept_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Seed the recursive anchor with `1 AS dept_id` and `MAX(department_id) AS max_id` from `departments`.",
+    "Left-join `departments d` on `s.dept_id = d.department_id` and `employees e` on `d.department_id = e.department_id`.",
+    "Group by `s.dept_id, d.name` and sort by `s.dept_id ASC`."
+  ],
+  "solutionExplanation": "Recursive ID spines expose gaps in primary key sequences alongside related child entity counts.",
+  "tags": ["recursive-cte", "left-join", "employeedb"]
+}

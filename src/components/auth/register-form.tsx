@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { runGuestMerge } from "@/lib/auth-client";
+import { useSession } from "@/components/auth/session-provider";
 
 export function RegisterForm() {
   const router = useRouter();
+  const { setUser } = useSession();
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
@@ -47,6 +49,9 @@ export function RegisterForm() {
 
       // Successful register -> trigger guest merge
       await runGuestMerge();
+      if (data.data?.user) {
+        setUser(data.data.user);
+      }
 
       router.push("/dashboard");
       router.refresh();
@@ -61,7 +66,7 @@ export function RegisterForm() {
       {error && (
         <div
           role="alert"
-          className="p-3 rounded-lg bg-surface border border-accent/40 text-accent text-sm"
+          className="p-3 rounded-lg bg-surface border border-accent/40 text-accent-ink text-sm"
         >
           {error}
         </div>
@@ -82,12 +87,12 @@ export function RegisterForm() {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted/50 focus-ring"
+          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted focus-ring"
           placeholder="you@example.com"
           aria-invalid={Boolean(fieldErrors.email)}
         />
         {fieldErrors.email && (
-          <p className="text-xs text-accent mt-1">{fieldErrors.email}</p>
+          <p className="text-xs text-accent-ink mt-1">{fieldErrors.email}</p>
         )}
       </div>
 
@@ -106,12 +111,12 @@ export function RegisterForm() {
           autoComplete="name"
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted/50 focus-ring"
+          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted focus-ring"
           placeholder="Ada Lovelace"
           aria-invalid={Boolean(fieldErrors.displayName)}
         />
         {fieldErrors.displayName && (
-          <p className="text-xs text-accent mt-1">{fieldErrors.displayName}</p>
+          <p className="text-xs text-accent-ink mt-1">{fieldErrors.displayName}</p>
         )}
       </div>
 
@@ -129,12 +134,12 @@ export function RegisterForm() {
           autoComplete="username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted/50 focus-ring"
+          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted focus-ring"
           placeholder="adalovelace"
           aria-invalid={Boolean(fieldErrors.username)}
         />
         {fieldErrors.username && (
-          <p className="text-xs text-accent mt-1">{fieldErrors.username}</p>
+          <p className="text-xs text-accent-ink mt-1">{fieldErrors.username}</p>
         )}
       </div>
 
@@ -153,7 +158,7 @@ export function RegisterForm() {
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted/50 focus-ring"
+          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted focus-ring"
           placeholder="••••••••••••"
           aria-invalid={Boolean(fieldErrors.password)}
         />
@@ -161,7 +166,7 @@ export function RegisterForm() {
           8 to 72 bytes, with at least one letter and one number.
         </p>
         {fieldErrors.password && (
-          <p className="text-xs text-accent mt-1">{fieldErrors.password}</p>
+          <p className="text-xs text-accent-ink mt-1">{fieldErrors.password}</p>
         )}
       </div>
 

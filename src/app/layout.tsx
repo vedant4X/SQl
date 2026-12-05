@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { SkipToContent } from "@/components/skip-to-content";
+import { SessionProvider } from "@/components/auth/session-provider";
+import { validateSession, SESSION_COOKIE_NAME, type SessionUser } from "@/server/auth/session";
 import "./globals.css";
 import { BRAND_NAME } from "@/config/brand";
 
@@ -32,6 +35,17 @@ export default async function RootLayout({
   const cookieStore = await cookies();
   const themeCookie = cookieStore.get("quro_theme")?.value;
   const initialTheme = themeCookie === "light" ? "light" : "dark";
+  const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+
+  let initialUser: SessionUser | null = null;
+  if (sessionToken) {
+    try {
+      const session = await validateSession(sessionToken);
+      initialUser = session?.user ?? null;
+    } catch {
+      initialUser = null;
+    }
+  }
 
   return (
     <html
@@ -40,7 +54,10 @@ export default async function RootLayout({
       className={`${ibmPlexSans.variable} ${jetbrainsMono.variable} js`}
     >
       <body className="antialiased font-sans bg-bg text-text selection:bg-accent selection:text-on-accent min-h-screen">
-        {children}
+        <SessionProvider initialUser={initialUser}>
+          <SkipToContent />
+          {children}
+        </SessionProvider>
       </body>
     </html>
   );

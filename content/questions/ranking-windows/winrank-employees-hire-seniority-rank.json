@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-employees-hire-seniority-rank",
+  "title": "Employee Seniority Rank by Hire Date",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 12,
+  "descriptionMarkdown": "Rank all rows in `employees` from earliest `hire_date` to latest using `RANK() OVER (ORDER BY hire_date ASC) AS seniority_rank`. Return `employee_id`, `first_name`, `hire_date`, and `seniority_rank` (exact column order and alias), ordered by `seniority_rank` ascending and `employee_id` ascending.",
+  "starterQuery": "SELECT employee_id, first_name, hire_date,\n  RANK() OVER (ORDER BY hire_date ASC) AS seniority_rank\nFROM employees\nORDER BY ...;",
+  "referenceQuery": "SELECT employee_id, first_name, hire_date, RANK() OVER (ORDER BY hire_date ASC) AS seniority_rank FROM employees ORDER BY seniority_rank ASC, employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Sort chronologically from oldest to newest via `ORDER BY hire_date ASC` inside `RANK() OVER (...)`.",
+    "Employees hired on the same day receive the same `seniority_rank`.",
+    "Order output by `seniority_rank ASC, employee_id ASC`."
+  ],
+  "solutionExplanation": "RANK() assigns identical seniority ranks to co-hired employees and leaves gaps proportional to tie size.",
+  "tags": ["rank", "date", "employeedb"]
+}

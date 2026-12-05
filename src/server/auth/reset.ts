@@ -39,6 +39,12 @@ export async function requestPasswordReset(rawEmail: string): Promise<{ message:
     const now = new Date();
     const expiresAt = new Date(now.getTime() + 10 * 60 * 1000); // 10 minutes
 
+    // Invalidate any older unconsumed reset OTPs for this user
+    await pool.query(
+      "UPDATE email_otps SET consumed_at = UTC_TIMESTAMP(3) WHERE user_id = ? AND purpose = 'password_reset' AND consumed_at IS NULL",
+      [user.id]
+    );
+
     await pool.query(
       `INSERT INTO email_otps (id, user_id, purpose, code_hash, expires_at, attempts, consumed_at, created_at)
        VALUES (?, ?, 'password_reset', ?, ?, 0, NULL, ?)`,
@@ -88,57 +94,73 @@ export async function resetPasswordWithCode(
   }
 
   const userId = users[0].id;
+  const conn = await pool.getConnection();
 
-  const [otps] = await pool.query<RowDataPacket[]>(
-    `SELECT id, code_hash, attempts, expires_at 
-     FROM email_otps 
-     WHERE user_id = ? 
-       AND purpose = 'password_reset' 
-       AND consumed_at IS NULL 
-       AND expires_at > UTC_TIMESTAMP(3) 
-     ORDER BY created_at DESC 
-     LIMIT 1`,
-    [userId]
-  );
+  try {
+    await conn.beginTransaction();
 
-  if (otps.length === 0) {
-    return { success: false, error: "Invalid or expired reset code" };
-  }
+    const [otps] = await conn.query<RowDataPacket[]>(
+      `SELECT id, code_hash, attempts, expires_at 
+       FROM email_otps 
+       WHERE user_id = ? 
+         AND purpose = 'password_reset' 
+         AND consumed_at IS NULL 
+         AND expires_at > UTC_TIMESTAMP(3) 
+       ORDER BY created_at DESC 
+       LIMIT 1
+       FOR UPDATE`,
+      [userId]
+    );
 
-  const otp = otps[0];
+    if (otps.length === 0) {
+      await conn.commit();
+      return { success: false, error: "Invalid or expired reset code" };
+    }
 
-  if (otp.attempts >= 5) {
-    return { success: false, error: "Invalid or expired reset code" };
-  }
+    const otp = otps[0];
 
-  const candidateHash = hashOtpCode(code);
-  const bufCandidate = Buffer.from(candidateHash, "hex");
-  const bufStored = Buffer.from(otp.code_hash, "hex");
+    if (otp.attempts >= 5) {
+      await conn.commit();
+      return { success: false, error: "Invalid or expired reset code" };
+    }
 
-  const isMatch =
-    bufCandidate.length === bufStored.length &&
-    crypto.timingSafeEqual(bufCandidate, bufStored);
+    const candidateHash = hashOtpCode(code);
+    const bufCandidate = Buffer.from(candidateHash, "hex");
+    const bufStored = Buffer.from(otp.code_hash, "hex");
 
-  if (!isMatch) {
-    await pool.query(
-      "UPDATE email_otps SET attempts = attempts + 1 WHERE id = ?",
+    const isMatch =
+      bufCandidate.length === bufStored.length &&
+      crypto.timingSafeEqual(bufCandidate, bufStored);
+
+    if (!isMatch) {
+      await conn.query(
+        "UPDATE email_otps SET attempts = attempts + 1 WHERE id = ?",
+        [otp.id]
+      );
+      await conn.commit();
+      return { success: false, error: "Invalid or expired reset code" };
+    }
+
+    // Mark consumed atomically inside the row-locked transaction
+    await conn.query(
+      "UPDATE email_otps SET consumed_at = UTC_TIMESTAMP(3) WHERE id = ?",
       [otp.id]
     );
-    return { success: false, error: "Invalid or expired reset code" };
+
+    // Update password
+    const newHash = await hashPassword(newPassword);
+    await conn.query(
+      "UPDATE users SET password_hash = ?, updated_at = UTC_TIMESTAMP(3) WHERE id = ?",
+      [newHash, userId]
+    );
+
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
   }
-
-  // Mark consumed
-  await pool.query(
-    "UPDATE email_otps SET consumed_at = UTC_TIMESTAMP(3) WHERE id = ?",
-    [otp.id]
-  );
-
-  // Update password
-  const newHash = await hashPassword(newPassword);
-  await pool.query(
-    "UPDATE users SET password_hash = ?, updated_at = UTC_TIMESTAMP(3) WHERE id = ?",
-    [newHash, userId]
-  );
 
   // Revoke all existing sessions
   await revokeAllUserSessions(userId);

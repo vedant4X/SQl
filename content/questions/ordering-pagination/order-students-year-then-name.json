@@ -1,0 +1,24 @@
+{
+  "slug": "order-students-year-then-name",
+  "title": "Sort Students by Cohort and Name",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 6,
+  "descriptionMarkdown": "Return `student_id`, `name`, and `enrollment_year` (in that column order) from `students`, ordered by `enrollment_year` descending, then `name` ascending, and `student_id` ascending as tiebreaker.",
+  "starterQuery": "SELECT student_id, name, enrollment_year\nFROM students\nORDER BY ...;",
+  "referenceQuery": "SELECT student_id, name, enrollment_year FROM students ORDER BY enrollment_year DESC, name ASC, student_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Select the three student columns in order from `students`.",
+    "Sort cohorts newest-first using `enrollment_year DESC`.",
+    "Sort students within the same year alphabetically by `name ASC`, then `student_id ASC`."
+  ],
+  "solutionExplanation": "Combining descending year and ascending name groups recent cohorts at the top in alphabetical student order.",
+  "tags": ["order-by", "multi-column", "collegedb"]
+}

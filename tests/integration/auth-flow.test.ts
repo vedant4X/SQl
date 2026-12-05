@@ -8,7 +8,11 @@ import { POST as logoutHandler } from "@/app/api/auth/logout/route";
 import { GET as meHandler } from "@/app/api/auth/me/route";
 import { POST as forgotHandler } from "@/app/api/auth/forgot/route";
 import { POST as resetHandler } from "@/app/api/auth/reset/route";
+import { POST as mergeGuestHandler } from "@/app/api/auth/merge-guest/route";
 import { getLastSentEmail, clearSentEmails } from "@/server/email";
+import { createSession, hashToken } from "@/server/auth/session";
+import { hashOtpCode } from "@/server/auth/reset";
+import { formatUtcDateTime } from "@/server/db";
 
 describe("Auth Lifecycle & Session Integration Tests (Section 6 & 7A)", () => {
   let appConn: mysql.Connection;
@@ -316,5 +320,256 @@ describe("Auth Lifecycle & Session Integration Tests (Section 6 & 7A)", () => {
       }),
     });
     expect((await loginHandler(newLoginReq)).status).toBe(200);
+  });
+
+  it("Session expiry: expired session is rejected by /api/auth/me", async () => {
+    const [users] = await appConn.query<mysql.RowDataPacket[]>(
+      "SELECT id FROM users WHERE email_normalized = ? LIMIT 1",
+      [testEmail.toLowerCase()]
+    );
+    const userId = users[0].id as string;
+    const session = await createSession(userId, "expiry-test");
+
+    // Backdate expires_at to the past
+    const past = formatUtcDateTime(new Date(Date.now() - 60 * 1000));
+    await appConn.query(
+      "UPDATE sessions SET expires_at = ? WHERE token_hash = ?",
+      [past, hashToken(session.token)]
+    );
+
+    const meReq = new Request(`${env.APP_BASE_URL}/api/auth/me`, {
+      headers: { cookie: `quro_session=${session.token}` },
+    });
+    const meRes = await meHandler(meReq);
+    const meBody = await meRes.json();
+    expect(meBody.data.user).toBeNull();
+  });
+
+  it("Cookie flags: enforces Secure flag in production on session set, logout clear, and guest_id clear", async () => {
+    const originalEnv = env.NODE_ENV;
+    (env as { NODE_ENV: string }).NODE_ENV = "production";
+
+    try {
+      const loginRes = await loginHandler(
+        new Request(`${env.APP_BASE_URL}/api/auth/login`, {
+          method: "POST",
+          headers: reqHeaders(),
+          body: JSON.stringify({
+            identifier: testEmail,
+            password: "BrandNewPassword123!",
+          }),
+        })
+      );
+      expect(loginRes.status).toBe(200);
+      const loginCookie = loginRes.headers.get("set-cookie") || "";
+      expect(loginCookie.toLowerCase()).toContain("httponly");
+      expect(loginCookie.toLowerCase()).toContain("samesite=lax");
+      expect(loginCookie.toLowerCase()).toContain("secure");
+
+      const tokenMatch = loginCookie.match(/quro_session=([^;]+)/);
+      const activeCookie = `quro_session=${tokenMatch![1]}`;
+
+      const mergeRes = await mergeGuestHandler(
+        new Request(`${env.APP_BASE_URL}/api/auth/merge-guest`, {
+          method: "POST",
+          headers: reqHeaders({ cookie: `${activeCookie}; guest_id=${crypto.randomUUID()}` }),
+          body: JSON.stringify({}),
+        })
+      );
+      expect(mergeRes.status).toBe(200);
+      const mergeSetCookie = mergeRes.headers.get("set-cookie") || "";
+      expect(mergeSetCookie).toContain("guest_id=;");
+      expect(mergeSetCookie.toLowerCase()).toContain("secure");
+
+      const logoutRes = await logoutHandler(
+        new Request(`${env.APP_BASE_URL}/api/auth/logout`, {
+          method: "POST",
+          headers: reqHeaders({ cookie: activeCookie }),
+          body: JSON.stringify({}),
+        })
+      );
+      expect(logoutRes.status).toBe(200);
+      const logoutSetCookie = logoutRes.headers.get("set-cookie") || "";
+      expect(logoutSetCookie).toContain("quro_session=;");
+      expect(logoutSetCookie.toLowerCase()).toContain("secure");
+    } finally {
+      (env as { NODE_ENV: string }).NODE_ENV = originalEnv;
+    }
+  });
+
+  it("OTP security: blocks reuse, concurrent reuse, expired OTP, 5-attempt lockout, and superseded OTPs", async () => {
+    const [users] = await appConn.query<mysql.RowDataPacket[]>(
+      "SELECT id FROM users WHERE email_normalized = ? LIMIT 1",
+      [testEmail.toLowerCase()]
+    );
+    const userId = users[0].id as string;
+
+    const insertOtp = async (code: string, offsetMs: number) => {
+      const id = crypto.randomUUID();
+      const now = new Date();
+      const exp = new Date(now.getTime() + offsetMs);
+      await appConn.query(
+        `INSERT INTO email_otps (id, user_id, purpose, code_hash, expires_at, attempts, consumed_at, created_at)
+         VALUES (?, ?, 'password_reset', ?, ?, 0, NULL, ?)`,
+        [id, userId, hashOtpCode(code), formatUtcDateTime(exp), formatUtcDateTime(now)]
+      );
+      return id;
+    };
+
+    // 1. Expired OTP rejected
+    await appConn.query("UPDATE email_otps SET consumed_at = UTC_TIMESTAMP(3) WHERE user_id = ? AND consumed_at IS NULL", [userId]);
+    await insertOtp("111222", -60 * 1000);
+    const expiredRes = await resetHandler(
+      new Request(`${env.APP_BASE_URL}/api/auth/reset`, {
+        method: "POST",
+        headers: reqHeaders(),
+        body: JSON.stringify({
+          email: testEmail,
+          code: "111222",
+          newPassword: "ExpiredOtpPassword1!",
+        }),
+      })
+    );
+    expect(expiredRes.status).toBe(400);
+
+    // 2. Concurrent reuse: two simultaneous resets with same valid OTP -> exactly 1 succeeds
+    await insertOtp("333444", 10 * 60 * 1000);
+    const [r1, r2] = await Promise.all([
+      resetHandler(
+        new Request(`${env.APP_BASE_URL}/api/auth/reset`, {
+          method: "POST",
+          headers: reqHeaders(),
+          body: JSON.stringify({
+            email: testEmail,
+            code: "333444",
+            newPassword: "ConcurrentPassword1!",
+          }),
+        })
+      ),
+      resetHandler(
+        new Request(`${env.APP_BASE_URL}/api/auth/reset`, {
+          method: "POST",
+          headers: reqHeaders(),
+          body: JSON.stringify({
+            email: testEmail,
+            code: "333444",
+            newPassword: "ConcurrentPassword2!",
+          }),
+        })
+      ),
+    ]);
+    const statuses = [r1.status, r2.status].sort();
+    expect(statuses).toEqual([200, 400]);
+
+    // 3. Reusing already-consumed OTP -> rejected
+    const reuseRes = await resetHandler(
+      new Request(`${env.APP_BASE_URL}/api/auth/reset`, {
+        method: "POST",
+        headers: reqHeaders(),
+        body: JSON.stringify({
+          email: testEmail,
+          code: "333444",
+          newPassword: "ReusePassword1!",
+        }),
+      })
+    );
+    expect(reuseRes.status).toBe(400);
+
+    // 4. 5 wrong attempts lock out OTP even on 6th valid code
+    await insertOtp("555666", 10 * 60 * 1000);
+    for (let i = 0; i < 5; i++) {
+      const badRes = await resetHandler(
+        new Request(`${env.APP_BASE_URL}/api/auth/reset`, {
+          method: "POST",
+          headers: reqHeaders(),
+          body: JSON.stringify({
+            email: testEmail,
+            code: "999999",
+            newPassword: "LockedOutPassword1!",
+          }),
+        })
+      );
+      expect(badRes.status).toBe(400);
+    }
+    const lockedRes = await resetHandler(
+      new Request(`${env.APP_BASE_URL}/api/auth/reset`, {
+        method: "POST",
+        headers: reqHeaders(),
+        body: JSON.stringify({
+          email: testEmail,
+          code: "555666",
+          newPassword: "LockedOutPassword1!",
+        }),
+      })
+    );
+    expect(lockedRes.status).toBe(400);
+
+    // 5. Issuing a new OTP via forgot invalidates previous unconsumed OTP
+    const oldOtpId = await insertOtp("777888", 10 * 60 * 1000);
+    await appConn.query("DELETE FROM rate_limits WHERE `key` LIKE ?", [`forgot:%`]);
+    const forgot2 = await forgotHandler(
+      new Request(`${env.APP_BASE_URL}/api/auth/forgot`, {
+        method: "POST",
+        headers: reqHeaders(),
+        body: JSON.stringify({ email: testEmail }),
+      })
+    );
+    expect(forgot2.status).toBe(200);
+    const [oldOtpRows] = await appConn.query<mysql.RowDataPacket[]>(
+      "SELECT consumed_at FROM email_otps WHERE id = ?",
+      [oldOtpId]
+    );
+    expect(oldOtpRows[0].consumed_at).not.toBeNull();
+  }, 20000);
+
+  it("Account enumeration: forgot and reset responses are identical for existing vs non-existing accounts", async () => {
+    await appConn.query("DELETE FROM rate_limits WHERE `key` LIKE ?", [`forgot:%`]);
+
+    const forgotExisting = await forgotHandler(
+      new Request(`${env.APP_BASE_URL}/api/auth/forgot`, {
+        method: "POST",
+        headers: reqHeaders(),
+        body: JSON.stringify({ email: testEmail }),
+      })
+    );
+    const forgotMissing = await forgotHandler(
+      new Request(`${env.APP_BASE_URL}/api/auth/forgot`, {
+        method: "POST",
+        headers: reqHeaders(),
+        body: JSON.stringify({ email: `nobody-${crypto.randomUUID()}@test-auth.dev` }),
+      })
+    );
+    expect(forgotExisting.status).toBe(200);
+    expect(forgotMissing.status).toBe(200);
+    expect(await forgotExisting.json()).toEqual(await forgotMissing.json());
+
+    const resetExistingWrong = await resetHandler(
+      new Request(`${env.APP_BASE_URL}/api/auth/reset`, {
+        method: "POST",
+        headers: reqHeaders(),
+        body: JSON.stringify({
+          email: testEmail,
+          code: "000001",
+          newPassword: "EnumCheckPassword1!",
+        }),
+      })
+    );
+    const resetMissing = await resetHandler(
+      new Request(`${env.APP_BASE_URL}/api/auth/reset`, {
+        method: "POST",
+        headers: reqHeaders(),
+        body: JSON.stringify({
+          email: `nobody-${crypto.randomUUID()}@test-auth.dev`,
+          code: "000001",
+          newPassword: "EnumCheckPassword1!",
+        }),
+      })
+    );
+    expect(resetExistingWrong.status).toBe(400);
+    expect(resetMissing.status).toBe(400);
+    const bodyA = await resetExistingWrong.json();
+    const bodyB = await resetMissing.json();
+    expect(bodyA.error.code).toBe(bodyB.error.code);
+    expect(bodyA.error.message).toBe(bodyB.error.message);
   });
 });

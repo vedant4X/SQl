@@ -1,0 +1,24 @@
+{
+  "slug": "opt-courses-sargable-credits-shift",
+  "title": "Isolate Credits Column in WHERE Comparison",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 5,
+  "descriptionMarkdown": "Rewrite this predicate so `credits` is compared directly against a constant without subtraction:\n\n```sql\nSELECT course_id, title, credits\nFROM courses\nWHERE credits - 1 >= 3\nORDER BY course_id ASC;\n```\n\nReturn `course_id`, `title`, and `credits` (exact column order), ordered by `course_id` ascending.",
+  "starterQuery": "SELECT course_id, title, credits\nFROM courses\nWHERE ...\nORDER BY course_id ASC;",
+  "referenceQuery": "SELECT course_id, title, credits FROM courses WHERE credits >= 4 ORDER BY course_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Add `1` to both sides: `credits - 1 >= 3` is equivalent to `credits >= 4`.",
+    "Keep `credits` free of arithmetic operators.",
+    "Order by `course_id ASC`."
+  ],
+  "solutionExplanation": "Simplifying algebraic offsets around filtered columns keeps range predicates SARGable and clearer to read.",
+  "tags": ["sargable", "where-rewrite", "collegedb"]
+}

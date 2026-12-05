@@ -1,0 +1,24 @@
+{
+  "slug": "order-titles-page-two",
+  "title": "Paginate Job Titles to Page Two",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 22,
+  "descriptionMarkdown": "Sort `titles` (`employee_id`, `title`, `from_date` in that column order) by `from_date` descending and `employee_id` ascending, then return page 2 assuming a page size of 1 row per page (`LIMIT 1 OFFSET 1`).",
+  "starterQuery": "SELECT employee_id, title, from_date\nFROM titles\nORDER BY ...\nLIMIT 1 OFFSET 1;",
+  "referenceQuery": "SELECT employee_id, title, from_date FROM titles ORDER BY from_date DESC, employee_id ASC LIMIT 1 OFFSET 1;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Order `titles` by `from_date DESC, employee_id ASC` so identical start dates stay deterministic.",
+    "For page size 1, page 2 begins after skipping 1 row (`OFFSET 1`).",
+    "Use `LIMIT 1 OFFSET 1` at the end of the query."
+  ],
+  "solutionExplanation": "Standard SQL pagination computes offset as (page_number - 1) * page_size after a deterministic ORDER BY.",
+  "tags": ["pagination", "offset", "employeedb"]
+}

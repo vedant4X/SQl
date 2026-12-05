@@ -83,4 +83,46 @@ describe("CSRF Protection Unit Tests (Section 6)", () => {
     expect(res.valid).toBe(false);
     expect(res.status).toBe(403);
   });
+
+  it("allows exact VERCEL_URL / VERCEL_BRANCH_URL only in Vercel preview and rejects third-party vercel.app origins", () => {
+    const prevVercel = process.env.VERCEL;
+    const prevEnv = process.env.VERCEL_ENV;
+    const prevUrl = process.env.VERCEL_URL;
+    const prevBranch = process.env.VERCEL_BRANCH_URL;
+
+    process.env.VERCEL = "1";
+    process.env.VERCEL_ENV = "preview";
+    process.env.VERCEL_URL = "quro-abc123-vj-97c4.vercel.app";
+    process.env.VERCEL_BRANCH_URL = "quro-git-master-vj-97c4.vercel.app";
+
+    try {
+      const okPreview = validateCsrf(
+        new Request("https://quro-abc123-vj-97c4.vercel.app/api/auth/login", {
+          method: "POST",
+          headers: {
+            origin: "https://quro-abc123-vj-97c4.vercel.app",
+            "content-type": "application/json",
+          },
+        })
+      );
+      expect(okPreview.valid).toBe(true);
+
+      const thirdPartyVercel = validateCsrf(
+        new Request("https://quro-abc123-vj-97c4.vercel.app/api/auth/login", {
+          method: "POST",
+          headers: {
+            origin: "https://attacker-preview.vercel.app",
+            "content-type": "application/json",
+          },
+        })
+      );
+      expect(thirdPartyVercel.valid).toBe(false);
+      expect(thirdPartyVercel.status).toBe(403);
+    } finally {
+      process.env.VERCEL = prevVercel;
+      process.env.VERCEL_ENV = prevEnv;
+      process.env.VERCEL_URL = prevUrl;
+      process.env.VERCEL_BRANCH_URL = prevBranch;
+    }
+  });
 });

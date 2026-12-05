@@ -1,0 +1,24 @@
+{
+  "slug": "subq-inventory-all-quantifier-records",
+  "title": "Maximum Inventory Records Using >= ALL",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "medium",
+  "dataset": "inventory",
+  "order": 17,
+  "descriptionMarkdown": "Without using `MAX()` or `LIMIT`, retrieve `record_id` and `amount` (exact column order) from `inventory_records` for rows whose `amount` is greater than or equal to every row's `amount` using the `>= ALL (...)` quantifier, ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, amount\nFROM inventory_records\nWHERE amount >= ALL (...)\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, amount FROM inventory_records WHERE amount >= ALL (SELECT amount FROM inventory_records WHERE amount IS NOT NULL) ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `WHERE amount >= ALL (SELECT amount FROM inventory_records ...)`.",
+    "Include `WHERE amount IS NOT NULL` inside the subquery as defensive NULL protection.",
+    "Sort by `record_id ASC`."
+  ],
+  "solutionExplanation": ">= ALL (subquery) is true only when the value equals or exceeds every non-NULL element in the set, surfacing global maximums.",
+  "tags": ["all-quantifier", "subquery", "inventory"]
+}

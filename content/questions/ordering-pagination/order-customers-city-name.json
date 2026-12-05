@@ -1,0 +1,24 @@
+{
+  "slug": "order-customers-city-name",
+  "title": "Sort Customers by City and Name",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 7,
+  "descriptionMarkdown": "Return `customer_id`, `city`, and `name` (in that column order) for all rows in `customers`, ordered by `city` ascending, then `name` ascending, and `customer_id` ascending for ties.",
+  "starterQuery": "SELECT customer_id, city, name\nFROM customers\nORDER BY ...;",
+  "referenceQuery": "SELECT customer_id, city, name FROM customers ORDER BY city ASC, name ASC, customer_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Check the requested column order: `customer_id`, `city`, then `name`.",
+    "Sort primarily by `city ASC`, then by `name ASC`.",
+    "Add `customer_id ASC` so customers with the same city and name are ordered predictably."
+  ],
+  "solutionExplanation": "Sorting by multiple string columns arranges records cleanly by city and then customer name.",
+  "tags": ["order-by", "asc", "ecommercedb"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "csd-employees-tenure-and-initials",
+  "title": "Employee Initials and Completed Tenure Years",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 15,
+  "descriptionMarkdown": "From `employees` (`e`) left-joined with `departments` (`d`) on `e.department_id = d.department_id`, construct `initials` as `CONCAT(LEFT(e.first_name, 1), '.', LEFT(e.last_name, 1), '.')`, use `COALESCE(d.name, 'Unassigned') AS department_name`, and calculate full years employed by `'2025-01-01'` using `TIMESTAMPDIFF(YEAR, e.hire_date, '2025-01-01') AS completed_years_by_2025`. Return `e.employee_id`, `initials`, `department_name`, `e.hire_date`, and `completed_years_by_2025` (exact column order and aliases), ordered by `e.employee_id` ascending.",
+  "starterQuery": "SELECT e.employee_id,\n  ... AS initials,\n  ... AS department_name,\n  e.hire_date,\n  ... AS completed_years_by_2025\nFROM employees e\nLEFT JOIN departments d ON ...\nORDER BY e.employee_id ASC;",
+  "referenceQuery": "SELECT e.employee_id, CONCAT(LEFT(e.first_name, 1), '.', LEFT(e.last_name, 1), '.') AS initials, COALESCE(d.name, 'Unassigned') AS department_name, e.hire_date, TIMESTAMPDIFF(YEAR, e.hire_date, '2025-01-01') AS completed_years_by_2025 FROM employees e LEFT JOIN departments d ON e.department_id = d.department_id ORDER BY e.employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Build initials like `'A.B.'` with `CONCAT(LEFT(e.first_name, 1), '.', LEFT(e.last_name, 1), '.')`.",
+    "`TIMESTAMPDIFF(YEAR, start_date, end_date)` computes completed whole years (unlike plain year subtraction).",
+    "Use `LEFT JOIN departments` and `COALESCE(d.name, 'Unassigned')`."
+  ],
+  "solutionExplanation": "TIMESTAMPDIFF accurately counts anniversary years elapsed while string slicing and COALESCE format clean directory output.",
+  "tags": ["timestampdiff", "strings", "coalesce", "employeedb"]
+}

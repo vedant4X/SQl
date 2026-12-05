@@ -1,0 +1,24 @@
+{
+  "slug": "opt-collegedb-flatten-pk-in-subquery-to-join",
+  "title": "Flatten Primary-Key IN Subquery Into INNER JOIN",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 19,
+  "descriptionMarkdown": "Rewrite this nested `IN (SELECT ...)` filter into a direct `INNER JOIN` on `professors` (`professor_id` is a `PRIMARY KEY`, so joining cannot multiply course rows):\n\n```sql\nSELECT c.course_id, c.title, c.credits\nFROM courses c\nWHERE c.professor_id IN (\n  SELECT p.professor_id\n  FROM professors p\n  WHERE p.department_id IS NOT NULL\n)\nORDER BY c.course_id ASC;\n```\n\nReturn `course_id`, `title`, and `credits` (exact column order), ordered by `course_id` ascending.",
+  "starterQuery": "SELECT c.course_id, c.title, c.credits\nFROM courses c\nINNER JOIN professors p ON ...\nWHERE ...\nORDER BY c.course_id ASC;",
+  "referenceQuery": "SELECT c.course_id, c.title, c.credits FROM courses c INNER JOIN professors p ON c.professor_id = p.professor_id WHERE p.department_id IS NOT NULL ORDER BY c.course_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Join `courses c` directly to `professors p` on `c.professor_id = p.professor_id`.",
+    "Move `p.department_id IS NOT NULL` into the outer `WHERE` clause.",
+    "Order by `c.course_id ASC`."
+  ],
+  "solutionExplanation": "Flattening unique-key IN subqueries into direct INNER JOINs widens join-order options for the optimizer.",
+  "tags": ["join-rewrite", "subquery-flattening", "collegedb"]
+}

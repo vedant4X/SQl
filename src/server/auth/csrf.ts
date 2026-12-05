@@ -33,6 +33,16 @@ export function validateCsrf(req: Request): CsrfValidationResult {
   const normalizedBaseUrl = env.APP_BASE_URL.replace(/\/+$/, "").toLowerCase();
   const allowedOrigins = new Set([normalizedBaseUrl]);
 
+  // Allow exact Vercel Preview deployment & branch origins when running in Vercel preview
+  if (process.env.VERCEL === "1" && process.env.VERCEL_ENV === "preview") {
+    if (process.env.VERCEL_URL) {
+      allowedOrigins.add(`https://${process.env.VERCEL_URL.toLowerCase()}`);
+    }
+    if (process.env.VERCEL_BRANCH_URL) {
+      allowedOrigins.add(`https://${process.env.VERCEL_BRANCH_URL.toLowerCase()}`);
+    }
+  }
+
   if (env.NODE_ENV !== "production" && host) {
     allowedOrigins.add(`http://${host}`.toLowerCase());
     allowedOrigins.add(`https://${host}`.toLowerCase());

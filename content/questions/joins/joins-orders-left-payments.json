@@ -1,0 +1,24 @@
+{
+  "slug": "joins-orders-left-payments",
+  "title": "Order Payment Coverage Across All Orders",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 21,
+  "descriptionMarkdown": "Left-join `orders` with `payments` on `order_id` to inspect how much has been paid for each order (defaulting unpaid orders to `0.00`). Return `order_id`, `status`, and `COALESCE(SUM(payments.amount), 0.00) AS paid_amount` (exact column order and alias), ordered by `order_id` ascending.",
+  "starterQuery": "SELECT o.order_id, o.status, COALESCE(SUM(p.amount), 0.00) AS paid_amount\nFROM orders o\nLEFT JOIN payments p ON ...\nGROUP BY ...\nORDER BY o.order_id ASC;",
+  "referenceQuery": "SELECT o.order_id, o.status, COALESCE(SUM(p.amount), 0.00) AS paid_amount FROM orders o LEFT JOIN payments p ON o.order_id = p.order_id GROUP BY o.order_id, o.status ORDER BY o.order_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `LEFT JOIN payments p ON o.order_id = p.order_id` so pending or cancelled orders without payments remain visible.",
+    "Aggregate payments with `COALESCE(SUM(p.amount), 0.00) AS paid_amount`.",
+    "Group by `o.order_id, o.status` and order by `o.order_id ASC`."
+  ],
+  "solutionExplanation": "LEFT JOIN with COALESCE(SUM(...), 0.00) accurately reports 0.00 for unpaid or cancelled orders.",
+  "tags": ["left-join", "coalesce", "ecommercedb"]
+}

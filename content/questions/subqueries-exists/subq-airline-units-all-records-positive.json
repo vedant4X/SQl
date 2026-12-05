@@ -1,0 +1,24 @@
+{
+  "slug": "subq-airline-units-all-records-positive",
+  "title": "Airline Units Where Every Record Is Strictly Positive",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "hard",
+  "dataset": "airline",
+  "order": 27,
+  "descriptionMarkdown": "Find units in `airline_primary` (`id`, `name` in that exact column order) that have at least one record in `airline_records` (`EXISTS`) AND have zero records with `amount <= 0` (`NOT EXISTS`). Order by `id` ascending.",
+  "starterQuery": "SELECT p.id, p.name\nFROM airline_primary p\nWHERE EXISTS (...)\n  AND NOT EXISTS (...)\nORDER BY p.id ASC;",
+  "referenceQuery": "SELECT p.id, p.name FROM airline_primary p WHERE EXISTS (SELECT 1 FROM airline_records r WHERE r.primary_id = p.id) AND NOT EXISTS (SELECT 1 FROM airline_records r WHERE r.primary_id = p.id AND r.amount <= 0) ORDER BY p.id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Universal quantification ('every record satisfies X') is expressed cleanly with `EXISTS` + `NOT EXISTS (NOT X)`.",
+    "Require at least one child row via `EXISTS (SELECT 1 FROM airline_records r WHERE r.primary_id = p.id)`.",
+    "Reject any counterexample via `AND NOT EXISTS (SELECT 1 FROM airline_records r WHERE r.primary_id = p.id AND r.amount <= 0)`."
+  ],
+  "solutionExplanation": "Double-negation with EXISTS + NOT EXISTS verifies that a parent entity is non-empty and has zero violating child rows.",
+  "tags": ["exists", "not-exists", "universal-quantification", "airline"]
+}

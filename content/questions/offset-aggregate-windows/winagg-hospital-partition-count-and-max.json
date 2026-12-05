@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-hospital-partition-count-and-max",
+  "title": "Category Count and Maximum Alongside Hospital Records",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "easy",
+  "dataset": "hospital",
+  "order": 8,
+  "descriptionMarkdown": "Using window functions partitioned by `category_id` on `hospital_records`, return `record_id`, `category_id`, `amount`, `COUNT(*) OVER (PARTITION BY category_id) AS category_record_count`, and `MAX(amount) OVER (PARTITION BY category_id) AS category_max_amount` (exact column order and aliases), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, category_id, amount,\n  ... AS category_record_count,\n  ... AS category_max_amount\nFROM hospital_records\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, category_id, amount, COUNT(*) OVER (PARTITION BY category_id) AS category_record_count, MAX(amount) OVER (PARTITION BY category_id) AS category_max_amount FROM hospital_records ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `PARTITION BY category_id` for both `COUNT(*)` and `MAX(amount)`.",
+    "Exact aliases: `category_record_count` and `category_max_amount`.",
+    "Sort output by `record_id ASC`."
+  ],
+  "solutionExplanation": "Multiple aggregate windows over the same partition enrich each transaction with group count and ceiling benchmarks.",
+  "tags": [
+    "aggregate-window",
+    "partition-by",
+    "hospital"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "cte-collegedb-dept-courses-vs-students",
+  "title": "Department Courses and Enrollments via Sibling CTEs",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 19,
+  "descriptionMarkdown": "Use two CTEs grouped by `professors.department_id` (where non-NULL): `dept_courses` counting courses (`course_count`), and `dept_enrollments` counting enrollments across `professors -> courses -> enrollments` (`enrollment_count`). Left-join both from `departments` returning `department_id`, `name AS department_name`, `COALESCE(course_count, 0) AS course_count`, and `COALESCE(enrollment_count, 0) AS enrollment_count` (exact column order and aliases), ordered by `department_id` ascending.",
+  "starterQuery": "WITH dept_courses AS (...),\ndept_enrollments AS (...)\nSELECT d.department_id, d.name AS department_name,\n  COALESCE(dc.course_count, 0) AS course_count,\n  COALESCE(de.enrollment_count, 0) AS enrollment_count\nFROM departments d\nLEFT JOIN dept_courses dc ON ...\nLEFT JOIN dept_enrollments de ON ...;",
+  "referenceQuery": "WITH dept_courses AS (SELECT p.department_id, COUNT(*) AS course_count FROM professors p INNER JOIN courses c ON p.professor_id = c.professor_id WHERE p.department_id IS NOT NULL GROUP BY p.department_id), dept_enrollments AS (SELECT p.department_id, COUNT(*) AS enrollment_count FROM professors p INNER JOIN courses c ON p.professor_id = c.professor_id INNER JOIN enrollments e ON c.course_id = e.course_id WHERE p.department_id IS NOT NULL GROUP BY p.department_id) SELECT d.department_id, d.name AS department_name, COALESCE(dc.course_count, 0) AS course_count, COALESCE(de.enrollment_count, 0) AS enrollment_count FROM departments d LEFT JOIN dept_courses dc ON d.department_id = dc.department_id LEFT JOIN dept_enrollments de ON d.department_id = de.department_id ORDER BY d.department_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Compute `course_count` and `enrollment_count` separately by `p.department_id` inside two CTEs.",
+    "Left-join both CTEs onto `departments d`.",
+    "Order by `d.department_id ASC`."
+  ],
+  "solutionExplanation": "Splitting two aggregation granularities across separate CTEs guarantees accurate counts even when enrollments are empty.",
+  "tags": ["multi-cte", "collegedb"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "order-employees-hire-date-asc",
+  "title": "Employee Seniority Order",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 8,
+  "descriptionMarkdown": "Retrieve `employee_id`, `first_name`, `last_name`, and `hire_date` (in that column order) from `employees`, ordered from earliest `hire_date` to latest, breaking any hire-date ties by `employee_id` ascending.",
+  "starterQuery": "SELECT employee_id, first_name, last_name, hire_date\nFROM employees\nORDER BY ...;",
+  "referenceQuery": "SELECT employee_id, first_name, last_name, hire_date FROM employees ORDER BY hire_date ASC, employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Include all four requested columns from `employees`.",
+    "Earliest dates sort first with `hire_date ASC`.",
+    "Notice multiple employees can share the same hire date, so add `employee_id ASC`."
+  ],
+  "solutionExplanation": "Ascending sort on hire_date places longest-tenured staff first, with employee_id breaking identical start dates.",
+  "tags": ["order-by", "date", "employeedb"]
+}

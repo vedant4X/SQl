@@ -1,0 +1,24 @@
+{
+  "slug": "joins-employeedb-self-same-department",
+  "title": "Distinct Employee Pairs in the Same Department",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 24,
+  "descriptionMarkdown": "Use a self-join on `employees` to list unique pairs of distinct employees sharing the same non-NULL `department_id`, where the first employee has a strictly smaller `employee_id` (`e1.employee_id < e2.employee_id`). Return `e1.department_id`, `e1.employee_id AS employee_a_id`, and `e2.employee_id AS employee_b_id` (exact column order and aliases), ordered by `department_id` ascending, `employee_a_id` ascending, and `employee_b_id` ascending.",
+  "starterQuery": "SELECT e1.department_id, e1.employee_id AS employee_a_id, e2.employee_id AS employee_b_id\nFROM employees e1\nINNER JOIN employees e2 ON ...\nORDER BY ...;",
+  "referenceQuery": "SELECT e1.department_id, e1.employee_id AS employee_a_id, e2.employee_id AS employee_b_id FROM employees e1 INNER JOIN employees e2 ON e1.department_id = e2.department_id AND e1.employee_id < e2.employee_id ORDER BY e1.department_id ASC, employee_a_id ASC, employee_b_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Join `employees e1` to `employees e2` on `e1.department_id = e2.department_id` (equality automatically skips `NULL` departments).",
+    "Add `AND e1.employee_id < e2.employee_id` to eliminate self-pairs and symmetric reversed duplicates.",
+    "Order by `e1.department_id ASC, employee_a_id ASC, employee_b_id ASC`."
+  ],
+  "solutionExplanation": "Joining a table to itself with id1 < id2 produces unordered unique pairs while SQL NULL equality excludes NULLs.",
+  "tags": ["self-join", "employeedb"]
+}

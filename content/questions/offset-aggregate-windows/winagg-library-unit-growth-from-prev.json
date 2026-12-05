@@ -1,0 +1,24 @@
+{
+  "slug": "winagg-library-unit-growth-from-prev",
+  "title": "Primary Unit Total Compared to Previous Unit",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "hard",
+  "dataset": "library",
+  "order": 29,
+  "descriptionMarkdown": "Aggregate `library_primary` (`p`) inner-joined with `library_records` (`r`) on `p.id = r.primary_id` to get `unit_total` (`SUM(r.amount)`) per `(p.id, p.name)`. Then order units by `primary_id` ascending and use `LAG(unit_total, 1)` to compute `prev_unit_total` and `unit_total - prev_unit_total` as `diff_vs_prev_unit`. Return `primary_id`, `unit_name`, `unit_total`, `prev_unit_total`, and `diff_vs_prev_unit` (exact column order and aliases), ordered by `primary_id` ascending.",
+  "starterQuery": "WITH unit_totals AS (\n  SELECT p.id AS primary_id, p.name AS unit_name, ...\n  FROM library_primary p\n  INNER JOIN library_records r ON p.id = r.primary_id\n  GROUP BY p.id, p.name\n)\nSELECT primary_id, unit_name, unit_total,\n  ... AS prev_unit_total,\n  ... AS diff_vs_prev_unit\nFROM unit_totals\nORDER BY primary_id ASC;",
+  "referenceQuery": "WITH unit_totals AS (SELECT p.id AS primary_id, p.name AS unit_name, SUM(r.amount) AS unit_total FROM library_primary p INNER JOIN library_records r ON p.id = r.primary_id GROUP BY p.id, p.name) SELECT primary_id, unit_name, unit_total, LAG(unit_total, 1) OVER (ORDER BY primary_id ASC) AS prev_unit_total, unit_total - LAG(unit_total, 1) OVER (ORDER BY primary_id ASC) AS diff_vs_prev_unit FROM unit_totals ORDER BY primary_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Group records by `p.id, p.name` in a CTE first to produce one row per active primary unit.",
+    "Apply `LAG(unit_total, 1) OVER (ORDER BY primary_id ASC)` in the outer query.",
+    "Subtract `prev_unit_total` from `unit_total` (`NULL` for the first unit)."
+  ],
+  "solutionExplanation": "Aggregating in a CTE before running LAG compares entity-level rollups sequentially across IDs or periods.",
+  "tags": ["lag", "cte", "aggregation", "library"]
+}

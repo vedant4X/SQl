@@ -1,0 +1,24 @@
+{
+  "slug": "agg-finance-records-by-category",
+  "title": "Average Finance Amount per Category",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "easy",
+  "dataset": "finance",
+  "order": 7,
+  "descriptionMarkdown": "Group `finance_records` by `category_id` and return `category_id`, `record_count`, and `ROUND(AVG(amount), 2) AS avg_amount` in that exact column order and aliases, ordered by `category_id` ascending.",
+  "starterQuery": "SELECT category_id, COUNT(*) AS record_count, ROUND(AVG(amount), 2) AS avg_amount\nFROM finance_records\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT category_id, COUNT(*) AS record_count, ROUND(AVG(amount), 2) AS avg_amount FROM finance_records GROUP BY category_id ORDER BY category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Group `finance_records` by `category_id`.",
+    "Compute `COUNT(*) AS record_count` and `ROUND(AVG(amount), 2) AS avg_amount`.",
+    "Sort the output by `category_id ASC`."
+  ],
+  "solutionExplanation": "AVG computes the arithmetic mean per category group, and ROUND(..., 2) standardizes currency output.",
+  "tags": ["group-by", "avg", "finance"]
+}

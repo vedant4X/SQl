@@ -1,0 +1,24 @@
+{
+  "slug": "csd-customers-username-and-city-tag",
+  "title": "Parse Email Usernames and Detect Multi-Word Cities",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 16,
+  "descriptionMarkdown": "From `customers`, extract the lowercase username before `@` (`LOWER(SUBSTRING_INDEX(email, '@', 1)) AS email_user`), compute its character length (`CHAR_LENGTH(SUBSTRING_INDEX(email, '@', 1)) AS user_len`), and classify `TRIM(city)` as `'Multi-Word'` when `LOCATE(' ', TRIM(city)) > 0` or `'Single-Word'` otherwise (`city_name_type`). Return `customer_id`, `email_user`, `user_len`, `city`, and `city_name_type` (exact column order and aliases), ordered by `customer_id` ascending.",
+  "starterQuery": "SELECT customer_id,\n  ... AS email_user,\n  ... AS user_len,\n  city,\n  CASE WHEN ... THEN 'Multi-Word' ELSE 'Single-Word' END AS city_name_type\nFROM customers\nORDER BY customer_id ASC;",
+  "referenceQuery": "SELECT customer_id, LOWER(SUBSTRING_INDEX(email, '@', 1)) AS email_user, CHAR_LENGTH(SUBSTRING_INDEX(email, '@', 1)) AS user_len, city, CASE WHEN LOCATE(' ', TRIM(city)) > 0 THEN 'Multi-Word' ELSE 'Single-Word' END AS city_name_type FROM customers ORDER BY customer_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "`SUBSTRING_INDEX(email, '@', 1)` captures the local part before `@`.",
+    "`LOCATE(' ', TRIM(city)) > 0` detects whether an internal space exists after trimming leading/trailing spaces.",
+    "Order by `customer_id ASC`."
+  ],
+  "solutionExplanation": "LOCATE and SUBSTRING_INDEX inspect string structure and tokenize text fields directly inside SQL.",
+  "tags": ["strings", "locate", "substring-index", "ecommercedb"]
+}

@@ -1,0 +1,29 @@
+{
+  "slug": "winrank-ecommercedb-top-product-per-city",
+  "title": "Top Revenue Product in Each Customer City",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 26,
+  "descriptionMarkdown": "Aggregate `customers`, `orders`, `order_items`, and `products` by `(city, product_id, title)` to compute `total_revenue = SUM(order_items.quantity * order_items.unit_price)`. Then rank products within each `city` using `ROW_NUMBER() OVER (PARTITION BY city ORDER BY total_revenue DESC, product_id ASC)` and return only rank `1` per city: `city`, `product_id`, `title`, and `total_revenue` (exact column order and alias), ordered by `city` ascending.",
+  "starterQuery": "WITH city_prod AS (\n  SELECT c.city, p.product_id, p.title, ... AS total_revenue\n  FROM customers c\n  ...\n  GROUP BY c.city, p.product_id, p.title\n), ranked AS (\n  SELECT city, product_id, title, total_revenue,\n    ... AS rn\n  FROM city_prod\n)\nSELECT city, product_id, title, total_revenue\nFROM ranked\nWHERE ...\nORDER BY city ASC;",
+  "referenceQuery": "WITH city_prod AS (SELECT c.city, p.product_id, p.title, SUM(oi.quantity * oi.unit_price) AS total_revenue FROM customers c INNER JOIN orders o ON c.customer_id = o.customer_id INNER JOIN order_items oi ON o.order_id = oi.order_id INNER JOIN products p ON oi.product_id = p.product_id GROUP BY c.city, p.product_id, p.title), ranked AS (SELECT city, product_id, title, total_revenue, ROW_NUMBER() OVER (PARTITION BY city ORDER BY total_revenue DESC, product_id ASC) AS rn FROM city_prod) SELECT city, product_id, title, total_revenue FROM ranked WHERE rn = 1 ORDER BY city ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "First aggregate `SUM(oi.quantity * oi.unit_price)` by `(c.city, p.product_id, p.title)` in `city_prod` (or rank directly in `GROUP BY` inside one CTE).",
+    "Partition `ROW_NUMBER()` by `city` and order by `total_revenue DESC, product_id ASC`.",
+    "Keep `rn = 1` and sort by `city ASC`."
+  ],
+  "solutionExplanation": "Aggregating to city-product level before applying partitioned ROW_NUMBER() identifies each city's #1 product cleanly.",
+  "tags": [
+    "top-1-per-group",
+    "cte",
+    "row-number",
+    "ecommercedb"
+  ]
+}

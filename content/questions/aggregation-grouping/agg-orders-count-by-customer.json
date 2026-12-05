@@ -1,0 +1,24 @@
+{
+  "slug": "agg-orders-count-by-customer",
+  "title": "Orders Placed per Customer ID",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 11,
+  "descriptionMarkdown": "From `orders`, count how many orders each `customer_id` has placed. Return `customer_id` and `order_count` (exact column order and alias), sorted by `order_count` descending and `customer_id` ascending.",
+  "starterQuery": "SELECT customer_id, COUNT(*) AS order_count\nFROM orders\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT customer_id, COUNT(*) AS order_count FROM orders GROUP BY customer_id ORDER BY order_count DESC, customer_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Group `orders` by `customer_id`.",
+    "Count rows using `COUNT(*) AS order_count`.",
+    "Order most-frequent buyers first with `order_count DESC, customer_id ASC`."
+  ],
+  "solutionExplanation": "Aggregating on orders.customer_id computes order frequency directly for active buyers.",
+  "tags": ["group-by", "count", "ecommercedb"]
+}

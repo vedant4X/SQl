@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Database, Table as TableIcon, Eye, ChevronRight, ChevronDown, X } from "lucide-react";
 
 export interface ColumnMeta {
@@ -16,25 +16,29 @@ export interface TableMeta {
 }
 
 interface SchemaExplorerProps {
-  dataset: string;
+  dataset?: string;
   tables: TableMeta[];
-  questionSlug: string;
+  questionSlug?: string;
+  title?: string;
+  badge?: string;
+  emptyMessage?: string;
+  testId?: string;
+  onPreviewTable?: (
+    tableName: string
+  ) => Promise<{ columns: string[]; rows: unknown[][] }>;
 }
 
 export function SchemaExplorer({
   dataset,
   tables,
   questionSlug,
+  title,
+  badge,
+  emptyMessage = "No tables available in this schema.",
+  testId,
+  onPreviewTable,
 }: SchemaExplorerProps) {
-  const [expandedTables, setExpandedTables] = useState<Record<string, boolean>>(
-    () => {
-      const initial: Record<string, boolean> = {};
-      tables.forEach((t) => {
-        initial[t.name] = true;
-      });
-      return initial;
-    }
-  );
+  const [expandedTables, setExpandedTables] = useState<Record<string, boolean>>({});
 
   const [previewTable, setPreviewTable] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -44,10 +48,19 @@ export function SchemaExplorer({
   } | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!previewTable) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreviewTable(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [previewTable]);
+
   const toggleTable = (name: string) => {
     setExpandedTables((prev) => ({
       ...prev,
-      [name]: !prev[name],
+      [name]: !(prev[name] ?? true),
     }));
   };
 
@@ -58,6 +71,16 @@ export function SchemaExplorer({
     setPreviewData(null);
 
     try {
+      if (onPreviewTable) {
+        const preview = await onPreviewTable(tableName);
+        setPreviewData(preview);
+        return;
+      }
+
+      if (!questionSlug) {
+        throw new Error("Table preview is unavailable");
+      }
+
       const res = await fetch(`/api/questions/${questionSlug}/preview`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -85,34 +108,50 @@ export function SchemaExplorer({
   };
 
   return (
-    <div className="flex flex-col h-full bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
+    <div
+      data-testid={testId}
+      className="flex flex-col h-full bg-surface border border-border rounded-xl overflow-hidden shadow-sm"
+    >
       {/* Explorer Header */}
-      <div className="flex items-center gap-2 px-3 py-2.5 bg-surface-muted border-b border-border text-sm font-semibold">
-        <Database className="w-4 h-4 text-primary-500" />
-        <span className="truncate">Schema: {dataset}</span>
+      <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-surface-raised border-b border-border text-sm font-semibold">
+        <div className="flex items-center gap-2 min-w-0">
+          <Database className="w-4 h-4 text-accent-ink shrink-0" aria-hidden="true" />
+          <span className="truncate">{title || `Schema: ${dataset ?? ""}`}</span>
+        </div>
+        {badge && (
+          <span className="text-[11px] font-mono text-text-muted shrink-0">{badge}</span>
+        )}
       </div>
 
       {/* Explorer Tree */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-2">
-        {tables.map((table) => {
-          const isExpanded = !!expandedTables[table.name];
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Schema tables"
+        className="flex-1 overflow-y-auto p-3 space-y-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        {tables.length === 0 ? (
+          <p className="text-xs text-text-muted py-6 text-center">{emptyMessage}</p>
+        ) : (
+          tables.map((table) => {
+            const isExpanded = expandedTables[table.name] ?? true;
           return (
             <div
               key={table.name}
-              className="border border-border/60 rounded-lg overflow-hidden bg-surface-muted/20"
+              className="border border-border rounded-lg overflow-hidden bg-surface"
             >
-              <div className="flex items-center justify-between px-2.5 py-1.5 bg-surface-muted/50 hover:bg-surface-muted transition-colors">
+              <div className="flex items-center justify-between px-2.5 py-1.5 bg-surface-raised hover:bg-surface-raised transition-colors">
                 <button
                   type="button"
                   onClick={() => toggleTable(table.name)}
-                  className="flex items-center gap-1.5 text-xs font-mono font-medium text-foreground text-left flex-1"
+                  className="flex items-center gap-1.5 text-xs font-mono font-medium text-text text-left flex-1"
                 >
                   {isExpanded ? (
-                    <ChevronDown className="w-3.5 h-3.5 text-foreground/50" />
+                    <ChevronDown className="w-3.5 h-3.5 text-text-muted" />
                   ) : (
-                    <ChevronRight className="w-3.5 h-3.5 text-foreground/50" />
+                    <ChevronRight className="w-3.5 h-3.5 text-text-muted" />
                   )}
-                  <TableIcon className="w-3.5 h-3.5 text-primary-500" />
+                  <TableIcon className="w-3.5 h-3.5 text-accent-ink" />
                   <span>{table.name}</span>
                 </button>
 
@@ -120,29 +159,29 @@ export function SchemaExplorer({
                   type="button"
                   onClick={() => handleOpenPreview(table.name)}
                   title={`Preview first 10 rows of ${table.name}`}
-                  className="flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium text-foreground/70 hover:text-foreground bg-surface border border-border rounded hover:border-primary-500/50 transition-colors"
+                  className="flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium text-text-muted hover:text-text bg-surface border border-border rounded hover:border-accent/50 transition-colors"
                 >
-                  <Eye className="w-3 h-3 text-primary-500" />
+                  <Eye className="w-3 h-3 text-accent-ink" />
                   <span>Preview</span>
                 </button>
               </div>
 
               {isExpanded && (
-                <div className="p-2 space-y-1 bg-surface divide-y divide-border/30">
+                <div className="p-2 space-y-1 bg-surface divide-y divide-border">
                   {table.columns.map((col) => (
                     <div
                       key={col.name}
                       className="flex items-center justify-between pt-1 pb-1 text-xs font-mono"
                     >
-                      <span className="text-foreground/90 flex items-center gap-1">
+                      <span className="text-text flex items-center gap-1">
                         {col.isPrimary && (
-                          <span className="text-[10px] text-amber-500 font-bold">
+                          <span className="text-[10px] text-accent-ink font-bold">
                             PK
                           </span>
                         )}
                         <span>{col.name}</span>
                       </span>
-                      <span className="text-[11px] text-foreground/50 lowercase">
+                      <span className="text-[11px] text-text-muted lowercase">
                         {col.type}
                       </span>
                     </div>
@@ -151,22 +190,34 @@ export function SchemaExplorer({
               )}
             </div>
           );
-        })}
+        })
+        )}
       </div>
 
       {/* Preview Modal */}
       {previewTable && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-surface border border-border rounded-xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface-muted">
-              <div className="flex items-center gap-2 font-mono text-sm font-semibold">
-                <TableIcon className="w-4 h-4 text-primary-500" />
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPreviewTable(null);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="schema-preview-title"
+            className="bg-bg text-text border border-border rounded-xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden"
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface-raised">
+              <div id="schema-preview-title" className="flex items-center gap-2 font-mono text-sm font-semibold">
+                <TableIcon className="w-4 h-4 text-accent-ink" />
                 <span>Preview: {previewTable} (First 10 sample rows)</span>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewTable(null)}
-                className="p-1 rounded-lg text-foreground/60 hover:text-foreground hover:bg-surface border border-transparent hover:border-border transition-colors"
+                aria-label="Close table preview"
+                className="p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface border border-transparent hover:border-border transition-colors focus-ring"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -174,17 +225,22 @@ export function SchemaExplorer({
 
             <div className="flex-1 overflow-auto p-4">
               {previewLoading ? (
-                <div className="flex items-center justify-center py-12 text-sm text-foreground/60 animate-pulse">
+                <div className="flex items-center justify-center py-12 text-sm text-text/60 animate-pulse">
                   Loading preview data...
                 </div>
               ) : previewError ? (
-                <div className="p-4 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs">
+                <div className="p-4 rounded-lg bg-surface-raised border border-accent/40 text-text text-xs">
                   {previewError}
                 </div>
               ) : previewData && previewData.rows.length > 0 ? (
-                <div className="overflow-x-auto border border-border rounded-lg">
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Table preview rows"
+                  className="overflow-x-auto border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
                   <table className="w-full text-left text-xs font-mono border-collapse">
-                    <thead className="bg-surface-muted text-foreground/80 border-b border-border">
+                    <thead className="bg-surface-raised text-text-muted border-b border-border">
                       <tr>
                         {previewData.columns.map((c, i) => (
                           <th key={i} className="px-3 py-2 font-semibold">
@@ -195,11 +251,11 @@ export function SchemaExplorer({
                     </thead>
                     <tbody className="divide-y divide-border">
                       {previewData.rows.map((row, rIdx) => (
-                        <tr key={rIdx} className="hover:bg-surface-muted/40">
+                        <tr key={rIdx} className="hover:bg-surface-raised">
                           {row.map((cell, cIdx) => (
                             <td key={cIdx} className="px-3 py-1.5 whitespace-nowrap">
                               {cell === null ? (
-                                <span className="text-foreground/30 italic">NULL</span>
+                                <span className="text-text-muted italic">NULL</span>
                               ) : (
                                 String(cell)
                               )}
@@ -211,7 +267,7 @@ export function SchemaExplorer({
                   </table>
                 </div>
               ) : (
-                <div className="text-center py-8 text-xs text-foreground/50">
+                <div className="text-center py-8 text-xs text-text-muted">
                   No preview rows available.
                 </div>
               )}

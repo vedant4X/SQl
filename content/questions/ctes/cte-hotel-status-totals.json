@@ -1,0 +1,24 @@
+{
+  "slug": "cte-hotel-status-totals",
+  "title": "Summarize Hotel Status Totals via CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "easy",
+  "dataset": "hotel",
+  "order": 9,
+  "descriptionMarkdown": "Use a CTE grouping `hotel_records` by `status` to calculate `record_count` (`COUNT(*)`) and `total_amount` (`SUM(amount)`), then select `status`, `record_count`, and `total_amount` (exact column order and aliases) ordered by `total_amount` descending and `status` ascending.",
+  "starterQuery": "WITH status_summary AS (\n  SELECT status, COUNT(*) AS record_count, SUM(amount) AS total_amount\n  FROM hotel_records\n  GROUP BY status\n)\nSELECT status, record_count, total_amount\nFROM status_summary\nORDER BY ...;",
+  "referenceQuery": "WITH status_summary AS (SELECT status, COUNT(*) AS record_count, SUM(amount) AS total_amount FROM hotel_records GROUP BY status) SELECT status, record_count, total_amount FROM status_summary ORDER BY total_amount DESC, status ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Aggregate `hotel_records` inside `WITH status_summary AS (...)`.",
+    "Select all three columns directly from `status_summary`.",
+    "Order by `total_amount DESC, status ASC`."
+  ],
+  "solutionExplanation": "Wrapping GROUP BY inside a CTE makes downstream sorting and formatting clean and modular.",
+  "tags": ["cte", "group-by", "hotel"]
+}

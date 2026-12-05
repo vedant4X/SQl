@@ -90,10 +90,27 @@ export async function checkLoginRateLimit(ip: string, identifier: string): Promi
   const ipResult = await checkRateLimit(`login:ip:${ip}`, 20, 15 * 60);
   if (!ipResult.allowed) return ipResult;
 
-  const idResult = await checkRateLimit(`login:id:${identifier}`, 10, 15 * 60);
+  const normalizedId = identifier.normalize("NFKC").trim().toLowerCase();
+  const idResult = await checkRateLimit(`login:id:${normalizedId}`, 10, 15 * 60);
   if (!idResult.allowed) return idResult;
 
   return { allowed: true };
+}
+
+/**
+ * Helper to check rate limits for registration attempts:
+ * - 20 per hour per IP
+ */
+export async function checkRegisterRateLimit(ip: string): Promise<RateLimitResult> {
+  return checkRateLimit(`register:ip:${ip}`, 20, 60 * 60);
+}
+
+/**
+ * Helper to check rate limits for password reset submissions:
+ * - 20 per 15 minutes per IP
+ */
+export async function checkResetRateLimit(ip: string): Promise<RateLimitResult> {
+  return checkRateLimit(`reset:ip:${ip}`, 20, 15 * 60);
 }
 
 /**

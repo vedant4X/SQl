@@ -1,0 +1,24 @@
+{
+  "slug": "subq-products-lowest-price-scalar",
+  "title": "Lowest-Priced Products via MIN Subquery",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 11,
+  "descriptionMarkdown": "Return `product_id`, `title`, and `price` (exact column order) from `products` for items matching the lowest `price` in `products`, ordered by `product_id` ascending.",
+  "starterQuery": "SELECT product_id, title, price\nFROM products\nWHERE price = (...)\nORDER BY product_id ASC;",
+  "referenceQuery": "SELECT product_id, title, price FROM products WHERE price = (SELECT MIN(price) FROM products) ORDER BY product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Compare `price` against `(SELECT MIN(price) FROM products)`.",
+    "This returns every tied cheapest product.",
+    "Order by `product_id ASC`."
+  ],
+  "solutionExplanation": "A scalar MIN subquery dynamically selects all products sharing the minimum price.",
+  "tags": ["scalar-subquery", "min", "ecommercedb"]
+}

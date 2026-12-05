@@ -1,0 +1,24 @@
+{
+  "slug": "opt-salaries-sargable-arithmetic",
+  "title": "Rewrite Non-SARGable Salary Arithmetic Filter",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 1,
+  "descriptionMarkdown": "Optimize this non-SARGable query by algebraically isolating `salary` on the left-hand side so an index on `salary` can be used:\n\n```sql\nSELECT employee_id, salary\nFROM salaries\nWHERE salary * 1.10 >= 99000\nORDER BY employee_id ASC;\n```\n\nReturn `employee_id` and `salary` (exact column order and aliases), ordered by `employee_id` ascending.",
+  "starterQuery": "-- Rewrite the WHERE clause so `salary` stands alone without arithmetic\nSELECT employee_id, salary\nFROM salaries\nWHERE ...\nORDER BY employee_id ASC;",
+  "referenceQuery": "SELECT employee_id, salary FROM salaries WHERE salary >= 90000 ORDER BY employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Divide both sides of `salary * 1.10 >= 99000` by `1.10` (`99000 / 1.10 = 90000`).",
+    "Write `WHERE salary >= 90000` with no expression wrapping the column.",
+    "Order by `employee_id ASC`."
+  ],
+  "solutionExplanation": "Multiplying an indexed column by a constant inside WHERE prevents B-tree index range scans; folding constants onto the literal restores SARGability.",
+  "tags": ["sargable", "where-rewrite", "employeedb"]
+}

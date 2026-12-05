@@ -1,0 +1,24 @@
+{
+  "slug": "agg-airline-status-share-and-range",
+  "title": "Airline Amount Spread and Totals by Status",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "airline",
+  "order": 27,
+  "descriptionMarkdown": "Group `airline_records` by `status` and return `status`, `COUNT(*) AS record_count`, `MAX(amount) - MIN(amount) AS amount_range`, and `SUM(amount) AS total_amount` (exact column order and aliases), ordered by `total_amount` descending and `status` ascending.",
+  "starterQuery": "SELECT status, COUNT(*) AS record_count, ... AS amount_range, SUM(amount) AS total_amount\nFROM airline_records\nGROUP BY status\nORDER BY ...;",
+  "referenceQuery": "SELECT status, COUNT(*) AS record_count, MAX(amount) - MIN(amount) AS amount_range, SUM(amount) AS total_amount FROM airline_records GROUP BY status ORDER BY total_amount DESC, status ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Group `airline_records` by `status`.",
+    "Compute range per group as `MAX(amount) - MIN(amount)`.",
+    "Order by `total_amount DESC, status ASC`."
+  ],
+  "solutionExplanation": "Arithmetic expressions combining two aggregates such as MAX(amount) - MIN(amount) calculate per-group spread cleanly.",
+  "tags": ["group-by", "min-max", "airline"]
+}

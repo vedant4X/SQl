@@ -1,0 +1,24 @@
+{
+  "slug": "order-items-by-line-total-desc",
+  "title": "Order Line Items by Computed Revenue",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 15,
+  "descriptionMarkdown": "Return `order_id`, `product_id`, and `quantity * unit_price AS line_total` (in that exact column order and alias) from `order_items`, sorted by `line_total` descending, then `order_id` ascending, and `product_id` ascending.",
+  "starterQuery": "SELECT order_id, product_id, quantity * unit_price AS line_total\nFROM order_items\nORDER BY ...;",
+  "referenceQuery": "SELECT order_id, product_id, quantity * unit_price AS line_total FROM order_items ORDER BY line_total DESC, order_id ASC, product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Compute `quantity * unit_price` with the exact alias `line_total`.",
+    "In MySQL, `ORDER BY` can reference the SELECT alias `line_total` directly.",
+    "Break ties using the composite primary key `(order_id ASC, product_id ASC)`."
+  ],
+  "solutionExplanation": "ORDER BY runs after SELECT projection, allowing sorting by computed aliases such as line_total alongside composite key tiebreakers.",
+  "tags": ["computed-column", "order-by", "ecommercedb"]
+}

@@ -1,0 +1,28 @@
+{
+  "slug": "winrank-orders-latest-per-customer",
+  "title": "Most Recent Order per Customer",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 15,
+  "descriptionMarkdown": "From `orders`, find the single latest order for each `customer_id` using `ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC, order_id DESC)` and filtering to row number `1`. Return `customer_id`, `order_id`, `order_date`, and `status` (exact column order), ordered by `customer_id` ascending.",
+  "starterQuery": "WITH latest_orders AS (\n  SELECT customer_id, order_id, order_date, status,\n    ... AS rn\n  FROM orders\n)\nSELECT customer_id, order_id, order_date, status\nFROM latest_orders\nWHERE ...\nORDER BY customer_id ASC;",
+  "referenceQuery": "WITH latest_orders AS (SELECT customer_id, order_id, order_date, status, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC, order_id DESC) AS rn FROM orders) SELECT customer_id, order_id, order_date, status FROM latest_orders WHERE rn = 1 ORDER BY customer_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Partition by `customer_id` and order newest first (`order_date DESC, order_id DESC`).",
+    "Keep `rn = 1` in the outer query.",
+    "Order by `customer_id ASC`."
+  ],
+  "solutionExplanation": "Window deduplication isolates the latest order per buyer without extra self-joins.",
+  "tags": [
+    "top-1-per-group",
+    "row-number",
+    "ecommercedb"
+  ]
+}

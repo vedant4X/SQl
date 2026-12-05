@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-courses-professor-total-credits",
+  "title": "Professor Total Credits Across Each Course Row",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 3,
+  "descriptionMarkdown": "From `courses` (excluding rows where `professor_id` is `NULL`), compute each instructor's total assigned credits without collapsing course rows using `SUM(credits) OVER (PARTITION BY professor_id) AS prof_total_credits`. Return `course_id`, `professor_id`, `credits`, and `prof_total_credits` (exact column order and alias), ordered by `course_id` ascending.",
+  "starterQuery": "SELECT course_id, professor_id, credits,\n  ... AS prof_total_credits\nFROM courses\nWHERE professor_id IS NOT NULL\nORDER BY course_id ASC;",
+  "referenceQuery": "SELECT course_id, professor_id, credits, SUM(credits) OVER (PARTITION BY professor_id) AS prof_total_credits FROM courses WHERE professor_id IS NOT NULL ORDER BY course_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Filter `WHERE professor_id IS NOT NULL` first.",
+    "Use `SUM(credits) OVER (PARTITION BY professor_id)`.",
+    "Order by `course_id ASC`."
+  ],
+  "solutionExplanation": "Partitioned SUM() computes group totals directly alongside individual course rows.",
+  "tags": [
+    "aggregate-window",
+    "partition-by",
+    "collegedb"
+  ]
+}

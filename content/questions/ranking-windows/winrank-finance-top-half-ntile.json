@@ -1,0 +1,28 @@
+{
+  "slug": "winrank-finance-top-half-ntile",
+  "title": "Upper-Half Finance Transactions via NTILE(2) Filter",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "hard",
+  "dataset": "finance",
+  "order": 29,
+  "descriptionMarkdown": "Split `finance_records` joined with `finance_categories` into 2 buckets via `NTILE(2) OVER (ORDER BY r.amount DESC, r.record_id ASC) AS half_bucket`, then return only rows in the upper half (`half_bucket = 1`). Return `record_id`, `category_name`, `amount`, and `half_bucket` (exact column order and alias), ordered by `amount` descending and `record_id` ascending.",
+  "starterQuery": "WITH bucketed AS (\n  SELECT r.record_id, c.category_name, r.amount,\n    ... AS half_bucket\n  FROM finance_records r\n  INNER JOIN finance_categories c ON r.category_id = c.category_id\n)\nSELECT record_id, category_name, amount, half_bucket\nFROM bucketed\nWHERE ...\nORDER BY amount DESC, record_id ASC;",
+  "referenceQuery": "WITH bucketed AS (SELECT r.record_id, c.category_name, r.amount, NTILE(2) OVER (ORDER BY r.amount DESC, r.record_id ASC) AS half_bucket FROM finance_records r INNER JOIN finance_categories c ON r.category_id = c.category_id) SELECT record_id, category_name, amount, half_bucket FROM bucketed WHERE half_bucket = 1 ORDER BY amount DESC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Compute `NTILE(2)` inside a CTE joined to `finance_categories`.",
+    "Filter `WHERE half_bucket = 1` in the outer SELECT.",
+    "Order by `amount DESC, record_id ASC`."
+  ],
+  "solutionExplanation": "Filtering on NTILE(2) = 1 slices the upper 50% (including the middle element on odd row counts) cleanly.",
+  "tags": [
+    "ntile",
+    "cte",
+    "finance"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-food-delivery-ntile-quartiles",
+  "title": "Bucket Delivery Transactions into Amount Quartiles",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "easy",
+  "dataset": "food_delivery",
+  "order": 10,
+  "descriptionMarkdown": "Assign every row in `food_delivery_records` to an amount quartile (`1` to `4`) using `NTILE(4) OVER (ORDER BY amount DESC, record_id ASC) AS amount_quartile`. Return `record_id`, `amount`, and `amount_quartile` (exact column order and alias), ordered by `amount_quartile` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, amount,\n  NTILE(4) OVER (ORDER BY amount DESC, record_id ASC) AS amount_quartile\nFROM food_delivery_records\nORDER BY ...;",
+  "referenceQuery": "SELECT record_id, amount, NTILE(4) OVER (ORDER BY amount DESC, record_id ASC) AS amount_quartile FROM food_delivery_records ORDER BY amount_quartile ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `NTILE(4)` ordered by `amount DESC, record_id ASC`.",
+    "When a table has fewer than 4 rows, `NTILE(4)` creates buckets `1..row_count` cleanly.",
+    "Sort outer results by `amount_quartile ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "NTILE(4) maps sorted rows into 4 sequential tiers, prioritizing lower bucket numbers when row counts are not divisible by 4.",
+  "tags": ["ntile", "window-function", "food_delivery"]
+}

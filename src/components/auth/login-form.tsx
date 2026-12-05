@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { runGuestMerge } from "@/lib/auth-client";
+import { useSession } from "@/components/auth/session-provider";
 
 export function LoginForm() {
   const router = useRouter();
+  const { setUser } = useSession();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +38,9 @@ export function LoginForm() {
 
       // Successful login -> trigger guest merge if applicable
       await runGuestMerge();
+      if (data.data?.user) {
+        setUser(data.data.user);
+      }
 
       router.push("/dashboard");
       router.refresh();
@@ -50,7 +55,7 @@ export function LoginForm() {
       {error && (
         <div
           role="alert"
-          className="p-3 rounded-lg bg-surface border border-accent/40 text-accent text-sm"
+          className="p-3 rounded-lg bg-surface border border-accent/40 text-accent-ink text-sm"
         >
           {error}
         </div>
@@ -71,7 +76,7 @@ export function LoginForm() {
           autoComplete="username"
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted/50 focus-ring"
+          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted focus-ring"
           placeholder="you@example.com or username"
         />
       </div>
@@ -86,7 +91,7 @@ export function LoginForm() {
           </label>
           <Link
             href="/forgot-password"
-            className="text-xs text-text-muted hover:text-accent focus-ring rounded"
+            className="text-xs text-text-muted hover:text-accent-ink focus-ring rounded"
           >
             Forgot password?
           </Link>
@@ -99,7 +104,7 @@ export function LoginForm() {
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted/50 focus-ring"
+          className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted focus-ring"
           placeholder="••••••••••••"
         />
       </div>

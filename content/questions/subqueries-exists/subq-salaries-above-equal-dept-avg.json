@@ -1,0 +1,24 @@
+{
+  "slug": "subq-salaries-above-equal-dept-avg",
+  "title": "Employees At or Above Their Own Department Average Salary",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 13,
+  "descriptionMarkdown": "For employees with a non-NULL `department_id`, find those whose `salary` in `salaries` is greater than or equal to the average `salary` of their own `department_id`. Return `employee_id`, `department_id`, and `salary` (in that exact column order), ordered by `employee_id` ascending.",
+  "starterQuery": "SELECT e.employee_id, e.department_id, s.salary\nFROM employees e\nINNER JOIN salaries s ON e.employee_id = s.employee_id\nWHERE e.department_id IS NOT NULL\n  AND s.salary >= (...)\nORDER BY e.employee_id ASC;",
+  "referenceQuery": "SELECT e.employee_id, e.department_id, s.salary FROM employees e INNER JOIN salaries s ON e.employee_id = s.employee_id WHERE e.department_id IS NOT NULL AND s.salary >= (SELECT AVG(s2.salary) FROM salaries s2 INNER JOIN employees e2 ON s2.employee_id = e2.employee_id WHERE e2.department_id = e.department_id) ORDER BY e.employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Exclude `NULL` departments first via `e.department_id IS NOT NULL`.",
+    "Inside the correlated subquery, join `salaries s2` and `employees e2` and restrict `WHERE e2.department_id = e.department_id`.",
+    "Sort by `e.employee_id ASC`."
+  ],
+  "solutionExplanation": "A correlated subquery re-computes the average salary for each outer row's specific department_id.",
+  "tags": ["correlated-subquery", "avg", "employeedb"]
+}

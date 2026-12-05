@@ -1,0 +1,24 @@
+{
+  "slug": "csd-finance-replace-status-underscore",
+  "title": "Clean Status Strings with REPLACE and UPPER",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "easy",
+  "dataset": "finance",
+  "order": 8,
+  "descriptionMarkdown": "From `finance_records`, replace any underscores (`_`) in `status` with single spaces and uppercase the result (`UPPER(REPLACE(status, '_', ' ')) AS status_label`). Return `record_id`, `status_label`, and `amount` (exact column order and aliases), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id,\n  ... AS status_label,\n  amount\nFROM finance_records\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, UPPER(REPLACE(status, '_', ' ')) AS status_label, amount FROM finance_records ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Nest `REPLACE(status, '_', ' ')` inside `UPPER(...)`.",
+    "Exact alias: `status_label`.",
+    "Order by `record_id ASC`."
+  ],
+  "solutionExplanation": "Chaining REPLACE and UPPER normalizes machine-readable codes into consistent display text.",
+  "tags": ["strings", "replace", "upper", "finance"]
+}

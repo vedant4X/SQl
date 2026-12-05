@@ -1,0 +1,24 @@
+{
+  "slug": "csd-employeedb-payroll-masked-profile",
+  "title": "Formatted Roster Profile with Dept Code and Salary Tier",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 32,
+  "descriptionMarkdown": "Inner join `employees` (`e`) with `salaries` (`s`) on `e.employee_id = s.employee_id` and left-join `departments` (`d`) on `e.department_id = d.department_id`. Format `formatted_name` as `CONCAT(UPPER(e.last_name), ', ', e.first_name)`, `dept_code` as `COALESCE(UPPER(LEFT(TRIM(d.name), 4)), 'NONE')`, `salary_tier` via `CASE` (`'Executive'` when `s.salary >= 100000`, `'Senior'` when `s.salary >= 80000`, `'Core'` otherwise), and `DATEDIFF('2025-01-01', e.hire_date) AS days_until_2025`. Return `e.employee_id`, `formatted_name`, `dept_code`, `salary_tier`, and `days_until_2025` (exact column order and aliases), ordered by `e.employee_id` ascending.",
+  "starterQuery": "SELECT e.employee_id,\n  ... AS formatted_name,\n  ... AS dept_code,\n  CASE\n    ...\n  END AS salary_tier,\n  ... AS days_until_2025\nFROM employees e\nINNER JOIN salaries s ON e.employee_id = s.employee_id\nLEFT JOIN departments d ON e.department_id = d.department_id\nORDER BY e.employee_id ASC;",
+  "referenceQuery": "SELECT e.employee_id, CONCAT(UPPER(e.last_name), ', ', e.first_name) AS formatted_name, COALESCE(UPPER(LEFT(TRIM(d.name), 4)), 'NONE') AS dept_code, CASE WHEN s.salary >= 100000 THEN 'Executive' WHEN s.salary >= 80000 THEN 'Senior' ELSE 'Core' END AS salary_tier, DATEDIFF('2025-01-01', e.hire_date) AS days_until_2025 FROM employees e INNER JOIN salaries s ON e.employee_id = s.employee_id LEFT JOIN departments d ON e.department_id = d.department_id ORDER BY e.employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Build `formatted_name` as `CONCAT(UPPER(e.last_name), ', ', e.first_name)` (notice the comma + space).",
+    "Use `COALESCE(UPPER(LEFT(TRIM(d.name), 4)), 'NONE')` so unassigned employees get `'NONE'`.",
+    "Order by `e.employee_id ASC`."
+  ],
+  "solutionExplanation": "Combining string formatting, COALESCE fallbacks, CASE banding, and deterministic date math creates production-ready HR exports.",
+  "tags": ["strings", "coalesce", "case", "datediff", "employeedb"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "order-food-delivery-status-priority",
+  "title": "Prioritize Delivery Records by Custom Status Order",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "food_delivery",
+  "order": 19,
+  "descriptionMarkdown": "Retrieve `record_id`, `status`, and `amount` (in that column order) from `food_delivery_records`. Order rows using this custom `status` priority: `'pending'` first, `'active'` second, `'completed'` third, and any other status fourth. Break ties within the same status by `amount` descending, then `record_id` ascending.",
+  "starterQuery": "SELECT record_id, status, amount\nFROM food_delivery_records\nORDER BY\n  CASE status ... END,\n  ...;",
+  "referenceQuery": "SELECT record_id, status, amount FROM food_delivery_records ORDER BY CASE status WHEN 'pending' THEN 1 WHEN 'active' THEN 2 WHEN 'completed' THEN 3 ELSE 4 END ASC, amount DESC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use a `CASE` expression inside `ORDER BY` to map each status string to a numeric rank (1, 2, 3, or 4).",
+    "Do not omit the `ELSE 4` branch so other statuses such as `'cancelled'` sort after `'completed'`.",
+    "After the `CASE` rank, sort by `amount DESC, record_id ASC`."
+  ],
+  "solutionExplanation": "A CASE expression inside ORDER BY defines domain-specific status rankings instead of alphabetical order.",
+  "tags": ["custom-sort", "case", "food_delivery"]
+}

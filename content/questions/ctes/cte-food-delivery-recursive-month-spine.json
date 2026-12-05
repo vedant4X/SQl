@@ -1,0 +1,24 @@
+{
+  "slug": "cte-food-delivery-recursive-month-spine",
+  "title": "Six-Month Delivery Revenue Spine via Recursive CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "hard",
+  "dataset": "food_delivery",
+  "order": 28,
+  "descriptionMarkdown": "Use a `WITH RECURSIVE` CTE generating month-start dates from `'2023-01-01'` through `'2023-06-01'` (6 calendar months). Left-join `food_delivery_records` matching each month (`record_date >= m_start AND record_date < DATE_ADD(m_start, INTERVAL 1 MONTH)`) so empty months still appear with `0` count and `0.00` total. Return `DATE_FORMAT(m_start, '%Y-%m') AS month_key`, `COUNT(record_id) AS record_count`, and `COALESCE(SUM(amount), 0.00) AS total_amount` (exact column order and aliases), ordered by `month_key` ascending.",
+  "starterQuery": "WITH RECURSIVE months AS (\n  SELECT CAST('2023-01-01' AS DATE) AS m_start\n  UNION ALL\n  SELECT DATE_ADD(m_start, INTERVAL 1 MONTH) FROM months WHERE m_start < '2023-06-01'\n)\nSELECT DATE_FORMAT(m.m_start, '%Y-%m') AS month_key,\n  COUNT(r.record_id) AS record_count,\n  COALESCE(SUM(r.amount), 0.00) AS total_amount\nFROM months m\nLEFT JOIN food_delivery_records r ON ...\nGROUP BY ...\nORDER BY month_key ASC;",
+  "referenceQuery": "WITH RECURSIVE months AS (SELECT CAST('2023-01-01' AS DATE) AS m_start UNION ALL SELECT DATE_ADD(m_start, INTERVAL 1 MONTH) FROM months WHERE m_start < '2023-06-01') SELECT DATE_FORMAT(m.m_start, '%Y-%m') AS month_key, COUNT(r.record_id) AS record_count, COALESCE(SUM(r.amount), 0.00) AS total_amount FROM months m LEFT JOIN food_delivery_records r ON r.record_date >= m.m_start AND r.record_date < DATE_ADD(m.m_start, INTERVAL 1 MONTH) GROUP BY m.m_start ORDER BY month_key ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Cast `'2023-01-01'` to `DATE` in the anchor branch so `DATE_ADD(..., INTERVAL 1 MONTH)` produces `DATE` values cleanly.",
+    "Recurse while `m_start < '2023-06-01'` to emit January through June 2023.",
+    "Left-join `food_delivery_records` using half-open month bounds `[m_start, next_month)` and group by `m.m_start`."
+  ],
+  "solutionExplanation": "Recursive date-spine CTEs guarantee contiguous monthly reporting even across zero-activity periods.",
+  "tags": ["recursive-cte", "time-series", "food_delivery"]
+}

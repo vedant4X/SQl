@@ -1,0 +1,24 @@
+{
+  "slug": "cte-sales-chained-top-category",
+  "title": "Top Revenue Category via Chained CTEs",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "medium",
+  "dataset": "sales",
+  "order": 14,
+  "descriptionMarkdown": "Write chained CTEs: `cat_totals` summing `amount AS total_amount` per `category_id` in `sales_records`, and `max_cat` finding `MAX(total_amount) AS max_total` from `cat_totals`. Return `category_id`, `category_name`, and `total_amount` (exact column order and aliases) for category row(s) matching `max_total`, ordered by `category_id` ascending.",
+  "starterQuery": "WITH cat_totals AS (...),\nmax_cat AS (...)\nSELECT c.category_id, c.category_name, ct.total_amount\nFROM sales_categories c\nINNER JOIN cat_totals ct ON ...\nINNER JOIN max_cat mc ON ...;",
+  "referenceQuery": "WITH cat_totals AS (SELECT category_id, SUM(amount) AS total_amount FROM sales_records GROUP BY category_id), max_cat AS (SELECT MAX(total_amount) AS max_total FROM cat_totals) SELECT c.category_id, c.category_name, ct.total_amount FROM sales_categories c INNER JOIN cat_totals ct ON c.category_id = ct.category_id INNER JOIN max_cat mc ON ct.total_amount = mc.max_total ORDER BY c.category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "First CTE aggregates `SUM(amount) AS total_amount` per `category_id`.",
+    "Second CTE reads `MAX(total_amount)` from the first CTE.",
+    "Join `sales_categories`, `cat_totals`, and `max_cat` where `ct.total_amount = mc.max_total`, ordered by `c.category_id ASC`."
+  ],
+  "solutionExplanation": "Chained CTEs eliminate deeply nested derived tables for tied groupwise maximum lookups.",
+  "tags": ["chained-cte", "groupwise-max", "sales"]
+}

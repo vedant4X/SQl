@@ -1,0 +1,24 @@
+{
+  "slug": "cte-banking-unaudited-summary",
+  "title": "Unaudited Banking Volume by Primary Unit CTEs",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "medium",
+  "dataset": "banking",
+  "order": 23,
+  "descriptionMarkdown": "Chain two CTEs: `unaudited_records` finding rows in `banking_records` with no entry in `banking_audit`, and `unit_unaudited` aggregating `unaudited_records` by `primary_id` (`COUNT(*) AS unaudited_count`, `SUM(amount) AS unaudited_total`). Join `banking_primary` with `unit_unaudited` returning `id AS primary_id`, `name AS unit_name`, `unaudited_count`, and `unaudited_total` (exact column order and aliases), ordered by `primary_id` ascending.",
+  "starterQuery": "WITH unaudited_records AS (...),\nunit_unaudited AS (...)\nSELECT p.id AS primary_id, p.name AS unit_name, uu.unaudited_count, uu.unaudited_total\nFROM banking_primary p\nINNER JOIN unit_unaudited uu ON ...;",
+  "referenceQuery": "WITH unaudited_records AS (SELECT r.record_id, r.primary_id, r.amount FROM banking_records r WHERE NOT EXISTS (SELECT 1 FROM banking_audit a WHERE a.record_id = r.record_id)), unit_unaudited AS (SELECT primary_id, COUNT(*) AS unaudited_count, SUM(amount) AS unaudited_total FROM unaudited_records GROUP BY primary_id) SELECT p.id AS primary_id, p.name AS unit_name, uu.unaudited_count, uu.unaudited_total FROM banking_primary p INNER JOIN unit_unaudited uu ON p.id = uu.primary_id ORDER BY primary_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "First isolate unaudited records with `NOT EXISTS` inside `unaudited_records`.",
+    "Next group `unaudited_records` by `primary_id` inside `unit_unaudited`.",
+    "Finally join `banking_primary p` and `unit_unaudited uu` ordered by `p.id ASC`."
+  ],
+  "solutionExplanation": "Pipelining anti-join filtering, aggregation, and dimension enrichment into sequential CTEs keeps each step transparent.",
+  "tags": ["chained-cte", "not-exists", "banking"]
+}

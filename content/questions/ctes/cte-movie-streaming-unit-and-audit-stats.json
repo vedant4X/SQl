@@ -1,0 +1,24 @@
+{
+  "slug": "cte-movie-streaming-unit-and-audit-stats",
+  "title": "Streaming Units with Sibling Record and Audit CTEs",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "medium",
+  "dataset": "movie_streaming",
+  "order": 18,
+  "descriptionMarkdown": "Write two CTEs grouped by `primary_id`: `rec_stats` counting rows in `movie_streaming_records` (`record_count`) and `aud_stats` counting rows in `movie_streaming_audit` (`audit_count`, joined via `record_id`). Left-join both from `movie_streaming_primary` to return `id AS primary_id`, `name AS unit_name`, `COALESCE(record_count, 0) AS record_count`, and `COALESCE(audit_count, 0) AS audit_count` (exact column order and aliases), ordered by `primary_id` ascending.",
+  "starterQuery": "WITH rec_stats AS (...),\naud_stats AS (...)\nSELECT p.id AS primary_id, p.name AS unit_name,\n  COALESCE(rs.record_count, 0) AS record_count,\n  COALESCE(aus.audit_count, 0) AS audit_count\nFROM movie_streaming_primary p\nLEFT JOIN rec_stats rs ON ...\nLEFT JOIN aud_stats aus ON ...;",
+  "referenceQuery": "WITH rec_stats AS (SELECT primary_id, COUNT(*) AS record_count FROM movie_streaming_records GROUP BY primary_id), aud_stats AS (SELECT r.primary_id, COUNT(*) AS audit_count FROM movie_streaming_records r INNER JOIN movie_streaming_audit a ON r.record_id = a.record_id GROUP BY r.primary_id) SELECT p.id AS primary_id, p.name AS unit_name, COALESCE(rs.record_count, 0) AS record_count, COALESCE(aus.audit_count, 0) AS audit_count FROM movie_streaming_primary p LEFT JOIN rec_stats rs ON p.id = rs.primary_id LEFT JOIN aud_stats aus ON p.id = aus.primary_id ORDER BY p.id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Keep `rec_stats` and `aud_stats` as independent CTEs grouped by `primary_id`.",
+    "Left-join both CTEs onto `movie_streaming_primary p`.",
+    "Default missing counts to `0` with `COALESCE` and sort by `p.id ASC`."
+  ],
+  "solutionExplanation": "Sibling CTEs prevent record and audit joins from inflating each other's counts.",
+  "tags": ["multi-cte", "left-join", "movie_streaming"]
+}

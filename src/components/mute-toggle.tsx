@@ -36,7 +36,7 @@ export function MuteToggle() {
       onClick={toggleMute}
       aria-label={isMuted ? "Unmute audio effects" : "Mute audio effects"}
       aria-pressed={isMuted}
-      className="p-2 rounded-full border border-border text-text hover:text-accent transition-colors focus-ring"
+      className="p-2 rounded-full border border-border text-text hover:text-accent-ink transition-colors focus-ring"
     >
       {isMuted ? (
         <VolumeX className="w-4 h-4" aria-hidden="true" />

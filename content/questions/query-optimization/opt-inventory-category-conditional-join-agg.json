@@ -1,0 +1,24 @@
+{
+  "slug": "opt-inventory-category-conditional-join-agg",
+  "title": "Replace Category Correlated Bucket Subqueries with LEFT JOIN",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "hard",
+  "dataset": "inventory",
+  "order": 27,
+  "descriptionMarkdown": "Replace the three correlated subqueries over `inventory_records` with a single `LEFT JOIN` and conditional `SUM(CASE ...)` aggregation:\n\n```sql\nSELECT c.category_id, c.category_name,\n  COALESCE((SELECT COUNT(*) FROM inventory_records r WHERE r.category_id = c.category_id AND r.amount >= 100), 0) AS high_count,\n  COALESCE((SELECT COUNT(*) FROM inventory_records r WHERE r.category_id = c.category_id AND r.amount < 100), 0) AS low_count,\n  COALESCE((SELECT SUM(r.amount) FROM inventory_records r WHERE r.category_id = c.category_id), 0.00) AS total_amount\nFROM inventory_categories c\nORDER BY c.category_id ASC;\n```\n\nReturn `category_id`, `category_name`, `high_count`, `low_count`, and `total_amount` (exact column order and aliases), ordered by `category_id` ascending.",
+  "starterQuery": "SELECT c.category_id, c.category_name,\n  SUM(CASE WHEN ... THEN 1 ELSE 0 END) AS high_count,\n  SUM(CASE WHEN ... THEN 1 ELSE 0 END) AS low_count,\n  COALESCE(SUM(r.amount), 0.00) AS total_amount\nFROM inventory_categories c\n...\nGROUP BY c.category_id, c.category_name\nORDER BY c.category_id ASC;",
+  "referenceQuery": "SELECT c.category_id, c.category_name, SUM(CASE WHEN r.amount >= 100 THEN 1 ELSE 0 END) AS high_count, SUM(CASE WHEN r.amount < 100 THEN 1 ELSE 0 END) AS low_count, COALESCE(SUM(r.amount), 0.00) AS total_amount FROM inventory_categories c LEFT JOIN inventory_records r ON c.category_id = r.category_id GROUP BY c.category_id, c.category_name ORDER BY c.category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "In SQL, `r.amount >= 100` and `r.amount < 100` both evaluate to UNKNOWN (hence `ELSE 0`) when `r` is `NULL`, cleanly returning `0` on empty categories.",
+    "Wrap `SUM(r.amount)` in `COALESCE(..., 0.00)`.",
+    "Order by `c.category_id ASC`."
+  ],
+  "solutionExplanation": "Single-pass LEFT JOIN + conditional aggregation removes repeated correlated loops across category rows.",
+  "tags": ["left-join", "conditional-aggregation", "inventory"]
+}

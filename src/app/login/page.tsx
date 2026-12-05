@@ -38,7 +38,7 @@ export default function LoginPage() {
 
           <div className="text-center mt-6 pt-6 border-t border-border text-sm text-text-muted">
             Don&apos;t have an account?{" "}
-            <Link href="/register" className="text-accent hover:underline focus-ring rounded">
+            <Link href="/register" className="text-accent-ink underline underline-offset-4 hover:opacity-80 focus-ring rounded">
               Register
             </Link>
           </div>

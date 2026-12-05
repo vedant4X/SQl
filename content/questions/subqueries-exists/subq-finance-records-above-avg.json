@@ -1,0 +1,24 @@
+{
+  "slug": "subq-finance-records-above-avg",
+  "title": "Finance Records Above Dataset Average",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "easy",
+  "dataset": "finance",
+  "order": 7,
+  "descriptionMarkdown": "Retrieve `record_id` and `amount` (exact column order) from `finance_records` where `amount` is greater than or equal to the overall average `amount` in `finance_records`. Order by `amount` descending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, amount\nFROM finance_records\nWHERE amount >= (...)\nORDER BY ...;",
+  "referenceQuery": "SELECT record_id, amount FROM finance_records WHERE amount >= (SELECT AVG(amount) FROM finance_records) ORDER BY amount DESC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `(SELECT AVG(amount) FROM finance_records)` in `WHERE`.",
+    "Keep `>=` so single-row or tied datasets still return matching records.",
+    "Sort by `amount DESC, record_id ASC`."
+  ],
+  "solutionExplanation": "Subqueries in WHERE let you compare each row against an aggregate benchmark of the entire table.",
+  "tags": ["scalar-subquery", "avg", "finance"]
+}

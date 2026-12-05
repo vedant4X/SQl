@@ -1,0 +1,24 @@
+{
+  "slug": "csd-library-unit-first-word-case",
+  "title": "First Token Extraction and Era Classification",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "medium",
+  "dataset": "library",
+  "order": 14,
+  "descriptionMarkdown": "From `library_primary`, extract the first space-delimited word of `name` (`SUBSTRING_INDEX(name, ' ', 1) AS short_name`) and classify `created_at` into `era`: `'Legacy'` when `YEAR(created_at) < 2023`, and `'Modern'` otherwise. Return `id AS primary_id`, `name`, `short_name`, `created_at`, and `era` (exact column order and aliases), ordered by `id` ascending.",
+  "starterQuery": "SELECT id AS primary_id, name,\n  ... AS short_name,\n  created_at,\n  CASE WHEN ... THEN 'Legacy' ELSE 'Modern' END AS era\nFROM library_primary\nORDER BY id ASC;",
+  "referenceQuery": "SELECT id AS primary_id, name, SUBSTRING_INDEX(name, ' ', 1) AS short_name, created_at, CASE WHEN YEAR(created_at) < 2023 THEN 'Legacy' ELSE 'Modern' END AS era FROM library_primary ORDER BY id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Pass positive `1` to `SUBSTRING_INDEX(name, ' ', 1)` to take everything before the first space.",
+    "Compare `YEAR(created_at) < 2023` for `'Legacy'` vs `'Modern'`.",
+    "Remember to alias `id AS primary_id` and sort by `id ASC`."
+  ],
+  "solutionExplanation": "SUBSTRING_INDEX cleanly isolates leading words while YEAR() lets CASE segment historical cohorts.",
+  "tags": ["substring-index", "case", "dates", "library"]
+}

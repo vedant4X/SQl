@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-products-price-vs-avg",
+  "title": "Product Prices Alongside Catalog Mean Window",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 2,
+  "descriptionMarkdown": "From `products`, return `product_id`, `title`, `price`, and `ROUND(AVG(price) OVER (), 2) AS avg_price` (exact column order and alias), ordered by `product_id` ascending.",
+  "starterQuery": "SELECT product_id, title, price,\n  ... AS avg_price\nFROM products\nORDER BY product_id ASC;",
+  "referenceQuery": "SELECT product_id, title, price, ROUND(AVG(price) OVER (), 2) AS avg_price FROM products ORDER BY product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `AVG(price) OVER ()` inside `ROUND(..., 2)`.",
+    "Return `product_id`, `title`, `price`, and `avg_price`.",
+    "Sort by `product_id ASC`."
+  ],
+  "solutionExplanation": "OVER () evaluates AVG across all rows in products while retaining row-level product details.",
+  "tags": [
+    "aggregate-window",
+    "avg",
+    "ecommercedb"
+  ]
+}

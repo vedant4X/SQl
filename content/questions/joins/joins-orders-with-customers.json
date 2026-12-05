@@ -1,0 +1,24 @@
+{
+  "slug": "joins-orders-with-customers",
+  "title": "Orders Paired with Customer City",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 3,
+  "descriptionMarkdown": "Join `orders` with `customers` on `customer_id`. Return `order_id`, `order_date`, `customers.name AS customer_name`, and `city` (exact column order and alias), ordered by `order_id` ascending.",
+  "starterQuery": "SELECT o.order_id, o.order_date, c.name AS customer_name, c.city\nFROM orders o\nINNER JOIN customers c ON ...\nORDER BY ...;",
+  "referenceQuery": "SELECT o.order_id, o.order_date, c.name AS customer_name, c.city FROM orders o INNER JOIN customers c ON o.customer_id = c.customer_id ORDER BY o.order_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Join `orders o` with `customers c` on `o.customer_id = c.customer_id`.",
+    "Rename `c.name` as `customer_name`.",
+    "Sort by `o.order_id ASC`."
+  ],
+  "solutionExplanation": "Joining orders to customers resolves customer_id foreign keys into human-readable names and cities.",
+  "tags": ["inner-join", "ecommercedb"]
+}

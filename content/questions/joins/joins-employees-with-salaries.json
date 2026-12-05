@@ -1,0 +1,24 @@
+{
+  "slug": "joins-employees-with-salaries",
+  "title": "Employee Directory with Compensation",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 2,
+  "descriptionMarkdown": "Join `employees` with `salaries` on `employee_id` to return `employee_id`, `first_name`, `last_name`, and `salary` (in that exact column order), ordered by `salary` descending and `employee_id` ascending.",
+  "starterQuery": "SELECT e.employee_id, e.first_name, e.last_name, s.salary\nFROM employees e\nINNER JOIN salaries s ON ...\nORDER BY ...;",
+  "referenceQuery": "SELECT e.employee_id, e.first_name, e.last_name, s.salary FROM employees e INNER JOIN salaries s ON e.employee_id = s.employee_id ORDER BY s.salary DESC, e.employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Qualify `employee_id` with `e.employee_id` in SELECT and ORDER BY to avoid ambiguity.",
+    "Join `employees e` to `salaries s` on `e.employee_id = s.employee_id`.",
+    "Order by `s.salary DESC, e.employee_id ASC`."
+  ],
+  "solutionExplanation": "Table aliases prevent ambiguous column errors when both joined tables share employee_id.",
+  "tags": ["inner-join", "employeedb"]
+}

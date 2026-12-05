@@ -1,0 +1,24 @@
+{
+  "slug": "order-banking-primary-newest",
+  "title": "Newest Banking Units First",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 5,
+  "descriptionMarkdown": "Retrieve `id`, `name`, and `created_at` (in that column order) from `banking_primary`, ordered from most recent `created_at` to oldest, with ties broken by `id` ascending.",
+  "starterQuery": "SELECT id, name, created_at\nFROM banking_primary\nORDER BY ...;",
+  "referenceQuery": "SELECT id, name, created_at FROM banking_primary ORDER BY created_at DESC, id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Read `id`, `name`, and `created_at` from `banking_primary`.",
+    "Most recent dates appear first when sorted with `DESC`.",
+    "Add `id ASC` after `created_at DESC` for deterministic ordering."
+  ],
+  "solutionExplanation": "Date columns sort chronologically with ORDER BY; DESC places newer dates at the top.",
+  "tags": ["order-by", "date", "banking"]
+}

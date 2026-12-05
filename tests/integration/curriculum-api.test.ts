@@ -93,6 +93,12 @@ describe("Curriculum API Integration Tests (Section 7A)", () => {
       const l1 = (json.data as CurriculumLevelMeta[]).find((l) => l.level === 1);
       expect(l1?.questionCount).toBe(96);
       expect(l1?.topicCount).toBe(3);
+
+      for (let lvl = 2; lvl <= 10; lvl++) {
+        const meta = (json.data as CurriculumLevelMeta[]).find((l) => l.level === lvl);
+        expect(meta?.questionCount).toBe(32);
+        expect(meta?.topicCount).toBe(1);
+      }
     });
   });
 
@@ -256,7 +262,7 @@ describe("Curriculum API Integration Tests (Section 7A)", () => {
     it("returns first 10 rows of an allowed table from question dataset", async () => {
       const req = new Request(`${env.APP_BASE_URL}/api/questions/select-all-departments/preview`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", origin: env.APP_BASE_URL },
         body: JSON.stringify({ table: "departments" }),
       });
       const res = await previewHandler(asNextRequest(req), {
@@ -275,7 +281,7 @@ describe("Curriculum API Integration Tests (Section 7A)", () => {
     it("handles case-insensitive table names", async () => {
       const req = new Request(`${env.APP_BASE_URL}/api/questions/select-all-departments/preview`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", origin: env.APP_BASE_URL },
         body: JSON.stringify({ table: "DEPARTMENTS" }),
       });
       const res = await previewHandler(asNextRequest(req), {
@@ -291,7 +297,7 @@ describe("Curriculum API Integration Tests (Section 7A)", () => {
     it("rejects tables outside the question dataset with 400 INVALID_TABLE", async () => {
       const req = new Request(`${env.APP_BASE_URL}/api/questions/select-all-departments/preview`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", origin: env.APP_BASE_URL },
         body: JSON.stringify({ table: "products" }), // products is in ecommercedb, not employeedb
       });
       const res = await previewHandler(asNextRequest(req), {
@@ -315,7 +321,7 @@ describe("Curriculum API Integration Tests (Section 7A)", () => {
       for (const table of hostileTables) {
         const req = new Request(`${env.APP_BASE_URL}/api/questions/select-all-departments/preview`, {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "application/json", origin: env.APP_BASE_URL },
           body: JSON.stringify({ table }),
         });
         const res = await previewHandler(asNextRequest(req), {
@@ -330,7 +336,7 @@ describe("Curriculum API Integration Tests (Section 7A)", () => {
     it("rejects unknown extra fields with 400 validation error (strict schema)", async () => {
       const req = new Request(`${env.APP_BASE_URL}/api/questions/select-all-departments/preview`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", origin: env.APP_BASE_URL },
         body: JSON.stringify({ table: "departments", extraField: "malicious" }),
       });
       const res = await previewHandler(asNextRequest(req), {
@@ -344,7 +350,7 @@ describe("Curriculum API Integration Tests (Section 7A)", () => {
     it("returns 404 for preview on nonexistent question", async () => {
       const req = new Request(`${env.APP_BASE_URL}/api/questions/fake-q/preview`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", origin: env.APP_BASE_URL },
         body: JSON.stringify({ table: "departments" }),
       });
       const res = await previewHandler(asNextRequest(req), {

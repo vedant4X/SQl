@@ -1,0 +1,24 @@
+{
+  "slug": "order-employees-second-highest-salary",
+  "title": "Second Row in Salary Leaderboard",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 13,
+  "descriptionMarkdown": "Using pagination (`LIMIT` and `OFFSET`), retrieve `employee_id` and `salary` (in that column order) for the 2nd row in `salaries` when sorted by `salary` descending and `employee_id` ascending.",
+  "starterQuery": "SELECT employee_id, salary\nFROM salaries\nORDER BY ...\nLIMIT 1 OFFSET ...;",
+  "referenceQuery": "SELECT employee_id, salary FROM salaries ORDER BY salary DESC, employee_id ASC LIMIT 1 OFFSET 1;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "First order `salaries` by `salary DESC, employee_id ASC`.",
+    "Skip the top row with `OFFSET 1`.",
+    "Return only 1 row using `LIMIT 1 OFFSET 1`."
+  ],
+  "solutionExplanation": "OFFSET skips the first N sorted rows, making LIMIT 1 OFFSET 1 return the zero-indexed position 1 (second row).",
+  "tags": ["offset", "pagination", "employeedb"]
+}

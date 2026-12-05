@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-courses-credits-rank",
+  "title": "Course Credit Tiers with DENSE_RANK()",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 5,
+  "descriptionMarkdown": "Assign each course in `courses` a `credit_tier` using `DENSE_RANK() OVER (ORDER BY credits DESC)`. Return `course_id`, `title`, `credits`, and `credit_tier` (exact column order and alias), ordered by `credit_tier` ascending and `course_id` ascending.",
+  "starterQuery": "SELECT course_id, title, credits,\n  DENSE_RANK() OVER (ORDER BY credits DESC) AS credit_tier\nFROM courses\nORDER BY ...;",
+  "referenceQuery": "SELECT course_id, title, credits, DENSE_RANK() OVER (ORDER BY credits DESC) AS credit_tier FROM courses ORDER BY credit_tier ASC, course_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Rank `credits` from highest to lowest using `DENSE_RANK() OVER (ORDER BY credits DESC)`.",
+    "Alias the ranking column `credit_tier`.",
+    "Sort results by `credit_tier ASC, course_id ASC`."
+  ],
+  "solutionExplanation": "DENSE_RANK() groups courses with equal credit weights into the same tier without skipping numbers.",
+  "tags": ["dense-rank", "collegedb"]
+}

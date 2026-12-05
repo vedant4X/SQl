@@ -1,0 +1,24 @@
+{
+  "slug": "cte-library-above-equal-category-avg",
+  "title": "Records At or Above Their Category Mean via CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "medium",
+  "dataset": "library",
+  "order": 17,
+  "descriptionMarkdown": "Define a CTE computing `AVG(amount) AS cat_avg` per `category_id` in `library_records`. Join this CTE back to `library_records` to retrieve `record_id`, `category_id`, and `amount` (exact column order) for rows where `amount >= cat_avg`, ordered by `record_id` ascending.",
+  "starterQuery": "WITH cat_avgs AS (\n  SELECT category_id, AVG(amount) AS cat_avg\n  FROM library_records\n  GROUP BY category_id\n)\nSELECT r.record_id, r.category_id, r.amount\nFROM library_records r\nINNER JOIN cat_avgs ca ON ...\nWHERE ...;",
+  "referenceQuery": "WITH cat_avgs AS (SELECT category_id, AVG(amount) AS cat_avg FROM library_records GROUP BY category_id) SELECT r.record_id, r.category_id, r.amount FROM library_records r INNER JOIN cat_avgs ca ON r.category_id = ca.category_id WHERE r.amount >= ca.cat_avg ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Group `library_records` by `category_id` inside `cat_avgs`.",
+    "Join `library_records r` to `cat_avgs ca` on `r.category_id = ca.category_id`.",
+    "Filter `WHERE r.amount >= ca.cat_avg` and sort by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "Joining a category-level AVG CTE avoids re-evaluating correlated subqueries for each row.",
+  "tags": ["cte", "avg", "library"]
+}

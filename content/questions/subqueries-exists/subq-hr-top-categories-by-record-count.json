@@ -1,0 +1,24 @@
+{
+  "slug": "subq-hr-top-categories-by-record-count",
+  "title": "Most Frequent HR Categories via Derived Table",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "hard",
+  "dataset": "hr",
+  "order": 32,
+  "descriptionMarkdown": "Find all categories in `hr_categories` tied for the largest number of rows in `hr_records`. Join `hr_categories` with a derived table of record counts per `category_id` and compare against the maximum count subquery. Return `category_id`, `category_name`, and `record_count` (exact column order and alias), ordered by `category_id` ascending.",
+  "starterQuery": "SELECT c.category_id, c.category_name, cc.record_count\nFROM hr_categories c\nINNER JOIN (\n  SELECT category_id, COUNT(*) AS record_count\n  FROM hr_records\n  GROUP BY category_id\n) cc ON c.category_id = cc.category_id\nWHERE cc.record_count = (...)\nORDER BY c.category_id ASC;",
+  "referenceQuery": "SELECT c.category_id, c.category_name, cc.record_count FROM hr_categories c INNER JOIN (SELECT category_id, COUNT(*) AS record_count FROM hr_records GROUP BY category_id) cc ON c.category_id = cc.category_id WHERE cc.record_count = (SELECT MAX(t.cnt) FROM (SELECT COUNT(*) AS cnt FROM hr_records GROUP BY category_id) t) ORDER BY c.category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Build a derived table `cc` containing `(category_id, COUNT(*) AS record_count)`.",
+    "Compare `cc.record_count` against `(SELECT MAX(t.cnt) FROM (SELECT COUNT(*) AS cnt FROM hr_records GROUP BY category_id) t)`.",
+    "Order by `c.category_id ASC`."
+  ],
+  "solutionExplanation": "Joining a derived-table frequency map and filtering by its MAX preserves ties without LIMIT 1.",
+  "tags": ["derived-table", "groupwise-max", "hr"]
+}

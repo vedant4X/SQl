@@ -1,0 +1,24 @@
+{
+  "slug": "subq-employees-max-salary-scalar",
+  "title": "Top Earners via Scalar Subquery",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 1,
+  "descriptionMarkdown": "Using a scalar subquery, find every row in `salaries` whose `salary` equals the maximum `salary` in `salaries`. Return `employee_id` and `salary` (exact column order), ordered by `employee_id` ascending.",
+  "starterQuery": "SELECT employee_id, salary\nFROM salaries\nWHERE salary = (...)\nORDER BY employee_id ASC;",
+  "referenceQuery": "SELECT employee_id, salary FROM salaries WHERE salary = (SELECT MAX(salary) FROM salaries) ORDER BY employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Remember `WHERE salary = MAX(salary)` is invalid SQL; wrap the aggregate inside a scalar subquery.",
+    "Use `WHERE salary = (SELECT MAX(salary) FROM salaries)`.",
+    "Break any ties by `employee_id ASC`."
+  ],
+  "solutionExplanation": "A scalar subquery returns a single value usable directly in a WHERE comparison, returning all tied top earners.",
+  "tags": ["scalar-subquery", "max", "employeedb"]
+}

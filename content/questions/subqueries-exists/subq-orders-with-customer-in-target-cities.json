@@ -1,0 +1,24 @@
+{
+  "slug": "subq-orders-with-customer-in-target-cities",
+  "title": "Orders Placed from Key Hubs via IN Subquery",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 3,
+  "descriptionMarkdown": "Return `order_id`, `customer_id`, and `order_date` (exact column order) from `orders` for customers whose `city` in `customers` is `'New York'`, `'Chicago'`, or `'Seattle'`, using an `IN` subquery without joins. Order by `order_id` ascending.",
+  "starterQuery": "SELECT order_id, customer_id, order_date\nFROM orders\nWHERE customer_id IN (...)\nORDER BY order_id ASC;",
+  "referenceQuery": "SELECT order_id, customer_id, order_date FROM orders WHERE customer_id IN (SELECT customer_id FROM customers WHERE city IN ('New York', 'Chicago', 'Seattle')) ORDER BY order_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Write a single-column subquery selecting `customer_id` from `customers` matching those three cities.",
+    "Feed that subquery list into `WHERE customer_id IN (...)` on `orders`.",
+    "Order by `order_id ASC`."
+  ],
+  "solutionExplanation": "An IN subquery filters a table by membership in a dynamically evaluated list from a related table without multiplying rows.",
+  "tags": ["in-subquery", "ecommercedb"]
+}

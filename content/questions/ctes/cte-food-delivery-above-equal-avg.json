@@ -1,0 +1,24 @@
+{
+  "slug": "cte-food-delivery-above-equal-avg",
+  "title": "Benchmark Delivery Records Against Average CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "easy",
+  "dataset": "food_delivery",
+  "order": 7,
+  "descriptionMarkdown": "Create a single-row CTE computing `AVG(amount) AS avg_amount` from `food_delivery_records`. Cross-join it with `food_delivery_records` to keep rows where `amount >= avg_amount`. Return `record_id` and `amount` (exact column order), ordered by `amount` descending and `record_id` ascending.",
+  "starterQuery": "WITH stats AS (\n  SELECT AVG(amount) AS avg_amount FROM food_delivery_records\n)\nSELECT r.record_id, r.amount\nFROM food_delivery_records r\nCROSS JOIN stats s\nWHERE ...;",
+  "referenceQuery": "WITH stats AS (SELECT AVG(amount) AS avg_amount FROM food_delivery_records) SELECT r.record_id, r.amount FROM food_delivery_records r CROSS JOIN stats s WHERE r.amount >= s.avg_amount ORDER BY r.amount DESC, r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A single-row CTE can be `CROSS JOIN`ed without duplicating rows in the main table.",
+    "Filter `WHERE r.amount >= s.avg_amount`.",
+    "Order by `r.amount DESC, r.record_id ASC`."
+  ],
+  "solutionExplanation": "CROSS JOINing a scalar aggregate CTE gives clean access to summary benchmarks across every row.",
+  "tags": ["cte", "cross-join", "food_delivery"]
+}

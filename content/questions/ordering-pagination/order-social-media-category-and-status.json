@@ -1,0 +1,24 @@
+{
+  "slug": "order-social-media-category-and-status",
+  "title": "Top Records by Custom Status Tier",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "hard",
+  "dataset": "social_media",
+  "order": 27,
+  "descriptionMarkdown": "Retrieve `record_id`, `category_id`, `status`, and `amount` (in that column order) from `social_media_records`. Order rows placing `'completed'` first, `'active'` second, `'pending'` third, and any other status fourth. Within the same tier, sort by `amount` descending, then `record_id` ascending. Return up to 2 rows.",
+  "starterQuery": "SELECT record_id, category_id, status, amount\nFROM social_media_records\nORDER BY ...\nLIMIT 2;",
+  "referenceQuery": "SELECT record_id, category_id, status, amount FROM social_media_records ORDER BY CASE status WHEN 'completed' THEN 1 WHEN 'active' THEN 2 WHEN 'pending' THEN 3 ELSE 4 END ASC, amount DESC, record_id ASC LIMIT 2;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Map `status` strings with a `CASE` expression in `ORDER BY` (`'completed'` -> 1, `'active'` -> 2, `'pending'` -> 3, `ELSE 4`).",
+    "Follow with `amount DESC, record_id ASC`.",
+    "Cap the output at 2 rows using `LIMIT 2`."
+  ],
+  "solutionExplanation": "Combining a CASE rank tier in ORDER BY with amount DESC and LIMIT 2 returns top-priority records cleanly.",
+  "tags": ["case", "limit", "social_media"]
+}

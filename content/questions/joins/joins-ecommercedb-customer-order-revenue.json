@@ -1,0 +1,24 @@
+{
+  "slug": "joins-ecommercedb-customer-order-revenue",
+  "title": "Customer Lifetime Spend Across Multi-Table Left Joins",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 26,
+  "descriptionMarkdown": "Starting from `customers`, left-join `orders` and `order_items` to compute every customer's distinct order count and total spend (`0.00` for customers with no orders). Return `customer_id`, `customers.name AS customer_name`, `COUNT(DISTINCT orders.order_id) AS order_count`, and `COALESCE(SUM(order_items.quantity * order_items.unit_price), 0.00) AS total_spent` (exact column order and aliases), ordered by `total_spent` descending and `customer_id` ascending.",
+  "starterQuery": "SELECT c.customer_id, c.name AS customer_name,\n  COUNT(DISTINCT o.order_id) AS order_count,\n  COALESCE(SUM(oi.quantity * oi.unit_price), 0.00) AS total_spent\nFROM customers c\nLEFT JOIN orders o ON ...\nLEFT JOIN order_items oi ON ...\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT c.customer_id, c.name AS customer_name, COUNT(DISTINCT o.order_id) AS order_count, COALESCE(SUM(oi.quantity * oi.unit_price), 0.00) AS total_spent FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id LEFT JOIN order_items oi ON o.order_id = oi.order_id GROUP BY c.customer_id, c.name ORDER BY total_spent DESC, c.customer_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Because one order can have multiple line items, use `COUNT(DISTINCT o.order_id)` so order counts are not inflated.",
+    "Keep both joins as `LEFT JOIN` so zero-order customers remain in the result.",
+    "Use `COALESCE(SUM(oi.quantity * oi.unit_price), 0.00)` and order by `total_spent DESC, c.customer_id ASC`."
+  ],
+  "solutionExplanation": "COUNT(DISTINCT o.order_id) avoids fan-out inflation when joining one-to-many orders and order_items.",
+  "tags": ["multi-join", "count-distinct", "ecommercedb"]
+}

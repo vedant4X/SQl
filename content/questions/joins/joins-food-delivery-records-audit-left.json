@@ -1,0 +1,24 @@
+{
+  "slug": "joins-food-delivery-records-audit-left",
+  "title": "Delivery Records with Optional Audit Notes",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "easy",
+  "dataset": "food_delivery",
+  "order": 11,
+  "descriptionMarkdown": "Use a `LEFT JOIN` from `food_delivery_records` to `food_delivery_audit` on `record_id` so records without an audit entry still appear with `NULL` audit notes. Return `record_id`, `amount`, and `notes AS audit_notes` (exact column order and alias), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT r.record_id, r.amount, a.notes AS audit_notes\nFROM food_delivery_records r\nLEFT JOIN food_delivery_audit a ON ...\nORDER BY ...;",
+  "referenceQuery": "SELECT r.record_id, r.amount, a.notes AS audit_notes FROM food_delivery_records r LEFT JOIN food_delivery_audit a ON r.record_id = a.record_id ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Place `food_delivery_records r` on the left of `LEFT JOIN food_delivery_audit a`.",
+    "Join on `r.record_id = a.record_id`.",
+    "Alias `a.notes` as `audit_notes` and sort by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "LEFT JOIN ensures un-audited delivery records are preserved with NULL in audit columns instead of being dropped.",
+  "tags": ["left-join", "food_delivery"]
+}

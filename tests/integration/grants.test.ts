@@ -49,6 +49,60 @@ describe("Database Privilege Isolation (Section 4 Grants)", () => {
     }
   });
 
+  it("MYSQL_RO_USER: CANNOT read ds_*_hidden1/hidden2 or discover hidden schemas via information_schema", async () => {
+    const roConn = await mysql.createConnection({
+      host: env.MYSQL_HOST,
+      port: env.MYSQL_PORT,
+      user: env.MYSQL_RO_USER,
+      password: env.MYSQL_RO_PASSWORD,
+      database: "ds_employeedb_sample",
+    });
+
+    try {
+      await expect(
+        roConn.query("SELECT * FROM ds_employeedb_hidden1.departments")
+      ).rejects.toThrow(/access denied|command denied/i);
+
+      await expect(
+        roConn.query("SELECT * FROM ds_employeedb_hidden2.departments")
+      ).rejects.toThrow(/access denied|command denied/i);
+
+      const [schemata] = await roConn.query(
+        "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME LIKE 'ds_%hidden%'"
+      );
+      expect((schemata as unknown[]).length).toBe(0);
+
+      const [tables] = await roConn.query(
+        "SELECT TABLE_SCHEMA, TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA LIKE 'ds_%hidden%'"
+      );
+      expect((tables as unknown[]).length).toBe(0);
+    } finally {
+      await roConn.end();
+    }
+  });
+
+  it("MYSQL_JUDGE_USER: can SELECT from hidden1/hidden2 but MUST FAIL on quro_app.users", async () => {
+    if (!env.MYSQL_JUDGE_USER || !env.MYSQL_JUDGE_PASSWORD) return;
+
+    const judgeConn = await mysql.createConnection({
+      host: env.MYSQL_HOST,
+      port: env.MYSQL_PORT,
+      user: env.MYSQL_JUDGE_USER,
+      password: env.MYSQL_JUDGE_PASSWORD,
+    });
+
+    try {
+      const [rows] = await judgeConn.query("SELECT COUNT(*) as cnt FROM ds_employeedb_hidden1.departments");
+      expect((rows as Array<{ cnt: number }>)[0].cnt).toBeGreaterThan(0);
+
+      await expect(
+        judgeConn.query("SELECT * FROM quro_app.users")
+      ).rejects.toThrow(/access denied|command denied/i);
+    } finally {
+      await judgeConn.end();
+    }
+  });
+
   it("MYSQL_RO_USER: INSERT into ds_% table MUST FAIL with Access Denied", async () => {
     const roConn = await mysql.createConnection({
       host: env.MYSQL_HOST,

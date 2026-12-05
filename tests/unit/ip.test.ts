@@ -42,4 +42,36 @@ describe("Client IP Extraction Unit Tests (Section 6 & 20)", () => {
       (envModule.env as { TRUST_PROXY: boolean }).TRUST_PROXY = originalTrust;
     }
   });
+
+  it("ignores malformed or overlong X-Forwarded-For values when TRUST_PROXY is true", () => {
+    const originalTrust = envModule.env.TRUST_PROXY;
+    (envModule.env as { TRUST_PROXY: boolean }).TRUST_PROXY = true;
+
+    try {
+      const req = new Request("http://localhost:3000/api/auth/login", {
+        headers: {
+          "x-forwarded-for": "198.51.100.5, not-an-ip-spoof-payload",
+        },
+      });
+      expect(getClientIp(req)).toBe("127.0.0.1");
+    } finally {
+      (envModule.env as { TRUST_PROXY: boolean }).TRUST_PROXY = originalTrust;
+    }
+  });
+
+  it("reads the last valid IP from x-vercel-forwarded-for when TRUST_PROXY is true", () => {
+    const originalTrust = envModule.env.TRUST_PROXY;
+    (envModule.env as { TRUST_PROXY: boolean }).TRUST_PROXY = true;
+
+    try {
+      const req = new Request("http://localhost:3000/api/auth/login", {
+        headers: {
+          "x-vercel-forwarded-for": "198.51.100.99, 203.0.113.77",
+        },
+      });
+      expect(getClientIp(req)).toBe("203.0.113.77");
+    } finally {
+      (envModule.env as { TRUST_PROXY: boolean }).TRUST_PROXY = originalTrust;
+    }
+  });
 });

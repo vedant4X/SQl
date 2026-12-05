@@ -1,0 +1,24 @@
+{
+  "slug": "order-sales-closest-to-target",
+  "title": "Sales Records Closest to Benchmark",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "hard",
+  "dataset": "sales",
+  "order": 26,
+  "descriptionMarkdown": "From `sales_records`, return `record_id`, `amount`, and `ABS(amount - 500.00) AS distance_from_500` (exact column order and alias). Order rows closest to `500.00` first (`distance_from_500` ascending), breaking ties by higher `amount` descending, then `record_id` ascending.",
+  "starterQuery": "SELECT record_id, amount, ABS(amount - 500.00) AS distance_from_500\nFROM sales_records\nORDER BY ...;",
+  "referenceQuery": "SELECT record_id, amount, ABS(amount - 500.00) AS distance_from_500 FROM sales_records ORDER BY distance_from_500 ASC, amount DESC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Calculate absolute distance from `500.00` using `ABS(amount - 500.00) AS distance_from_500`.",
+    "Sort primarily by `distance_from_500 ASC`.",
+    "If two records are equally close (for example, `400` and `600`), break ties with `amount DESC, record_id ASC`."
+  ],
+  "solutionExplanation": "Sorting by an ABS() distance expression finds nearest neighbors around a numeric benchmark with higher-amount tiebreaking.",
+  "tags": ["abs", "computed-sort", "sales"]
+}

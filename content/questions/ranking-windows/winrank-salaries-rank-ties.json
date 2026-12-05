@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-salaries-rank-ties",
+  "title": "Competition Ranking Salaries with RANK()",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 2,
+  "descriptionMarkdown": "Use `RANK()` over `salaries` ordered by `salary` descending (with ties receiving the same rank and leaving gaps afterward). Return `employee_id`, `salary`, and `RANK() OVER (ORDER BY salary DESC) AS salary_rank` (exact column order and alias), ordered by `salary_rank` ascending and `employee_id` ascending.",
+  "starterQuery": "SELECT employee_id, salary,\n  RANK() OVER (ORDER BY salary DESC) AS salary_rank\nFROM salaries\nORDER BY ...;",
+  "referenceQuery": "SELECT employee_id, salary, RANK() OVER (ORDER BY salary DESC) AS salary_rank FROM salaries ORDER BY salary_rank ASC, employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Do not include `employee_id` inside `RANK() OVER (...)`, or equal salaries will get distinct ranks.",
+    "Use `RANK() OVER (ORDER BY salary DESC) AS salary_rank`.",
+    "Break output display order on ties via `ORDER BY salary_rank ASC, employee_id ASC`."
+  ],
+  "solutionExplanation": "RANK() assigns identical ranks to tied salaries and skips subsequent rank numbers equal to the tie count.",
+  "tags": ["rank", "window-function", "employeedb"]
+}

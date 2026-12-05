@@ -132,14 +132,17 @@ async function validateContent() {
   }
 
   // Database validation against real MySQL if database connection available
-  const dbPassword = process.env.MYSQL_RO_PASSWORD || process.env.MYSQL_ADMIN_PASSWORD;
+  const dbUser = process.env.MYSQL_JUDGE_PASSWORD
+    ? process.env.MYSQL_JUDGE_USER || "quro_judge_user"
+    : process.env.MYSQL_ADMIN_USER || "root";
+  const dbPassword = process.env.MYSQL_JUDGE_PASSWORD || process.env.MYSQL_ADMIN_PASSWORD;
   if (dbPassword) {
     let conn;
     try {
       conn = await mysql.createConnection({
         host: process.env.MYSQL_HOST || "localhost",
         port: parseInt(process.env.MYSQL_PORT || "3306", 10),
-        user: process.env.MYSQL_RO_USER || "quro_ro_user",
+        user: dbUser,
         password: dbPassword,
         timezone: "Z",
         charset: "utf8mb4"

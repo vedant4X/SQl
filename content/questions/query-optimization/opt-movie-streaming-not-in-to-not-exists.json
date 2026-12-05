@@ -1,0 +1,24 @@
+{
+  "slug": "opt-movie-streaming-not-in-to-not-exists",
+  "title": "Replace Risky NOT IN Subquery with NOT EXISTS Anti-Join",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "medium",
+  "dataset": "movie_streaming",
+  "order": 14,
+  "descriptionMarkdown": "Rewrite this `NOT IN` query into a null-safe, optimizer-friendly `NOT EXISTS` anti-join:\n\n```sql\nSELECT r.record_id, r.record_date, r.amount\nFROM movie_streaming_records r\nWHERE r.record_id NOT IN (SELECT a.record_id FROM movie_streaming_audit a)\nORDER BY r.record_id ASC;\n```\n\nReturn `record_id`, `record_date`, and `amount` (exact column order), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT r.record_id, r.record_date, r.amount\nFROM movie_streaming_records r\nWHERE NOT EXISTS (\n  ...\n)\nORDER BY r.record_id ASC;",
+  "referenceQuery": "SELECT r.record_id, r.record_date, r.amount FROM movie_streaming_records r WHERE NOT EXISTS (SELECT 1 FROM movie_streaming_audit a WHERE a.record_id = r.record_id) ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Replace `NOT IN (...)` with `NOT EXISTS (SELECT 1 FROM movie_streaming_audit a WHERE a.record_id = r.record_id)`.",
+    "`NOT EXISTS` short-circuits and never silently returns empty sets if the subquery column can contain `NULL`.",
+    "Order by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "NOT EXISTS avoids NULL-trap bugs and enables MySQL's hash/index anti-join optimizations.",
+  "tags": ["not-exists", "anti-join", "movie_streaming"]
+}

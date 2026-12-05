@@ -1,0 +1,24 @@
+{
+  "slug": "cte-employeedb-recursive-year-series",
+  "title": "Gapless Hiring Years Timeline via Recursive CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 22,
+  "descriptionMarkdown": "Using `WITH RECURSIVE`, generate every calendar year from `MIN(YEAR(hire_date))` to `MAX(YEAR(hire_date))` across `employees` so years with zero hires are included. Left-join `employees` on `YEAR(hire_date) = hire_year` and return `hire_year` and `COUNT(employees.employee_id) AS hire_count` (exact column order and aliases), ordered by `hire_year` ascending.",
+  "starterQuery": "WITH RECURSIVE years AS (\n  SELECT MIN(YEAR(hire_date)) AS hire_year, MAX(YEAR(hire_date)) AS max_year FROM employees\n  UNION ALL\n  SELECT hire_year + 1, max_year FROM years WHERE hire_year < max_year\n)\nSELECT y.hire_year, COUNT(e.employee_id) AS hire_count\nFROM years y\nLEFT JOIN employees e ON ...\nGROUP BY y.hire_year\nORDER BY y.hire_year ASC;",
+  "referenceQuery": "WITH RECURSIVE years AS (SELECT MIN(YEAR(hire_date)) AS hire_year, MAX(YEAR(hire_date)) AS max_year FROM employees UNION ALL SELECT hire_year + 1, max_year FROM years WHERE hire_year < max_year) SELECT y.hire_year, COUNT(e.employee_id) AS hire_count FROM years y LEFT JOIN employees e ON YEAR(e.hire_date) = y.hire_year GROUP BY y.hire_year ORDER BY y.hire_year ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "In MySQL, recursive CTEs cannot invoke aggregate subqueries cleanly inside the recursive step, so carry `max_year` from the anchor row (`MIN(YEAR(hire_date)), MAX(YEAR(hire_date))`).",
+    "Recurse while `hire_year < max_year`.",
+    "Left-join `employees e` on `YEAR(e.hire_date) = y.hire_year` and sort by `y.hire_year ASC`."
+  ],
+  "solutionExplanation": "Carrying the upper bound inside the recursive anchor lets MySQL build dynamic gapless year timelines cleanly.",
+  "tags": ["recursive-cte", "time-series", "employeedb"]
+}

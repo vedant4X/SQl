@@ -1,0 +1,28 @@
+{
+  "slug": "winrank-airline-status-top-record",
+  "title": "Highest-Amount Airline Record(s) per Status",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "hard",
+  "dataset": "airline",
+  "order": 27,
+  "descriptionMarkdown": "Join `airline_records` with `airline_primary` (`primary_id = id`) and rank within each `status` using `DENSE_RANK() OVER (PARTITION BY status ORDER BY amount DESC)`. Return `status`, `record_id`, `airline_primary.name AS unit_name`, and `amount` (exact column order and alias) for row(s) with rank `1` in each status, ordered by `status` ascending and `record_id` ascending.",
+  "starterQuery": "WITH ranked AS (\n  SELECT r.status, r.record_id, p.name AS unit_name, r.amount,\n    ... AS rnk\n  FROM airline_records r\n  INNER JOIN airline_primary p ON r.primary_id = p.id\n)\nSELECT status, record_id, unit_name, amount\nFROM ranked\nWHERE ...\nORDER BY status ASC, record_id ASC;",
+  "referenceQuery": "WITH ranked AS (SELECT r.status, r.record_id, p.name AS unit_name, r.amount, DENSE_RANK() OVER (PARTITION BY r.status ORDER BY r.amount DESC) AS rnk FROM airline_records r INNER JOIN airline_primary p ON r.primary_id = p.id) SELECT status, record_id, unit_name, amount FROM ranked WHERE rnk = 1 ORDER BY status ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `DENSE_RANK()` (or `RANK()`) partitioned by `r.status` ordered by `r.amount DESC` so tied maximums stay included.",
+    "Filter `WHERE rnk = 1` outside the CTE.",
+    "Order by `status ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "Filtering DENSE_RANK() = 1 returns every tied top record per status partition alongside unit details.",
+  "tags": [
+    "top-n-per-group",
+    "dense-rank",
+    "airline"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "opt-finance-datediff-to-sargable-bound",
+  "title": "Replace DATEDIFF Predicate with Direct Date Comparison",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "easy",
+  "dataset": "finance",
+  "order": 6,
+  "descriptionMarkdown": "Eliminate the per-row `DATEDIFF()` function call in `WHERE` with an equivalent direct comparison:\n\n```sql\nSELECT record_id, record_date, amount\nFROM finance_records\nWHERE DATEDIFF('2023-07-01', record_date) > 0\nORDER BY record_id ASC;\n```\n\nReturn `record_id`, `record_date`, and `amount` (exact column order), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date, amount\nFROM finance_records\nWHERE record_date ...\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, amount FROM finance_records WHERE record_date < '2023-07-01' ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "`DATEDIFF('2023-07-01', record_date) > 0` holds strictly when `record_date` is earlier than `'2023-07-01'`.",
+    "Rewrite as `WHERE record_date < '2023-07-01'`.",
+    "Order by `record_id ASC`."
+  ],
+  "solutionExplanation": "Converting DATEDIFF(..., col) > 0 to col < fixed_date removes function overhead per row and unlocks date index scans.",
+  "tags": ["sargable", "dates", "finance"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "csd-movie-streaming-audit-delay-and-flag",
+  "title": "Audit Timing Classification and Trimmed Note Fallback",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "hard",
+  "dataset": "movie_streaming",
+  "order": 30,
+  "descriptionMarkdown": "Left join `movie_streaming_records` (`r`) with `movie_streaming_audit` (`a`) on `r.record_id = a.record_id`. Compute `DATEDIFF(a.action_date, r.record_date) AS audit_lag_days`, classify `audit_timing` (`'No Audit'` when `a.audit_id IS NULL`, `'Same Day'` when `DATEDIFF(a.action_date, r.record_date) = 0`, and `'Follow-Up'` otherwise), and return `COALESCE(NULLIF(TRIM(a.notes), ''), 'No Audit Note') AS normalized_note`. Return `r.record_id`, `r.record_date`, `audit_lag_days`, `audit_timing`, and `normalized_note` (exact column order and aliases), ordered by `r.record_id` ascending.",
+  "starterQuery": "SELECT r.record_id, r.record_date,\n  ... AS audit_lag_days,\n  CASE\n    ...\n  END AS audit_timing,\n  ... AS normalized_note\nFROM movie_streaming_records r\nLEFT JOIN movie_streaming_audit a ON r.record_id = a.record_id\nORDER BY r.record_id ASC;",
+  "referenceQuery": "SELECT r.record_id, r.record_date, DATEDIFF(a.action_date, r.record_date) AS audit_lag_days, CASE WHEN a.audit_id IS NULL THEN 'No Audit' WHEN DATEDIFF(a.action_date, r.record_date) = 0 THEN 'Same Day' ELSE 'Follow-Up' END AS audit_timing, COALESCE(NULLIF(TRIM(a.notes), ''), 'No Audit Note') AS normalized_note FROM movie_streaming_records r LEFT JOIN movie_streaming_audit a ON r.record_id = a.record_id ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "`COALESCE(NULLIF(TRIM(a.notes), ''), 'No Audit Note')` handles both `NULL` and blank/whitespace-only audit notes uniformly.",
+    "Check `a.audit_id IS NULL` first in `CASE` before testing `DATEDIFF(...) = 0`.",
+    "Use `LEFT JOIN` so records without audit entries stay in the output, ordered by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "COALESCE(NULLIF(TRIM(col), ''), fallback) is the idiomatic SQL pattern for unifying NULL and empty/whitespace strings.",
+  "tags": ["coalesce", "nullif", "trim", "datediff", "movie_streaming"]
+}

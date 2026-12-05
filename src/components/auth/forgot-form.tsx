@@ -47,7 +47,7 @@ export function ForgotForm() {
       {error && (
         <div
           role="alert"
-          className="p-3 rounded-lg bg-surface border border-accent/40 text-accent text-sm"
+          className="p-3 rounded-lg bg-surface border border-accent/40 text-accent-ink text-sm"
         >
           {error}
         </div>
@@ -59,7 +59,7 @@ export function ForgotForm() {
             role="status"
             className="p-4 rounded-lg bg-surface border border-accent/30 text-text text-sm"
           >
-            <p className="font-semibold text-accent mb-1">Check your inbox</p>
+            <p className="font-semibold text-accent-ink mb-1">Check your inbox</p>
             <p>{message}</p>
           </div>
           <Link
@@ -86,7 +86,7 @@ export function ForgotForm() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted/50 focus-ring"
+              className="w-full px-4 py-2.5 rounded-lg bg-bg border border-border text-text placeholder-text-muted focus-ring"
               placeholder="you@example.com"
             />
           </div>

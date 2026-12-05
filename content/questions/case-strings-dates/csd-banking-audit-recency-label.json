@@ -1,0 +1,24 @@
+{
+  "slug": "csd-banking-audit-recency-label",
+  "title": "Evaluate Audit Timeliness with DATEDIFF and CASE",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "medium",
+  "dataset": "banking",
+  "order": 22,
+  "descriptionMarkdown": "Left join `banking_records` (`r`) with `banking_audit` (`a`) on `r.record_id = a.record_id`. Compute `audit_timeliness` using `CASE`: `'Unaudited'` when `a.action_date IS NULL`, `'Timely'` when `DATEDIFF(a.action_date, r.record_date) <= 7`, and `'Delayed'` otherwise. Return `r.record_id`, `r.record_date`, `a.action_date`, and `audit_timeliness` (exact column order and aliases), ordered by `r.record_id` ascending.",
+  "starterQuery": "SELECT r.record_id, r.record_date, a.action_date,\n  CASE\n    ...\n  END AS audit_timeliness\nFROM banking_records r\nLEFT JOIN banking_audit a ON ...\nORDER BY r.record_id ASC;",
+  "referenceQuery": "SELECT r.record_id, r.record_date, a.action_date, CASE WHEN a.action_date IS NULL THEN 'Unaudited' WHEN DATEDIFF(a.action_date, r.record_date) <= 7 THEN 'Timely' ELSE 'Delayed' END AS audit_timeliness FROM banking_records r LEFT JOIN banking_audit a ON r.record_id = a.record_id ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Always test `a.action_date IS NULL` in the first `WHEN` branch before calling `DATEDIFF`.",
+    "Use `DATEDIFF(a.action_date, r.record_date) <= 7` for `'Timely'`, otherwise `'Delayed'`.",
+    "Use `LEFT JOIN banking_audit` and order by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "Placing IS NULL checks first in a CASE chain handles outer-joined records cleanly before computing date SLA intervals.",
+  "tags": ["case", "datediff", "left-join", "banking"]
+}

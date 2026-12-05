@@ -1,0 +1,24 @@
+{
+  "slug": "cte-employeedb-high-salary-staff",
+  "title": "Filter High-Earning Employees Using a CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 1,
+  "descriptionMarkdown": "Define a CTE containing rows from `salaries` with `salary >= 85000.00`, then join it with `employees` on `employee_id`. Return `employee_id`, `first_name`, and `salary` (exact column order), ordered by `salary` descending and `employee_id` ascending.",
+  "starterQuery": "WITH high_salaries AS (\n  SELECT employee_id, salary\n  FROM salaries\n  WHERE salary >= 85000.00\n)\nSELECT ...\nFROM employees e\nINNER JOIN high_salaries hs ON ...;",
+  "referenceQuery": "WITH high_salaries AS (SELECT employee_id, salary FROM salaries WHERE salary >= 85000.00) SELECT e.employee_id, e.first_name, hs.salary FROM employees e INNER JOIN high_salaries hs ON e.employee_id = hs.employee_id ORDER BY hs.salary DESC, e.employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Start with `WITH high_salaries AS (...)` filtering `salary >= 85000.00`.",
+    "Join `employees e` to `high_salaries hs` on `e.employee_id = hs.employee_id`.",
+    "Order by `hs.salary DESC, e.employee_id ASC`."
+  ],
+  "solutionExplanation": "A WITH clause extracts filtered salary rows into a named temporary result set that joins cleanly to employees.",
+  "tags": ["cte", "with", "employeedb"]
+}

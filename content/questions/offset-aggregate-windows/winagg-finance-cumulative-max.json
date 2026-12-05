@@ -1,0 +1,24 @@
+{
+  "slug": "winagg-finance-cumulative-max",
+  "title": "Running Maximum Amount per Primary Unit",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "medium",
+  "dataset": "finance",
+  "order": 23,
+  "descriptionMarkdown": "From `finance_records`, partition by `primary_id` and order by `record_date` ascending and `record_id` ascending with frame `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` to compute the running maximum `MAX(amount)` (`running_max_amount`). Return `primary_id`, `record_id`, `record_date`, `amount`, and `running_max_amount` (exact column order and aliases), ordered by `primary_id` ascending, `record_date` ascending, and `record_id` ascending.",
+  "starterQuery": "SELECT primary_id, record_id, record_date, amount,\n  ... AS running_max_amount\nFROM finance_records\nORDER BY primary_id ASC, record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT primary_id, record_id, record_date, amount, MAX(amount) OVER (PARTITION BY primary_id ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_max_amount FROM finance_records ORDER BY primary_id ASC, record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `MAX(amount) OVER (PARTITION BY primary_id ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`.",
+    "Exact alias: `running_max_amount`.",
+    "Order output by `primary_id ASC, record_date ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "A running MAX() tracks the high-water mark reached up through each timestamp inside each partition.",
+  "tags": ["aggregate-window", "running-max", "finance"]
+}

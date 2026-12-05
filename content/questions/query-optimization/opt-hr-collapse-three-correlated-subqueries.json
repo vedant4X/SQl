@@ -1,0 +1,24 @@
+{
+  "slug": "opt-hr-collapse-three-correlated-subqueries",
+  "title": "Collapse Three Correlated Unit Subqueries Into Single LEFT JOIN",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "hard",
+  "dataset": "hr",
+  "order": 26,
+  "descriptionMarkdown": "Rewrite this query so `hr_records` is joined once with `LEFT JOIN` and conditional aggregation instead of executing three separate correlated subqueries per `hr_primary` row:\n\n```sql\nSELECT p.id AS primary_id, p.name AS unit_name,\n  (SELECT COUNT(*) FROM hr_records r WHERE r.primary_id = p.id) AS total_records,\n  (SELECT COALESCE(SUM(r.amount), 0.00) FROM hr_records r WHERE r.primary_id = p.id AND r.amount >= 100) AS high_value_sum,\n  (SELECT COALESCE(MAX(r.record_date), p.created_at) FROM hr_records r WHERE r.primary_id = p.id) AS latest_activity_date\nFROM hr_primary p\nORDER BY p.id ASC;\n```\n\nReturn `primary_id`, `unit_name`, `total_records`, `high_value_sum`, and `latest_activity_date` (exact column order and aliases), ordered by `primary_id` ascending.",
+  "starterQuery": "SELECT p.id AS primary_id, p.name AS unit_name,\n  COUNT(r.record_id) AS total_records,\n  SUM(CASE WHEN ... THEN r.amount ELSE 0.00 END) AS high_value_sum,\n  COALESCE(MAX(r.record_date), p.created_at) AS latest_activity_date\nFROM hr_primary p\n...\nGROUP BY p.id, p.name, p.created_at\nORDER BY p.id ASC;",
+  "referenceQuery": "SELECT p.id AS primary_id, p.name AS unit_name, COUNT(r.record_id) AS total_records, SUM(CASE WHEN r.amount >= 100 THEN r.amount ELSE 0.00 END) AS high_value_sum, COALESCE(MAX(r.record_date), p.created_at) AS latest_activity_date FROM hr_primary p LEFT JOIN hr_records r ON p.id = r.primary_id GROUP BY p.id, p.name, p.created_at ORDER BY p.id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Include `p.created_at` in `GROUP BY` so `COALESCE(MAX(r.record_date), p.created_at)` passes `ONLY_FULL_GROUP_BY`.",
+    "Use `SUM(CASE WHEN r.amount >= 100 THEN r.amount ELSE 0.00 END)` (safe even for `NULL` outer-joined rows).",
+    "Order by `p.id ASC`."
+  ],
+  "solutionExplanation": "Moving multiple correlated lookups into one LEFT JOIN with conditional SUM/MAX cuts child table scans by 3x.",
+  "tags": ["left-join", "conditional-aggregation", "hr"]
+}

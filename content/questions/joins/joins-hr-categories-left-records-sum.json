@@ -1,0 +1,24 @@
+{
+  "slug": "joins-hr-categories-left-records-sum",
+  "title": "HR Category Revenue Totals Preserving Empty Categories",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "medium",
+  "dataset": "hr",
+  "order": 19,
+  "descriptionMarkdown": "Use a `LEFT JOIN` from `hr_categories` to `hr_records` on `category_id` so every category appears (with `0.00` total if unmatched). Return `category_id`, `category_name`, and `COALESCE(SUM(hr_records.amount), 0.00) AS total_amount` (exact column order and alias), ordered by `category_id` ascending.",
+  "starterQuery": "SELECT c.category_id, c.category_name, COALESCE(SUM(r.amount), 0.00) AS total_amount\nFROM hr_categories c\nLEFT JOIN hr_records r ON ...\nGROUP BY ...\nORDER BY c.category_id ASC;",
+  "referenceQuery": "SELECT c.category_id, c.category_name, COALESCE(SUM(r.amount), 0.00) AS total_amount FROM hr_categories c LEFT JOIN hr_records r ON c.category_id = r.category_id GROUP BY c.category_id, c.category_name ORDER BY c.category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Keep `hr_categories c` on the left of `LEFT JOIN hr_records r`.",
+    "SUM() over zero matching rows returns `NULL`, so wrap it in `COALESCE(..., 0.00)`.",
+    "Group by `c.category_id, c.category_name` and sort by `c.category_id ASC`."
+  ],
+  "solutionExplanation": "COALESCE(SUM(amount), 0.00) converts empty-group NULL sums into 0.00 cleanly.",
+  "tags": ["left-join", "coalesce", "hr"]
+}

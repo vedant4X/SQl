@@ -1,0 +1,24 @@
+{
+  "slug": "subq-sales-correlated-max-per-primary",
+  "title": "Largest Sales Record per Primary Unit via Correlated Subquery",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "medium",
+  "dataset": "sales",
+  "order": 22,
+  "descriptionMarkdown": "Using a correlated subquery on `sales_records`, retrieve `primary_id`, `record_id`, and `amount` (exact column order) for each row whose `amount` equals the maximum `amount` within its `primary_id`. Order by `primary_id` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT r1.primary_id, r1.record_id, r1.amount\nFROM sales_records r1\nWHERE r1.amount = (...)\nORDER BY r1.primary_id ASC, r1.record_id ASC;",
+  "referenceQuery": "SELECT r1.primary_id, r1.record_id, r1.amount FROM sales_records r1 WHERE r1.amount = (SELECT MAX(r2.amount) FROM sales_records r2 WHERE r2.primary_id = r1.primary_id) ORDER BY r1.primary_id ASC, r1.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Correlate `r2.primary_id = r1.primary_id` inside `SELECT MAX(r2.amount) FROM sales_records r2`.",
+    "Keep any tied maximum rows per group.",
+    "Order by `r1.primary_id ASC, r1.record_id ASC`."
+  ],
+  "solutionExplanation": "Matching r1.amount to the correlated MAX(r2.amount) performs groupwise maximum filtering without window functions.",
+  "tags": ["correlated-subquery", "groupwise-max", "sales"]
+}

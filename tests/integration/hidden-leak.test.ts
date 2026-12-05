@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import crypto from "node:crypto";
 import type { NextRequest } from "next/server";
+import { POST as runHandler } from "@/app/api/questions/[slug]/run/route";
 import { POST as submitHandler } from "@/app/api/questions/[slug]/submit/route";
 import { GET as questionHandler } from "@/app/api/questions/[slug]/route";
 import { createSession, SESSION_COOKIE_NAME } from "@/server/auth/session";
@@ -81,5 +82,36 @@ describe("Security Invariant: Hidden Data Leak Prevention (Section 8 & 9)", () =
     expect(jsonString).not.toContain("ds_employeedb_hidden2");
     expect(data.hiddenData).toBeUndefined();
     expect(data.sampleDiff).toBeUndefined(); // diff only on sample failure
+  });
+
+  it("POST /api/questions/[slug]/run: rejects hidden schema access, information_schema discovery, and sample bypass", async () => {
+    const queries = [
+      "SELECT * FROM ds_employeedb_hidden1.departments",
+      "SELECT * FROM ds_employeedb_hidden2.departments",
+      "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA",
+      "SELECT * FROM ds_banking_sample.banking_primary",
+    ];
+
+    for (let i = 0; i < queries.length; i++) {
+      const req = new Request("http://localhost:3000/api/questions/select-all-departments/run", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          origin: "http://localhost:3000",
+          "x-forwarded-for": `198.51.100.${10 + i}`,
+        },
+        body: JSON.stringify({ query: queries[i] }),
+      });
+
+      const res = await runHandler(req, {
+        params: Promise.resolve({ slug: "select-all-departments" }),
+      });
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.success).toBe(false);
+      expect(data.error.code).toBe("FORBIDDEN_QUERY");
+      expect(JSON.stringify(data)).not.toContain("hidden1");
+      expect(JSON.stringify(data)).not.toContain("hidden2");
+    }
   });
 });

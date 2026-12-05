@@ -1,0 +1,24 @@
+{
+  "slug": "subq-employeedb-lowest-paid-employee-profile",
+  "title": "Nested Scalar Subquery for Lowest-Paid Staff",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 24,
+  "descriptionMarkdown": "Using nested subqueries without joins, retrieve `employee_id`, `first_name`, and `last_name` (exact column order) from `employees` for staff whose `employee_id` appears in `salaries` with the minimum `salary` in `salaries`. Order by `employee_id` ascending.",
+  "starterQuery": "SELECT employee_id, first_name, last_name\nFROM employees\nWHERE employee_id IN (...)\nORDER BY employee_id ASC;",
+  "referenceQuery": "SELECT employee_id, first_name, last_name FROM employees WHERE employee_id IN (SELECT employee_id FROM salaries WHERE salary = (SELECT MIN(salary) FROM salaries)) ORDER BY employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Innermost scalar subquery: `(SELECT MIN(salary) FROM salaries)`.",
+    "Middle subquery: `SELECT employee_id FROM salaries WHERE salary = (...)`.",
+    "Outer query filters `employees` with `IN` and sorts by `employee_id ASC`."
+  ],
+  "solutionExplanation": "Chaining a scalar MIN subquery inside an IN subquery filters staff attributes purely via subqueries.",
+  "tags": ["nested-subquery", "in-subquery", "employeedb"]
+}

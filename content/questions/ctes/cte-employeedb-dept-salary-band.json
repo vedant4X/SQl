@@ -1,0 +1,24 @@
+{
+  "slug": "cte-employeedb-dept-salary-band",
+  "title": "Classify Salaries Against Department Extremes via Chained CTEs",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 25,
+  "descriptionMarkdown": "Use chained CTEs on assigned employees (`employees` joined to `salaries` where `department_id IS NOT NULL`): compute each department's `MIN(salary) AS min_sal` and `MAX(salary) AS max_sal`, then classify each assigned employee as `'TOP'` if `salary = max_sal`, `'FLOOR'` if `salary = min_sal` (and `< max_sal`), or `'MID'` otherwise. Return `employee_id`, `department_id`, `salary`, and `salary_position` (exact column order and alias), ordered by `department_id` ascending, `salary` descending, and `employee_id` ascending.",
+  "starterQuery": "WITH emp_sal AS (\n  SELECT e.employee_id, e.department_id, s.salary\n  FROM employees e INNER JOIN salaries s ON e.employee_id = s.employee_id\n  WHERE e.department_id IS NOT NULL\n),\ndept_bounds AS (\n  SELECT department_id, MIN(salary) AS min_sal, MAX(salary) AS max_sal\n  FROM emp_sal GROUP BY department_id\n)\nSELECT es.employee_id, es.department_id, es.salary, ...\nFROM emp_sal es\nINNER JOIN dept_bounds db ON ...;",
+  "referenceQuery": "WITH emp_sal AS (SELECT e.employee_id, e.department_id, s.salary FROM employees e INNER JOIN salaries s ON e.employee_id = s.employee_id WHERE e.department_id IS NOT NULL), dept_bounds AS (SELECT department_id, MIN(salary) AS min_sal, MAX(salary) AS max_sal FROM emp_sal GROUP BY department_id) SELECT es.employee_id, es.department_id, es.salary, CASE WHEN es.salary = db.max_sal THEN 'TOP' WHEN es.salary = db.min_sal THEN 'FLOOR' ELSE 'MID' END AS salary_position FROM emp_sal es INNER JOIN dept_bounds db ON es.department_id = db.department_id ORDER BY es.department_id ASC, es.salary DESC, es.employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Reuse `emp_sal` both to calculate `dept_bounds` and as the base rows for the final `SELECT`.",
+    "Check `WHEN es.salary = db.max_sal THEN 'TOP'` before `'FLOOR'` so single-employee or all-tied departments emit `'TOP'`.",
+    "Sort by `es.department_id ASC, es.salary DESC, es.employee_id ASC`."
+  ],
+  "solutionExplanation": "Sharing an intermediate emp_sal CTE avoids repeating the join and NULL filter across aggregation and classification stages.",
+  "tags": ["chained-cte", "case", "employeedb"]
+}

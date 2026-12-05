@@ -1,0 +1,24 @@
+{
+  "slug": "agg-salaries-min-max",
+  "title": "Minimum and Maximum Salary Bounds",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 2,
+  "descriptionMarkdown": "Find the lowest and highest `salary` values across the `salaries` table. Return `min_salary` and `max_salary` (in that exact column order and aliases).",
+  "starterQuery": "SELECT MIN(salary) AS min_salary, ...\nFROM salaries;",
+  "referenceQuery": "SELECT MIN(salary) AS min_salary, MAX(salary) AS max_salary FROM salaries;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Query the `salaries` table using built-in aggregate functions.",
+    "Use `MIN(salary)` and `MAX(salary)` in the SELECT list.",
+    "Alias them as `min_salary` and `max_salary`."
+  ],
+  "solutionExplanation": "MIN and MAX scan numeric columns and summarize extremes into a single output row.",
+  "tags": ["min", "max", "employeedb"]
+}

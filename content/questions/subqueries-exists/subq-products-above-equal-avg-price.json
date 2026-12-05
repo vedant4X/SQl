@@ -1,0 +1,24 @@
+{
+  "slug": "subq-products-above-equal-avg-price",
+  "title": "Products Priced At or Above Average",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 2,
+  "descriptionMarkdown": "Retrieve `product_id`, `title`, and `price` (in that exact column order) from `products` where `price` is greater than or equal to the overall average `price` in `products`, ordered by `price` descending and `product_id` ascending.",
+  "starterQuery": "SELECT product_id, title, price\nFROM products\nWHERE price >= (...)\nORDER BY ...;",
+  "referenceQuery": "SELECT product_id, title, price FROM products WHERE price >= (SELECT AVG(price) FROM products) ORDER BY price DESC, product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Compute the overall mean dynamically using `(SELECT AVG(price) FROM products)`.",
+    "Compare `price >= (...)` rather than `=` so products above average remain included.",
+    "Sort by `price DESC, product_id ASC`."
+  ],
+  "solutionExplanation": "Comparing against an uncorrelated scalar AVG subquery avoids hardcoding catalog averages.",
+  "tags": ["scalar-subquery", "avg", "ecommercedb"]
+}

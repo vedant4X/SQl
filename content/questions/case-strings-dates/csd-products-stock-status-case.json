@@ -1,0 +1,24 @@
+{
+  "slug": "csd-products-stock-status-case",
+  "title": "Label Product Inventory Health with CASE",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 4,
+  "descriptionMarkdown": "From `products`, assign `stock_status` using `CASE`: `'Out of Stock'` when `stock_quantity = 0`, `'Low Stock'` when `stock_quantity BETWEEN 1 AND 20`, and `'In Stock'` otherwise. Return `product_id`, `title`, `stock_quantity`, and `stock_status` (exact column order and aliases), ordered by `product_id` ascending.",
+  "starterQuery": "SELECT product_id, title, stock_quantity,\n  CASE\n    ...\n  END AS stock_status\nFROM products\nORDER BY product_id ASC;",
+  "referenceQuery": "SELECT product_id, title, stock_quantity, CASE WHEN stock_quantity = 0 THEN 'Out of Stock' WHEN stock_quantity BETWEEN 1 AND 20 THEN 'Low Stock' ELSE 'In Stock' END AS stock_status FROM products ORDER BY product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Check `stock_quantity = 0`, then `stock_quantity BETWEEN 1 AND 20` (or `<= 20`), with `ELSE 'In Stock'`.",
+    "Exact column labels: `Out of Stock`, `Low Stock`, `In Stock`.",
+    "Order by `product_id ASC`."
+  ],
+  "solutionExplanation": "Range-based CASE classification turns numeric stock counts into human-readable replenishment buckets.",
+  "tags": ["case", "ecommercedb"]
+}

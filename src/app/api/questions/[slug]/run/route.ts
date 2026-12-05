@@ -3,8 +3,10 @@ import { getQuestion } from "@/server/curriculum/catalog";
 import { runJudgeQuery } from "@/server/judge/runner";
 import { validateCsrf } from "@/server/auth/csrf";
 import { getSessionFromRequest } from "@/server/auth/session";
+import { getGuestIdFromRequest } from "@/server/auth/guest";
 import { getClientIp } from "@/server/auth/ip";
 import { checkRateLimit } from "@/server/auth/rate-limit";
+import { env } from "@/server/env";
 
 export async function POST(
   req: Request,
@@ -36,11 +38,16 @@ export async function POST(
     );
   }
 
+  if (query.length > env.MAX_QUERY_LENGTH) {
+    return NextResponse.json(
+      { error: `Query exceeds maximum allowed length of ${env.MAX_QUERY_LENGTH} characters` },
+      { status: 400 }
+    );
+  }
+
   // Rate limiting (30/min per user or IP/guest)
   const session = await getSessionFromRequest(req);
-  const cookieHeader = req.headers.get("cookie") || "";
-  const guestMatch = cookieHeader.match(/(?:^|;\s*)quro_guest_id=([^;]+)/);
-  const guestId = guestMatch ? guestMatch[1] : null;
+  const guestId = getGuestIdFromRequest(req);
   const ip = getClientIp(req);
 
   const rateLimitKey = session

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket, ResultSetHeader } from "mysql2";
 import { getQuestion } from "@/server/curriculum/catalog";
 import { judgeSubmission } from "@/server/judge/judge";
 import { validateCsrf } from "@/server/auth/csrf";
@@ -9,6 +9,7 @@ import { checkRateLimit } from "@/server/auth/rate-limit";
 import { getAppPool } from "@/server/db/pools";
 import { formatUtcDateTime } from "@/server/db";
 import { calculateQuestionXp } from "@/server/xp";
+import { env } from "@/server/env";
 
 export async function POST(
   req: Request,
@@ -49,6 +50,13 @@ export async function POST(
   if (typeof query !== "string" || !query.trim()) {
     return NextResponse.json(
       { error: "Query must be a non-empty string" },
+      { status: 400 }
+    );
+  }
+
+  if (query.length > env.MAX_QUERY_LENGTH) {
+    return NextResponse.json(
+      { error: `Query exceeds maximum allowed length of ${env.MAX_QUERY_LENGTH} characters` },
       { status: 400 }
     );
   }
@@ -112,82 +120,97 @@ export async function POST(
   const nowFormatted = formatUtcDateTime(now);
   let xpAwarded = 0;
 
-  const conn = await pool.getConnection();
-  try {
-    await conn.beginTransaction();
+  for (let txAttempt = 0; txAttempt < 4; txAttempt++) {
+    const conn = await pool.getConnection();
+    xpAwarded = 0;
+    try {
+      await conn.beginTransaction();
 
-    // 1. Fetch existing question progress
-    const [progressRows] = await conn.query<RowDataPacket[]>(
-      "SELECT status, attempts, hints_used, solution_viewed, first_solved_at, best_runtime_ms FROM question_progress WHERE user_id = ? AND question_id = ? FOR UPDATE",
-      [session.userId, question.slug]
-    );
-
-    const existingProgress = progressRows.length > 0 ? progressRows[0] : null;
-    const isFirstSolve =
-      judgeResult.verdict === "correct" &&
-      (!existingProgress || !existingProgress.first_solved_at);
-
-    // 2. Insert into submissions
-    await conn.query(
-      `INSERT INTO submissions 
-       (id, user_id, question_id, query_text, verdict, passed, total, runtime_ms, error_code, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        submissionId,
-        session.userId,
-        question.slug,
-        query,
-        judgeResult.verdict,
-        judgeResult.passed,
-        judgeResult.total,
-        judgeResult.runtimeMs,
-        judgeResult.error?.code || null,
-        nowFormatted,
-      ]
-    );
-
-    // 3. Award XP on first solve
-    if (isFirstSolve) {
-      const hintsUsed = existingProgress ? existingProgress.hints_used : 0;
-      const solutionViewed = existingProgress
-        ? Boolean(existingProgress.solution_viewed)
-        : false;
-      const calculatedXp = calculateQuestionXp(
-        question.difficulty,
-        hintsUsed,
-        solutionViewed
-      );
-
-      if (calculatedXp > 0) {
-        xpAwarded = calculatedXp;
-        const xpEventId = crypto.randomUUID();
-        await conn.query(
-          `INSERT IGNORE INTO xp_events (id, user_id, question_id, amount, created_at)
-           VALUES (?, ?, ?, ?, ?)`,
-          [xpEventId, session.userId, question.slug, xpAwarded, nowFormatted]
-        );
-      }
-    }
-
-    // 4. Upsert question progress
-    if (!existingProgress) {
-      await conn.query(
-        `INSERT INTO question_progress
-         (user_id, question_id, status, attempts, hints_used, solution_viewed, first_solved_at, best_runtime_ms, last_solved_query, last_solved_at, last_solved_submission_id)
-         VALUES (?, ?, ?, 1, 0, 0, ?, ?, ?, ?, ?)`,
+      // 1. Insert submission (handle concurrent duplicate submissionId idempotently)
+      const [subInsert] = await conn.query<ResultSetHeader>(
+        `INSERT IGNORE INTO submissions 
+         (id, user_id, question_id, query_text, verdict, passed, total, runtime_ms, error_code, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
+          submissionId,
           session.userId,
           question.slug,
-          judgeResult.verdict === "correct" ? "solved" : "attempted",
-          judgeResult.verdict === "correct" ? nowFormatted : null,
-          judgeResult.verdict === "correct" ? judgeResult.runtimeMs : null,
-          judgeResult.verdict === "correct" ? query : null,
-          judgeResult.verdict === "correct" ? nowFormatted : null,
-          judgeResult.verdict === "correct" ? submissionId : null,
+          query,
+          judgeResult.verdict,
+          judgeResult.passed,
+          judgeResult.total,
+          judgeResult.runtimeMs,
+          judgeResult.error?.code || null,
+          nowFormatted,
         ]
       );
-    } else {
+
+      if (subInsert.affectedRows === 0) {
+        await conn.rollback();
+        const [dupRows] = await pool.query<RowDataPacket[]>(
+          "SELECT id, verdict, passed, total, runtime_ms, created_at FROM submissions WHERE id = ? AND user_id = ? LIMIT 1",
+          [submissionId, session.userId]
+        );
+        if (dupRows.length > 0) {
+          const existing = dupRows[0];
+          return NextResponse.json({
+            verdict: existing.verdict,
+            passed: existing.passed,
+            total: existing.total,
+            runtimeMs: existing.runtime_ms,
+            xpAwarded: 0,
+            solutionSaved: existing.verdict === "correct",
+            savedAt: new Date(existing.created_at).toISOString(),
+            idempotentReplay: true,
+          });
+        }
+        return NextResponse.json(
+          { error: "Submission ID conflict" },
+          { status: 409 }
+        );
+      }
+
+      // 2. Ensure question_progress row exists, then lock it cleanly
+      await conn.query(
+        `INSERT IGNORE INTO question_progress
+         (user_id, question_id, status, attempts, hints_used, solution_viewed)
+         VALUES (?, ?, 'attempted', 0, 0, 0)`,
+        [session.userId, question.slug]
+      );
+
+      const [progressRows] = await conn.query<RowDataPacket[]>(
+        "SELECT status, attempts, hints_used, solution_viewed, first_solved_at, best_runtime_ms FROM question_progress WHERE user_id = ? AND question_id = ? FOR UPDATE",
+        [session.userId, question.slug]
+      );
+
+      const existingProgress = progressRows[0];
       const isCorrect = judgeResult.verdict === "correct";
+      const isFirstSolve = isCorrect && !existingProgress.first_solved_at;
+
+      // 3. Award XP on first solve (enforced by uq_xp_user_question + affectedRows check)
+      if (isFirstSolve) {
+        const hintsUsed = existingProgress.hints_used;
+        const solutionViewed = Boolean(existingProgress.solution_viewed);
+        const calculatedXp = calculateQuestionXp(
+          question.difficulty,
+          hintsUsed,
+          solutionViewed
+        );
+
+        if (calculatedXp > 0) {
+          const xpEventId = crypto.randomUUID();
+          const [xpInsert] = await conn.query<ResultSetHeader>(
+            `INSERT IGNORE INTO xp_events (id, user_id, question_id, amount, created_at)
+             VALUES (?, ?, ?, ?, ?)`,
+            [xpEventId, session.userId, question.slug, calculatedXp, nowFormatted]
+          );
+          if (xpInsert.affectedRows > 0) {
+            xpAwarded = calculatedXp;
+          }
+        }
+      }
+
+      // 4. Update question_progress (keep last_solved_query on subsequent incorrect submits)
       await conn.query(
         `UPDATE question_progress SET
            attempts = attempts + 1,
@@ -215,14 +238,30 @@ export async function POST(
           question.slug,
         ]
       );
-    }
 
-    await conn.commit();
-  } catch (dbErr) {
-    await conn.rollback();
-    throw dbErr;
-  } finally {
-    conn.release();
+      // 5. Sync user_drafts with the solved query so reload restores the last correct query
+      if (isCorrect) {
+        await conn.query(
+          `INSERT INTO user_drafts (user_id, question_id, draft_text, updated_at)
+           VALUES (?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE draft_text = VALUES(draft_text), updated_at = VALUES(updated_at)`,
+          [session.userId, question.slug, query, nowFormatted]
+        );
+      }
+
+      await conn.commit();
+      break;
+    } catch (dbErr: unknown) {
+      await conn.rollback().catch(() => {});
+      const errno = (dbErr as { errno?: number })?.errno;
+      if (errno === 1213 && txAttempt < 3) {
+        await new Promise((r) => setTimeout(r, 25 + Math.random() * 50));
+        continue;
+      }
+      throw dbErr;
+    } finally {
+      conn.release();
+    }
   }
 
   return NextResponse.json({

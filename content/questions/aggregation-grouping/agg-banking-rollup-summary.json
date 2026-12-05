@@ -1,0 +1,24 @@
+{
+  "slug": "agg-banking-rollup-summary",
+  "title": "Banking Status Totals with ROLLUP Subtotal",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "banking",
+  "order": 28,
+  "descriptionMarkdown": "Aggregate `banking_records` by `status` using `GROUP BY status WITH ROLLUP` so a grand-total row is included. Return `COALESCE(status, 'ALL') AS status_label`, `COUNT(*) AS record_count`, and `SUM(amount) AS total_amount` (exact column order and aliases). Order individual status rows before the grand total using `GROUPING(status) ASC`, then `status_label` ascending.",
+  "starterQuery": "SELECT COALESCE(status, 'ALL') AS status_label, COUNT(*) AS record_count, SUM(amount) AS total_amount\nFROM banking_records\nGROUP BY status WITH ROLLUP\nORDER BY ...;",
+  "referenceQuery": "SELECT COALESCE(status, 'ALL') AS status_label, COUNT(*) AS record_count, SUM(amount) AS total_amount FROM banking_records GROUP BY status WITH ROLLUP ORDER BY GROUPING(status) ASC, status_label ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Append `WITH ROLLUP` to `GROUP BY status` to emit a super-aggregate row where `status` is `NULL`.",
+    "Use `COALESCE(status, 'ALL') AS status_label` to label the grand total.",
+    "Order by `GROUPING(status) ASC, status_label ASC` so `'ALL'` stays at the bottom."
+  ],
+  "solutionExplanation": "WITH ROLLUP generates grand-total summary rows, and GROUPING(col) distinguishes rollup NULLs from data NULLs for sorting.",
+  "tags": ["rollup", "grouping", "banking"]
+}

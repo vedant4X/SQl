@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-products-price-row-number",
+  "title": "Rank Catalog Products by Price",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 4,
+  "descriptionMarkdown": "From `products`, assign each product a unique position using `ROW_NUMBER()` ordered by `price` descending and `product_id` ascending. Return `product_id`, `title`, `price`, and `price_pos` (exact column order and alias), ordered by `price_pos` ascending.",
+  "starterQuery": "SELECT product_id, title, price,\n  ROW_NUMBER() OVER (...) AS price_pos\nFROM products\nORDER BY price_pos ASC;",
+  "referenceQuery": "SELECT product_id, title, price, ROW_NUMBER() OVER (ORDER BY price DESC, product_id ASC) AS price_pos FROM products ORDER BY price_pos ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Specify `ROW_NUMBER() OVER (ORDER BY price DESC, product_id ASC) AS price_pos`.",
+    "Return `product_id`, `title`, `price`, and `price_pos`.",
+    "Order the final result by `price_pos ASC`."
+  ],
+  "solutionExplanation": "Adding product_id ASC inside OVER() keeps ROW_NUMBER deterministic across price ties.",
+  "tags": ["row-number", "ecommercedb"]
+}

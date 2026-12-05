@@ -1,0 +1,24 @@
+{
+  "slug": "order-inventory-non-zero-or-all",
+  "title": "Prioritize Positive Inventory Movements",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "hard",
+  "dataset": "inventory",
+  "order": 29,
+  "descriptionMarkdown": "Retrieve `record_id`, `amount`, and `record_date` (in that column order) from `inventory_records`. Place rows with strictly positive `amount` (`amount > 0`) ahead of zero or negative rows, then sort within each group by `amount` descending, `record_date` descending, and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, amount, record_date\nFROM inventory_records\nORDER BY ...;",
+  "referenceQuery": "SELECT record_id, amount, record_date FROM inventory_records ORDER BY CASE WHEN amount > 0 THEN 0 ELSE 1 END ASC, amount DESC, record_date DESC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Partition rows into two priority buckets using `CASE WHEN amount > 0 THEN 0 ELSE 1 END`.",
+    "Sort within each bucket by `amount DESC, record_date DESC`.",
+    "Add `record_id ASC` as the final tiebreaker."
+  ],
+  "solutionExplanation": "Using a boolean/CASE prefix in ORDER BY enforces hard tier separation before secondary numeric and date sorting.",
+  "tags": ["case", "multi-column", "inventory"]
+}

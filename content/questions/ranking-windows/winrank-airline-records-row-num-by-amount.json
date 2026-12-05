@@ -1,0 +1,27 @@
+{
+  "slug": "winrank-airline-records-row-num-by-amount",
+  "title": "Global Row Numbering of Airline Records",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "easy",
+  "dataset": "airline",
+  "order": 6,
+  "descriptionMarkdown": "Return `record_id`, `amount`, and `ROW_NUMBER() OVER (ORDER BY amount DESC, record_id ASC) AS amount_row_num` (exact column order and alias) for all rows in `airline_records`, ordered by `amount_row_num` ascending.",
+  "starterQuery": "SELECT record_id, amount,\n  ... AS amount_row_num\nFROM airline_records\nORDER BY amount_row_num ASC;",
+  "referenceQuery": "SELECT record_id, amount, ROW_NUMBER() OVER (ORDER BY amount DESC, record_id ASC) AS amount_row_num FROM airline_records ORDER BY amount_row_num ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `ROW_NUMBER() OVER (ORDER BY amount DESC, record_id ASC)`.",
+    "Alias the result as `amount_row_num`.",
+    "Sort by `amount_row_num ASC`."
+  ],
+  "solutionExplanation": "Global window ordering ranks an entire table cleanly without needing GROUP BY.",
+  "tags": [
+    "row-number",
+    "airline"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-airline-running-total",
+  "title": "Cumulative Airline Amount Running Total",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "easy",
+  "dataset": "airline",
+  "order": 4,
+  "descriptionMarkdown": "Compute the chronological cumulative sum (`running_total`) across `airline_records` ordered by `record_date` ascending and `record_id` ascending using `SUM(amount) OVER (ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`. Return `record_id`, `record_date`, `amount`, and `running_total` (exact column order and alias), ordered by `record_date` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date, amount,\n  ... AS running_total\nFROM airline_records\nORDER BY record_date ASC, record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, amount, SUM(amount) OVER (ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total FROM airline_records ORDER BY record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Including both `record_date ASC` and unique `record_id ASC` inside `OVER (ORDER BY ...)` ensures a strict total order.",
+    "Explicit `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` avoids tie-grouping ambiguities.",
+    "Order output by `record_date ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW sums sequentially from row 1 through the current row.",
+  "tags": [
+    "running-total",
+    "window-frame",
+    "airline"
+  ]
+}

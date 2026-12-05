@@ -1,0 +1,28 @@
+{
+  "slug": "winagg-salaries-company-avg-window",
+  "title": "Attach Company Average Salary to Every Row",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 1,
+  "descriptionMarkdown": "Using an empty `OVER ()` window specification on `salaries`, return `employee_id`, `salary`, and `ROUND(AVG(salary) OVER (), 2) AS company_avg_salary` (exact column order and alias), ordered by `employee_id` ascending.",
+  "starterQuery": "SELECT employee_id, salary,\n  ... AS company_avg_salary\nFROM salaries\nORDER BY employee_id ASC;",
+  "referenceQuery": "SELECT employee_id, salary, ROUND(AVG(salary) OVER (), 2) AS company_avg_salary FROM salaries ORDER BY employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "An empty `OVER ()` clause treats the entire result set as one window without collapsing individual rows.",
+    "Wrap `AVG(salary) OVER ()` inside `ROUND(..., 2)`.",
+    "Order by `employee_id ASC`."
+  ],
+  "solutionExplanation": "Aggregate window functions with OVER () append dataset-wide summary metrics onto every individual row.",
+  "tags": [
+    "aggregate-window",
+    "avg",
+    "employeedb"
+  ]
+}

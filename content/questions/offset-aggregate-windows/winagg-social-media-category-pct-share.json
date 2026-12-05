@@ -1,0 +1,24 @@
+{
+  "slug": "winagg-social-media-category-pct-share",
+  "title": "Category Percentage Share with Partitioned SUM",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "medium",
+  "dataset": "social_media",
+  "order": 18,
+  "descriptionMarkdown": "Join `social_media_records` (`r`) with `social_media_categories` (`c`) on `r.category_id = c.category_id`. For each row, compute the category total `SUM(r.amount) OVER (PARTITION BY r.category_id) AS category_total` and the percentage share `category_share_pct` equal to `ROUND((r.amount * 100.0) / category_total, 2)` (or `0.00` if `category_total = 0`). Return `r.record_id`, `c.category_name`, `r.amount`, `category_total`, and `category_share_pct` (exact column order and aliases), ordered by `c.category_id` ascending and `r.record_id` ascending.",
+  "starterQuery": "SELECT r.record_id, c.category_name, r.amount,\n  ... AS category_total,\n  ... AS category_share_pct\nFROM social_media_records r\nINNER JOIN social_media_categories c ON r.category_id = c.category_id\nORDER BY c.category_id ASC, r.record_id ASC;",
+  "referenceQuery": "SELECT r.record_id, c.category_name, r.amount, SUM(r.amount) OVER (PARTITION BY r.category_id) AS category_total, CASE WHEN SUM(r.amount) OVER (PARTITION BY r.category_id) = 0 THEN 0.00 ELSE ROUND((r.amount * 100.0) / SUM(r.amount) OVER (PARTITION BY r.category_id), 2) END AS category_share_pct FROM social_media_records r INNER JOIN social_media_categories c ON r.category_id = c.category_id ORDER BY c.category_id ASC, r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Guard against zero division with `CASE WHEN SUM(r.amount) OVER (PARTITION BY r.category_id) = 0 THEN 0.00 ... END` or `COALESCE(ROUND(... / NULLIF(..., 0), 2), 0.00)`.",
+    "Exact aliases: `category_total` and `category_share_pct`.",
+    "Order by `c.category_id ASC, r.record_id ASC`."
+  ],
+  "solutionExplanation": "Using SUM() OVER (PARTITION BY category_id) inside a CASE guard safely calculates percentage share even when a category sums to zero.",
+  "tags": ["aggregate-window", "partition-by", "social_media"]
+}

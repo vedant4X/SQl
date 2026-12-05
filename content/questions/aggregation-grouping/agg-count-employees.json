@@ -1,0 +1,24 @@
+{
+  "slug": "agg-count-employees",
+  "title": "Count All Employees",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 1,
+  "descriptionMarkdown": "Count the total number of rows in the `employees` table and return a single column named `total_employees`.",
+  "starterQuery": "SELECT ...\nFROM employees;",
+  "referenceQuery": "SELECT COUNT(*) AS total_employees FROM employees;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use an aggregate function that counts all rows regardless of NULL columns.",
+    "Use `COUNT(*)` rather than `COUNT(department_id)` because `department_id` can be NULL.",
+    "Alias the result as `total_employees`."
+  ],
+  "solutionExplanation": "COUNT(*) counts every row in the table, including employees whose department_id is NULL.",
+  "tags": ["count", "aggregation", "employeedb"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "csd-hospital-completion-rate-pivot",
+  "title": "Unit Completion Rate with Zero-Safe CASE Division",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "hard",
+  "dataset": "hospital",
+  "order": 25,
+  "descriptionMarkdown": "Left join `hospital_primary` (`p`) with `hospital_records` (`r`) on `p.id = r.primary_id` and group by `p.id`, `p.name`. Compute `COUNT(r.record_id) AS total_records`, `SUM(CASE WHEN r.status = 'completed' THEN 1 ELSE 0 END) AS completed_records`, and `completion_pct` as `COALESCE(ROUND((completed_records * 100.0) / NULLIF(total_records, 0), 2), 0.00)`. Return `p.id AS primary_id`, `p.name AS unit_name`, `total_records`, `completed_records`, and `completion_pct` (exact column order and aliases), ordered by `completion_pct` descending and `p.id` ascending.",
+  "starterQuery": "SELECT p.id AS primary_id, p.name AS unit_name,\n  COUNT(r.record_id) AS total_records,\n  SUM(CASE WHEN ... THEN 1 ELSE 0 END) AS completed_records,\n  COALESCE(ROUND((... * 100.0) / NULLIF(..., 0), 2), 0.00) AS completion_pct\nFROM hospital_primary p\nLEFT JOIN hospital_records r ON p.id = r.primary_id\nGROUP BY p.id, p.name\nORDER BY completion_pct DESC, p.id ASC;",
+  "referenceQuery": "SELECT p.id AS primary_id, p.name AS unit_name, COUNT(r.record_id) AS total_records, SUM(CASE WHEN r.status = 'completed' THEN 1 ELSE 0 END) AS completed_records, COALESCE(ROUND((SUM(CASE WHEN r.status = 'completed' THEN 1 ELSE 0 END) * 100.0) / NULLIF(COUNT(r.record_id), 0), 2), 0.00) AS completion_pct FROM hospital_primary p LEFT JOIN hospital_records r ON p.id = r.primary_id GROUP BY p.id, p.name ORDER BY completion_pct DESC, p.id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Repeat the `SUM(CASE ...)` and `COUNT(r.record_id)` expressions (or wrap them in a CTE) inside the `completion_pct` formula.",
+    "Use `NULLIF(COUNT(r.record_id), 0)` and `COALESCE(..., 0.00)` to guard empty units against division by zero.",
+    "Order by `completion_pct DESC, p.id ASC`."
+  ],
+  "solutionExplanation": "Combining conditional SUM, NULLIF, and COALESCE produces safe percentage KPIs even for entities with zero child rows.",
+  "tags": ["case", "nullif", "coalesce", "hospital"]
+}

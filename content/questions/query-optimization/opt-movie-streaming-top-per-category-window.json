@@ -1,0 +1,24 @@
+{
+  "slug": "opt-movie-streaming-top-per-category-window",
+  "title": "Replace Correlated LIMIT 1 Lookup with ROW_NUMBER()",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "hard",
+  "dataset": "movie_streaming",
+  "order": 29,
+  "descriptionMarkdown": "Replace this correlated `ORDER BY ... LIMIT 1` per-category lookup with a single-pass `ROW_NUMBER()` CTE (`PARTITION BY r.category_id ORDER BY r.amount DESC, r.record_id ASC`):\n\n```sql\nSELECT r1.category_id, c.category_name, r1.record_id, r1.amount\nFROM movie_streaming_records r1\nINNER JOIN movie_streaming_categories c ON r1.category_id = c.category_id\nWHERE r1.record_id = (\n  SELECT r2.record_id\n  FROM movie_streaming_records r2\n  WHERE r2.category_id = r1.category_id\n  ORDER BY r2.amount DESC, r2.record_id ASC\n  LIMIT 1\n)\nORDER BY r1.category_id ASC;\n```\n\nReturn `category_id`, `category_name`, `record_id`, and `amount` (exact column order), ordered by `category_id` ascending.",
+  "starterQuery": "WITH ranked AS (\n  SELECT r.category_id, c.category_name, r.record_id, r.amount,\n    ... AS rn\n  FROM movie_streaming_records r\n  INNER JOIN movie_streaming_categories c ON r.category_id = c.category_id\n)\nSELECT category_id, category_name, record_id, amount\nFROM ranked\nWHERE ...\nORDER BY category_id ASC;",
+  "referenceQuery": "WITH ranked AS (SELECT r.category_id, c.category_name, r.record_id, r.amount, ROW_NUMBER() OVER (PARTITION BY r.category_id ORDER BY r.amount DESC, r.record_id ASC) AS rn FROM movie_streaming_records r INNER JOIN movie_streaming_categories c ON r.category_id = c.category_id) SELECT category_id, category_name, record_id, amount FROM ranked WHERE rn = 1 ORDER BY category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Match the correlated `LIMIT 1` tie-breaker identically: `ORDER BY r.amount DESC, r.record_id ASC`.",
+    "Filter `WHERE rn = 1` outside the CTE.",
+    "Order by `category_id ASC`."
+  ],
+  "solutionExplanation": "ROW_NUMBER() partitioned by group replaces repeated per-row ORDER BY ... LIMIT 1 subqueries with a single partitioned sort pass.",
+  "tags": ["window-rewrite", "row-number", "movie_streaming"]
+}

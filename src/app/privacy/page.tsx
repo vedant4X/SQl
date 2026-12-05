@@ -61,22 +61,22 @@ export default function PrivacyPage() {
             </p>
             <ul className="list-disc pl-6 space-y-2 text-text-muted">
               <li>
-                <code className="text-accent bg-surface px-1.5 py-0.5 rounded text-sm">quro_session</code>:
+                <code className="text-accent-ink bg-surface px-1.5 py-0.5 rounded text-sm">quro_session</code>:
                 An HttpOnly, SameSite=Lax, secure session token containing a cryptographically random 32-byte
                 identifier used to authenticate requests against stored SHA-256 session hashes.
               </li>
               <li>
-                <code className="text-accent bg-surface px-1.5 py-0.5 rounded text-sm">quro_theme</code>:
+                <code className="text-accent-ink bg-surface px-1.5 py-0.5 rounded text-sm">quro_theme</code>:
                 Preserves your visual interface preference (<code className="text-xs font-mono">dark</code> or{" "}
                 <code className="text-xs font-mono">light</code>) and is evaluated server-side to prevent UI flashes.
               </li>
               <li>
-                <code className="text-accent bg-surface px-1.5 py-0.5 rounded text-sm">guest_id</code>:
+                <code className="text-accent-ink bg-surface px-1.5 py-0.5 rounded text-sm">guest_id</code>:
                 A temporary UUID cookie allowing anonymous visitors to run sandbox queries and retain
                 playground scratch schemas before account registration.
               </li>
               <li>
-                <code className="text-accent bg-surface px-1.5 py-0.5 rounded text-sm">quro_mute</code>:
+                <code className="text-accent-ink bg-surface px-1.5 py-0.5 rounded text-sm">quro_mute</code>:
                 Stored locally in browser localStorage to remember your audio preference for the solve chime.
               </li>
             </ul>
@@ -114,10 +114,10 @@ export default function PrivacyPage() {
           </section>
 
           <div className="pt-8 border-t border-border flex justify-between items-center text-sm">
-            <Link href="/" className="text-text-muted hover:text-accent transition-colors focus-ring">
+            <Link href="/" className="text-text-muted hover:text-accent-ink transition-colors focus-ring">
               ← Return to Quro
             </Link>
-            <Link href="/terms" className="text-text-muted hover:text-accent transition-colors focus-ring">
+            <Link href="/terms" className="text-text-muted hover:text-accent-ink transition-colors focus-ring">
               Read Terms of Service →
             </Link>
           </div>

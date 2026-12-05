@@ -1,0 +1,24 @@
+{
+  "slug": "joins-inventory-primary-record-audit",
+  "title": "Inventory Records with Unit Name and Audit Counts",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "medium",
+  "dataset": "inventory",
+  "order": 20,
+  "descriptionMarkdown": "Join `inventory_records` with `inventory_primary` (`primary_id = id`) and left-join `inventory_audit` (`record_id = record_id`). Return `record_id`, `inventory_primary.name AS unit_name`, `amount`, and `COUNT(inventory_audit.audit_id) AS audit_count` (exact column order and aliases), grouped per record and ordered by `record_id` ascending.",
+  "starterQuery": "SELECT r.record_id, p.name AS unit_name, r.amount, COUNT(a.audit_id) AS audit_count\nFROM inventory_records r\nINNER JOIN inventory_primary p ON ...\nLEFT JOIN inventory_audit a ON ...\nGROUP BY ...\nORDER BY r.record_id ASC;",
+  "referenceQuery": "SELECT r.record_id, p.name AS unit_name, r.amount, COUNT(a.audit_id) AS audit_count FROM inventory_records r INNER JOIN inventory_primary p ON r.primary_id = p.id LEFT JOIN inventory_audit a ON r.record_id = a.record_id GROUP BY r.record_id, p.name, r.amount ORDER BY r.record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Inner-join `inventory_primary p` and left-join `inventory_audit a` so unaudited records stay with `audit_count = 0`.",
+    "Include every non-aggregated selected column (`r.record_id, p.name, r.amount`) in `GROUP BY`.",
+    "Order by `r.record_id ASC`."
+  ],
+  "solutionExplanation": "Combining INNER JOIN for required parent tables and LEFT JOIN for optional child audit logs preserves every record while counting audits.",
+  "tags": ["multi-join", "left-join", "inventory"]
+}

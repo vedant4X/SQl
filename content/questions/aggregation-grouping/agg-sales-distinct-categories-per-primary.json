@@ -1,0 +1,24 @@
+{
+  "slug": "agg-sales-distinct-categories-per-primary",
+  "title": "Unique Categories Served per Sales Unit",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "medium",
+  "dataset": "sales",
+  "order": 22,
+  "descriptionMarkdown": "For each `primary_id` in `sales_records`, calculate the number of distinct `category_id` values (`distinct_categories`) and total `amount` (`total_amount`). Return `primary_id`, `distinct_categories`, and `total_amount` (exact column order and aliases), ordered by `primary_id` ascending.",
+  "starterQuery": "SELECT primary_id, COUNT(DISTINCT category_id) AS distinct_categories, SUM(amount) AS total_amount\nFROM sales_records\nGROUP BY ...\nORDER BY ...;",
+  "referenceQuery": "SELECT primary_id, COUNT(DISTINCT category_id) AS distinct_categories, SUM(amount) AS total_amount FROM sales_records GROUP BY primary_id ORDER BY primary_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Group `sales_records` by `primary_id`.",
+    "Use `COUNT(DISTINCT category_id)` to avoid double-counting repeated categories.",
+    "Sort by `primary_id ASC`."
+  ],
+  "solutionExplanation": "COUNT(DISTINCT ...) inside GROUP BY measures category breadth alongside total monetary volume.",
+  "tags": ["count-distinct", "group-by", "sales"]
+}

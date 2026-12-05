@@ -1,0 +1,24 @@
+{
+  "slug": "winagg-inventory-category-first-last-spread",
+  "title": "Opening and Closing Record Spread per Category",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "hard",
+  "dataset": "inventory",
+  "order": 28,
+  "descriptionMarkdown": "Join `inventory_records` (`r`) with `inventory_categories` (`c`) on `r.category_id = c.category_id`. Partition by `c.category_id` and order by `r.record_date` ascending and `r.record_id` ascending to extract `opening_amount` via `FIRST_VALUE(r.amount)` and `closing_amount` via `LAST_VALUE(r.amount)` with a full partition frame (`ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`), plus `net_change` (`closing_amount - opening_amount`). Return `c.category_id`, `c.category_name`, `r.record_id`, `r.record_date`, `r.amount`, `opening_amount`, `closing_amount`, and `net_change` (exact column order and aliases), ordered by `c.category_id` ascending, `r.record_date` ascending, and `r.record_id` ascending.",
+  "starterQuery": "WITH bounds AS (\n  SELECT c.category_id, c.category_name, r.record_id, r.record_date, r.amount,\n    ... AS opening_amount,\n    ... AS closing_amount\n  FROM inventory_records r\n  INNER JOIN inventory_categories c ON r.category_id = c.category_id\n)\nSELECT category_id, category_name, record_id, record_date, amount, opening_amount, closing_amount,\n  ... AS net_change\nFROM bounds\nORDER BY category_id ASC, record_date ASC, record_id ASC;",
+  "referenceQuery": "WITH bounds AS (SELECT c.category_id, c.category_name, r.record_id, r.record_date, r.amount, FIRST_VALUE(r.amount) OVER (PARTITION BY c.category_id ORDER BY r.record_date ASC, r.record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS opening_amount, LAST_VALUE(r.amount) OVER (PARTITION BY c.category_id ORDER BY r.record_date ASC, r.record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS closing_amount FROM inventory_records r INNER JOIN inventory_categories c ON r.category_id = c.category_id) SELECT category_id, category_name, record_id, record_date, amount, opening_amount, closing_amount, closing_amount - opening_amount AS net_change FROM bounds ORDER BY category_id ASC, record_date ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Always specify `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` for `LAST_VALUE` so it reads the entire category partition.",
+    "Order both window specifications by `r.record_date ASC, r.record_id ASC`.",
+    "Compute `closing_amount - opening_amount AS net_change` in the outer query or directly."
+  ],
+  "solutionExplanation": "Using FIRST_VALUE and full-frame LAST_VALUE captures chronological open-to-close deltas across every row in a category.",
+  "tags": ["first-value", "last-value", "window-frame", "inventory"]
+}

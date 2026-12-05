@@ -1,0 +1,24 @@
+{
+  "slug": "csd-finance-month-start-end-bounds",
+  "title": "Days Remaining in Month Using LAST_DAY",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "medium",
+  "dataset": "finance",
+  "order": 23,
+  "descriptionMarkdown": "From `finance_records`, compute each date's `LAST_DAY(record_date) AS month_end`, `DAY(record_date) AS day_of_month`, and `DATEDIFF(LAST_DAY(record_date), record_date) AS days_remaining_in_month`. Return `record_id`, `record_date`, `month_end`, `day_of_month`, and `days_remaining_in_month` (exact column order and aliases), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, record_date,\n  ... AS month_end,\n  ... AS day_of_month,\n  ... AS days_remaining_in_month\nFROM finance_records\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, record_date, LAST_DAY(record_date) AS month_end, DAY(record_date) AS day_of_month, DATEDIFF(LAST_DAY(record_date), record_date) AS days_remaining_in_month FROM finance_records ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `LAST_DAY(record_date)` and `DAY(record_date)` (`DAYOFMONTH` is equivalent).",
+    "Subtract `record_date` from `LAST_DAY(record_date)` via `DATEDIFF(LAST_DAY(record_date), record_date)`.",
+    "Order by `record_id ASC`."
+  ],
+  "solutionExplanation": "Combining LAST_DAY with DATEDIFF calculates accurate month-close countdowns regardless of 28-, 29-, 30-, or 31-day months.",
+  "tags": ["dates", "last-day", "datediff", "finance"]
+}

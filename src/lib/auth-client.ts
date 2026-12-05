@@ -1,3 +1,8 @@
+import {
+  clearMergedLocalDrafts,
+  collectLocalDraftsForMerge,
+} from "@/lib/drafts";
+
 export interface AuthResponse<T = unknown> {
   ok: boolean;
   data?: T;
@@ -9,21 +14,21 @@ export interface AuthResponse<T = unknown> {
 }
 
 /**
- * Calls POST /api/auth/merge-guest if a guest session exists, then cleans up localStorage.
+ * Calls POST /api/auth/merge-guest with guest sandbox & localStorage drafts
+ * (both question drafts and playground drafts), then clears local guest storage.
  */
 export async function runGuestMerge(): Promise<void> {
   try {
+    const drafts = collectLocalDraftsForMerge();
     const res = await fetch("/api/auth/merge-guest", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({}),
+      body: JSON.stringify({ drafts }),
     });
     if (res.ok) {
-      if (typeof window !== "undefined") {
-        window.localStorage.removeItem("quro_guest_solved");
-      }
+      clearMergedLocalDrafts();
     }
   } catch (err) {
     console.error("Guest merge call failed:", err);

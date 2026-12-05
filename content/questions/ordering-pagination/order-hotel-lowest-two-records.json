@@ -1,0 +1,24 @@
+{
+  "slug": "order-hotel-lowest-two-records",
+  "title": "Lowest Two Hotel Records",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "easy",
+  "dataset": "hotel",
+  "order": 10,
+  "descriptionMarkdown": "Return `record_id`, `primary_id`, and `amount` (in that column order) for up to 2 lowest-amount rows in `hotel_records`, sorted by `amount` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, primary_id, amount\nFROM hotel_records\nORDER BY ...\nLIMIT 2;",
+  "referenceQuery": "SELECT record_id, primary_id, amount FROM hotel_records ORDER BY amount ASC, record_id ASC LIMIT 2;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Select `record_id`, `primary_id`, and `amount` from `hotel_records`.",
+    "Order by `amount ASC, record_id ASC`.",
+    "Use `LIMIT 2` so datasets with fewer than 2 rows still return all available rows."
+  ],
+  "solutionExplanation": "LIMIT N caps the maximum returned rows at N while returning all rows when fewer than N exist.",
+  "tags": ["order-by", "limit", "hotel"]
+}

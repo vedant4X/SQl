@@ -1,0 +1,24 @@
+{
+  "slug": "cte-airline-unit-totals",
+  "title": "Airline Unit Totals Ranked via CTE",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "easy",
+  "dataset": "airline",
+  "order": 4,
+  "descriptionMarkdown": "Create a CTE summing `amount AS total_amount` per `primary_id` from `airline_records`, then join it with `airline_primary` (`primary_id = id`). Return `id AS primary_id`, `name AS unit_name`, and `total_amount` (exact column order and aliases), ordered by `total_amount` descending and `primary_id` ascending.",
+  "starterQuery": "WITH unit_totals AS (\n  SELECT primary_id, SUM(amount) AS total_amount\n  FROM airline_records\n  GROUP BY primary_id\n)\nSELECT ...\nFROM airline_primary p\nINNER JOIN unit_totals ut ON ...;",
+  "referenceQuery": "WITH unit_totals AS (SELECT primary_id, SUM(amount) AS total_amount FROM airline_records GROUP BY primary_id) SELECT p.id AS primary_id, p.name AS unit_name, ut.total_amount FROM airline_primary p INNER JOIN unit_totals ut ON p.id = ut.primary_id ORDER BY ut.total_amount DESC, primary_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Sum `amount` grouped by `primary_id` inside `unit_totals`.",
+    "Join `airline_primary p` on `p.id = ut.primary_id`.",
+    "Order by `ut.total_amount DESC, p.id ASC`."
+  ],
+  "solutionExplanation": "A single-purpose CTE isolates the aggregation step from dimension lookup and presentation ordering.",
+  "tags": ["cte", "airline"]
+}

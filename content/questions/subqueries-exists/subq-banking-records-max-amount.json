@@ -1,0 +1,24 @@
+{
+  "slug": "subq-banking-records-max-amount",
+  "title": "Peak Banking Transaction Amount",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 6,
+  "descriptionMarkdown": "Retrieve `record_id`, `primary_id`, and `amount` (exact column order) for all rows in `banking_records` matching the maximum `amount` in `banking_records`, ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, primary_id, amount\nFROM banking_records\nWHERE amount = (...)\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, primary_id, amount FROM banking_records WHERE amount = (SELECT MAX(amount) FROM banking_records) ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Compute the maximum with `(SELECT MAX(amount) FROM banking_records)`.",
+    "Filter `WHERE amount = (...)`.",
+    "Sort by `record_id ASC`."
+  ],
+  "solutionExplanation": "Scalar equality against MAX(amount) returns every transaction matching the peak amount.",
+  "tags": ["scalar-subquery", "max", "banking"]
+}

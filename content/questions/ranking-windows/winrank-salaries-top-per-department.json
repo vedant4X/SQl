@@ -1,0 +1,24 @@
+{
+  "slug": "winrank-salaries-top-per-department",
+  "title": "Highest-Paid Employee(s) per Department (Preserving Ties)",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 13,
+  "descriptionMarkdown": "For assigned employees (`employees.department_id IS NOT NULL`), join `employees` with `salaries` and find the top earner(s) in each `department_id`, keeping ties if two employees share the maximum department salary. Use `RANK() OVER (PARTITION BY e.department_id ORDER BY s.salary DESC)` inside a CTE and filter to rank `1`. Return `department_id`, `employee_id`, and `salary` (exact column order), ordered by `department_id` ascending and `employee_id` ascending.",
+  "starterQuery": "WITH ranked AS (\n  SELECT e.department_id, e.employee_id, s.salary,\n    RANK() OVER (PARTITION BY e.department_id ORDER BY s.salary DESC) AS dept_rank\n  FROM employees e\n  INNER JOIN salaries s ON e.employee_id = s.employee_id\n  WHERE e.department_id IS NOT NULL\n)\nSELECT department_id, employee_id, salary\nFROM ranked\nWHERE ...\nORDER BY ...;",
+  "referenceQuery": "WITH ranked AS (SELECT e.department_id, e.employee_id, s.salary, RANK() OVER (PARTITION BY e.department_id ORDER BY s.salary DESC) AS dept_rank FROM employees e INNER JOIN salaries s ON e.employee_id = s.employee_id WHERE e.department_id IS NOT NULL) SELECT department_id, employee_id, salary FROM ranked WHERE dept_rank = 1 ORDER BY department_id ASC, employee_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "SQL does not permit window functions inside `WHERE`, so wrap the window expression in a CTE first.",
+    "Use `RANK()` (not `ROW_NUMBER()`) so tied top salaries per department both get rank `1`.",
+    "Filter `WHERE dept_rank = 1` and sort by `department_id ASC, employee_id ASC`."
+  ],
+  "solutionExplanation": "Filtering on RANK() = 1 inside a CTE yields clean top-N-per-group leaderboards while retaining exact ties.",
+  "tags": ["top-n-per-group", "rank", "cte", "employeedb"]
+}

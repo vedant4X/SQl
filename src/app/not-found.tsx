@@ -8,7 +8,7 @@ export default function NotFound() {
     <div className="min-h-screen flex flex-col bg-bg text-text">
       <Navbar />
 
-      <main className="relative flex-1 flex flex-col items-center justify-center p-6 text-center overflow-hidden">
+      <main id="main-content" className="relative flex-1 flex flex-col items-center justify-center p-6 text-center overflow-hidden">
         {/* Sun blob at 15% to 20% opacity (14.2) */}
         <div
           aria-hidden="true"
@@ -20,7 +20,7 @@ export default function NotFound() {
         />
 
         <div className="max-w-md mx-auto z-10">
-          <span className="text-xs font-mono uppercase tracking-widest text-accent mb-2 block">
+          <span className="text-xs font-mono uppercase tracking-widest text-accent-ink mb-2 block">
             ERROR 404
           </span>
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-text mb-4">

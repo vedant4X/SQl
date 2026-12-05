@@ -1,0 +1,24 @@
+{
+  "slug": "opt-airline-pre-aggregate-before-join",
+  "title": "Aggregate Child Table Before Joining Parent Attributes",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "medium",
+  "dataset": "airline",
+  "order": 20,
+  "descriptionMarkdown": "Grouping after joining `airline_primary` forces `GROUP BY` to carry extra wide string/date columns (`p.name`, `p.created_at`). Optimize by aggregating `airline_records` by `primary_id` inside a CTE first, then joining `airline_primary`:\n\n```sql\nSELECT p.id AS primary_id, p.name AS unit_name, p.created_at,\n  COUNT(r.record_id) AS record_count, SUM(r.amount) AS total_amount\nFROM airline_primary p\nINNER JOIN airline_records r ON p.id = r.primary_id\nGROUP BY p.id, p.name, p.created_at\nORDER BY p.id ASC;\n```\n\nReturn `primary_id`, `unit_name`, `created_at`, `record_count`, and `total_amount` (exact column order and aliases), ordered by `primary_id` ascending.",
+  "starterQuery": "WITH rec_agg AS (\n  SELECT primary_id, COUNT(*) AS record_count, SUM(amount) AS total_amount\n  FROM airline_records\n  GROUP BY primary_id\n)\nSELECT ...\nFROM airline_primary p\nINNER JOIN rec_agg ra ON ...\nORDER BY p.id ASC;",
+  "referenceQuery": "WITH rec_agg AS (SELECT primary_id, COUNT(*) AS record_count, SUM(amount) AS total_amount FROM airline_records GROUP BY primary_id) SELECT p.id AS primary_id, p.name AS unit_name, p.created_at, ra.record_count, ra.total_amount FROM airline_primary p INNER JOIN rec_agg ra ON p.id = ra.primary_id ORDER BY p.id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Pre-aggregate `airline_records` on `primary_id` alone in a CTE.",
+    "Join the small aggregated CTE back to `airline_primary` without an outer `GROUP BY`.",
+    "Order by `p.id ASC`."
+  ],
+  "solutionExplanation": "Aggregating on a narrow foreign key before joining parent columns shrinks temporary group buffers and avoids repeated parent key comparisons.",
+  "tags": ["cte", "pre-aggregation", "airline"]
+}

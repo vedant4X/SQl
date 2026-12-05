@@ -1,0 +1,24 @@
+{
+  "slug": "opt-ecommercedb-window-max-over-correlated",
+  "title": "Replace Correlated MAX(order_date) Subquery with RANK Window",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 18,
+  "descriptionMarkdown": "This query re-scans `orders` in a correlated subquery for every row to match each customer's latest `order_date`. Rewrite it into a single pass using `RANK()` over `PARTITION BY customer_id ORDER BY order_date DESC` inside a CTE (keep ties identically to `=` `MAX`):\n\n```sql\nSELECT o.customer_id, o.order_id, o.order_date\nFROM orders o\nWHERE o.order_date = (\n  SELECT MAX(o2.order_date)\n  FROM orders o2\n  WHERE o2.customer_id = o.customer_id\n)\nORDER BY o.customer_id ASC, o.order_id ASC;\n```\n\nReturn `customer_id`, `order_id`, and `order_date` (exact column order), ordered by `customer_id` ascending and `order_id` ascending.",
+  "starterQuery": "WITH ranked AS (\n  SELECT customer_id, order_id, order_date,\n    ... AS rnk\n  FROM orders\n)\nSELECT customer_id, order_id, order_date\nFROM ranked\nWHERE ...\nORDER BY customer_id ASC, order_id ASC;",
+  "referenceQuery": "WITH ranked AS (SELECT customer_id, order_id, order_date, RANK() OVER (PARTITION BY customer_id ORDER BY order_date DESC) AS rnk FROM orders) SELECT customer_id, order_id, order_date FROM ranked WHERE rnk = 1 ORDER BY customer_id ASC, order_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use `RANK() OVER (PARTITION BY customer_id ORDER BY order_date DESC)` (not `ROW_NUMBER()`, so same-day max orders are preserved).",
+    "Filter `WHERE rnk = 1` in the outer query.",
+    "Order by `customer_id ASC, order_id ASC`."
+  ],
+  "solutionExplanation": "A single partitioned RANK() window scans the table once instead of repeatedly looking up per-customer maxima.",
+  "tags": ["window-rewrite", "correlated-subquery", "ecommercedb"]
+}

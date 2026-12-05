@@ -1,0 +1,24 @@
+{
+  "slug": "cte-ecommercedb-customer-orders-vs-payments",
+  "title": "Customer Billed vs Paid Reconciliation CTEs",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 16,
+  "descriptionMarkdown": "Define two CTEs: `cust_billed` summing `oi.quantity * oi.unit_price AS ordered_total` per `customer_id` across `orders` and `order_items`, and `cust_paid` summing `p.amount AS paid_total` per `customer_id` across `orders` and `payments`. Left-join both CTEs from `customers` to return `customer_id`, `name AS customer_name`, `COALESCE(ordered_total, 0.00) AS ordered_total`, and `COALESCE(paid_total, 0.00) AS paid_total` (exact column order and aliases), ordered by `customer_id` ascending.",
+  "starterQuery": "WITH cust_billed AS (...),\ncust_paid AS (...)\nSELECT c.customer_id, c.name AS customer_name,\n  COALESCE(cb.ordered_total, 0.00) AS ordered_total,\n  COALESCE(cp.paid_total, 0.00) AS paid_total\nFROM customers c\nLEFT JOIN cust_billed cb ON ...\nLEFT JOIN cust_paid cp ON ...\nORDER BY c.customer_id ASC;",
+  "referenceQuery": "WITH cust_billed AS (SELECT o.customer_id, SUM(oi.quantity * oi.unit_price) AS ordered_total FROM orders o INNER JOIN order_items oi ON o.order_id = oi.order_id GROUP BY o.customer_id), cust_paid AS (SELECT o.customer_id, SUM(p.amount) AS paid_total FROM orders o INNER JOIN payments p ON o.order_id = p.order_id GROUP BY o.customer_id) SELECT c.customer_id, c.name AS customer_name, COALESCE(cb.ordered_total, 0.00) AS ordered_total, COALESCE(cp.paid_total, 0.00) AS paid_total FROM customers c LEFT JOIN cust_billed cb ON c.customer_id = cb.customer_id LEFT JOIN cust_paid cp ON c.customer_id = cp.customer_id ORDER BY c.customer_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Aggregating `order_items` and `payments` in separate CTEs prevents many-to-many multiplication between items and payments.",
+    "Join both pre-aggregated CTEs onto `customers c` using `LEFT JOIN`.",
+    "Default missing totals with `COALESCE(..., 0.00)` and order by `c.customer_id ASC`."
+  ],
+  "solutionExplanation": "Separating independent one-to-many branches into sibling CTEs eliminates chasm-trap row multiplication cleanly.",
+  "tags": ["multi-cte", "chasm-trap", "ecommercedb"]
+}

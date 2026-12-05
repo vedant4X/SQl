@@ -1,0 +1,24 @@
+{
+  "slug": "agg-order-items-multi-unit-or-high-value",
+  "title": "Orders Meeting Minimum Gross Total Threshold",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 32,
+  "descriptionMarkdown": "Aggregate `order_items` by `order_id` and keep only orders whose gross total `SUM(quantity * unit_price)` is at least `100.00`. Return `order_id`, `COUNT(*) AS line_count`, `SUM(quantity) AS total_quantity`, and `SUM(quantity * unit_price) AS gross_total` (exact column order and aliases), ordered by `gross_total` descending and `order_id` ascending.",
+  "starterQuery": "SELECT order_id, COUNT(*) AS line_count, SUM(quantity) AS total_quantity, SUM(quantity * unit_price) AS gross_total\nFROM order_items\nGROUP BY order_id\nHAVING ...;",
+  "referenceQuery": "SELECT order_id, COUNT(*) AS line_count, SUM(quantity) AS total_quantity, SUM(quantity * unit_price) AS gross_total FROM order_items GROUP BY order_id HAVING SUM(quantity * unit_price) >= 100.00 ORDER BY gross_total DESC, order_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Do not filter individual line items in `WHERE`, because multiple smaller items in one order combine toward the `100.00` total.",
+    "Use `HAVING SUM(quantity * unit_price) >= 100.00` after `GROUP BY order_id`.",
+    "Order by `gross_total DESC, order_id ASC`."
+  ],
+  "solutionExplanation": "HAVING evaluates summed order revenue across all line items of each order, excluding low-value orders.",
+  "tags": ["having", "sum", "ecommercedb"]
+}

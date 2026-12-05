@@ -1,0 +1,24 @@
+{
+  "slug": "subq-select-correlated-record-count",
+  "title": "HR Unit List with Scalar Subquery Count",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "medium",
+  "dataset": "hr",
+  "order": 16,
+  "descriptionMarkdown": "Retrieve `id AS primary_id`, `name AS unit_name`, and `record_count` from `hr_primary`, computing `record_count` as a correlated scalar subquery counting matching rows in `hr_records` (`primary_id = hr_primary.id`). Return the columns in that exact order and aliases, ordered by `primary_id` ascending.",
+  "starterQuery": "SELECT p.id AS primary_id, p.name AS unit_name,\n  (SELECT COUNT(*) FROM hr_records r WHERE ...) AS record_count\nFROM hr_primary p\nORDER BY p.id ASC;",
+  "referenceQuery": "SELECT p.id AS primary_id, p.name AS unit_name, (SELECT COUNT(*) FROM hr_records r WHERE r.primary_id = p.id) AS record_count FROM hr_primary p ORDER BY p.id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Place `(SELECT COUNT(*) FROM hr_records r WHERE r.primary_id = p.id) AS record_count` directly in the SELECT list.",
+    "Correlated `COUNT(*)` returns `0` cleanly when no records exist for `p.id`.",
+    "Order by `p.id ASC`."
+  ],
+  "solutionExplanation": "A scalar COUNT(*) subquery in the SELECT projection preserves parent rows while avoiding GROUP BY on outer columns.",
+  "tags": ["correlated-subquery", "select-subquery", "hr"]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "opt-finance-factor-shared-where-predicate",
+  "title": "Factor Shared Predicate Out of Disjoint OR Branches",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "medium",
+  "dataset": "finance",
+  "order": 22,
+  "descriptionMarkdown": "Simplify and optimize this Boolean `OR` predicate by factoring out the common `amount >= 100` bound and merging the equality checks into an `IN` list:\n\n```sql\nSELECT record_id, status, amount\nFROM finance_records\nWHERE (status = 'completed' AND amount >= 100)\n   OR (status = 'cancelled' AND amount >= 100)\nORDER BY record_id ASC;\n```\n\nReturn `record_id`, `status`, and `amount` (exact column order), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id, status, amount\nFROM finance_records\nWHERE amount >= 100 AND ...\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, status, amount FROM finance_records WHERE amount >= 100 AND status IN ('completed', 'cancelled') ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Factor out `(status = 'completed' OR status = 'cancelled') AND amount >= 100`.",
+    "Collapse the two equality checks on `status` into `status IN ('completed', 'cancelled')`.",
+    "Order by `record_id ASC`."
+  ],
+  "solutionExplanation": "Factoring common range bounds out of OR trees enables cleaner index intersection and single-range filtering.",
+  "tags": ["where-rewrite", "in-list", "finance"]
+}

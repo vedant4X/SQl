@@ -1,0 +1,24 @@
+{
+  "slug": "csd-hospital-lpad-record-code",
+  "title": "Zero-Padded Record Codes and Weekday Names",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "easy",
+  "dataset": "hospital",
+  "order": 10,
+  "descriptionMarkdown": "From `hospital_records`, construct a fixed-width identifier `CONCAT('HOSP-', LPAD(record_id, 4, '0')) AS record_code` and extract the day of the week name `DAYNAME(record_date) AS weekday_name`. Return `record_id`, `record_code`, `record_date`, and `weekday_name` (exact column order and aliases), ordered by `record_id` ascending.",
+  "starterQuery": "SELECT record_id,\n  ... AS record_code,\n  record_date,\n  ... AS weekday_name\nFROM hospital_records\nORDER BY record_id ASC;",
+  "referenceQuery": "SELECT record_id, CONCAT('HOSP-', LPAD(record_id, 4, '0')) AS record_code, record_date, DAYNAME(record_date) AS weekday_name FROM hospital_records ORDER BY record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Pad `record_id` to 4 characters on the left with zeros using `LPAD(record_id, 4, '0')`, then prefix `'HOSP-'` with `CONCAT`.",
+    "Use `DAYNAME(record_date)` for the weekday label (`Monday`, `Tuesday`, etc.).",
+    "Order by `record_id ASC`."
+  ],
+  "solutionExplanation": "LPAD combined with CONCAT creates consistent fixed-width codes, and DAYNAME exposes day-of-week patterns.",
+  "tags": ["strings", "lpad", "dates", "hospital"]
+}

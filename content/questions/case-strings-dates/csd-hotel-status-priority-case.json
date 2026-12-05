@@ -1,0 +1,24 @@
+{
+  "slug": "csd-hotel-status-priority-case",
+  "title": "Custom Sort Priority Using CASE Expression",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "easy",
+  "dataset": "hotel",
+  "order": 11,
+  "descriptionMarkdown": "From `hotel_records`, assign a numeric `review_priority` using `CASE`: `1` when `status = 'cancelled'`, `2` when `status = 'pending'`, and `3` otherwise. Return `record_id`, `status`, and `review_priority` (exact column order and aliases), ordered by `review_priority` ascending and `record_id` ascending.",
+  "starterQuery": "SELECT record_id, status,\n  CASE status\n    ...\n  END AS review_priority\nFROM hotel_records\nORDER BY review_priority ASC, record_id ASC;",
+  "referenceQuery": "SELECT record_id, status, CASE WHEN status = 'cancelled' THEN 1 WHEN status = 'pending' THEN 2 ELSE 3 END AS review_priority FROM hotel_records ORDER BY review_priority ASC, record_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Map `'cancelled'` -> `1`, `'pending'` -> `2`, and everything else (`ELSE`) -> `3`.",
+    "Alias the computed column as `review_priority`.",
+    "Sort by `review_priority ASC, record_id ASC`."
+  ],
+  "solutionExplanation": "Mapping categorical statuses to integer priorities with CASE enables custom domain-specific sorting rather than alphabetical order.",
+  "tags": ["case", "ordering", "hotel"]
+}

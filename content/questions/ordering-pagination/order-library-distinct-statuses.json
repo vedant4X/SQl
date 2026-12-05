@@ -1,0 +1,24 @@
+{
+  "slug": "order-library-distinct-statuses",
+  "title": "Sorted Distinct Library Record Statuses",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "library",
+  "order": 23,
+  "descriptionMarkdown": "Retrieve all distinct `status` values from `library_records` sorted alphabetically by `status` ascending.",
+  "starterQuery": "SELECT DISTINCT status\nFROM library_records\nORDER BY ...;",
+  "referenceQuery": "SELECT DISTINCT status FROM library_records ORDER BY status ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "set"
+  },
+  "hints": [
+    "Apply `DISTINCT` on the `status` column from `library_records`.",
+    "Append `ORDER BY status ASC` after the `FROM` clause.",
+    "Sorting happens after `DISTINCT` removes duplicate status strings."
+  ],
+  "solutionExplanation": "ORDER BY applies cleanly to the deduplicated result set produced by SELECT DISTINCT.",
+  "tags": ["distinct", "order-by", "library"]
+}

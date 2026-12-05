@@ -1,0 +1,24 @@
+{
+  "slug": "cte-employeedb-dept-headcounts",
+  "title": "Department Roster Headcounts Preserving Empty Teams",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "easy",
+  "dataset": "employeedb",
+  "order": 10,
+  "descriptionMarkdown": "Write a CTE counting non-NULL `department_id` headcounts from `employees` (`WHERE department_id IS NOT NULL GROUP BY department_id`), then `LEFT JOIN` it from `departments`. Return `department_id`, `name AS department_name`, and `COALESCE(employee_count, 0) AS employee_count` (exact column order and aliases), ordered by `department_id` ascending.",
+  "starterQuery": "WITH dept_counts AS (\n  SELECT department_id, COUNT(*) AS employee_count\n  FROM employees\n  WHERE department_id IS NOT NULL\n  GROUP BY department_id\n)\nSELECT d.department_id, d.name AS department_name, COALESCE(dc.employee_count, 0) AS employee_count\nFROM departments d\nLEFT JOIN dept_counts dc ON ...;",
+  "referenceQuery": "WITH dept_counts AS (SELECT department_id, COUNT(*) AS employee_count FROM employees WHERE department_id IS NOT NULL GROUP BY department_id) SELECT d.department_id, d.name AS department_name, COALESCE(dc.employee_count, 0) AS employee_count FROM departments d LEFT JOIN dept_counts dc ON d.department_id = dc.department_id ORDER BY d.department_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Count employees per assigned `department_id` inside the CTE.",
+    "Left-join `departments d` to `dept_counts dc` so zero-headcount departments stay visible.",
+    "Replace `NULL` counts with `COALESCE(dc.employee_count, 0)` and sort by `d.department_id ASC`."
+  ],
+  "solutionExplanation": "Pre-aggregating in a CTE keeps outer LEFT JOIN queries simpler and prevents GROUP BY fan-out bugs.",
+  "tags": ["cte", "left-join", "employeedb"]
+}

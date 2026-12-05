@@ -1,0 +1,24 @@
+{
+  "slug": "winagg-ecommercedb-customer-order-lag",
+  "title": "Days Between Consecutive Customer Orders",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 19,
+  "descriptionMarkdown": "From `orders`, partition by `customer_id` and order each customer's orders by `order_date` ascending and `order_id` ascending. Use `LAG(order_date, 1)` and `DATEDIFF(order_date, prev_order_date)` to compute `days_since_prev_order`. Return `customer_id`, `order_id`, `order_date`, and `days_since_prev_order` (exact column order and aliases), ordered by `customer_id` ascending, `order_date` ascending, and `order_id` ascending.",
+  "starterQuery": "SELECT customer_id, order_id, order_date,\n  ... AS days_since_prev_order\nFROM orders\nORDER BY customer_id ASC, order_date ASC, order_id ASC;",
+  "referenceQuery": "SELECT customer_id, order_id, order_date, DATEDIFF(order_date, LAG(order_date, 1) OVER (PARTITION BY customer_id ORDER BY order_date ASC, order_id ASC)) AS days_since_prev_order FROM orders ORDER BY customer_id ASC, order_date ASC, order_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Pass `LAG(order_date, 1) OVER (PARTITION BY customer_id ORDER BY order_date ASC, order_id ASC)` as the second argument to `DATEDIFF`.",
+    "A customer's first order will naturally yield `NULL` for `days_since_prev_order`.",
+    "Order the final output by `customer_id ASC, order_date ASC, order_id ASC`."
+  ],
+  "solutionExplanation": "Combining DATEDIFF with a partitioned LAG(order_date) calculates inter-purchase intervals per customer in one pass.",
+  "tags": ["lag", "partition-by", "ecommercedb"]
+}

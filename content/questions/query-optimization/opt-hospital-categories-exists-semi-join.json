@@ -1,0 +1,24 @@
+{
+  "slug": "opt-hospital-categories-exists-semi-join",
+  "title": "Replace Category Join + DISTINCT with EXISTS",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "medium",
+  "dataset": "hospital",
+  "order": 24,
+  "descriptionMarkdown": "Rewrite this `DISTINCT` join so categories that have at least one record are tested via `EXISTS` without duplicating intermediate rows:\n\n```sql\nSELECT DISTINCT c.category_id, c.category_name\nFROM hospital_categories c\nINNER JOIN hospital_records r ON c.category_id = r.category_id\nORDER BY c.category_id ASC;\n```\n\nReturn `category_id` and `category_name` (exact column order), ordered by `category_id` ascending.",
+  "starterQuery": "SELECT c.category_id, c.category_name\nFROM hospital_categories c\nWHERE EXISTS (\n  ...\n)\nORDER BY c.category_id ASC;",
+  "referenceQuery": "SELECT c.category_id, c.category_name FROM hospital_categories c WHERE EXISTS (SELECT 1 FROM hospital_records r WHERE r.category_id = c.category_id) ORDER BY c.category_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Select directly from `hospital_categories c` without `DISTINCT` or `INNER JOIN`.",
+    "Filter with `WHERE EXISTS (SELECT 1 FROM hospital_records r WHERE r.category_id = c.category_id)`.",
+    "Order by `c.category_id ASC`."
+  ],
+  "solutionExplanation": "EXISTS avoids multiplying category rows by matching records only to deduplicate them right after.",
+  "tags": ["exists", "semi-join", "hospital"]
+}

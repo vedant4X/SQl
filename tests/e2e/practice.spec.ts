@@ -158,5 +158,19 @@ test.describe("Practice IDE & Judge (Phase 5 E2E)", () => {
     // 6. Verify solve burst element is triggered
     const burst = page.locator('[data-testid="solve-burst"], [data-testid="solve-burst-reduced"]');
     await expect(burst.first()).toBeAttached();
+
+    // 7. Reload page and verify last correct query is restored and Solved badge persists
+    await page.reload();
+    await expect(page.getByText("Solved", { exact: true })).toBeVisible();
+    if (isMobile) {
+      await page.getByRole("button", { name: /Editor & Results/i }).click();
+    }
+    const modeBtnAfter = page.getByRole("button", { name: /Plain Mode/i });
+    if (await modeBtnAfter.isVisible()) {
+      await modeBtnAfter.click();
+    }
+    await expect(page.getByTestId("sql-fallback-textarea")).toHaveValue(
+      "SELECT department_id, name FROM departments ORDER BY department_id ASC;"
+    );
   });
 });

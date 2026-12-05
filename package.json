@@ -19,6 +19,7 @@
     "env:init": "node scripts/env-init.mjs",
     "db:setup-users": "node scripts/db-setup-users.mjs",
     "db:migrate": "node scripts/db-migrate.mjs",
+    "db:check": "node scripts/db-check-ready.mjs",
     "datasets:load": "node scripts/datasets-load.mjs",
     "admin:promote": "node scripts/admin-promote.mjs",
     "content:validate": "node scripts/content-validate.mjs",

@@ -1,5 +1,7 @@
 import crypto from "node:crypto";
 import { validateCsrf } from "@/server/auth/csrf";
+import { getClientIp } from "@/server/auth/ip";
+import { checkResetRateLimit } from "@/server/auth/rate-limit";
 import { resetInputSchema, formatZodErrors } from "@/server/auth/validation";
 import { resetPasswordWithCode } from "@/server/auth/reset";
 import { apiSuccess, apiError } from "@/server/api/response";
@@ -8,6 +10,19 @@ export async function POST(req: Request) {
   const csrf = validateCsrf(req);
   if (!csrf.valid) {
     return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
+  }
+
+  const clientIp = getClientIp(req);
+  const rateLimit = await checkResetRateLimit(clientIp);
+  if (!rateLimit.allowed) {
+    const retryAfter = rateLimit.retryAfter || 60;
+    return apiError(
+      "Too many reset attempts. Please try again later.",
+      429,
+      "RATE_LIMITED",
+      undefined,
+      { "Retry-After": String(retryAfter) }
+    );
   }
 
   let body: unknown;
