@@ -162,6 +162,7 @@ function executeBoundedReadWithWatchdog(
   conn: Connection,
   threadId: number,
   dbUser: string,
+  sameUserCreds: { dbPassword: string; schemaName: string },
   sql: string,
   maxRows: number,
   maxBytes: number,
@@ -181,7 +182,7 @@ function executeBoundedReadWithWatchdog(
     const hardTimer = setTimeout(() => {
       if (settled) return;
       settled = true;
-      void killSandboxQuery(threadId, dbUser);
+      void killSandboxQuery(threadId, dbUser, sameUserCreds);
       try {
         conn.destroy();
       } catch {
@@ -275,13 +276,14 @@ async function executeNonReadWithWatchdog(
   conn: Connection,
   threadId: number,
   dbUser: string,
+  sameUserCreds: { dbPassword: string; schemaName: string },
   sql: string,
   timeoutMs: number
 ): Promise<{ affectedRows: number | null; destroyed: boolean }> {
   let timedOut = false;
   const watchdog = setTimeout(() => {
     timedOut = true;
-    void killSandboxQuery(threadId, dbUser);
+    void killSandboxQuery(threadId, dbUser, sameUserCreds);
     try {
       conn.destroy();
     } catch {
@@ -401,6 +403,7 @@ export async function executePlaygroundSql(
           connection,
           threadId,
           sandbox.dbUser,
+          { dbPassword: sandbox.dbPassword, schemaName: sandbox.schemaName },
           item.sql,
           maxRows,
           MAX_RESULT_BYTES,
@@ -431,6 +434,7 @@ export async function executePlaygroundSql(
             connection,
             threadId,
             sandbox.dbUser,
+            { dbPassword: sandbox.dbPassword, schemaName: sandbox.schemaName },
             item.sql,
             timeoutMs
           );
@@ -472,6 +476,7 @@ export async function executePlaygroundSql(
           connection,
           threadId,
           sandbox.dbUser,
+          { dbPassword: sandbox.dbPassword, schemaName: sandbox.schemaName },
           item.sql,
           timeoutMs
         );

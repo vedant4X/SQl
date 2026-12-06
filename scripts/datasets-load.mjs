@@ -42,8 +42,14 @@ async function loadDatasets() {
   });
 
   const variants = ["sample", "hidden1", "hidden2"];
+  const roUser = process.env.MYSQL_RO_USER;
+  const judgeUser = process.env.MYSQL_JUDGE_USER;
+  const sandboxMgrUser = process.env.MYSQL_SANDBOX_MGR_USER;
 
   try {
+    const [prRows] = await connection.query("SHOW VARIABLES WHERE Variable_name = 'partial_revokes'");
+    const partialRevokes = String(prRows[0]?.Value || "").toUpperCase() === "ON";
+
     for (const ds of datasetDirs) {
       const dir = path.join(datasetsDir, ds);
       const schemaFile = path.join(dir, "schema.sql");
@@ -72,7 +78,27 @@ async function loadDatasets() {
         await connection.query(schemaSql);
         await connection.query(dataSql);
         await connection.query(`SET FOREIGN_KEY_CHECKS = 1;`);
+
+        if (partialRevokes) {
+          if (variant === "sample" && roUser) {
+            await connection.query(`GRANT SELECT ON \`${dbName}\`.* TO ?@'%'`, [roUser]).catch(() => {});
+          }
+          if (judgeUser) {
+            await connection.query(`GRANT SELECT ON \`${dbName}\`.* TO ?@'%'`, [judgeUser]).catch(() => {});
+          }
+          if (sandboxMgrUser) {
+            await connection
+              .query(
+                `REVOKE SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, INDEX, REFERENCES, CREATE TEMPORARY TABLES ON \`${dbName}\`.* FROM ?@'%'`,
+                [sandboxMgrUser]
+              )
+              .catch(() => {});
+          }
+        }
       }
+    }
+    if (partialRevokes) {
+      await connection.query("FLUSH PRIVILEGES");
     }
     console.log("Datasets loaded successfully.");
   } finally {

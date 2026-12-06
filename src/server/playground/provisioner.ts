@@ -73,7 +73,11 @@ export async function killAllSandboxConnections(dbUser: string): Promise<void> {
 /**
  * Kills a single running query thread only if it currently belongs to `expectedDbUser`.
  */
-export async function killSandboxQuery(threadId: number, expectedDbUser: string): Promise<void> {
+export async function killSandboxQuery(
+  threadId: number,
+  expectedDbUser: string,
+  sameUserCreds?: { dbPassword: string; schemaName: string }
+): Promise<void> {
   if (!Number.isInteger(threadId) || threadId <= 0) return;
   const mgrPool = getSandboxMgrPool();
   try {
@@ -83,10 +87,43 @@ export async function killSandboxQuery(threadId: number, expectedDbUser: string)
     );
     if (rows.length > 0) {
       await mgrPool.query("KILL QUERY ?", [threadId]);
+      return;
     }
   } catch {
-    // thread already completed or terminated
+    // mgrPool may lack CONNECTION_ADMIN on managed MySQL; try same-user connection below
   }
+
+  if (sameUserCreds && SANDBOX_MANAGED_USER_RE.test(expectedDbUser)) {
+    let conn = null;
+    try {
+      conn = await createSandboxConnection(
+        expectedDbUser,
+        sameUserCreds.dbPassword,
+        sameUserCreds.schemaName
+      );
+      await conn.query("KILL QUERY ?", [threadId]);
+    } catch {
+      // thread already completed or connection limit reached
+    } finally {
+      if (conn) await conn.end().catch(() => {});
+    }
+  }
+}
+
+let cachedPartialRevokes: boolean | null = null;
+
+async function isPartialRevokesEnabled(): Promise<boolean> {
+  if (cachedPartialRevokes !== null) return cachedPartialRevokes;
+  try {
+    const mgrPool = getSandboxMgrPool();
+    const [rows] = await mgrPool.query<RowDataPacket[]>(
+      "SHOW VARIABLES WHERE Variable_name = 'partial_revokes'"
+    );
+    cachedPartialRevokes = String(rows[0]?.Value || "").toUpperCase() === "ON";
+  } catch {
+    cachedPartialRevokes = false;
+  }
+  return cachedPartialRevokes;
 }
 
 async function provisionMysqlSchemaAndUser(
@@ -95,7 +132,8 @@ async function provisionMysqlSchemaAndUser(
   rawPassword: string
 ): Promise<void> {
   const mgrPool = getSandboxMgrPool();
-  const escapedSchema = schemaName.replace(/_/g, "\\_");
+  const partialRevokes = await isPartialRevokesEnabled();
+  const grantSchemaTarget = partialRevokes ? schemaName : schemaName.replace(/_/g, "\\_");
 
   await mgrPool.query(
     `CREATE DATABASE IF NOT EXISTS \`${schemaName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci`
@@ -105,12 +143,36 @@ async function provisionMysqlSchemaAndUser(
     `ALTER USER ?@'%' IDENTIFIED BY ? WITH MAX_USER_CONNECTIONS 3`,
     [dbUser, rawPassword]
   );
-  await mgrPool.query(`REVOKE ALL PRIVILEGES, GRANT OPTION FROM ?@'%'`, [dbUser]);
+  try {
+    await mgrPool.query(`REVOKE ALL PRIVILEGES, GRANT OPTION FROM ?@'%'`, [dbUser]);
+  } catch (err) {
+    const code = err && typeof err === "object" && "code" in err ? String(err.code) : "";
+    if (code !== "ER_DB_ACCESS_DENIED" && code !== "ER_SPECIFIC_ACCESS_DENIED_ERROR") {
+      throw err;
+    }
+    const [grantRows] = await mgrPool.query<RowDataPacket[]>(`SHOW GRANTS FOR ?@'%'`, [dbUser]);
+    for (const row of grantRows) {
+      const grantSql = String(Object.values(row)[0] || "");
+      const m = grantSql.match(/^GRANT\s+(.+?)\s+ON\s+(.+?)\s+TO\s+/i);
+      if (!m) continue;
+      const privs = m[1].trim();
+      const target = m[2].trim();
+      if (privs.toUpperCase() === "USAGE" && target === "*.*") continue;
+      await mgrPool.query(`REVOKE ${privs} ON ${target} FROM ?@'%'`, [dbUser]);
+    }
+  }
   await mgrPool.query(
-    `GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, INDEX, REFERENCES, CREATE TEMPORARY TABLES ON \`${escapedSchema}\`.* TO ?@'%'`,
+    `GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, INDEX, REFERENCES, CREATE TEMPORARY TABLES ON \`${grantSchemaTarget}\`.* TO ?@'%'`,
     [dbUser]
   );
-  await mgrPool.query("FLUSH PRIVILEGES");
+  try {
+    await mgrPool.query("FLUSH PRIVILEGES");
+  } catch (err) {
+    const code = err && typeof err === "object" && "code" in err ? String(err.code) : "";
+    if (code !== "ER_SPECIFIC_ACCESS_DENIED_ERROR") {
+      throw err;
+    }
+  }
 }
 
 async function dropMysqlSchemaAndUser(schemaName: string | null, dbUser: string | null): Promise<void> {
