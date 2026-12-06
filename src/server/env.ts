@@ -14,9 +14,12 @@ const envSchema = z
       }, z.boolean())
       .default(false),
     MYSQL_SSL_CA: z.string().optional(),
-    MYSQL_POOL_LIMIT: z.coerce.number().int().min(1).max(20).optional(),
-    MYSQL_ADMIN_USER: z.string().min(1, "MYSQL_ADMIN_USER is required"),
-    MYSQL_ADMIN_PASSWORD: z.string().min(1, "MYSQL_ADMIN_PASSWORD is required"),
+    MYSQL_POOL_LIMIT: z.preprocess(
+      (val) => (typeof val === "string" && val.trim() === "" ? undefined : val),
+      z.coerce.number().int().min(1).max(20).optional()
+    ),
+    MYSQL_ADMIN_USER: z.string().min(1).optional(),
+    MYSQL_ADMIN_PASSWORD: z.string().min(1).optional(),
     MYSQL_APP_DATABASE: z.string().min(1, "MYSQL_APP_DATABASE is required").default("quro_app"),
     MYSQL_APP_USER: z.string().min(1, "MYSQL_APP_USER is required"),
     MYSQL_APP_PASSWORD: z.string().min(1, "MYSQL_APP_PASSWORD is required"),
@@ -52,6 +55,24 @@ const envSchema = z
     PLAYGROUND_GUEST_MAX_TABLES: z.coerce.number().int().positive().default(5),
   })
   .superRefine((data, ctx) => {
+    const hasAdmin = Boolean(data.MYSQL_ADMIN_USER && data.MYSQL_ADMIN_PASSWORD);
+    const hasSandboxMgr = Boolean(data.MYSQL_SANDBOX_MGR_USER && data.MYSQL_SANDBOX_MGR_PASSWORD);
+    if (!hasAdmin && !hasSandboxMgr) {
+      if (!data.MYSQL_ADMIN_USER) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "MYSQL_ADMIN_USER (or MYSQL_SANDBOX_MGR_USER) is required",
+          path: ["MYSQL_ADMIN_USER"],
+        });
+      }
+      if (!data.MYSQL_ADMIN_PASSWORD) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "MYSQL_ADMIN_PASSWORD (or MYSQL_SANDBOX_MGR_PASSWORD) is required",
+          path: ["MYSQL_ADMIN_PASSWORD"],
+        });
+      }
+    }
     if (data.NODE_ENV === "production") {
       if (!data.MYSQL_SSL) {
         ctx.addIssue({

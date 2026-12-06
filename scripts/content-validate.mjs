@@ -2,26 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import mysql from "mysql2/promise";
 import { z } from "zod";
+import { getCliSslConfig, loadCliEnv } from "./lib/mysql-cli.mjs";
 
-function loadEnv() {
-  const envPath = path.resolve(process.cwd(), ".env.local");
-  if (fs.existsSync(envPath)) {
-    const lines = fs.readFileSync(envPath, "utf8").split("\n");
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("#")) continue;
-      const eqIdx = trimmed.indexOf("=");
-      if (eqIdx !== -1) {
-        const k = trimmed.slice(0, eqIdx).trim();
-        const v = trimmed.slice(eqIdx + 1).trim();
-        if (!process.env[k]) {
-          process.env[k] = v;
-        }
-      }
-    }
-  }
-}
-loadEnv();
+loadCliEnv();
 
 const contentDir = path.resolve(process.cwd(), "content/questions");
 const datasetsDir = path.resolve(process.cwd(), "datasets");
@@ -145,7 +128,8 @@ async function validateContent() {
         user: dbUser,
         password: dbPassword,
         timezone: "Z",
-        charset: "utf8mb4"
+        charset: "utf8mb4",
+        ssl: getCliSslConfig(),
       });
 
       console.log(`Testing reference queries on MySQL against sample, hidden1, and hidden2...`);

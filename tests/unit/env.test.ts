@@ -119,5 +119,17 @@ describe("Environment Validation (src/server/env.ts)", () => {
     const parsed = parseEnv(withSslAndPool);
     expect(parsed.MYSQL_POOL_LIMIT).toBe(2);
     expect(parsed.MYSQL_SSL_CA).toContain("BEGIN CERTIFICATE");
+
+    const emptyPoolLimit = parseEnv({ ...baseValidEnv, MYSQL_POOL_LIMIT: "" });
+    expect(emptyPoolLimit.MYSQL_POOL_LIMIT).toBeUndefined();
+
+    const withSandboxMgrOnly = parseEnv({
+      ...baseValidEnv,
+      MYSQL_ADMIN_USER: undefined,
+      MYSQL_ADMIN_PASSWORD: undefined,
+      MYSQL_SANDBOX_MGR_USER: "quro_sandbox_mgr",
+      MYSQL_SANDBOX_MGR_PASSWORD: "sandbox_mgr_password_123",
+    });
+    expect(withSandboxMgrOnly.MYSQL_SANDBOX_MGR_USER).toBe("quro_sandbox_mgr");
   });
 });

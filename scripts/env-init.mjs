@@ -64,6 +64,8 @@ APP_BASE_URL=http://localhost:3000
 MYSQL_HOST=${mysqlHost}
 MYSQL_PORT=${mysqlPort}
 MYSQL_SSL=false
+# MYSQL_SSL_CA=
+# MYSQL_POOL_LIMIT=5
 
 MYSQL_ADMIN_USER=${mysqlAdminUser}
 MYSQL_ADMIN_PASSWORD=${mysqlAdminPassword}

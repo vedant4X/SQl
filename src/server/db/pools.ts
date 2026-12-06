@@ -135,6 +135,11 @@ export function getSandboxMgrPool(): mysql.Pool {
   if (!globalForDb.dbPools!.sandboxMgrPool) {
     const user = env.MYSQL_SANDBOX_MGR_USER || env.MYSQL_ADMIN_USER;
     const password = env.MYSQL_SANDBOX_MGR_PASSWORD || env.MYSQL_ADMIN_PASSWORD;
+    if (!user || !password) {
+      throw new Error(
+        "Missing MYSQL_SANDBOX_MGR_USER/PASSWORD (or MYSQL_ADMIN_USER/PASSWORD)"
+      );
+    }
     globalForDb.dbPools!.sandboxMgrPool = mysql.createPool(
       createPoolConfig(user, password)
     );
