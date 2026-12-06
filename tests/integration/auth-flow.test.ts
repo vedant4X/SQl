@@ -572,4 +572,44 @@ describe("Auth Lifecycle & Session Integration Tests (Section 6 & 7A)", () => {
     expect(bodyA.error.code).toBe(bodyB.error.code);
     expect(bodyA.error.message).toBe(bodyB.error.message);
   });
+
+  it("Email delivery failure on forgot returns generic 200 without leaving active OTP or leaking existence", async () => {
+    await appConn.query("DELETE FROM rate_limits WHERE `key` LIKE ?", [`forgot:%`]);
+    const origProvider = env.EMAIL_PROVIDER;
+    const origKey = env.EMAIL_API_KEY;
+    const origFetch = globalThis.fetch;
+
+    try {
+      (env as { EMAIL_PROVIDER: string }).EMAIL_PROVIDER = "resend";
+      (env as { EMAIL_API_KEY?: string }).EMAIL_API_KEY = "re_test_key_mock";
+      globalThis.fetch = (async () =>
+        new Response(JSON.stringify({ statusCode: 422, message: "Invalid recipient" }), {
+          status: 422,
+        })) as typeof fetch;
+
+      const res = await forgotHandler(
+        new Request(`${env.APP_BASE_URL}/api/auth/forgot`, {
+          method: "POST",
+          headers: reqHeaders(),
+          body: JSON.stringify({ email: testEmail }),
+        })
+      );
+      expect(res.status).toBe(200);
+
+      const [userRows] = await appConn.query<mysql.RowDataPacket[]>(
+        "SELECT id FROM users WHERE email = ?",
+        [testEmail]
+      );
+      const [unconsumed] = await appConn.query<mysql.RowDataPacket[]>(
+        "SELECT id FROM email_otps WHERE user_id = ? AND consumed_at IS NULL",
+        [userRows[0].id]
+      );
+      expect(unconsumed).toHaveLength(0);
+    } finally {
+      (env as { EMAIL_PROVIDER: string }).EMAIL_PROVIDER = origProvider;
+      (env as { EMAIL_API_KEY?: string }).EMAIL_API_KEY = origKey;
+      globalThis.fetch = origFetch;
+      await appConn.query("DELETE FROM rate_limits WHERE `key` LIKE ?", [`forgot:%`]);
+    }
+  });
 });

@@ -45,11 +45,12 @@ export async function requestPasswordReset(rawEmail: string): Promise<{ message:
       [user.id]
     );
 
+    const otpId = crypto.randomUUID();
     await pool.query(
       `INSERT INTO email_otps (id, user_id, purpose, code_hash, expires_at, attempts, consumed_at, created_at)
        VALUES (?, ?, 'password_reset', ?, ?, 0, NULL, ?)`,
       [
-        crypto.randomUUID(),
+        otpId,
         user.id,
         codeHash,
         formatUtcDateTime(expiresAt),
@@ -57,7 +58,18 @@ export async function requestPasswordReset(rawEmail: string): Promise<{ message:
       ]
     );
 
-    await sendPasswordResetEmail({ to: user.email, code });
+    try {
+      await sendPasswordResetEmail({ to: user.email, code });
+    } catch (err) {
+      // Mark undelivered OTP consumed and avoid leaking account existence via 500 response
+      await pool
+        .query("UPDATE email_otps SET consumed_at = UTC_TIMESTAMP(3) WHERE id = ?", [otpId])
+        .catch(() => {});
+      console.error(
+        "[AUTH:FORGOT] Email dispatch failed:",
+        err instanceof Error ? err.message : err
+      );
+    }
   }
 
   return { message: GENERIC_FORGOT_MESSAGE };
