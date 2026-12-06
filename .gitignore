@@ -10,6 +10,7 @@ out/
 # Environment files (never commit secrets)
 .env
 .env.local
+.env.preview
 .env.development.local
 .env.test.local
 .env.production.local
