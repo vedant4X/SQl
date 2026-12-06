@@ -45,14 +45,21 @@ export interface DashboardData {
 /**
  * Formats a UTC Date into a local YYYY-MM-DD calendar date key in the user's IANA timezone.
  */
+const dateKeyFormatters = new Map<string, Intl.DateTimeFormat>();
+
 export function toLocalDateKey(date: Date, timeZone: string): string {
   const safeTz = isValidTimeZone(timeZone) ? timeZone.trim() : "UTC";
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: safeTz,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
+  let formatter = dateKeyFormatters.get(safeTz);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-US", {
+      timeZone: safeTz,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    dateKeyFormatters.set(safeTz, formatter);
+  }
+  const parts = formatter.formatToParts(date);
 
   const year = parts.find((p) => p.type === "year")?.value ?? "1970";
   const month = parts.find((p) => p.type === "month")?.value ?? "01";

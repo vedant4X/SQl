@@ -1,6 +1,13 @@
+import crypto from "node:crypto";
 import type { RowDataPacket } from "mysql2";
 import { getAppPool } from "@/server/db/pools";
 import { formatUtcDateTime } from "@/server/db";
+
+function normalizeRateLimitKey(rawKey: string): string {
+  if (rawKey.length <= 180) return rawKey;
+  const hash = crypto.createHash("sha256").update(rawKey, "utf8").digest("hex");
+  return `h:${hash}`;
+}
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -12,11 +19,12 @@ export interface RateLimitResult {
  * Never locks an account permanently (Section 6).
  */
 export async function checkRateLimit(
-  key: string,
+  rawKey: string,
   limit: number,
   windowSeconds: number,
   attempt = 0
 ): Promise<RateLimitResult> {
+  const key = normalizeRateLimitKey(rawKey);
   const pool = getAppPool();
   const conn = await pool.getConnection();
 

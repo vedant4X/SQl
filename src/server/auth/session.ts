@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { cache } from "react";
 import type { RowDataPacket } from "mysql2";
 import { getAppPool } from "@/server/db/pools";
 import { formatUtcDateTime } from "@/server/db";
@@ -69,7 +70,9 @@ export async function createSession(
  * Must be unrevoked (revoked_at IS NULL) and unexpired (expires_at > UTC_TIMESTAMP(3)).
  * Updates last_seen_at on validation.
  */
-export async function validateSession(token: string): Promise<SessionData | null> {
+export const validateSession = cache(async function validateSession(
+  token: string
+): Promise<SessionData | null> {
   if (!token || typeof token !== "string") return null;
 
   const tokenHash = hashToken(token);
@@ -124,7 +127,7 @@ export async function validateSession(token: string): Promise<SessionData | null
       createdAt: new Date(row.u_created_at).toISOString(),
     },
   };
-}
+});
 
 /**
  * Revokes the session with the specified token.
@@ -165,7 +168,12 @@ export async function getSessionFromRequest(req: Request): Promise<SessionData |
   const cookieHeader = req.headers.get("cookie") || "";
   const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE_NAME}=([^;]+)`));
   if (!match) return null;
-  const token = decodeURIComponent(match[1]);
+  let token = "";
+  try {
+    token = decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
   return validateSession(token);
 }
 

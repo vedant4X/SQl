@@ -22,7 +22,12 @@ export function getGuestIdFromRequest(req: Request): string | null {
   const cookieHeader = req.headers.get("cookie") || "";
   const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${GUEST_COOKIE_NAME}=([^;]+)`));
   if (!match) return null;
-  const val = decodeURIComponent(match[1]).trim();
+  let val = "";
+  try {
+    val = decodeURIComponent(match[1]).trim();
+  } catch {
+    return null;
+  }
   // Ensure valid UUID format
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val)) {
     return null;

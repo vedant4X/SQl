@@ -14,31 +14,54 @@ import {
 } from "@/server/playground/identity";
 import { executePlaygroundSql } from "@/server/playground/runner";
 
+const KNOWN_PLAYGROUND_ERRORS = new Set([
+  "SYNTAX_ERROR",
+  "INVALID_SQL",
+  "FORBIDDEN_QUERY",
+  "FORBIDDEN_STATEMENT",
+  "FORBIDDEN_FUNCTION",
+  "FORBIDDEN_SCHEMA",
+  "TOO_MANY_STATEMENTS",
+  "MULTI_STATEMENT",
+  "QUERY_TOO_LONG",
+  "TIMEOUT",
+  "RESULT_TOO_LARGE",
+  "TABLE_LIMIT_EXCEEDED",
+  "STORAGE_LIMIT_EXCEEDED",
+  "UNKNOWN_TABLE",
+  "UNKNOWN_COLUMN",
+  "AMBIGUOUS_COLUMN",
+  "PERMISSION_DENIED",
+  "SQL_ERROR",
+  "QUERY_ERROR",
+]);
+
 export async function POST(req: Request) {
-  const csrf = validateCsrf(req);
-  if (!csrf.valid) {
-    return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
-  }
-
-  let body: { sql?: unknown };
+  let mintedGuestId: string | null = null;
   try {
-    body = await req.json();
-  } catch {
-    return apiError("Invalid JSON request body.", 400, "INVALID_JSON");
-  }
+    const csrf = validateCsrf(req);
+    if (!csrf.valid) {
+      return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
+    }
 
-  if (typeof body?.sql !== "string" || !body.sql.trim()) {
-    return apiError("SQL query must be a non-empty string.", 400, "EMPTY_QUERY");
-  }
+    let body: { sql?: unknown };
+    try {
+      body = await req.json();
+    } catch {
+      return apiError("Invalid JSON request body.", 400, "INVALID_JSON");
+    }
 
-  const identity = await resolvePlaygroundIdentity(req, true);
-  if (!identity) {
-    return apiError("Could not resolve sandbox identity.", 400, "IDENTITY_ERROR");
-  }
+    if (typeof body?.sql !== "string" || !body.sql.trim()) {
+      return apiError("SQL query must be a non-empty string.", 400, "EMPTY_QUERY");
+    }
 
-  const ip = getClientIp(req);
+    const identity = await resolvePlaygroundIdentity(req, true);
+    if (!identity) {
+      return apiError("Could not resolve sandbox identity.", 400, "IDENTITY_ERROR");
+    }
+    mintedGuestId = identity.mintedGuestId;
 
-  try {
+    const ip = getClientIp(req);
     // 1. Per-owner and per-IP execution rate limits
     if (identity.ownerType === "guest") {
       const ownerRate = await checkRateLimit(`playground:run:guest:${identity.ownerId}`, 15, 60);
@@ -111,7 +134,14 @@ export async function POST(req: Request) {
     );
     return attachMintedGuestCookie(res, identity.mintedGuestId);
   } catch (err: unknown) {
-    if (err && typeof err === "object" && "code" in err && "message" in err) {
+    if (
+      err &&
+      typeof err === "object" &&
+      "code" in err &&
+      "message" in err &&
+      typeof (err as { code?: unknown }).code === "string" &&
+      KNOWN_PLAYGROUND_ERRORS.has((err as { code: string }).code)
+    ) {
       const friendly = err as { code: string; message: string };
       const status =
         friendly.code === "PERMISSION_DENIED"
@@ -120,7 +150,7 @@ export async function POST(req: Request) {
           ? 408
           : 400;
       const errRes = apiError(friendly.message, status, friendly.code);
-      return attachMintedGuestCookie(errRes, identity.mintedGuestId);
+      return attachMintedGuestCookie(errRes, mintedGuestId);
     }
 
     const requestId = crypto.randomUUID();

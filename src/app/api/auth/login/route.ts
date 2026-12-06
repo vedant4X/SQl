@@ -16,33 +16,34 @@ import { apiSuccess, apiError } from "@/server/api/response";
 const GENERIC_LOGIN_ERROR = "Invalid email/username or password";
 
 export async function POST(req: Request) {
-  const csrf = validateCsrf(req);
-  if (!csrf.valid) {
-    return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
-  }
-
-  const clientIp = getClientIp(req);
-
-  let body: unknown;
   try {
-    body = await req.json();
-  } catch {
-    return apiError("Invalid JSON body", 400, "INVALID_JSON");
-  }
+    const csrf = validateCsrf(req);
+    if (!csrf.valid) {
+      return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
+    }
 
-  const parsed = loginInputSchema.safeParse(body);
-  if (!parsed.success) {
-    // Section 6A: A validation failure on login returns the same generic error as a wrong password
-    return apiError(GENERIC_LOGIN_ERROR, 401, "INVALID_CREDENTIALS");
-  }
+    const clientIp = getClientIp(req);
 
-  const { identifier, password } = parsed.data;
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return apiError("Invalid JSON body", 400, "INVALID_JSON");
+    }
 
-  // Rate limiting per IP and NFKC-normalized identifier
-  const rateLimit = await checkLoginRateLimit(
-    clientIp,
-    identifier.normalize("NFKC").trim().toLowerCase()
-  );
+    const parsed = loginInputSchema.safeParse(body);
+    if (!parsed.success) {
+      // Section 6A: A validation failure on login returns the same generic error as a wrong password
+      return apiError(GENERIC_LOGIN_ERROR, 401, "INVALID_CREDENTIALS");
+    }
+
+    const { identifier, password } = parsed.data;
+
+    // Rate limiting per IP and NFKC-normalized identifier
+    const rateLimit = await checkLoginRateLimit(
+      clientIp,
+      identifier.normalize("NFKC").trim().toLowerCase()
+    );
   if (!rateLimit.allowed) {
     const retryAfter = rateLimit.retryAfter || 60;
     return apiError(
@@ -59,7 +60,6 @@ export async function POST(req: Request) {
 
   const pool = getAppPool();
 
-  try {
     const query = isEmail
       ? "SELECT id, email, username, display_name, role, timezone, password_hash, created_at FROM users WHERE email_normalized = ? LIMIT 1"
       : "SELECT id, email, username, display_name, role, timezone, password_hash, created_at FROM users WHERE username_normalized = ? LIMIT 1";

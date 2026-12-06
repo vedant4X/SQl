@@ -351,6 +351,7 @@ export function getAllTopics(): TopicMeta[] {
 }
 
 export function getTopic(topicSlug: string): { topic: TopicMeta; questions: Array<Omit<QuestionSummary, "status">> } | null {
+  if (!/^[a-z0-9-]+$/.test(topicSlug)) return null;
   const topicDir = path.join(contentDir, topicSlug);
   if (!fs.existsSync(topicDir) || !fs.statSync(topicDir).isDirectory()) {
     return null;

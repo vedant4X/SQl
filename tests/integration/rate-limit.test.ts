@@ -260,4 +260,15 @@ describe("Rate Limiting Integration Tests (Section 6 & 18)", () => {
       (env as { TRUST_PROXY: boolean }).TRUST_PROXY = originalTrust;
     }
   }, 30000);
+
+  it("hashes keys longer than 180 chars cleanly without ER_DATA_TOO_LONG", async () => {
+    const longKey = `test:long:${"a".repeat(240)}`;
+    const first = await checkRateLimit(longKey, 2, 60);
+    const second = await checkRateLimit(longKey, 2, 60);
+    const third = await checkRateLimit(longKey, 2, 60);
+    expect(first.allowed).toBe(true);
+    expect(second.allowed).toBe(true);
+    expect(third.allowed).toBe(false);
+    await appConn.query("DELETE FROM rate_limits WHERE `key` LIKE 'h:%'");
+  });
 });

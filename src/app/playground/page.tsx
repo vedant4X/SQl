@@ -26,7 +26,12 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export default async function PlaygroundPage() {
   const cookieStore = await cookies();
   const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  const session = sessionToken ? await validateSession(sessionToken) : null;
+  let session = null;
+  try {
+    session = sessionToken ? await validateSession(sessionToken) : null;
+  } catch (err) {
+    console.error("Playground session validation error:", err);
+  }
   const rawGuest = cookieStore.get(GUEST_COOKIE_NAME)?.value;
   const guestId = rawGuest && UUID_RE.test(rawGuest) ? rawGuest : null;
 
@@ -36,30 +41,38 @@ export default async function PlaygroundPage() {
 
   let initialSandbox: SandboxClientState | null = null;
   if (ownerId) {
-    const row = await findActiveSandboxRow(ownerType, ownerId);
-    if (row && row.db_user) {
-      const usage = await measureSandboxUsage(row.schema_name);
-      initialSandbox = {
-        id: row.id,
-        ownerType,
-        tableCount: usage.tableCount,
-        maxTables: quotas.maxTables,
-        storageBytesUsed: usage.usedBytes,
-        maxBytes: quotas.maxBytes,
-        tables: usage.tables,
-      };
+    try {
+      const row = await findActiveSandboxRow(ownerType, ownerId);
+      if (row && row.db_user) {
+        const usage = await measureSandboxUsage(row.schema_name);
+        initialSandbox = {
+          id: row.id,
+          ownerType,
+          tableCount: usage.tableCount,
+          maxTables: quotas.maxTables,
+          storageBytesUsed: usage.usedBytes,
+          maxBytes: quotas.maxBytes,
+          tables: usage.tables,
+        };
+      }
+    } catch (err) {
+      console.error("Playground sandbox lookup error:", err);
     }
   }
 
   let initialDraft: string | null = null;
   if (session) {
-    const appPool = getAppPool();
-    const [draftRows] = await appPool.query<RowDataPacket[]>(
-      "SELECT draft_text FROM user_drafts WHERE user_id = ? AND question_id = ?",
-      [session.userId, PLAYGROUND_DRAFT_KEY]
-    );
-    if (draftRows.length > 0) {
-      initialDraft = String(draftRows[0].draft_text);
+    try {
+      const appPool = getAppPool();
+      const [draftRows] = await appPool.query<RowDataPacket[]>(
+        "SELECT draft_text FROM user_drafts WHERE user_id = ? AND question_id = ?",
+        [session.userId, PLAYGROUND_DRAFT_KEY]
+      );
+      if (draftRows.length > 0) {
+        initialDraft = String(draftRows[0].draft_text);
+      }
+    } catch (err) {
+      console.error("Playground draft lookup error:", err);
     }
   }
 

@@ -74,14 +74,14 @@ export default function CurriculumPage() {
 
         {/* Level 1 Active Topics Highlight */}
         <section className="mb-14">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div>
               <span className="text-xs font-mono font-semibold text-accent-ink uppercase tracking-wider block mb-1">
                 Level 01 Available Topics
               </span>
               <h2 className="text-2xl font-bold text-text">SQL Fundamentals Practice Modules</h2>
             </div>
-            <span className="text-xs font-mono text-text-muted bg-surface px-3 py-1.5 rounded-full border border-border">
+            <span className="text-xs font-mono text-text-muted bg-surface px-3 py-1.5 rounded-full border border-border whitespace-nowrap shrink-0">
               96 Interactive Problems
             </span>
           </div>

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { CheckCircle2, XCircle, AlertTriangle, Clock, Award, Table, Layers } from "lucide-react";
-import { SampleDiff } from "@/server/judge/judge";
+import type { SampleDiff } from "@/server/judge/judge";
 
 export interface RunResult {
   success: boolean;

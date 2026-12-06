@@ -56,7 +56,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npx next dev -p ${port}`,
+    command:
+      process.env.PLAYWRIGHT_USE_PROD === "1"
+        ? `npx next start -p ${port}`
+        : `npx next dev -p ${port}`,
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
     timeout: 120000,

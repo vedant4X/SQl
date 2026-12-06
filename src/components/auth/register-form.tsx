@@ -36,13 +36,23 @@ export function RegisterForm() {
         }),
       });
 
-      const data = await res.json();
+      let data: { ok?: boolean; data?: { user?: unknown }; error?: { message?: string; fields?: Record<string, string> } } | null = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
 
-      if (!res.ok || !data.ok) {
-        if (data.error?.fields) {
+      if (!res.ok || !data?.ok) {
+        if (data?.error?.fields) {
           setFieldErrors(data.error.fields);
         }
-        setError(data.error?.message || "Registration failed. Please check your inputs.");
+        setError(
+          data?.error?.message ||
+            (res.status >= 500
+              ? "Server error during registration. Please try again later."
+              : "Registration failed. Please check your inputs.")
+        );
         setLoading(false);
         return;
       }
@@ -50,7 +60,7 @@ export function RegisterForm() {
       // Successful register -> trigger guest merge
       await runGuestMerge();
       if (data.data?.user) {
-        setUser(data.data.user);
+        setUser(data.data.user as Parameters<typeof setUser>[0]);
       }
 
       router.push("/dashboard");

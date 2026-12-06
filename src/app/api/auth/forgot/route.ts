@@ -7,42 +7,42 @@ import { requestPasswordReset, GENERIC_FORGOT_MESSAGE } from "@/server/auth/rese
 import { apiSuccess, apiError } from "@/server/api/response";
 
 export async function POST(req: Request) {
-  const csrf = validateCsrf(req);
-  if (!csrf.valid) {
-    return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
-  }
-
-  const clientIp = getClientIp(req);
-
-  let body: unknown;
   try {
-    body = await req.json();
-  } catch {
-    return apiError("Invalid JSON body", 400, "INVALID_JSON");
-  }
+    const csrf = validateCsrf(req);
+    if (!csrf.valid) {
+      return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
+    }
 
-  const parsed = forgotInputSchema.safeParse(body);
-  if (!parsed.success) {
-    return apiError("Validation failed", 400, "VALIDATION_ERROR", formatZodErrors(parsed.error));
-  }
+    const clientIp = getClientIp(req);
 
-  const { email } = parsed.data;
-  const emailNorm = normalizeEmail(email);
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return apiError("Invalid JSON body", 400, "INVALID_JSON");
+    }
 
-  // Rate limiting: 10/hr per IP, 3/hr per email
-  const rateLimit = await checkForgotRateLimit(clientIp, emailNorm);
-  if (!rateLimit.allowed) {
-    const retryAfter = rateLimit.retryAfter || 60;
-    return apiError(
-      "Too many requests. Please try again later.",
-      429,
-      "RATE_LIMITED",
-      undefined,
-      { "Retry-After": String(retryAfter) }
-    );
-  }
+    const parsed = forgotInputSchema.safeParse(body);
+    if (!parsed.success) {
+      return apiError("Validation failed", 400, "VALIDATION_ERROR", formatZodErrors(parsed.error));
+    }
 
-  try {
+    const { email } = parsed.data;
+    const emailNorm = normalizeEmail(email);
+
+    // Rate limiting: 10/hr per IP, 3/hr per email
+    const rateLimit = await checkForgotRateLimit(clientIp, emailNorm);
+    if (!rateLimit.allowed) {
+      const retryAfter = rateLimit.retryAfter || 60;
+      return apiError(
+        "Too many requests. Please try again later.",
+        429,
+        "RATE_LIMITED",
+        undefined,
+        { "Retry-After": String(retryAfter) }
+      );
+    }
+
     await requestPasswordReset(email);
     return apiSuccess({ message: GENERIC_FORGOT_MESSAGE }, 200);
   } catch (error) {

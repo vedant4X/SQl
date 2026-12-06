@@ -506,4 +506,37 @@ describe("Playground Sandbox Isolation, Quotas, Timeouts & Hostile Attacks", () 
     const cleanupDirect = await cleanupExpiredSandboxes();
     expect(cleanupDirect.expiredRemoved).toBe(0);
   }, 20000);
+
+  it("enforces playground provision IP rate limit on POST /api/playground/reset", async () => {
+    const resetIp = "198.51.100.77";
+    const originalTrust = env.TRUST_PROXY;
+    (env as { TRUST_PROXY: boolean }).TRUST_PROXY = true;
+    const pool = getAppPool();
+
+    try {
+      await pool.query("DELETE FROM rate_limits WHERE `key` = ?", [`playground:provision:ip:${resetIp}`]);
+      await pool.query(
+        "INSERT INTO rate_limits (`key`, count, window_start) VALUES (?, 5, UTC_TIMESTAMP(3))",
+        [`playground:provision:ip:${resetIp}`]
+      );
+
+      const guestIdForLimit = crypto.randomUUID();
+      const res = await pgResetHandler(
+        new Request(`${env.APP_BASE_URL}/api/playground/reset`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            origin: env.APP_BASE_URL,
+            "x-forwarded-for": resetIp,
+            cookie: `${GUEST_COOKIE_NAME}=${encodeURIComponent(guestIdForLimit)}`,
+          },
+          body: JSON.stringify({}),
+        })
+      );
+      expect(res.status).toBe(429);
+    } finally {
+      await pool.query("DELETE FROM rate_limits WHERE `key` = ?", [`playground:provision:ip:${resetIp}`]);
+      (env as { TRUST_PROXY: boolean }).TRUST_PROXY = originalTrust;
+    }
+  });
 });

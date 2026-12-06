@@ -7,39 +7,39 @@ import { resetPasswordWithCode } from "@/server/auth/reset";
 import { apiSuccess, apiError } from "@/server/api/response";
 
 export async function POST(req: Request) {
-  const csrf = validateCsrf(req);
-  if (!csrf.valid) {
-    return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
-  }
-
-  const clientIp = getClientIp(req);
-  const rateLimit = await checkResetRateLimit(clientIp);
-  if (!rateLimit.allowed) {
-    const retryAfter = rateLimit.retryAfter || 60;
-    return apiError(
-      "Too many reset attempts. Please try again later.",
-      429,
-      "RATE_LIMITED",
-      undefined,
-      { "Retry-After": String(retryAfter) }
-    );
-  }
-
-  let body: unknown;
   try {
-    body = await req.json();
-  } catch {
-    return apiError("Invalid JSON body", 400, "INVALID_JSON");
-  }
+    const csrf = validateCsrf(req);
+    if (!csrf.valid) {
+      return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
+    }
 
-  const parsed = resetInputSchema.safeParse(body);
-  if (!parsed.success) {
-    return apiError("Validation failed", 400, "VALIDATION_ERROR", formatZodErrors(parsed.error));
-  }
+    const clientIp = getClientIp(req);
+    const rateLimit = await checkResetRateLimit(clientIp);
+    if (!rateLimit.allowed) {
+      const retryAfter = rateLimit.retryAfter || 60;
+      return apiError(
+        "Too many reset attempts. Please try again later.",
+        429,
+        "RATE_LIMITED",
+        undefined,
+        { "Retry-After": String(retryAfter) }
+      );
+    }
 
-  const { email, code, newPassword } = parsed.data;
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return apiError("Invalid JSON body", 400, "INVALID_JSON");
+    }
 
-  try {
+    const parsed = resetInputSchema.safeParse(body);
+    if (!parsed.success) {
+      return apiError("Validation failed", 400, "VALIDATION_ERROR", formatZodErrors(parsed.error));
+    }
+
+    const { email, code, newPassword } = parsed.data;
+
     const result = await resetPasswordWithCode(email, code, newPassword);
     if (!result.success) {
       return apiError(result.error || "Invalid or expired reset code", 400, "INVALID_CODE");

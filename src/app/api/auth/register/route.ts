@@ -17,32 +17,33 @@ import { createSession, getSessionCookieOptions } from "@/server/auth/session";
 import { apiSuccess, apiError } from "@/server/api/response";
 
 export async function POST(req: Request) {
-  const csrf = validateCsrf(req);
-  if (!csrf.valid) {
-    return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
-  }
-
-  const clientIp = getClientIp(req);
-  const rateLimit = await checkRegisterRateLimit(clientIp);
-  if (!rateLimit.allowed) {
-    const retryAfter = rateLimit.retryAfter || 60;
-    return apiError(
-      "Too many registration attempts. Please try again later.",
-      429,
-      "RATE_LIMITED",
-      undefined,
-      { "Retry-After": String(retryAfter) }
-    );
-  }
-
-  let body: unknown;
   try {
-    body = await req.json();
-  } catch {
-    return apiError("Invalid JSON body", 400, "INVALID_JSON");
-  }
+    const csrf = validateCsrf(req);
+    if (!csrf.valid) {
+      return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
+    }
 
-  const parsed = registerInputSchema.safeParse(body);
+    const clientIp = getClientIp(req);
+    const rateLimit = await checkRegisterRateLimit(clientIp);
+    if (!rateLimit.allowed) {
+      const retryAfter = rateLimit.retryAfter || 60;
+      return apiError(
+        "Too many registration attempts. Please try again later.",
+        429,
+        "RATE_LIMITED",
+        undefined,
+        { "Retry-After": String(retryAfter) }
+      );
+    }
+
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return apiError("Invalid JSON body", 400, "INVALID_JSON");
+    }
+
+    const parsed = registerInputSchema.safeParse(body);
   if (!parsed.success) {
     return apiError("Validation failed", 400, "VALIDATION_ERROR", formatZodErrors(parsed.error));
   }
@@ -54,7 +55,6 @@ export async function POST(req: Request) {
 
   const pool = getAppPool();
 
-  try {
     // Check duplicate email (Section 6: return 409 "An account with this email already exists.")
     const [existingEmail] = await pool.query<RowDataPacket[]>(
       "SELECT id FROM users WHERE email_normalized = ? LIMIT 1",

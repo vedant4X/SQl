@@ -4,6 +4,7 @@ import type { RowDataPacket, FieldPacket } from "mysql2";
 import { apiError, apiSuccess } from "@/server/api/response";
 import { getQuestion } from "@/server/curriculum/catalog";
 import { getRoPool } from "@/server/db/pools";
+import { env } from "@/server/env";
 import { validateCsrf } from "@/server/auth/csrf";
 
 export const dynamic = "force-dynamic";
@@ -85,7 +86,8 @@ export async function POST(
     // 2. Fetch first 10 rows in a read-only transaction with statement timeout
     const conn = await pool.getConnection();
     try {
-      await conn.query("SET SESSION max_execution_time = 5000");
+      const timeoutMs = env.STATEMENT_TIMEOUT_MS || 5000;
+      await conn.query("SET SESSION max_execution_time = ?", [timeoutMs]);
       await conn.query("START TRANSACTION READ ONLY");
       await conn.query(`USE \`${targetSchema}\``);
 

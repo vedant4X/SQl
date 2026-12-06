@@ -42,31 +42,40 @@ export default async function PracticePage({ params }: PracticePageProps) {
   // 1. Authenticate user if session cookie is present
   const cookieStore = await cookies();
   const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  const session = sessionToken ? await validateSession(sessionToken) : null;
+  let session = null;
+  try {
+    session = sessionToken ? await validateSession(sessionToken) : null;
+  } catch (err) {
+    console.error("Practice page session validation error:", err);
+  }
 
   // 2. Fetch schema columns for ds_${dataset}_sample
-  const roPool = getRoPool();
-  const schemaName = `ds_${question.dataset}_sample`;
-  const [cols] = await roPool.query<RowDataPacket[]>(
-    `SELECT TABLE_NAME as tableName, COLUMN_NAME as columnName, DATA_TYPE as dataType, IS_NULLABLE as isNullable, COLUMN_KEY as columnKey
-     FROM information_schema.COLUMNS
-     WHERE TABLE_SCHEMA = ?
-     ORDER BY TABLE_NAME, ORDINAL_POSITION`,
-    [schemaName]
-  );
-
   const tableMap = new Map<string, TableMeta>();
-  cols.forEach((c) => {
-    if (!tableMap.has(c.tableName)) {
-      tableMap.set(c.tableName, { name: c.tableName, columns: [] });
-    }
-    tableMap.get(c.tableName)!.columns.push({
-      name: c.columnName,
-      type: c.dataType,
-      nullable: c.isNullable === "YES",
-      isPrimary: c.columnKey === "PRI",
+  try {
+    const roPool = getRoPool();
+    const schemaName = `ds_${question.dataset}_sample`;
+    const [cols] = await roPool.query<RowDataPacket[]>(
+      `SELECT TABLE_NAME as tableName, COLUMN_NAME as columnName, DATA_TYPE as dataType, IS_NULLABLE as isNullable, COLUMN_KEY as columnKey
+       FROM information_schema.COLUMNS
+       WHERE TABLE_SCHEMA = ?
+       ORDER BY TABLE_NAME, ORDINAL_POSITION`,
+      [schemaName]
+    );
+
+    cols.forEach((c) => {
+      if (!tableMap.has(c.tableName)) {
+        tableMap.set(c.tableName, { name: c.tableName, columns: [] });
+      }
+      tableMap.get(c.tableName)!.columns.push({
+        name: c.columnName,
+        type: c.dataType,
+        nullable: c.isNullable === "YES",
+        isPrimary: c.columnKey === "PRI",
+      });
     });
-  });
+  } catch (err) {
+    console.error("Practice page schema lookup error:", err);
+  }
   const tables = Array.from(tableMap.values());
 
   // 3. If user is logged in, fetch user draft and progress
@@ -83,35 +92,39 @@ export default async function PracticePage({ params }: PracticePageProps) {
   } | null = null;
 
   if (session) {
-    const appPool = getAppPool();
+    try {
+      const appPool = getAppPool();
 
-    // Draft
-    const [draftRows] = await appPool.query<RowDataPacket[]>(
-      "SELECT draft_text FROM user_drafts WHERE user_id = ? AND question_id = ?",
-      [session.userId, question.slug]
-    );
-    if (draftRows.length > 0) {
-      initialDraft = draftRows[0].draft_text;
-    }
+      // Draft
+      const [draftRows] = await appPool.query<RowDataPacket[]>(
+        "SELECT draft_text FROM user_drafts WHERE user_id = ? AND question_id = ?",
+        [session.userId, question.slug]
+      );
+      if (draftRows.length > 0) {
+        initialDraft = draftRows[0].draft_text;
+      }
 
-    // Progress
-    const [progRows] = await appPool.query<RowDataPacket[]>(
-      "SELECT status, attempts, hints_used, solution_viewed, last_solved_query, best_runtime_ms FROM question_progress WHERE user_id = ? AND question_id = ?",
-      [session.userId, question.slug]
-    );
-    if (progRows.length > 0) {
-      const p = progRows[0];
-      const viewed = Boolean(p.solution_viewed);
-      initialProgress = {
-        status: p.status,
-        attempts: p.attempts,
-        hintsUsed: p.hints_used,
-        solutionViewed: viewed,
-        lastSolvedQuery: p.last_solved_query,
-        bestRuntimeMs: p.best_runtime_ms,
-        referenceQuery: viewed ? question.referenceQuery : undefined,
-        solutionExplanation: viewed ? question.solutionExplanation : undefined,
-      };
+      // Progress
+      const [progRows] = await appPool.query<RowDataPacket[]>(
+        "SELECT status, attempts, hints_used, solution_viewed, last_solved_query, best_runtime_ms FROM question_progress WHERE user_id = ? AND question_id = ?",
+        [session.userId, question.slug]
+      );
+      if (progRows.length > 0) {
+        const p = progRows[0];
+        const viewed = Boolean(p.solution_viewed);
+        initialProgress = {
+          status: p.status,
+          attempts: p.attempts,
+          hintsUsed: p.hints_used,
+          solutionViewed: viewed,
+          lastSolvedQuery: p.last_solved_query,
+          bestRuntimeMs: p.best_runtime_ms,
+          referenceQuery: viewed ? question.referenceQuery : undefined,
+          solutionExplanation: viewed ? question.solutionExplanation : undefined,
+        };
+      }
+    } catch (err) {
+      console.error("Practice page user progress lookup error:", err);
     }
   }
 

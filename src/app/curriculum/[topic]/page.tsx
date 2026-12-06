@@ -43,9 +43,9 @@ export default async function TopicPage({ params }: PageProps) {
   const progressMap = new Map<string, { status: string; attempts: number }>();
 
   if (sessionToken) {
-    const session = await validateSession(sessionToken);
-    if (session) {
-      try {
+    try {
+      const session = await validateSession(sessionToken);
+      if (session) {
         const pool = getAppPool();
         const [rows] = await pool.query<RowDataPacket[]>(
           "SELECT question_id, status, attempts FROM question_progress WHERE user_id = ?",
@@ -57,9 +57,9 @@ export default async function TopicPage({ params }: PageProps) {
             attempts: r.attempts,
           });
         }
-      } catch (err) {
-        console.error("Failed to query progress on topic page:", err);
       }
+    } catch (err) {
+      console.error("Failed to query progress on topic page:", err);
     }
   }
 

@@ -367,9 +367,10 @@ export async function executePlaygroundSql(
   let lastRowCount = 0;
   let lastTruncated = false;
 
-  let currentUsage = await measureSandboxUsage(sandbox.schemaName);
+  let currentUsage: SandboxUsageSnapshot;
 
   try {
+    currentUsage = await measureSandboxUsage(sandbox.schemaName);
     await configureSessionGuards(conn, timeoutMs);
 
     for (let idx = 0; idx < validated.length; idx++) {
