@@ -43,7 +43,12 @@ export default async function RootLayout({
 }>) {
   const cookieStore = await cookies();
   const themeCookie = cookieStore.get("quro_theme")?.value;
-  const initialTheme = themeCookie === "light" ? "light" : "dark";
+  const initialTheme =
+    themeCookie === "light"
+      ? "light"
+      : themeCookie === "system"
+        ? undefined
+        : "dark";
   const sessionToken =
     cookieStore.get(getSessionCookieName())?.value ??
     cookieStore.get(SESSION_COOKIE_NAME)?.value;

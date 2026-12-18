@@ -45,7 +45,12 @@ export function SqlEditor({
     }
     const readDocTheme = () => {
       const current = document.documentElement.dataset.theme;
-      setResolvedTheme(current === "light" ? "light" : "dark");
+      if (current === "light" || current === "dark") {
+        setResolvedTheme(current);
+      } else {
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        setResolvedTheme(prefersDark ? "dark" : "light");
+      }
     };
     readDocTheme();
     const observer = new MutationObserver(readDocTheme);
@@ -53,7 +58,12 @@ export function SqlEditor({
       attributes: true,
       attributeFilter: ["data-theme"],
     });
-    return () => observer.disconnect();
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener("change", readDocTheme);
+    return () => {
+      observer.disconnect();
+      mq.removeEventListener("change", readDocTheme);
+    };
   }, [theme]);
   useEffect(() => {
     if (!useMonaco || MonacoEditor) return;

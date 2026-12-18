@@ -24,7 +24,7 @@ const THEME_OPTIONS: Array<{
   {
     value: "dark",
     label: "Dark",
-    description: "Deep graphite workspace",
+    description: "Obsidian emerald workspace",
     Icon: Moon,
   },
   {
@@ -114,13 +114,17 @@ export function SettingsForm({ initialSettings, timezones, accountMeta }: Settin
       setPracticeMode(saved.practice_mode);
       setSavedMessage("Your settings have been saved.");
 
-      // Apply selected theme immediately on document root
+      // Apply selected theme immediately on document root & sync Navbar toggle
       if (saved.theme === "dark" || saved.theme === "light") {
         document.documentElement.dataset.theme = saved.theme;
       } else {
-        const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-        document.documentElement.dataset.theme = prefersLight ? "light" : "dark";
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = prefersDark ? "dark" : "light";
       }
+      document.documentElement.dataset.themeMode = saved.theme;
+      window.dispatchEvent(
+        new CustomEvent("quro_theme_change", { detail: { mode: saved.theme } })
+      );
 
       // Update client session context & re-sync SSR components (Navbar, etc.)
       setUser((prev) =>
