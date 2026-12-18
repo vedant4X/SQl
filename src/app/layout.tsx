@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import localFont from "next/font/local";
-import { Space_Grotesk } from "next/font/google";
 import { SkipToContent } from "@/components/skip-to-content";
 import { SessionProvider } from "@/components/auth/session-provider";
 import { ViewTransitionManager } from "@/components/view-transition-manager";
@@ -10,9 +9,9 @@ import { googleSignInEnabled } from "@/server/auth/methods";
 import "./globals.css";
 import { BRAND_NAME } from "@/config/brand";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+const spaceGrotesk = localFont({
+  src: "../../public/fonts/space-grotesk-latin-wght-normal.woff2",
+  weight: "300 700",
   variable: "--font-display",
   display: "swap",
 });
