@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import localFont from "next/font/local";
+import { Space_Grotesk } from "next/font/google";
 import { SkipToContent } from "@/components/skip-to-content";
 import { SessionProvider } from "@/components/auth/session-provider";
 import { validateSession, getSessionCookieName, SESSION_COOKIE_NAME, type SessionUser } from "@/server/auth/session";
@@ -8,17 +9,24 @@ import { googleSignInEnabled } from "@/server/auth/methods";
 import "./globals.css";
 import { BRAND_NAME } from "@/config/brand";
 
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
+
 const inter = localFont({
   src: "../../public/fonts/inter-latin-wght-normal.woff2",
   weight: "100 900",
-  variable: "--font-inter",
+  variable: "--font-body",
   display: "swap",
 });
 
 const jetbrainsMono = localFont({
   src: "../../public/fonts/jetbrains-mono-latin-wght-normal.woff2",
   weight: "100 800",
-  variable: "--font-jetbrains-mono",
+  variable: "--font-mono",
   display: "swap",
 });
 
@@ -54,7 +62,8 @@ export default async function RootLayout({
     <html
       lang="en"
       data-theme={initialTheme}
-      className={`${inter.variable} ${jetbrainsMono.variable} js`}
+      suppressHydrationWarning
+      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} js`}
     >
       <body className="antialiased font-sans bg-bg text-text selection:bg-accent selection:text-on-accent min-h-screen">
         <SessionProvider initialUser={initialUser} googleSignIn={googleSignInEnabled()}>

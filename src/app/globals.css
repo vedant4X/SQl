@@ -1,3 +1,4 @@
+@import "../styles/doomsday.css";
 @import "../styles/tokens.css";
 @import "../styles/glass.css";
 @import "../styles/motion.css";
@@ -7,10 +8,10 @@
 
 @layer base {
   body {
-    background-color: rgb(var(--bg));
-    color: rgb(var(--text));
+    background-color: var(--bg);
+    color: var(--fg);
     min-height: 100vh;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+    font-family: var(--font-body, system-ui, sans-serif);
     font-size: 1.0625rem;
     line-height: 1.5rem;
   }
