@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { SkipToContent } from "@/components/skip-to-content";
 import { SessionProvider } from "@/components/auth/session-provider";
 import { validateSession, getSessionCookieName, SESSION_COOKIE_NAME, type SessionUser } from "@/server/auth/session";
@@ -8,16 +8,16 @@ import { googleSignInEnabled } from "@/server/auth/methods";
 import "./globals.css";
 import { BRAND_NAME } from "@/config/brand";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const inter = localFont({
+  src: "../../public/fonts/inter-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-inter",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const jetbrainsMono = localFont({
+  src: "../../public/fonts/jetbrains-mono-latin-wght-normal.woff2",
+  weight: "100 800",
   variable: "--font-jetbrains-mono",
   display: "swap",
 });
