@@ -6,6 +6,7 @@ import { cleanDisplayName, forgotInputSchema, normalizeEmail } from "./validatio
 
 const CALLBACK_PATH = "/api/auth/google/callback";
 const FLOW_MAX_AGE = 10 * 60;
+const MOBILE_AUTH_TAG_BYTES = 16;
 const randomToken = () => randomBytes(32).toString("base64url");
 const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 const flowSchema = z.object({
@@ -164,7 +165,9 @@ export function sealMobileAuthCode(input: {
     challenge: input.challenge,
     exp: Date.now() + 60 * 1000,
   });
-  const cipher = createCipheriv("aes-256-gcm", mobileSealKey(), iv);
+  const cipher = createCipheriv("aes-256-gcm", mobileSealKey(), iv, {
+    authTagLength: MOBILE_AUTH_TAG_BYTES,
+  });
   const encrypted = Buffer.concat([cipher.update(payload, "utf8"), cipher.final()]);
   const tag = cipher.getAuthTag();
   return `${iv.toString("base64url")}.${encrypted.toString("base64url")}.${tag.toString("base64url")}`;
@@ -184,9 +187,11 @@ export function openMobileAuthCode(
     const iv = Buffer.from(parts[0], "base64url");
     const encrypted = Buffer.from(parts[1], "base64url");
     const tag = Buffer.from(parts[2], "base64url");
-    if (iv.length !== 12 || tag.length !== 16) return null;
+    if (iv.length !== 12 || tag.length !== MOBILE_AUTH_TAG_BYTES) return null;
 
-    const decipher = createDecipheriv("aes-256-gcm", mobileSealKey(), iv);
+    const decipher = createDecipheriv("aes-256-gcm", mobileSealKey(), iv, {
+      authTagLength: MOBILE_AUTH_TAG_BYTES,
+    });
     decipher.setAuthTag(tag);
     const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]).toString("utf8");
 
