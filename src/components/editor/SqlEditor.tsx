@@ -1,21 +1,9 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import dynamic from "next/dynamic";
+import React, { useState, useEffect } from "react";
 import { Play, Send, Sparkles, RotateCcw, Code, AlertCircle } from "lucide-react";
 
-// Dynamically import Monaco Editor without SSR
-const MonacoEditor = dynamic(() => import("./MonacoClient"), {
-  ssr: false,
-  loading: () => (
-    <div
-      role="status"
-      className="w-full h-full flex items-center justify-center bg-bg text-text-muted text-xs font-mono"
-    >
-      Loading SQL editor...
-    </div>
-  ),
-});
+type MonacoEditorComponent = typeof import("./MonacoClient").default;
 
 interface SqlEditorProps {
   value: string;
@@ -44,7 +32,7 @@ export function SqlEditor({
   runLabel = "Run (Sample)",
 }: SqlEditorProps) {
   const [useMonaco, setUseMonaco] = useState(true);
-  const [monacoLoaded, setMonacoLoaded] = useState(false);
+  const [MonacoEditor, setMonacoEditor] = useState<MonacoEditorComponent | null>(null);
   const [monacoError, setMonacoError] = useState(false);
   const [resolvedTheme, setResolvedTheme] = useState<"dark" | "light">(
     theme === "light" ? "light" : "dark"
@@ -67,19 +55,24 @@ export function SqlEditor({
     });
     return () => observer.disconnect();
   }, [theme]);
-  const editorRef = useRef<unknown>(null);
-
-  // Fallback timer: if Monaco fails to mount within 4 seconds, fall back to plain textarea
   useEffect(() => {
-    if (!useMonaco) return;
-    const timer = setTimeout(() => {
-      if (!monacoLoaded) {
+    if (!useMonaco || MonacoEditor) return;
+
+    let active = true;
+    import("./MonacoClient")
+      .then(({ default: Editor }) => {
+        if (active) setMonacoEditor(() => Editor);
+      })
+      .catch(() => {
+        if (!active) return;
         setMonacoError(true);
         setUseMonaco(false);
-      }
-    }, 4000);
-    return () => clearTimeout(timer);
-  }, [monacoLoaded, useMonaco]);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [MonacoEditor, useMonaco]);
 
   const handleFormat = async () => {
     try {
@@ -157,7 +150,14 @@ export function SqlEditor({
 
       {/* Editor Body */}
       <div className="relative flex-1 min-h-[220px]">
-        {useMonaco && !monacoError ? (
+        {useMonaco && !MonacoEditor ? (
+          <div
+            role="status"
+            className="w-full h-full flex items-center justify-center bg-bg text-text-muted text-xs font-mono"
+          >
+            Loading SQL editor...
+          </div>
+        ) : useMonaco && MonacoEditor ? (
           <MonacoEditor
             height="100%"
             language="sql"
@@ -175,9 +175,6 @@ export function SqlEditor({
             }}
             onChange={(val) => onChange(val || "")}
             onMount={(editor, monaco) => {
-              setMonacoLoaded(true);
-              editorRef.current = editor;
-
               // Bind Monaco keyboard shortcuts: Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter
               editor.addCommand(
                 monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter,

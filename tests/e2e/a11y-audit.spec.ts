@@ -17,48 +17,48 @@ const PUBLIC_ROUTES = [
 ];
 
 test.describe("UI, Theme, Accessibility, Lenis & Editor Audit", () => {
-  test("All routes pass zero console/page errors, zero horizontal overflow, skip-link, and WCAG 2AA contrast in dark & light themes", async ({
-    page,
-  }, testInfo) => {
-    if (testInfo.project.name !== "desktop" && testInfo.project.name !== "mobile") {
-      return;
-    }
+  for (const route of PUBLIC_ROUTES) {
+    test(`Public route ${route} passes accessibility checks in both themes`, async ({
+      page,
+    }, testInfo) => {
+      if (testInfo.project.name !== "desktop" && testInfo.project.name !== "mobile") {
+        return;
+      }
 
-    test.setTimeout(120000);
+      test.setTimeout(60000);
 
-    const consoleErrors: string[] = [];
-    const pageErrors: string[] = [];
-    const externalCdnHits: string[] = [];
+      const consoleErrors: string[] = [];
+      const pageErrors: string[] = [];
+      const externalCdnHits: string[] = [];
 
-    page.on("console", (msg) => {
-      if (msg.type() === "error") {
-        const text = msg.text();
-        // Browser logs a 404 resource error when testing the intentional 404 route
-        if (
-          page.url().endsWith("/does-not-exist-404") &&
-          text.includes("status of 404")
-        ) {
-          return;
+      page.on("console", (msg) => {
+        if (msg.type() === "error") {
+          const text = msg.text();
+          // Browser logs a 404 resource error when testing the intentional 404 route
+          if (
+            page.url().endsWith("/does-not-exist-404") &&
+            text.includes("status of 404")
+          ) {
+            return;
+          }
+          consoleErrors.push(`${page.url()}: ${text}`);
         }
-        consoleErrors.push(`${page.url()}: ${text}`);
-      }
-    });
-    page.on("pageerror", (err) => {
-      pageErrors.push(`${page.url()}: ${err.message}`);
-    });
-    page.on("request", (req) => {
-      const url = req.url();
-      if (url.includes("cdn.jsdelivr.net") || url.includes("unpkg.com")) {
-        externalCdnHits.push(url);
-      }
-    });
+      });
+      page.on("pageerror", (err) => {
+        pageErrors.push(`${page.url()}: ${err.message}`);
+      });
+      page.on("request", (req) => {
+        const url = req.url();
+        if (url.includes("cdn.jsdelivr.net") || url.includes("unpkg.com")) {
+          externalCdnHits.push(url);
+        }
+      });
 
-    for (const theme of ["dark", "light"] as const) {
-      await page.context().addCookies([
-        { name: "quro_theme", value: theme, url: "http://localhost:3100" },
-      ]);
+      for (const theme of ["dark", "light"] as const) {
+        await page.context().addCookies([
+          { name: "quro_theme", value: theme, url: "http://localhost:3100" },
+        ]);
 
-      for (const route of PUBLIC_ROUTES) {
         const res = await page.goto(route, { waitUntil: "load" });
         if (route === "/does-not-exist-404") {
           expect(res?.status()).toBe(404);
@@ -122,12 +122,12 @@ test.describe("UI, Theme, Accessibility, Lenis & Editor Audit", () => {
           )}`
         ).toEqual([]);
       }
-    }
 
-    expect(externalCdnHits).toEqual([]);
-    expect(consoleErrors).toEqual([]);
-    expect(pageErrors).toEqual([]);
-  });
+      expect(externalCdnHits).toEqual([]);
+      expect(consoleErrors).toEqual([]);
+      expect(pageErrors).toEqual([]);
+    });
+  }
 
   test("Authenticated /dashboard passes axe contrast & zero console errors in both themes", async ({
     page,

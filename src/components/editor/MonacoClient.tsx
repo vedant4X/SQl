@@ -1,7 +1,9 @@
 "use client";
 
 import Editor, { loader } from "@monaco-editor/react";
-import * as monaco from "monaco-editor";
+import * as monaco from "monaco-editor/esm/vs/editor/editor.api";
+import "monaco-editor/esm/vs/editor/edcore.main";
+import "monaco-editor/esm/vs/basic-languages/sql/sql.contribution";
 
 if (
   typeof window !== "undefined" &&
