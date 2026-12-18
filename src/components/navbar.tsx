@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Menu, Settings, User, X } from "lucide-react";
-import { BRAND_NAME } from "@/config/brand";
+import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MuteToggle } from "@/components/mute-toggle";
 import { useSession } from "@/components/auth/session-provider";
@@ -113,22 +113,12 @@ export function Navbar() {
           >
             <Menu className="w-5 h-5" aria-hidden="true" />
           </button>
-          <Link
-            href="/"
-            className="text-xl font-bold tracking-tight text-text hover:text-accent-ink transition-colors focus-ring"
-          >
-            {BRAND_NAME}
-          </Link>
+          <BrandLogo href="/" />
         </div>
 
         {/* Brand logo (desktop) */}
         <div className="hidden md:flex items-center gap-8">
-          <Link
-            href="/"
-            className="text-xl font-bold tracking-tight text-text hover:text-accent-ink transition-colors focus-ring"
-          >
-            {BRAND_NAME}
-          </Link>
+          <BrandLogo href="/" />
         </div>
 
         {/* Center links (desktop) */}
@@ -226,7 +216,7 @@ export function Navbar() {
         >
           <div>
             <div className="flex items-center justify-between pb-6 border-b border-border">
-              <span className="text-xl font-bold tracking-tight text-text">{BRAND_NAME}</span>
+              <BrandLogo />
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
