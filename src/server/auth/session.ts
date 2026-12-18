@@ -6,7 +6,33 @@ import { formatUtcDateTime } from "@/server/db";
 import { env } from "@/server/env";
 
 export const SESSION_COOKIE_NAME = "quro_session";
+export const HOST_SESSION_COOKIE_NAME = "__Host-quro_session";
 export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60; // 7 days
+
+export function getSessionCookieName(): string {
+  try {
+    return new URL(env.APP_BASE_URL).protocol === "https:"
+      ? HOST_SESSION_COOKIE_NAME
+      : SESSION_COOKIE_NAME;
+  } catch {
+    return SESSION_COOKIE_NAME;
+  }
+}
+
+export function extractSessionTokenFromHeader(cookieHeader: string): string | null {
+  for (const name of [HOST_SESSION_COOKIE_NAME, SESSION_COOKIE_NAME]) {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]+)`));
+    if (match) {
+      try {
+        return decodeURIComponent(match[1]);
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
 
 export interface SessionUser {
   id: string;
@@ -166,27 +192,23 @@ export async function revokeAllUserSessions(userId: string, exceptToken?: string
  */
 export async function getSessionFromRequest(req: Request): Promise<SessionData | null> {
   const cookieHeader = req.headers.get("cookie") || "";
-  const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE_NAME}=([^;]+)`));
-  if (!match) return null;
-  let token = "";
-  try {
-    token = decodeURIComponent(match[1]);
-  } catch {
-    return null;
-  }
+  const token = extractSessionTokenFromHeader(cookieHeader);
+  if (!token) return null;
   return validateSession(token);
 }
 
 /**
- * Default cookie options for quro_session.
+ * Default cookie options for session cookie (__Host-quro_session on HTTPS, quro_session on HTTP).
  */
 export function getSessionCookieOptions(expiresAt: Date) {
+  const name = getSessionCookieName();
+  const isHost = name === HOST_SESSION_COOKIE_NAME;
   return {
-    name: SESSION_COOKIE_NAME,
+    name,
     httpOnly: true,
     sameSite: "lax" as const,
     path: "/",
-    secure: env.NODE_ENV === "production",
+    secure: isHost || env.NODE_ENV === "production",
     expires: expiresAt,
   };
 }

@@ -7,7 +7,7 @@ import { Footer } from "@/components/footer";
 import { PLAYGROUND_DRAFT_KEY } from "@/lib/drafts";
 import { getAppPool } from "@/server/db/pools";
 import { GUEST_COOKIE_NAME } from "@/server/auth/guest";
-import { SESSION_COOKIE_NAME, validateSession } from "@/server/auth/session";
+import { getSessionCookieName, SESSION_COOKIE_NAME, validateSession } from "@/server/auth/session";
 import {
   findActiveSandboxRow,
   getSandboxQuotas,
@@ -25,7 +25,9 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export default async function PlaygroundPage() {
   const cookieStore = await cookies();
-  const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const sessionToken =
+    cookieStore.get(getSessionCookieName())?.value ??
+    cookieStore.get(SESSION_COOKIE_NAME)?.value;
   let session = null;
   try {
     session = sessionToken ? await validateSession(sessionToken) : null;

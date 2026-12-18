@@ -5,5 +5,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const levels = getCurriculumLevels();
-  return apiSuccess(levels);
+  return apiSuccess(levels, 200, {
+    "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+  });
 }

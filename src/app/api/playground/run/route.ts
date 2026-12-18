@@ -1,8 +1,11 @@
 import crypto from "node:crypto";
+import { z } from "zod";
 import { apiError, apiSuccess } from "@/server/api/response";
+import { acquireExecutionSlot } from "@/server/judge/semaphore";
 import { validateCsrf } from "@/server/auth/csrf";
 import { getClientIp } from "@/server/auth/ip";
 import { checkRateLimit } from "@/server/auth/rate-limit";
+import { logSecurityEvent } from "@/server/auth/security-log";
 import {
   findActiveSandboxRow,
   getOrCreateSandbox,
@@ -44,16 +47,18 @@ export async function POST(req: Request) {
       return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
     }
 
-    let body: { sql?: unknown };
+    let rawBody: unknown;
     try {
-      body = await req.json();
+      rawBody = await req.json();
     } catch {
       return apiError("Invalid JSON request body.", 400, "INVALID_JSON");
     }
 
-    if (typeof body?.sql !== "string" || !body.sql.trim()) {
+    const parsedRun = z.object({ sql: z.string().trim().min(1) }).strict().safeParse(rawBody);
+    if (!parsedRun.success) {
       return apiError("SQL query must be a non-empty string.", 400, "EMPTY_QUERY");
     }
+    const body = parsedRun.data;
 
     const identity = await resolvePlaygroundIdentity(req, true);
     if (!identity) {
@@ -117,8 +122,26 @@ export async function POST(req: Request) {
       }
     }
 
-    const sandbox = await getOrCreateSandbox(identity.ownerType, identity.ownerId);
-    const result = await executePlaygroundSql(sandbox, body.sql);
+    const lease = acquireExecutionSlot(`pg:${identity.ownerType}:${identity.ownerId}`);
+    if (!lease) {
+      logSecurityEvent("CONCURRENCY_LIMIT", { route: "playground:run", ownerType: identity.ownerType });
+      return apiError(
+        "Another playground query is currently executing. Please wait a moment.",
+        429,
+        "RATE_LIMITED",
+        undefined,
+        { "Retry-After": "2" }
+      );
+    }
+
+    let sandbox;
+    let result;
+    try {
+      sandbox = await getOrCreateSandbox(identity.ownerType, identity.ownerId);
+      result = await executePlaygroundSql(sandbox, body.sql);
+    } finally {
+      lease.release();
+    }
 
     const res = apiSuccess(
       {

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import {
+  Bookmark,
   ChevronLeft,
   CheckCircle2,
   Database,
@@ -30,6 +31,7 @@ export interface PracticeClientProps {
   };
   tables: TableMeta[];
   initialDraft?: string | null;
+  initialSaved?: boolean;
   initialProgress?: {
     status: "attempted" | "solved";
     attempts: number;
@@ -50,6 +52,7 @@ export function PracticeClient({
   question,
   tables,
   initialDraft,
+  initialSaved = false,
   initialProgress,
   user,
 }: PracticeClientProps) {
@@ -75,6 +78,8 @@ export function PracticeClient({
   const [showBurst, setShowBurst] = useState(false);
   const [showGuestModal, setShowGuestModal] = useState(false);
   const [isSolved, setIsSolved] = useState(initialProgress?.status === "solved");
+  const [isSaved, setIsSaved] = useState(initialSaved);
+  const [isSavingBookmark, setIsSavingBookmark] = useState(false);
   const [mobileTab, setMobileTab] = useState<"problem" | "editor" | "schema">("editor");
   const [showSchemaDrawer, setShowSchemaDrawer] = useState(false);
 
@@ -200,6 +205,36 @@ export function PracticeClient({
     saveDraft(question.starterQuery);
   };
 
+  const handleToggleSave = async () => {
+    if (!user) {
+      setShowGuestModal(true);
+      return;
+    }
+    if (isSavingBookmark) return;
+    setIsSavingBookmark(true);
+    try {
+      const res = await fetch(`/api/questions/${question.slug}/save`, {
+        method: isSaved ? "DELETE" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      if (res.status === 401) {
+        setShowGuestModal(true);
+        return;
+      }
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        if (typeof data?.saved === "boolean") {
+          setIsSaved(data.saved);
+        } else {
+          setIsSaved(!isSaved);
+        }
+      }
+    } finally {
+      setIsSavingBookmark(false);
+    }
+  };
+
   return (
     <div className="flex-1 flex flex-col h-[calc(100vh-64px)] overflow-hidden">
       {/* Top Breadcrumb & Metadata Bar */}
@@ -232,8 +267,24 @@ export function PracticeClient({
           </div>
         </div>
 
-        {/* Tablet Schema Toggle */}
+        {/* Bookmark & Tablet Schema Toggle */}
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            data-testid="practice-bookmark-btn"
+            aria-pressed={isSaved}
+            disabled={isSavingBookmark}
+            onClick={handleToggleSave}
+            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors focus-ring disabled:opacity-50 ${
+              isSaved
+                ? "bg-accent text-on-accent border-accent font-semibold"
+                : "bg-surface border-border text-text hover:bg-surface-raised hover:border-accent/50"
+            }`}
+          >
+            <Bookmark className={`w-3.5 h-3.5 ${isSaved ? "fill-current" : "text-accent-ink"}`} aria-hidden="true" />
+            <span>{isSaved ? "Saved" : "Save"}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setShowSchemaDrawer(!showSchemaDrawer)}

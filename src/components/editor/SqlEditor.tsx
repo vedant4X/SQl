@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import { format as formatSql } from "sql-formatter";
 import { Play, Send, Sparkles, RotateCcw, Code, AlertCircle } from "lucide-react";
 
 // Dynamically import Monaco Editor without SSR
@@ -82,9 +81,10 @@ export function SqlEditor({
     return () => clearTimeout(timer);
   }, [monacoLoaded, useMonaco]);
 
-  const handleFormat = () => {
+  const handleFormat = async () => {
     try {
-      const formatted = formatSql(value, { language: "mysql", tabWidth: 2 });
+      const { format } = await import("sql-formatter");
+      const formatted = format(value, { language: "mysql", tabWidth: 2 });
       onChange(formatted);
     } catch {
       // formatting error on invalid sql, keep as is

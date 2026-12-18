@@ -5,5 +5,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const topics = getAllTopics();
-  return apiSuccess(topics);
+  return apiSuccess(topics, 200, {
+    "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+  });
 }

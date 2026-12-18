@@ -1,13 +1,22 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { getQuestion } from "@/server/curriculum/catalog";
 import { runJudgeQuery } from "@/server/judge/runner";
+import { acquireExecutionSlot } from "@/server/judge/semaphore";
 import { validateCsrf } from "@/server/auth/csrf";
 import { getSessionFromRequest } from "@/server/auth/session";
 import { getGuestIdFromRequest } from "@/server/auth/guest";
 import { getClientIp } from "@/server/auth/ip";
 import { checkRateLimit } from "@/server/auth/rate-limit";
+import { logSecurityEvent } from "@/server/auth/security-log";
 import { env } from "@/server/env";
+
+const runBodySchema = z
+  .object({
+    query: z.string(),
+  })
+  .strict();
 
 const KNOWN_SQL_ERROR_CODES = new Set([
   "SYNTAX_ERROR",
@@ -47,15 +56,23 @@ export async function POST(
       return NextResponse.json({ error: "Question not found" }, { status: 404 });
     }
 
-    let body: { query?: string };
+    let rawBody: unknown;
     try {
-      body = await req.json();
+      rawBody = await req.json();
     } catch {
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
     }
 
-    const query = body.query;
-    if (typeof query !== "string" || !query.trim()) {
+    const parsedBody = runBodySchema.safeParse(rawBody);
+    if (!parsedBody.success) {
+      return NextResponse.json(
+        { error: "Query must be a non-empty string" },
+        { status: 400 }
+      );
+    }
+
+    const query = parsedBody.data.query;
+    if (!query.trim()) {
       return NextResponse.json(
         { error: "Query must be a non-empty string" },
         { status: 400 }
@@ -124,6 +141,20 @@ export async function POST(
       }
     }
 
+    const ownerKey = session
+      ? `user:${session.userId}`
+      : guestId
+        ? `guest:${guestId}`
+        : `ip:${ip}`;
+    const lease = acquireExecutionSlot(ownerKey);
+    if (!lease) {
+      logSecurityEvent("CONCURRENCY_LIMIT", { route: "practice:run", ownerKey });
+      return NextResponse.json(
+        { error: "Too many concurrent executions. Please wait for the current query to finish." },
+        { status: 429, headers: { "Retry-After": "2" } }
+      );
+    }
+
     try {
       const result = await runJudgeQuery(question.dataset, "sample", query);
       return NextResponse.json({
@@ -137,6 +168,9 @@ export async function POST(
     } catch (err: unknown) {
       const errorObj = err as { code?: string; message?: string };
       if (errorObj.code && KNOWN_SQL_ERROR_CODES.has(errorObj.code)) {
+        if (errorObj.code === "FORBIDDEN_QUERY" || errorObj.code === "FORBIDDEN_SCHEMA") {
+          logSecurityEvent("SANDBOX_BLOCKED", { route: "practice:run", code: errorObj.code });
+        }
         return NextResponse.json({
           success: false,
           error: {
@@ -146,6 +180,8 @@ export async function POST(
         });
       }
       throw err;
+    } finally {
+      lease.release();
     }
   } catch (err) {
     const requestId = crypto.randomUUID();

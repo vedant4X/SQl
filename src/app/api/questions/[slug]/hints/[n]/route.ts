@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { RowDataPacket } from "mysql2";
+import { z } from "zod";
 import { getQuestion } from "@/server/curriculum/catalog";
 import { validateCsrf } from "@/server/auth/csrf";
 import { getSessionFromRequest } from "@/server/auth/session";
@@ -23,13 +24,19 @@ export async function POST(
   }
 
   const { slug, n } = await props.params;
-  const hintIndex = parseInt(n, 10);
-  if (isNaN(hintIndex) || hintIndex < 1 || hintIndex > 3) {
+  const parsedParams = z
+    .object({
+      slug: z.string().min(1).max(64),
+      n: z.enum(["1", "2", "3"]),
+    })
+    .safeParse({ slug, n });
+  if (!parsedParams.success) {
     return NextResponse.json(
       { error: "Hint index must be 1, 2, or 3" },
       { status: 400 }
     );
   }
+  const hintIndex = Number(parsedParams.data.n);
 
   const question = getQuestion(slug);
   if (!question) {

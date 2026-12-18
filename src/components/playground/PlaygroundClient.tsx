@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { SqlEditor } from "@/components/editor/SqlEditor";
 import { SchemaExplorer, type TableMeta } from "@/components/practice/SchemaExplorer";
+import { GlassSurface } from "@/components/ui/glass-surface";
 import {
   readLocalPlaygroundDraft,
   writeLocalPlaygroundDraft,
@@ -256,8 +257,11 @@ export function PlaygroundClient({
 
   return (
     <div className="space-y-6">
-      {/* Header & Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-border gap-4">
+      {/* Header & Controls: single Liquid Glass toolbar, solid editor/results panels */}
+      <GlassSurface
+        backdropBlur
+        className="flex flex-col md:flex-row md:items-center justify-between p-5 gap-4"
+      >
         <div>
           <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-accent-ink mb-1">
             <Terminal className="w-4 h-4" aria-hidden="true" />
@@ -303,7 +307,7 @@ export function PlaygroundClient({
             <span>{isResetting ? "Resetting..." : "Reset Schema"}</span>
           </button>
         </div>
-      </div>
+      </GlassSurface>
 
       {/* Main Editor + Reusable Schema Explorer */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

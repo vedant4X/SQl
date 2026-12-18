@@ -6,7 +6,7 @@ import { Award, Zap, Target, Flame, ArrowRight, Activity, Compass } from "lucide
 import { BRAND_NAME } from "@/config/brand";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { SESSION_COOKIE_NAME, validateSession } from "@/server/auth/session";
+import { getSessionCookieName, SESSION_COOKIE_NAME, validateSession } from "@/server/auth/session";
 import { getUserDashboardData } from "@/server/dashboard/stats";
 import { SolutionsPanel } from "@/components/dashboard/solutions-panel";
 import { SavedQuestionsPanel } from "@/components/dashboard/saved-questions-panel";
@@ -18,7 +18,9 @@ export const metadata: Metadata = {
 
 export default async function DashboardPage() {
   const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const token =
+    cookieStore.get(getSessionCookieName())?.value ??
+    cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const session = token ? await validateSession(token) : null;
 
   if (!session) {

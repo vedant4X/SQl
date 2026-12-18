@@ -1,15 +1,26 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import type { RowDataPacket, ResultSetHeader } from "mysql2";
+import { z } from "zod";
 import { getQuestion } from "@/server/curriculum/catalog";
 import { judgeSubmission } from "@/server/judge/judge";
+import { acquireExecutionSlot } from "@/server/judge/semaphore";
+import { signGradingOutcome } from "@/server/judge/signature";
 import { validateCsrf } from "@/server/auth/csrf";
 import { getSessionFromRequest } from "@/server/auth/session";
 import { checkRateLimit } from "@/server/auth/rate-limit";
+import { logSecurityEvent } from "@/server/auth/security-log";
 import { getAppPool } from "@/server/db/pools";
 import { formatUtcDateTime } from "@/server/db";
 import { calculateQuestionXp } from "@/server/xp";
 import { env } from "@/server/env";
+
+const submitBodySchema = z
+  .object({
+    query: z.string(),
+    submissionId: z.string().uuid(),
+  })
+  .strict();
 
 export async function POST(
   req: Request,
@@ -37,41 +48,39 @@ export async function POST(
     return NextResponse.json({ error: "Question not found" }, { status: 404 });
   }
 
-  let body: { query?: string; submissionId?: string };
+  let rawBody: unknown;
   try {
-    body = await req.json();
+    rawBody = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const query = body.query;
-  const submissionId = body.submissionId;
-
-  if (typeof query !== "string" || !query.trim()) {
+  const rawObj = rawBody && typeof rawBody === "object" && !Array.isArray(rawBody)
+    ? (rawBody as Record<string, unknown>)
+    : null;
+  if (!rawObj || typeof rawObj.query !== "string" || !rawObj.query.trim()) {
     return NextResponse.json(
       { error: "Query must be a non-empty string" },
       { status: 400 }
     );
   }
 
-  if (query.length > env.MAX_QUERY_LENGTH) {
+  if (rawObj.query.length > env.MAX_QUERY_LENGTH) {
     return NextResponse.json(
       { error: `Query exceeds maximum allowed length of ${env.MAX_QUERY_LENGTH} characters` },
       { status: 400 }
     );
   }
 
-  if (
-    typeof submissionId !== "string" ||
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      submissionId
-    )
-  ) {
+  const parsedSubmit = submitBodySchema.safeParse(rawBody);
+  if (!parsedSubmit.success) {
     return NextResponse.json(
       { error: "Valid UUID submissionId is required for idempotency" },
       { status: 400 }
     );
   }
+
+  const { query, submissionId } = parsedSubmit.data;
 
   // Rate limiting (30/min per user)
   const rateLimitKey = `submit:user:${session.userId}`;
@@ -113,8 +122,22 @@ export async function POST(
     });
   }
 
+  const lease = acquireExecutionSlot(`user:${session.userId}`);
+  if (!lease) {
+    logSecurityEvent("CONCURRENCY_LIMIT", { route: "practice:submit", userId: session.userId });
+    return NextResponse.json(
+      { error: "Another submission is already being graded. Please wait a moment." },
+      { status: 429, headers: { "Retry-After": "2" } }
+    );
+  }
+
   // Judge submission against MySQL
-  const judgeResult = await judgeSubmission(question, query);
+  let judgeResult;
+  try {
+    judgeResult = await judgeSubmission(question, query);
+  } finally {
+    lease.release();
+  }
 
   const now = new Date();
   const nowFormatted = formatUtcDateTime(now);
@@ -264,6 +287,17 @@ export async function POST(
     }
   }
 
+  const signature = signGradingOutcome({
+    userId: session.userId,
+    questionSlug: question.slug,
+    submissionId,
+    verdict: judgeResult.verdict,
+    passed: judgeResult.passed,
+    total: judgeResult.total,
+    runtimeMs: judgeResult.runtimeMs,
+    xpAwarded,
+  });
+
   return NextResponse.json({
     verdict: judgeResult.verdict,
     passed: judgeResult.passed,
@@ -275,5 +309,6 @@ export async function POST(
     sampleDiff: judgeResult.sampleDiff,
     error: judgeResult.error,
     message: judgeResult.message,
+    attestation: signature,
   });
 }

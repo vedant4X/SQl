@@ -1,0 +1,94 @@
+/* --------------------------------------------------------------------------
+   Liquid Glass Surface System
+   - Uses ONLY brand RGB triples (Graphite, Cloud, Sun)
+   - Enforces backdrop-filter budget (opt-in blur via .glass-blur-layer)
+   - Honors prefers-reduced-transparency and prefers-reduced-motion
+   -------------------------------------------------------------------------- */
+
+.glass-surface {
+  position: relative;
+  isolation: isolate;
+  background-color: rgb(var(--glass-bg));
+  border: 1px solid rgb(var(--glass-border));
+  box-shadow:
+    inset 0 1px 0 rgb(var(--glass-highlight)),
+    0 12px 32px rgb(var(--glass-shadow));
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.glass-surface > * {
+  position: relative;
+  z-index: 1;
+}
+
+.glass-surface--accent {
+  background-color: rgb(var(--glass-bg-accent));
+  border-color: rgb(var(--color-sun-rgb) / 0.42);
+}
+
+.glass-blur-layer {
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+.glass-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgb(var(--glass-highlight)) 0%,
+    rgb(var(--color-cloud-rgb) / 0.06) 28%,
+    transparent 60%
+  );
+  opacity: var(--glass-specular-opacity, 0.35);
+  transition: opacity 200ms ease;
+}
+
+.glass-surface--interactive:hover {
+  border-color: rgb(var(--color-sun-rgb) / 0.42);
+}
+
+.glass-surface--interactive:active {
+  transform: scale(0.99);
+}
+
+/* Fallback magnification for Safari/Firefox; Chromium adds #quro-glass-lens refraction */
+@media (hover: hover) and (pointer: fine) {
+  .glass-surface--interactive:hover {
+    transform: scale(1.015);
+  }
+
+  .glass-surface--interactive[data-lens-supported="true"]:hover {
+    backdrop-filter: url(#quro-glass-lens) blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: url(#quro-glass-lens) blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-surface,
+  .glass-blur-layer {
+    background-color: rgb(var(--glass-solid)) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .glass-surface::before {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-surface,
+  .glass-surface--interactive:hover,
+  .glass-surface--interactive:active {
+    transform: none !important;
+    transition: border-color 150ms ease, background-color 150ms ease !important;
+  }
+}

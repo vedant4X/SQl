@@ -98,7 +98,8 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-bg/95 backdrop-blur-md">
+    <>
+    <header className="sticky top-0 z-40 w-full border-b border-border glass-surface glass-blur-layer rounded-none">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         {/* Mobile menu button (left on mobile) */}
         <div className="flex items-center gap-3 md:hidden">
@@ -212,8 +213,9 @@ export function Navbar() {
           )}
         </div>
       </div>
+    </header>
 
-      {/* Mobile Drawer (with clip-path reveal & focus trap) */}
+      {/* Mobile Drawer (rendered outside <header> so backdrop-filter does not clip fixed positioning) */}
       {isOpen && (
         <div
           ref={drawerRef}
@@ -299,6 +301,6 @@ export function Navbar() {
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }

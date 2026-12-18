@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { SkipToContent } from "@/components/skip-to-content";
 import { SessionProvider } from "@/components/auth/session-provider";
-import { validateSession, SESSION_COOKIE_NAME, type SessionUser } from "@/server/auth/session";
+import { validateSession, getSessionCookieName, SESSION_COOKIE_NAME, type SessionUser } from "@/server/auth/session";
 import { googleSignInEnabled } from "@/server/auth/methods";
 import "./globals.css";
 import { BRAND_NAME } from "@/config/brand";
 
-const ibmPlexSans = IBM_Plex_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-ibm-plex-sans",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -23,7 +23,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: `${BRAND_NAME} - MySQL 8 Practice Platform`,
+  title: `${BRAND_NAME} - MySQL 8.4 Practice Platform`,
   description:
     "Write real MySQL queries against real datasets. Deterministic practice platform graded on hidden test suites.",
 };
@@ -36,7 +36,9 @@ export default async function RootLayout({
   const cookieStore = await cookies();
   const themeCookie = cookieStore.get("quro_theme")?.value;
   const initialTheme = themeCookie === "light" ? "light" : "dark";
-  const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const sessionToken =
+    cookieStore.get(getSessionCookieName())?.value ??
+    cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
   let initialUser: SessionUser | null = null;
   if (sessionToken) {
@@ -52,7 +54,7 @@ export default async function RootLayout({
     <html
       lang="en"
       data-theme={initialTheme}
-      className={`${ibmPlexSans.variable} ${jetbrainsMono.variable} js`}
+      className={`${inter.variable} ${jetbrainsMono.variable} js`}
     >
       <body className="antialiased font-sans bg-bg text-text selection:bg-accent selection:text-on-accent min-h-screen">
         <SessionProvider initialUser={initialUser} googleSignIn={googleSignInEnabled()}>

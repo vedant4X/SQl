@@ -70,7 +70,7 @@ export function HintSolutionModal({
           onRequireAuth?.();
           return;
         }
-        setActionError(data?.error?.message || "Failed to unlock hint. Please try again.");
+        setActionError(data?.error?.message || data?.message || "Failed to unlock hint. Please try again.");
         return;
       }
 
@@ -106,7 +106,7 @@ export function HintSolutionModal({
           setConfirmingSolution(false);
           return;
         }
-        setActionError(data?.error?.message || "Failed to reveal solution. Please try again.");
+        setActionError(data?.error?.message || data?.message || "Failed to reveal solution. Please try again.");
         setConfirmingSolution(false);
         return;
       }

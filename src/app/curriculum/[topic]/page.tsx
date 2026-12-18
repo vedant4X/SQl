@@ -7,8 +7,9 @@ import type { RowDataPacket } from "mysql2";
 import { BRAND_NAME } from "@/config/brand";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { GlassSurface } from "@/components/ui/glass-surface";
 import { getTopic } from "@/server/curriculum/catalog";
-import { validateSession, SESSION_COOKIE_NAME } from "@/server/auth/session";
+import { validateSession, getSessionCookieName, SESSION_COOKIE_NAME } from "@/server/auth/session";
 import { getAppPool } from "@/server/db/pools";
 
 interface PageProps {
@@ -39,7 +40,9 @@ export default async function TopicPage({ params }: PageProps) {
 
   // Retrieve user session and progress if authenticated
   const cookieStore = await cookies();
-  const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const sessionToken =
+    cookieStore.get(getSessionCookieName())?.value ??
+    cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const progressMap = new Map<string, { status: string; attempts: number }>();
 
   if (sessionToken) {
@@ -132,8 +135,12 @@ export default async function TopicPage({ params }: PageProps) {
               <Link
                 key={q.slug}
                 href={`/practice/${q.slug}`}
-                className="group flex items-center justify-between p-4 sm:p-5 rounded-card bg-surface border border-border hover:border-accent/50 hover:bg-surface-raised transition-all focus-ring"
+                className="group block rounded-glass focus-ring"
               >
+                <GlassSurface
+                  interactive
+                  className="flex items-center justify-between p-4 sm:p-5"
+                >
                 <div className="flex items-center gap-4 min-w-0 pr-4">
                   <span className="text-xs font-mono text-text-muted w-8 shrink-0">
                     {q.order < 10 ? `0${q.order}` : q.order}
@@ -185,6 +192,7 @@ export default async function TopicPage({ params }: PageProps) {
                     )}
                   </div>
                 </div>
+                </GlassSurface>
               </Link>
             );
           })}

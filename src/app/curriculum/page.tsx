@@ -20,6 +20,7 @@ import {
 import { BRAND_NAME } from "@/config/brand";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { GlassSurface } from "@/components/ui/glass-surface";
 import { getCurriculumLevels, getAllTopics } from "@/server/curriculum/catalog";
 
 export const metadata: Metadata = {
@@ -63,7 +64,7 @@ export default function CurriculumPage() {
             <BookOpen className="w-4 h-4" aria-hidden="true" />
             <span>OPEN CURRICULUM</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-text mb-4">
+          <h1 className="text-3xl sm:text-ios-title md:text-ios-display font-bold tracking-tight text-text mb-4">
             SQL Learning Path
           </h1>
           <p className="text-base sm:text-lg text-text-muted leading-relaxed">
@@ -90,9 +91,10 @@ export default function CurriculumPage() {
             {levelOneTopics.map((t) => {
               const IconComponent = TOPIC_ICONS[t.slug] || Layers;
               return (
-                <div
+                <GlassSurface
                   key={t.slug}
-                  className="rounded-card bg-surface border border-border p-6 flex flex-col justify-between hover:border-accent/50 transition-all hover:bg-surface-raised"
+                  interactive
+                  className="p-6 flex flex-col justify-between"
                 >
                   <div>
                     <div className="w-10 h-10 rounded-lg bg-surface-raised flex items-center justify-center text-accent-ink mb-4 border border-border">
@@ -126,7 +128,7 @@ export default function CurriculumPage() {
                       View Problems <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>
                   </div>
-                </div>
+                </GlassSurface>
               );
             })}
           </div>
@@ -143,9 +145,10 @@ export default function CurriculumPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {levels.map((lvl) => (
-              <div
+              <GlassSurface
                 key={lvl.level}
-                className="rounded-card bg-surface border border-border p-6 flex flex-col justify-between hover:border-accent/40 transition-colors"
+                interactive
+                className="p-6 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
@@ -184,7 +187,7 @@ export default function CurriculumPage() {
                     </span>
                   )}
                 </div>
-              </div>
+              </GlassSurface>
             ))}
           </div>
         </section>

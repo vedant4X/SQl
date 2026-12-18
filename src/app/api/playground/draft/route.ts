@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import type { RowDataPacket } from "mysql2";
+import { z } from "zod";
 import { apiError, apiSuccess } from "@/server/api/response";
 import { validateCsrf } from "@/server/auth/csrf";
 import { getSessionFromRequest } from "@/server/auth/session";
@@ -49,16 +50,18 @@ export async function PUT(req: Request) {
     return apiError("Sign in to sync playground drafts to your account.", 401, "AUTH_REQUIRED");
   }
 
-  let body: { draftText?: unknown };
+  let rawBody: unknown;
   try {
-    body = await req.json();
+    rawBody = await req.json();
   } catch {
     return apiError("Invalid JSON request body.", 400, "INVALID_JSON");
   }
 
-  if (typeof body?.draftText !== "string") {
+  const parsedDraft = z.object({ draftText: z.string() }).strict().safeParse(rawBody);
+  if (!parsedDraft.success) {
     return apiError("draftText must be a string.", 400, "INVALID_INPUT");
   }
+  const body = parsedDraft.data;
 
   if (body.draftText.length > MAX_DRAFT_LENGTH) {
     return apiError("Draft exceeds maximum allowed size (50KB).", 400, "DRAFT_TOO_LARGE");

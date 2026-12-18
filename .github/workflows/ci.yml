@@ -2,9 +2,12 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [master, debug/full-audit]
   pull_request:
-    branches: [master]
+    branches: [master, debug/full-audit]
+
+permissions:
+  contents: read
 
 jobs:
   verify:
@@ -49,10 +52,10 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -74,3 +77,13 @@ jobs:
 
       - name: Run Playwright E2E tests
         run: npm run test:e2e
+
+      - name: Lighthouse CI check
+        if: ${{ vars.PREVIEW_URL != '' }}
+        uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # v12
+        with:
+          urls: |
+            ${{ vars.PREVIEW_URL }}
+            ${{ vars.PREVIEW_URL }}/playground
+          budgetPath: ./lighthouserc.json
+          temporaryPublicStorage: false

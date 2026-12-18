@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { RowDataPacket } from "mysql2";
+import { z } from "zod";
 import { getQuestion } from "@/server/curriculum/catalog";
 import { validateCsrf } from "@/server/auth/csrf";
 import { getSessionFromRequest } from "@/server/auth/session";
@@ -28,14 +29,15 @@ export async function POST(
     return NextResponse.json({ error: "Question not found" }, { status: 404 });
   }
 
-  let body: { confirm?: boolean };
+  let rawBody: unknown;
   try {
-    body = await req.json();
+    rawBody = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  if (body.confirm !== true) {
+  const parsed = z.object({ confirm: z.literal(true) }).strict().safeParse(rawBody);
+  if (!parsed.success) {
     return NextResponse.json(
       { error: "Confirmation is required to view reference solution" },
       { status: 400 }

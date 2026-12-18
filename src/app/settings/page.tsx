@@ -10,7 +10,7 @@ import { Footer } from "@/components/footer";
 import { GoogleButton } from "@/components/auth/google-button";
 import { SettingsForm } from "@/components/settings/settings-form";
 import { getAppPool } from "@/server/db";
-import { SESSION_COOKIE_NAME, validateSession } from "@/server/auth/session";
+import { getSessionCookieName, SESSION_COOKIE_NAME, validateSession } from "@/server/auth/session";
 import { googleSignInEnabled } from "@/server/auth/methods";
 import { getSupportedTimeZones, type ThemePreference } from "@/server/settings/validation";
 
@@ -21,7 +21,9 @@ export const metadata: Metadata = {
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
   const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const token =
+    cookieStore.get(getSessionCookieName())?.value ??
+    cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const session = token ? await validateSession(token) : null;
 
   if (!session) {

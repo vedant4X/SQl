@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
+  getSessionCookieName,
   getSessionFromRequest,
   SESSION_COOKIE_NAME,
   validateSession,
@@ -50,7 +51,9 @@ export async function requireAdminPage(): Promise<
   { authorized: true; session: SessionData } | { authorized: false; session: SessionData }
 > {
   const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const token =
+    cookieStore.get(getSessionCookieName())?.value ??
+    cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const session = token ? await validateSession(token) : null;
 
   if (!session) {

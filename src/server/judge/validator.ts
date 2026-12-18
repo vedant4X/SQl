@@ -412,10 +412,13 @@ export function validateStudentSql(sql: string, maxQueryLength = 10000): void {
     }
 
     if (tok.type === "punct" && tok.value === ")") {
+      if (depth === 0) {
+        throw new SqlValidationError("SYNTAX_ERROR", "MySQL syntax error: Unmatched closing parenthesis ')'.");
+      }
       delete isSubqueryAtDepth[depth];
       delete inFromListAtDepth[depth];
       delete expectTableAtDepth[depth];
-      depth = Math.max(0, depth - 1);
+      depth = depth - 1;
       continue;
     }
 
@@ -454,5 +457,9 @@ export function validateStudentSql(sql: string, maxQueryLength = 10000): void {
       }
       expectTableAtDepth[depth] = false;
     }
+  }
+
+  if (depth !== 0) {
+    throw new SqlValidationError("SYNTAX_ERROR", "MySQL syntax error: Unclosed parenthesis '(' in query.");
   }
 }

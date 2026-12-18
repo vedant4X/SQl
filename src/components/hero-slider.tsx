@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { GlassSurface } from "@/components/ui/glass-surface";
 
 interface SlideData {
   id: string;
@@ -104,9 +105,9 @@ export function HeroSlider() {
           <span className="h-[1px] w-16 bg-border" />
         </div>
 
-        {/* Headline with Mask Reveal (14.2 & 12) */}
+        {/* Headline with iOS Display Scale & Mask Reveal */}
         <div className="overflow-hidden mb-6">
-          <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[80px] font-semibold text-text tracking-tight leading-[1.08]">
+          <h1 className="text-4xl sm:text-ios-display md:text-7xl font-bold text-text tracking-tight leading-[1.08]">
             <span className="block">
               {slide.headlineFirst}{" "}
               <span className="text-accent">{slide.headlineAccent}</span>
@@ -130,12 +131,18 @@ export function HeroSlider() {
           </Link>
           <Link
             href="/practice/employee-salaries-above-average"
-            className="group px-6 py-3.5 rounded-full border border-border hover:border-accent text-text inline-flex items-center gap-3 transition-colors text-base font-medium focus-ring"
+            className="group rounded-full focus-ring inline-flex"
           >
-            <span className="w-8 h-8 rounded-full border border-border group-hover:border-accent flex items-center justify-center text-accent transition-colors">
-              <Play className="w-3.5 h-3.5 fill-current ml-0.5" aria-hidden="true" />
-            </span>
-            <span>Try a sample question</span>
+            <GlassSurface
+              interactive
+              backdropBlur
+              className="px-6 py-3.5 !rounded-full text-text inline-flex items-center gap-3 text-base font-medium"
+            >
+              <span className="w-8 h-8 rounded-full border border-border group-hover:border-accent flex items-center justify-center text-accent transition-colors">
+                <Play className="w-3.5 h-3.5 fill-current ml-0.5" aria-hidden="true" />
+              </span>
+              <span>Try a sample question</span>
+            </GlassSurface>
           </Link>
         </div>
       </div>

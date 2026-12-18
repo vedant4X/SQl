@@ -6,7 +6,7 @@ import { BRAND_NAME } from "@/config/brand";
 import { Navbar } from "@/components/navbar";
 import { getQuestion } from "@/server/curriculum/catalog";
 import { getAppPool, getRoPool } from "@/server/db/pools";
-import { validateSession, SESSION_COOKIE_NAME } from "@/server/auth/session";
+import { validateSession, getSessionCookieName, SESSION_COOKIE_NAME } from "@/server/auth/session";
 import { PracticeClient } from "@/components/practice/PracticeClient";
 import { TableMeta } from "@/components/practice/SchemaExplorer";
 
@@ -41,7 +41,9 @@ export default async function PracticePage({ params }: PracticePageProps) {
 
   // 1. Authenticate user if session cookie is present
   const cookieStore = await cookies();
-  const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const sessionToken =
+    cookieStore.get(getSessionCookieName())?.value ??
+    cookieStore.get(SESSION_COOKIE_NAME)?.value;
   let session = null;
   try {
     session = sessionToken ? await validateSession(sessionToken) : null;
@@ -78,8 +80,9 @@ export default async function PracticePage({ params }: PracticePageProps) {
   }
   const tables = Array.from(tableMap.values());
 
-  // 3. If user is logged in, fetch user draft and progress
+  // 3. If user is logged in, fetch user draft, progress, and bookmark state
   let initialDraft: string | null = null;
+  let initialSaved = false;
   let initialProgress: {
     status: "attempted" | "solved";
     attempts: number;
@@ -123,6 +126,12 @@ export default async function PracticePage({ params }: PracticePageProps) {
           solutionExplanation: viewed ? question.solutionExplanation : undefined,
         };
       }
+
+      const [savedRows] = await appPool.query<RowDataPacket[]>(
+        "SELECT 1 FROM saved_questions WHERE user_id = ? AND question_id = ? LIMIT 1",
+        [session.userId, question.slug]
+      );
+      initialSaved = savedRows.length > 0;
     } catch (err) {
       console.error("Practice page user progress lookup error:", err);
     }
@@ -151,6 +160,7 @@ export default async function PracticePage({ params }: PracticePageProps) {
           }}
           tables={tables}
           initialDraft={initialDraft}
+          initialSaved={initialSaved}
           initialProgress={initialProgress}
           user={
             session

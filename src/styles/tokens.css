@@ -16,10 +16,22 @@
   --surface-raised: var(--color-cloud-rgb) / 0.10;
   --border: var(--color-cloud-rgb) / 0.10;
   --text: var(--color-cloud-rgb);
-  --text-muted: var(--color-cloud-rgb) / 0.70;
+  --text-muted: var(--color-cloud-rgb) / 0.72;
   --accent: var(--color-sun-rgb);
   --accent-ink: var(--color-sun-rgb);
   --on-accent: var(--color-graphite-rgb);
+
+  /* Liquid Glass Tokens (Dark) */
+  --glass-bg: var(--color-cloud-rgb) / 0.08;
+  --glass-bg-accent: var(--color-sun-rgb) / 0.25;
+  --glass-border: var(--color-cloud-rgb) / 0.18;
+  --glass-highlight: var(--color-cloud-rgb) / 0.25;
+  --glass-shadow: var(--color-graphite-rgb) / 0.48;
+  --glass-solid: var(--color-graphite-rgb) / 0.94;
+  --glass-blur: 20px;
+  --glass-saturate: 160%;
+  --radius-glass: 18px;
+  --radius-pill: 9999px;
 
   /* Focus ring */
   --focus-ring: var(--color-sun-rgb);
@@ -29,14 +41,26 @@
 [data-theme="light"] {
   /* Light Theme */
   --bg: var(--color-cloud-rgb);
-  --surface: var(--color-graphite-rgb) / 0.03;
-  --surface-raised: var(--color-graphite-rgb) / 0.06;
-  --border: var(--color-graphite-rgb) / 0.08;
+  --surface: var(--color-graphite-rgb) / 0.04;
+  --surface-raised: var(--color-graphite-rgb) / 0.07;
+  --border: var(--color-graphite-rgb) / 0.10;
   --text: var(--color-graphite-rgb);
-  --text-muted: var(--color-graphite-rgb) / 0.70;
+  --text-muted: var(--color-graphite-rgb) / 0.72;
   --accent: var(--color-sun-rgb);
   --accent-ink: var(--color-graphite-rgb);
   --on-accent: var(--color-graphite-rgb);
+
+  /* Liquid Glass Tokens (Light - AA contrast guaranteed >= 4.5:1) */
+  --glass-bg: var(--color-cloud-rgb) / 0.90;
+  --glass-bg-accent: var(--color-sun-rgb) / 0.25;
+  --glass-border: var(--color-graphite-rgb) / 0.14;
+  --glass-highlight: var(--color-cloud-rgb) / 0.45;
+  --glass-shadow: var(--color-graphite-rgb) / 0.12;
+  --glass-solid: var(--color-cloud-rgb) / 0.94;
+  --glass-blur: 20px;
+  --glass-saturate: 160%;
+  --radius-glass: 18px;
+  --radius-pill: 9999px;
 
   /* Focus ring */
   --focus-ring: var(--color-sun-rgb);

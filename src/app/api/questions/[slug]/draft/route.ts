@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { RowDataPacket } from "mysql2";
+import { z } from "zod";
 import { validateCsrf } from "@/server/auth/csrf";
 import { getSessionFromRequest } from "@/server/auth/session";
 import { getAppPool } from "@/server/db/pools";
@@ -68,20 +69,25 @@ export async function PUT(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
-  let body: { draftText?: string };
+  let rawBody: unknown;
   try {
-    body = await req.json();
+    rawBody = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const draftText = body.draftText;
-  if (typeof draftText !== "string") {
+  const parsedDraft = z
+    .object({ draftText: z.string() })
+    .strict()
+    .safeParse(rawBody);
+  if (!parsedDraft.success) {
     return NextResponse.json(
       { error: "draftText must be a string" },
       { status: 400 }
     );
   }
+
+  const draftText = parsedDraft.data.draftText;
 
   if (draftText.length > MAX_DRAFT_LENGTH) {
     return NextResponse.json(
