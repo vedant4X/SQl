@@ -71,12 +71,12 @@ export const settingsUpdateSchema = z
       .optional(),
     theme: z
       .enum(VALID_THEMES, {
-        errorMap: () => ({ message: "Theme must be dark, light, or system" }),
+        error: "Theme must be dark, light, or system",
       })
       .optional(),
     practice_mode: z
       .boolean({
-        invalid_type_error: "Practice mode must be a boolean",
+        error: "Practice mode must be a boolean",
       })
       .optional(),
   })

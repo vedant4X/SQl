@@ -35,10 +35,15 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+
       - name: Install Semgrep and scan src/
         run: |
-          python3 -m venv /tmp/semgrep
-          /tmp/semgrep/bin/pip install --no-cache-dir semgrep==1.100.0
+          python -m venv /tmp/semgrep
+          /tmp/semgrep/bin/pip install --no-cache-dir semgrep==1.190.0
           /tmp/semgrep/bin/semgrep scan --config p/owasp-top-ten --config p/nodejs --config p/react --error src
 
   gitleaks:

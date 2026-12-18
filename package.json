@@ -35,11 +35,11 @@
     "lucide-react": "^0.475.0",
     "monaco-editor": "^0.52.2",
     "mysql2": "^3.12.0",
-    "next": "^15.2.0",
+    "next": "^15.5.31",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "sql-formatter": "^15.4.10",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.1",
@@ -50,11 +50,16 @@
     "@types/react-dom": "^19.0.3",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.20.1",
-    "eslint-config-next": "^15.2.0",
-    "postcss": "^8.4.49",
+    "eslint-config-next": "^15.5.31",
+    "postcss": "^8.5.35",
     "prettier": "^3.5.1",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3",
-    "vitest": "^3.0.5"
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    }
   }
 }
