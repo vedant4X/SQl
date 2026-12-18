@@ -130,7 +130,7 @@ export function HeroSlider() {
             Start practicing
           </Link>
           <Link
-            href="/practice/employee-salaries-above-average"
+            href="/practice/select-all-departments"
             className="group rounded-full focus-ring inline-flex"
           >
             <GlassSurface

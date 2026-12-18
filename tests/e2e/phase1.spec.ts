@@ -40,6 +40,16 @@ test.describe("Phase 1: Visual Design, Tokens, Motion, and Landing Page", () => 
     expect(consoleErrors).toEqual([]);
   });
 
+  test("Try a sample question opens the practice editor", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByRole("link", { name: "Try a sample question" }).click();
+
+    await expect(page).toHaveURL(/\/practice\/select-all-departments$/);
+    await expect(page.getByRole("heading", { name: "Browse All Corporate Departments" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Run (Sample)" })).toBeVisible();
+  });
+
   test("Hero slider navigation and slide counter updates", async ({ page }) => {
     await page.goto("/");
 
