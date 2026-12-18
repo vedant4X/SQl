@@ -2,8 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Play } from "lucide-react";
-import { GlassSurface } from "@/components/ui/glass-surface";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface SlideData {
   id: string;
@@ -121,30 +120,12 @@ export function HeroSlider() {
           {slide.subhead}
         </p>
 
-        {/* Buttons (12 & 14.1) */}
-        <div className="flex flex-wrap items-center gap-4">
-          <Link
-            href="/curriculum"
-            className="btn-sweep px-8 py-3.5 rounded-full bg-accent text-on-accent font-medium text-base inline-flex items-center justify-center focus-ring shadow-lg"
-          >
-            Start practicing
-          </Link>
-          <Link
-            href="/practice/select-all-departments"
-            className="group rounded-full focus-ring inline-flex"
-          >
-            <GlassSurface
-              interactive
-              backdropBlur
-              className="px-6 py-3.5 !rounded-full text-text inline-flex items-center gap-3 text-base font-medium"
-            >
-              <span className="w-8 h-8 rounded-full border border-border group-hover:border-accent flex items-center justify-center text-accent transition-colors">
-                <Play className="w-3.5 h-3.5 fill-current ml-0.5" aria-hidden="true" />
-              </span>
-              <span>Try a sample question</span>
-            </GlassSurface>
-          </Link>
-        </div>
+        <Link
+          href="/curriculum"
+          className="btn-sweep px-8 py-3.5 rounded-full bg-accent text-on-accent font-medium text-base inline-flex items-center justify-center focus-ring shadow-lg"
+        >
+          Start practicing
+        </Link>
       </div>
 
       {/* Bottom Bar (12) */}

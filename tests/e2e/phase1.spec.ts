@@ -40,14 +40,14 @@ test.describe("Phase 1: Visual Design, Tokens, Motion, and Landing Page", () => 
     expect(consoleErrors).toEqual([]);
   });
 
-  test("Try a sample question opens the practice editor", async ({ page }) => {
+  test("Hero practice link opens the curriculum without a sample shortcut", async ({ page }) => {
     await page.goto("/");
 
-    await page.getByRole("link", { name: "Try a sample question" }).click();
+    await expect(page.getByRole("link", { name: "Try a sample question", includeHidden: true })).toHaveCount(0);
+    await page.getByRole("link", { name: "Start practicing", exact: true }).click();
 
-    await expect(page).toHaveURL(/\/practice\/select-all-departments$/);
-    await expect(page.getByRole("heading", { name: "Browse All Corporate Departments" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Run (Sample)" })).toBeVisible();
+    await expect(page).toHaveURL(/\/curriculum$/);
+    await expect(page.getByRole("heading", { name: "SQL Learning Path" })).toBeVisible();
   });
 
   test("Hero slider navigation and slide counter updates", async ({ page }) => {
