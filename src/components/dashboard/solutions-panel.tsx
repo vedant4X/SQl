@@ -271,7 +271,7 @@ export function SolutionsPanel({ timezone }: SolutionsPanelProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="solution-detail-title"
-            className="bg-bg text-text border border-border rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto"
+            className="dd-unfurl dd-prism-edge bg-bg text-text border border-border rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-4 pb-3 border-b border-border">
               <div>

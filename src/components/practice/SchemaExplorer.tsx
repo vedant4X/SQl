@@ -206,7 +206,7 @@ export function SchemaExplorer({
             role="dialog"
             aria-modal="true"
             aria-labelledby="schema-preview-title"
-            className="bg-bg text-text border border-border rounded-xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden"
+            className="dd-unfurl dd-prism-edge bg-bg text-text border border-border rounded-xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden"
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface-raised">
               <div id="schema-preview-title" className="flex items-center gap-2 font-mono text-sm font-semibold">

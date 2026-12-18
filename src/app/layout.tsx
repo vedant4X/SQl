@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { Space_Grotesk } from "next/font/google";
 import { SkipToContent } from "@/components/skip-to-content";
 import { SessionProvider } from "@/components/auth/session-provider";
+import { ViewTransitionManager } from "@/components/view-transition-manager";
 import { validateSession, getSessionCookieName, SESSION_COOKIE_NAME, type SessionUser } from "@/server/auth/session";
 import { googleSignInEnabled } from "@/server/auth/methods";
 import "./globals.css";
@@ -72,6 +73,7 @@ export default async function RootLayout({
     >
       <body className="antialiased font-sans bg-bg text-text selection:bg-accent selection:text-on-accent min-h-screen">
         <SessionProvider initialUser={initialUser} googleSignIn={googleSignInEnabled()}>
+          <ViewTransitionManager />
           <SkipToContent />
           {children}
         </SessionProvider>

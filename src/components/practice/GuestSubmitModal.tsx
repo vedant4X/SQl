@@ -34,7 +34,7 @@ export function GuestSubmitModal({ isOpen, onClose }: GuestSubmitModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="guest-submit-modal-title"
-        className="bg-bg text-text border border-border rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5"
+        className="dd-unfurl dd-prism-edge bg-bg text-text border border-border rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5"
       >
         <div className="flex items-center justify-between">
           <div id="guest-submit-modal-title" className="flex items-center gap-2 text-accent-ink font-bold text-base">

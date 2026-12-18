@@ -87,7 +87,7 @@ export default function CurriculumPage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="dd-assemble grid grid-cols-1 md:grid-cols-3 gap-6">
             {levelOneTopics.map((t) => {
               const IconComponent = TOPIC_ICONS[t.slug] || Layers;
               return (
@@ -143,7 +143,7 @@ export default function CurriculumPage() {
             <h2 className="text-2xl font-bold text-text">All 10 Mastery Tiers</h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="dd-assemble grid grid-cols-1 md:grid-cols-2 gap-6">
             {levels.map((lvl) => (
               <GlassSurface
                 key={lvl.level}

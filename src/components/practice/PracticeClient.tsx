@@ -80,6 +80,7 @@ export function PracticeClient({
   const [lastAction, setLastAction] = useState<"run" | "submit" | null>(null);
 
   const [showBurst, setShowBurst] = useState(false);
+  const [flickerKey, setFlickerKey] = useState(0);
   const [showGuestModal, setShowGuestModal] = useState(false);
   const [isSolved, setIsSolved] = useState(initialProgress?.status === "solved");
   const [isSaved, setIsSaved] = useState(initialSaved);
@@ -147,11 +148,15 @@ export function PracticeClient({
 
       const data = await res.json();
       setRunResult(data);
+      if (!data.success) {
+        setFlickerKey((k) => k + 1);
+      }
     } catch {
       setRunResult({
         success: false,
         error: { code: "NETWORK_ERROR", message: "Failed to connect to practice judge." },
       });
+      setFlickerKey((k) => k + 1);
     } finally {
       setIsRunning(false);
       // Auto switch to editor/output on mobile
@@ -195,6 +200,8 @@ export function PracticeClient({
         setIsSolved(true);
         setShowBurst(true);
         playSolveChime();
+      } else {
+        setFlickerKey((k) => k + 1);
       }
     } catch {
       setSubmitResult({
@@ -205,6 +212,7 @@ export function PracticeClient({
         error: { code: "NETWORK_ERROR", message: "Failed to submit query to practice judge." },
         xpAwarded: 0,
       });
+      setFlickerKey((k) => k + 1);
     } finally {
       setIsSubmitting(false);
       setMobileTab("editor");
@@ -427,6 +435,7 @@ export function PracticeClient({
               onReset={handleReset}
               isRunning={isRunning}
               isSubmitting={isSubmitting}
+              flickerKey={flickerKey}
             />
           </div>
 
@@ -436,6 +445,7 @@ export function PracticeClient({
               submitResult={submitResult}
               lastAction={lastAction}
               nextQuestion={nextQuestion}
+              isExecuting={isRunning || isSubmitting}
             />
           </div>
         </div>

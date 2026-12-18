@@ -64,14 +64,34 @@ export default async function DashboardPage() {
         </div>
 
         {/* Stats Grid */}
-        <section aria-label="Mastery Statistics" className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-          <div data-testid="stat-total-xp" className="rounded-card bg-surface border border-border p-5">
+        <section aria-label="Mastery Statistics" className="dd-assemble grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div data-testid="stat-total-xp" className="dd-prism-edge rounded-card bg-surface border border-border p-5">
             <div className="flex items-center justify-between text-text-muted mb-2">
               <span className="text-xs uppercase font-mono tracking-wider">Total XP</span>
               <Zap className="w-4 h-4 text-gold-ink" aria-hidden="true" />
             </div>
             <div className="text-3xl font-bold font-mono text-text">{data.totalXp}</div>
-            <p className="text-xs text-text-muted mt-1">
+            <div className="mt-2 h-1.5 w-full rounded-full bg-surface-2 overflow-hidden">
+              <div
+                className="dd-conduit h-full rounded-full bg-green"
+                style={{
+                  width: `${Math.min(
+                    100,
+                    Math.max(
+                      8,
+                      data.nextLevelXp > data.currentLevelFloorXp
+                        ? Math.round(
+                            ((data.totalXp - data.currentLevelFloorXp) /
+                              (data.nextLevelXp - data.currentLevelFloorXp)) *
+                              100
+                          )
+                        : 100
+                    )
+                  )}%`,
+                }}
+              />
+            </div>
+            <p className="text-xs text-text-muted mt-1.5">
               {Math.max(0, data.nextLevelXp - data.totalXp)} XP to Level {data.level + 1}
             </p>
           </div>
@@ -87,10 +107,12 @@ export default async function DashboardPage() {
             </p>
           </div>
 
-          <div data-testid="stat-streak" className="rounded-card bg-surface border border-border p-5">
+          <div data-testid="stat-streak" className="dd-prism-edge rounded-card bg-surface border border-border p-5">
             <div className="flex items-center justify-between text-text-muted mb-2">
               <span className="text-xs uppercase font-mono tracking-wider">Day Streak</span>
-              <Flame className="w-4 h-4 text-gold-ink" aria-hidden="true" />
+              <span className="dd-streak-ring inline-flex items-center justify-center w-6 h-6 rounded-full bg-surface-2">
+                <Flame className="w-3.5 h-3.5 text-gold-ink" aria-hidden="true" />
+              </span>
             </div>
             <div className="text-3xl font-bold font-mono text-text">{data.streak}</div>
             <p className="text-xs text-text-muted mt-1 truncate" title={data.timezone}>
@@ -150,11 +172,11 @@ export default async function DashboardPage() {
             </p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {data.recommendedQuestions.map((q) => (
+              {data.recommendedQuestions.map((q, idx) => (
                 <Link
                   key={q.slug}
                   href={`/practice/${q.slug}`}
-                  className="group rounded-xl bg-bg border border-border hover:border-accent p-4 flex items-center justify-between gap-3 transition-colors focus-ring"
+                  className={`${idx === 0 ? "dd-trace " : ""}group rounded-xl bg-bg border border-border hover:border-accent p-4 flex items-center justify-between gap-3 transition-colors focus-ring`}
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1">

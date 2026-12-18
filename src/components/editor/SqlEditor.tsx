@@ -17,6 +17,7 @@ interface SqlEditorProps {
   theme?: "dark" | "light" | string;
   showSubmit?: boolean;
   runLabel?: string;
+  flickerKey?: number;
 }
 
 export function SqlEditor({
@@ -30,13 +31,23 @@ export function SqlEditor({
   theme,
   showSubmit = true,
   runLabel = "Run (Sample)",
+  flickerKey = 0,
 }: SqlEditorProps) {
   const [useMonaco, setUseMonaco] = useState(true);
   const [MonacoEditor, setMonacoEditor] = useState<MonacoEditorComponent | null>(null);
   const [monacoError, setMonacoError] = useState(false);
+  const [isFlickering, setIsFlickering] = useState(false);
   const [resolvedTheme, setResolvedTheme] = useState<"dark" | "light">(
     theme === "light" ? "light" : "dark"
   );
+
+  useEffect(() => {
+    if (flickerKey <= 0) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setIsFlickering(true);
+    const t = setTimeout(() => setIsFlickering(false), 950);
+    return () => clearTimeout(t);
+  }, [flickerKey]);
 
   useEffect(() => {
     if (theme) {
@@ -108,7 +119,11 @@ export function SqlEditor({
   const monacoThemeName = resolvedTheme === "light" ? "quro-light" : "quro-dark";
 
   return (
-    <div className="flex flex-col h-full bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
+    <div
+      className={`dd-editor-aura flex flex-col h-full bg-surface border border-border rounded-xl overflow-hidden shadow-sm ${
+        isFlickering ? "dd-flicker border-danger" : ""
+      }`}
+    >
       {/* Editor Header / Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-surface-raised border-b border-border text-sm">
         <div className="flex items-center gap-2 font-mono text-xs text-text-muted">
@@ -240,7 +255,15 @@ export function SqlEditor({
             onClick={onRun}
             className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-surface border border-border text-text hover:bg-surface-raised hover:border-accent/50 disabled:opacity-50 transition-all shadow-sm focus-ring"
           >
-            <Play className={`w-4 h-4 text-accent-ink ${isRunning ? "animate-spin" : ""}`} />
+            {isRunning ? (
+              <span
+                aria-hidden="true"
+                className="dd-spinner inline-block"
+                style={{ width: 15, height: 15, borderWidth: 2 }}
+              />
+            ) : (
+              <Play className="w-4 h-4 text-accent-ink" />
+            )}
             <span>{isRunning ? "Running..." : runLabel}</span>
           </button>
 
@@ -252,7 +275,15 @@ export function SqlEditor({
               onClick={onSubmit}
               className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-accent text-on-accent hover:opacity-90 disabled:opacity-50 transition-all shadow-sm focus-ring"
             >
-              <Send className={`w-4 h-4 ${isSubmitting ? "animate-pulse" : ""}`} />
+              {isSubmitting ? (
+                <span
+                  aria-hidden="true"
+                  className="dd-spinner inline-block"
+                  style={{ width: 15, height: 15, borderWidth: 2 }}
+                />
+              ) : (
+                <Send className="w-4 h-4" />
+              )}
               <span>{isSubmitting ? "Submitting..." : "Submit"}</span>
             </button>
           )}

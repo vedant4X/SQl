@@ -41,6 +41,7 @@ interface ResultsPanelProps {
   submitResult: SubmitResult | null;
   lastAction: "run" | "submit" | null;
   nextQuestion?: NextQuestionRef | null;
+  isExecuting?: boolean;
 }
 
 export function ResultsPanel({
@@ -48,8 +49,22 @@ export function ResultsPanel({
   submitResult,
   lastAction,
   nextQuestion,
+  isExecuting = false,
 }: ResultsPanelProps) {
   const [activeTab, setActiveTab] = useState<"output" | "testcases" | "diff">("output");
+
+  if (isExecuting) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="dd-scanline is-running flex flex-col items-center justify-center gap-3 p-8 text-center text-muted border border-border rounded-xl bg-surface h-full min-h-[160px]"
+      >
+        <div className="dd-spinner dd-spinner--lg" aria-hidden="true" />
+        <p className="text-sm font-medium text-fg">Executing against MySQL 8.4...</p>
+      </div>
+    );
+  }
 
   if (!lastAction) {
     return (
@@ -86,7 +101,7 @@ export function ResultsPanel({
     : runResult?.error?.code;
 
   return (
-    <div className="flex flex-col h-full bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
+    <div className="dd-scanline flex flex-col h-full bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
       {/* Result Status Header */}
       <div className="p-4 border-b border-border bg-surface-raised">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -255,7 +270,11 @@ export function ResultsPanel({
                     </thead>
                     <tbody className="divide-y divide-border">
                       {runResult.rows.map((row, rIdx) => (
-                        <tr key={rIdx} className="hover:bg-surface-raised">
+                        <tr
+                          key={rIdx}
+                          className="dd-row-in hover:bg-surface-raised"
+                          style={{ "--row-i": rIdx } as React.CSSProperties}
+                        >
                           {row.map((cell, cIdx) => (
                             <td key={cIdx} className="px-3 py-1.5 whitespace-nowrap">
                               {cell === null ? (

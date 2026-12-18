@@ -275,7 +275,7 @@ export function HintSolutionModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby="solution-confirm-title"
-            className="bg-bg text-text border border-border rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4"
+            className="dd-unfurl dd-prism-edge bg-bg text-text border border-border rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
               <div id="solution-confirm-title" className="flex items-center gap-2 text-accent-ink font-bold">

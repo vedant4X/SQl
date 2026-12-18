@@ -3,6 +3,7 @@ import { Terminal, Database, CheckCircle2, Cpu, ArrowRight } from "lucide-react"
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { HeroBlobs } from "@/components/hero-blobs";
+import { HeroAtmosphere } from "@/components/hero-atmosphere";
 import { HeroSlider } from "@/components/hero-slider";
 import { LenisScroller } from "@/components/lenis-scroller";
 import { ScrollReveal } from "@/components/scroll-reveal";
@@ -19,7 +20,8 @@ export default function LandingPage() {
       <LenisScroller />
 
       {/* Hero Section: Full-bleed themed canvas */}
-      <section className="relative w-full min-h-screen min-h-[640px] bg-bg text-fg overflow-hidden flex flex-col">
+      <section className="dd-glass relative w-full min-h-screen min-h-[640px] bg-bg text-fg overflow-hidden flex flex-col">
+        <HeroAtmosphere />
         <HeroBlobs />
         <Navbar />
 
@@ -222,7 +224,7 @@ export default function LandingPage() {
                 </div>
                 <Link
                   href="/curriculum"
-                  className="btn-sweep px-8 py-3 rounded-full bg-accent text-on-accent font-semibold text-sm whitespace-nowrap focus-ring shadow-md"
+                  className="btn-sweep px-8 py-3 rounded-full bg-gold text-on-gold font-semibold text-sm whitespace-nowrap focus-ring shadow-md"
                 >
                   Start Practicing Now
                 </Link>

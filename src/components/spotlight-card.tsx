@@ -38,8 +38,12 @@ export function SpotlightCard({
           const rect = cardRef.current.getBoundingClientRect();
           const x = clientX - rect.left;
           const y = clientY - rect.top;
+          const rx = rect.height > 0 ? ((0.5 - y / rect.height) * 4.5).toFixed(2) : "0";
+          const ry = rect.width > 0 ? ((x / rect.width - 0.5) * 4.5).toFixed(2) : "0";
           cardRef.current.style.setProperty("--mx", `${x}px`);
           cardRef.current.style.setProperty("--my", `${y}px`);
+          cardRef.current.style.setProperty("--rx", `${rx}deg`);
+          cardRef.current.style.setProperty("--ry", `${ry}deg`);
         }
         tickingRef.current = false;
       });
@@ -47,11 +51,18 @@ export function SpotlightCard({
     [isFinePointer]
   );
 
+  const handleMouseLeave = useCallback(() => {
+    if (!cardRef.current) return;
+    cardRef.current.style.setProperty("--rx", "0deg");
+    cardRef.current.style.setProperty("--ry", "0deg");
+  }, []);
+
   return (
     <div
       ref={cardRef}
       onMouseMove={handleMouseMove}
-      className={`dd-card dd-prism-edge rounded-card p-6 transition-colors hover:border-green/50 ${className}`}
+      onMouseLeave={handleMouseLeave}
+      className={`dd-card dd-tilt dd-prism-edge rounded-card p-6 transition-colors hover:border-green/50 ${className}`}
       {...props}
     >
       {children}

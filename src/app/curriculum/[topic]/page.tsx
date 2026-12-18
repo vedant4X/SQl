@@ -126,17 +126,20 @@ export default async function TopicPage({ params }: PageProps) {
             </div>
           </div>
 
-          {questions.map((q) => {
-            const progress = progressMap.get(q.slug);
-            const isSolved = progress?.status === "solved";
-            const isAttempted = progress?.status === "attempted";
+          {(() => {
+            const activeSlug = questions.find((item) => progressMap.get(item.slug)?.status !== "solved")?.slug;
+            return questions.map((q) => {
+              const progress = progressMap.get(q.slug);
+              const isSolved = progress?.status === "solved";
+              const isAttempted = progress?.status === "attempted";
+              const isActiveTarget = q.slug === activeSlug;
 
-            return (
-              <Link
-                key={q.slug}
-                href={`/practice/${q.slug}`}
-                className="group block rounded-glass focus-ring"
-              >
+              return (
+                <Link
+                  key={q.slug}
+                  href={`/practice/${q.slug}`}
+                  className={`group block rounded-glass focus-ring ${isActiveTarget ? "dd-trace" : ""}`}
+                >
                 <GlassSurface
                   interactive
                   className="flex items-center justify-between p-4 sm:p-5"
@@ -194,8 +197,9 @@ export default async function TopicPage({ params }: PageProps) {
                 </div>
                 </GlassSurface>
               </Link>
-            );
-          })}
+              );
+            });
+          })()}
         </div>
       </main>
 
