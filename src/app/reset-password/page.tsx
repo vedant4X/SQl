@@ -1,10 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { BRAND_NAME } from "@/config/brand";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { ResetForm } from "@/components/auth/reset-form";
+import { passwordSignInEnabled } from "@/server/auth/methods";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: `Set New Password - ${BRAND_NAME}`,
@@ -12,6 +16,8 @@ export const metadata: Metadata = {
 };
 
 export default function ResetPasswordPage() {
+  if (!passwordSignInEnabled()) redirect("/login");
+
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text">
       <Navbar />

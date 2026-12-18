@@ -7,9 +7,11 @@ import { ArrowLeft, Settings } from "lucide-react";
 import { BRAND_NAME } from "@/config/brand";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { GoogleButton } from "@/components/auth/google-button";
 import { SettingsForm } from "@/components/settings/settings-form";
 import { getAppPool } from "@/server/db";
 import { SESSION_COOKIE_NAME, validateSession } from "@/server/auth/session";
+import { googleSignInEnabled } from "@/server/auth/methods";
 import { getSupportedTimeZones, type ThemePreference } from "@/server/settings/validation";
 
 export const metadata: Metadata = {
@@ -17,7 +19,7 @@ export const metadata: Metadata = {
   description: "Manage your display name, time zone, theme, and practice preferences.",
 };
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const session = token ? await validateSession(token) : null;
@@ -27,6 +29,7 @@ export default async function SettingsPage() {
   }
 
   const pool = getAppPool();
+  const googleEnabled = googleSignInEnabled();
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT u.display_name, u.timezone, u.email, u.username, us.theme, us.practice_mode
      FROM users u
@@ -40,12 +43,17 @@ export default async function SettingsPage() {
     redirect("/login");
   }
 
+  const googleLinked = googleEnabled && (await pool.query<RowDataPacket[]>(
+    "SELECT id FROM users WHERE id = ? AND google_subject IS NOT NULL", [session.userId]
+  ))[0].length > 0;
+
   const row = rows[0];
   const rawTheme = row.theme;
   const theme: ThemePreference =
     rawTheme === "light" || rawTheme === "system" ? rawTheme : "dark";
 
   const timezones = getSupportedTimeZones();
+  const { google } = await searchParams;
 
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text">
@@ -83,6 +91,23 @@ export default async function SettingsPage() {
             username: row.username ?? null,
           }}
         />
+
+        {googleEnabled && (
+          <section aria-labelledby="google-account-heading" className="mt-6 max-w-md space-y-3 rounded-card border border-border bg-surface p-5">
+            <h2 id="google-account-heading" className="font-semibold">Google sign-in</h2>
+            {googleLinked ? (
+              <p className="text-sm text-text-muted">Google account linked.</p>
+            ) : (
+              <>
+                <p className="text-sm text-text-muted">Use the Google account with the same email address to keep your progress.</p>
+                {google === "link-failed" && (
+                  <p role="alert" className="text-sm text-accent-ink">Could not link this Google account. Check that its email matches your account and try again.</p>
+                )}
+                <GoogleButton action="link" />
+              </>
+            )}
+          </section>
+        )}
       </main>
 
       <Footer />

@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { BRAND_NAME } from "@/config/brand";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { RegisterForm } from "@/components/auth/register-form";
+import { googleSignInEnabled } from "@/server/auth/methods";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: `Create Account - ${BRAND_NAME}`,
@@ -11,6 +15,8 @@ export const metadata: Metadata = {
 };
 
 export default function RegisterPage() {
+  if (googleSignInEnabled()) redirect("/login");
+
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text">
       <Navbar />

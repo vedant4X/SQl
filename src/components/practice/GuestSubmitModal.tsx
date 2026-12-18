@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import Link from "next/link";
 import { Lock, Sparkles, X, UserPlus, LogIn } from "lucide-react";
+import { useSession } from "@/components/auth/session-provider";
 
 interface GuestSubmitModalProps {
   isOpen: boolean;
@@ -10,6 +11,7 @@ interface GuestSubmitModalProps {
 }
 
 export function GuestSubmitModal({ isOpen, onClose }: GuestSubmitModalProps) {
+  const { googleSignIn } = useSession();
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -69,13 +71,15 @@ export function GuestSubmitModal({ isOpen, onClose }: GuestSubmitModalProps) {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-2.5 pt-2">
-          <Link
-            href="/register"
-            className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold rounded-xl bg-accent text-on-accent hover:opacity-90 transition-opacity shadow-sm focus-ring"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>Create Account</span>
-          </Link>
+          {!googleSignIn && (
+            <Link
+              href="/register"
+              className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold rounded-xl bg-accent text-on-accent hover:opacity-90 transition-opacity shadow-sm focus-ring"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Create Account</span>
+            </Link>
+          )}
 
           <Link
             href="/login"

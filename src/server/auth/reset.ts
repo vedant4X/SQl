@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { RowDataPacket } from "mysql2";
+import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { getAppPool } from "@/server/db/pools";
 import { formatUtcDateTime } from "@/server/db";
 import { env } from "@/server/env";
@@ -27,7 +27,7 @@ export async function requestPasswordReset(rawEmail: string): Promise<{ message:
   const pool = getAppPool();
 
   const [users] = await pool.query<RowDataPacket[]>(
-    "SELECT id, email FROM users WHERE email_normalized = ? LIMIT 1",
+    "SELECT id, email FROM users WHERE email_normalized = ? AND password_hash IS NOT NULL LIMIT 1",
     [emailNormalized]
   );
 
@@ -97,7 +97,7 @@ export async function resetPasswordWithCode(
   const pool = getAppPool();
 
   const [users] = await pool.query<RowDataPacket[]>(
-    "SELECT id FROM users WHERE email_normalized = ? LIMIT 1",
+    "SELECT id FROM users WHERE email_normalized = ? AND password_hash IS NOT NULL LIMIT 1",
     [emailNormalized]
   );
 
@@ -161,12 +161,15 @@ export async function resetPasswordWithCode(
 
     // Update password
     const newHash = await hashPassword(newPassword);
-    await conn.query(
-      "UPDATE users SET password_hash = ?, updated_at = UTC_TIMESTAMP(3) WHERE id = ?",
+    const [updated] = await conn.query<ResultSetHeader>(
+      "UPDATE users SET password_hash = ?, updated_at = UTC_TIMESTAMP(3) WHERE id = ? AND password_hash IS NOT NULL",
       [newHash, userId]
     );
 
     await conn.commit();
+    if (updated.affectedRows === 0) {
+      return { success: false, error: "Invalid or expired reset code" };
+    }
   } catch (err) {
     await conn.rollback();
     throw err;

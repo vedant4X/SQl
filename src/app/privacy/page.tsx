@@ -37,9 +37,10 @@ export default function PrivacyPage() {
             </p>
             <ul className="list-disc pl-6 space-y-2 text-text-muted">
               <li>
-                <strong className="text-text">Account Credentials:</strong> Email address (normalized and
-                hashed for uniqueness), optional public username, display name, and bcrypt-hashed password.
-                We never store plaintext passwords.
+                <strong className="text-text">Account data.</strong> We store your email address, display
+                name, and optional username. When you use Google sign-in, we store your Google account
+                identifier and use the email and display name Google supplies. We keep a bcrypt password
+                hash for legacy password accounts until they link Google.
               </li>
               <li>
                 <strong className="text-text">Learning & Practice Progress:</strong> Graded SQL submissions,
@@ -70,6 +71,7 @@ export default function PrivacyPage() {
                 Preserves your visual interface preference (<code className="text-xs font-mono">dark</code> or{" "}
                 <code className="text-xs font-mono">light</code>) and is evaluated server-side to prevent UI flashes.
               </li>
+              <li>A short-lived cookie connects your Google sign-in attempt to the browser that started it.</li>
               <li>
                 <code className="text-accent-ink bg-surface px-1.5 py-0.5 rounded text-sm">guest_id</code>:
                 A temporary UUID cookie allowing anonymous visitors to run sandbox queries and retain

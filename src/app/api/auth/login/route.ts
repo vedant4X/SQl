@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import type { RowDataPacket } from "mysql2";
 import { getAppPool } from "@/server/db/pools";
 import { validateCsrf } from "@/server/auth/csrf";
+import { passwordSignInEnabled } from "@/server/auth/methods";
 import { getClientIp } from "@/server/auth/ip";
 import { checkLoginRateLimit } from "@/server/auth/rate-limit";
 import {
@@ -20,6 +21,9 @@ export async function POST(req: Request) {
     const csrf = validateCsrf(req);
     if (!csrf.valid) {
       return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
+    }
+    if (!passwordSignInEnabled()) {
+      return apiError("Continue with Google to sign in.", 410, "PASSWORD_AUTH_DISABLED");
     }
 
     const clientIp = getClientIp(req);
@@ -66,13 +70,13 @@ export async function POST(req: Request) {
 
     const [users] = await pool.query<RowDataPacket[]>(query, [normalizedId]);
 
-    if (users.length === 0) {
-      // User not found: run dummy password check so response timing matches
+    const user = users[0];
+    if (!user?.password_hash) {
+      // Match password verification timing for accounts without a password.
       await dummyPasswordCheck(password);
       return apiError(GENERIC_LOGIN_ERROR, 401, "INVALID_CREDENTIALS");
     }
 
-    const user = users[0];
     const passwordValid = await verifyPassword(password, user.password_hash);
 
     if (!passwordValid) {

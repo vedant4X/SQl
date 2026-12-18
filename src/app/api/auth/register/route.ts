@@ -3,6 +3,7 @@ import type { RowDataPacket } from "mysql2";
 import { getAppPool } from "@/server/db/pools";
 import { formatUtcDateTime } from "@/server/db";
 import { validateCsrf } from "@/server/auth/csrf";
+import { googleSignInEnabled } from "@/server/auth/methods";
 import { getClientIp } from "@/server/auth/ip";
 import { checkRegisterRateLimit } from "@/server/auth/rate-limit";
 import {
@@ -21,6 +22,9 @@ export async function POST(req: Request) {
     const csrf = validateCsrf(req);
     if (!csrf.valid) {
       return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
+    }
+    if (googleSignInEnabled()) {
+      return apiError("Continue with Google to create an account.", 410, "PASSWORD_AUTH_DISABLED");
     }
 
     const clientIp = getClientIp(req);

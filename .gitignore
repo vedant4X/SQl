@@ -33,3 +33,10 @@ Thumbs.db
 
 .vercel
 .env*
+
+# Android
+android/.gradle/
+android/**/build/
+android/local.properties
+android/.idea/
+android/*.iml

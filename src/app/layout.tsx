@@ -4,6 +4,7 @@ import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import { SkipToContent } from "@/components/skip-to-content";
 import { SessionProvider } from "@/components/auth/session-provider";
 import { validateSession, SESSION_COOKIE_NAME, type SessionUser } from "@/server/auth/session";
+import { googleSignInEnabled } from "@/server/auth/methods";
 import "./globals.css";
 import { BRAND_NAME } from "@/config/brand";
 
@@ -54,7 +55,7 @@ export default async function RootLayout({
       className={`${ibmPlexSans.variable} ${jetbrainsMono.variable} js`}
     >
       <body className="antialiased font-sans bg-bg text-text selection:bg-accent selection:text-on-accent min-h-screen">
-        <SessionProvider initialUser={initialUser}>
+        <SessionProvider initialUser={initialUser} googleSignIn={googleSignInEnabled()}>
           <SkipToContent />
           {children}
         </SessionProvider>

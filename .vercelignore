@@ -1,0 +1,5 @@
+/.env*
+/*.pem
+/.mail/
+**/client_secret_*.json
+/android/

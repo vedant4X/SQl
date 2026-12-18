@@ -4,7 +4,8 @@ export interface UserRow {
   email_normalized: string;
   username: string | null;
   username_normalized: string | null;
-  password_hash: string;
+  password_hash: string | null;
+  google_subject: string | null;
   display_name: string;
   role: "user" | "admin";
   timezone: string;

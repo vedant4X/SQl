@@ -1,5 +1,19 @@
 # Quro Deployment Readiness, Verification & Operations Guide
 
+## Google sign-in setup
+
+Create a **Web application** client in [Google Auth Platform](https://console.cloud.google.com/auth/clients). Add the callback for each environment you plan to use under **Authorized redirect URIs**.
+
+| Environment | Authorized redirect URI |
+| --- | --- |
+| Local | `http://localhost:3000/api/auth/google/callback` |
+| Vercel Preview | `https://quro-sql-git-debug-full-audit-vj-97c4.vercel.app/api/auth/google/callback` |
+| Vercel Production | `https://quro-sql.vercel.app/api/auth/google/callback` |
+
+Set `APP_BASE_URL` to the matching origin, then set `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` in the server environment (`.env.local` or the matching Vercel scope). If the Google app is in Testing, add the accounts you will use under Audience → Test users. Run `npm run db:migrate` against that environment's database before enabling the credentials.
+
+With both credentials set, Google handles new accounts and sign-in. If existing password users need time to migrate, set `GOOGLE_AUTH_MIGRATION_MODE=true` temporarily. Have them sign in and choose **Settings → Link Google account** using the same email address. Linking preserves their account, progress, and role, and removes their password credential. After users have linked, remove the migration flag to disable password login and reset for everyone. An active session can still link Google after the cutoff.
+
 ## 1. Current Environment & Blockers
 
 - **Vercel CLI & Plugin**: Signed in to Vercel team `VJ` (`vj-97c4`, Hobby plan). Branch `debug/full-audit` has a **verified Preview deployment** (`dpl_HvTeikm5w35b8JwE1iHdTrdt5kVH`, `https://quro-sql-git-debug-full-audit-vj-97c4.vercel.app`) backed by hosted **Aiven MySQL `8.4.13`** (`quro_preview`, TLS `TLS_AES_256_GCM_SHA384`).

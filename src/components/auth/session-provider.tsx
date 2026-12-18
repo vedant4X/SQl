@@ -5,21 +5,25 @@ import type { SessionUser } from "@/server/auth/session";
 
 interface SessionContextValue {
   user: SessionUser | null;
+  googleSignIn: boolean;
   setUser: React.Dispatch<React.SetStateAction<SessionUser | null>>;
   refreshSession: () => Promise<SessionUser | null>;
 }
 
 const SessionContext = createContext<SessionContextValue>({
   user: null,
+  googleSignIn: false,
   setUser: () => {},
   refreshSession: async () => null,
 });
 
 export function SessionProvider({
   initialUser,
+  googleSignIn,
   children,
 }: {
   initialUser: SessionUser | null;
+  googleSignIn: boolean;
   children: React.ReactNode;
 }) {
   const [user, setUser] = useState<SessionUser | null>(initialUser);
@@ -42,7 +46,7 @@ export function SessionProvider({
   }, []);
 
   return (
-    <SessionContext.Provider value={{ user, setUser, refreshSession }}>
+    <SessionContext.Provider value={{ user, googleSignIn, setUser, refreshSession }}>
       {children}
     </SessionContext.Provider>
   );

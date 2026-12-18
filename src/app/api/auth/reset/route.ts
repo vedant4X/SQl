@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { validateCsrf } from "@/server/auth/csrf";
+import { passwordSignInEnabled } from "@/server/auth/methods";
 import { getClientIp } from "@/server/auth/ip";
 import { checkResetRateLimit } from "@/server/auth/rate-limit";
 import { resetInputSchema, formatZodErrors } from "@/server/auth/validation";
@@ -11,6 +12,9 @@ export async function POST(req: Request) {
     const csrf = validateCsrf(req);
     if (!csrf.valid) {
       return apiError(csrf.error || "Forbidden", 403, "CSRF_ERROR");
+    }
+    if (!passwordSignInEnabled()) {
+      return apiError("Continue with Google to sign in.", 410, "PASSWORD_AUTH_DISABLED");
     }
 
     const clientIp = getClientIp(req);

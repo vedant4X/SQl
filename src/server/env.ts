@@ -4,6 +4,9 @@ const envSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     APP_BASE_URL: z.string().url("APP_BASE_URL must be a valid URL"),
+    GOOGLE_OAUTH_CLIENT_ID: z.string().trim().transform((value) => value || undefined).optional(),
+    GOOGLE_OAUTH_CLIENT_SECRET: z.string().trim().transform((value) => value || undefined).optional(),
+    GOOGLE_AUTH_MIGRATION_MODE: z.enum(["true", "false"]).default("false"),
     MYSQL_HOST: z.string().min(1, "MYSQL_HOST is required"),
     MYSQL_PORT: z.coerce.number().int().positive().default(3306),
     MYSQL_SSL: z
@@ -55,6 +58,26 @@ const envSchema = z
     PLAYGROUND_GUEST_MAX_TABLES: z.coerce.number().int().positive().default(5),
   })
   .superRefine((data, ctx) => {
+    const googleConfigured = Boolean(data.GOOGLE_OAUTH_CLIENT_ID && data.GOOGLE_OAUTH_CLIENT_SECRET);
+    if (!googleConfigured && (data.GOOGLE_OAUTH_CLIENT_ID || data.GOOGLE_OAUTH_CLIENT_SECRET || data.GOOGLE_AUTH_MIGRATION_MODE === "true")) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Set both GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET to enable Google sign-in",
+        path: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"],
+      });
+    }
+    if (googleConfigured) {
+      const baseUrl = URL.canParse(data.APP_BASE_URL) ? new URL(data.APP_BASE_URL) : null;
+      const localhost = baseUrl?.hostname === "localhost" || baseUrl?.hostname === "127.0.0.1" || baseUrl?.hostname === "[::1]";
+      if (!baseUrl || `${baseUrl.origin}/` !== baseUrl.href ||
+          (baseUrl.protocol !== "https:" && !(baseUrl.protocol === "http:" && localhost && data.NODE_ENV !== "production"))) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Google sign-in requires APP_BASE_URL to be an HTTPS origin or a local development HTTP origin",
+          path: ["APP_BASE_URL"],
+        });
+      }
+    }
     const hasAdmin = Boolean(data.MYSQL_ADMIN_USER && data.MYSQL_ADMIN_PASSWORD);
     const hasSandboxMgr = Boolean(data.MYSQL_SANDBOX_MGR_USER && data.MYSQL_SANDBOX_MGR_PASSWORD);
     if (!hasAdmin && !hasSandboxMgr) {

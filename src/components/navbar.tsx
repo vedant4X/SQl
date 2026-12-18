@@ -23,7 +23,7 @@ const PUBLIC_NAV_ITEMS: NavItem[] = [
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, setUser } = useSession();
+  const { user, googleSignIn, setUser } = useSession();
   const [isOpen, setIsOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -200,12 +200,14 @@ export function Navbar() {
               >
                 Log in
               </Link>
-              <Link
-                href="/register"
-                className="px-5 py-2 rounded-full bg-accent text-on-accent hover:opacity-90 text-sm font-semibold transition-opacity focus-ring whitespace-nowrap"
-              >
-                Get Started
-              </Link>
+              {!googleSignIn && (
+                <Link
+                  href="/register"
+                  className="px-5 py-2 rounded-full bg-accent text-on-accent hover:opacity-90 text-sm font-semibold transition-opacity focus-ring whitespace-nowrap"
+                >
+                  Get Started
+                </Link>
+              )}
             </div>
           )}
         </div>
@@ -276,13 +278,15 @@ export function Navbar() {
               </>
             ) : (
               <>
-                <Link
-                  href="/register"
-                  onClick={() => setIsOpen(false)}
-                  className="w-full text-center py-3 rounded-full bg-accent text-on-accent font-medium text-base focus-ring"
-                >
-                  Get Started
-                </Link>
+                {!googleSignIn && (
+                  <Link
+                    href="/register"
+                    onClick={() => setIsOpen(false)}
+                    className="w-full text-center py-3 rounded-full bg-accent text-on-accent font-medium text-base focus-ring"
+                  >
+                    Get Started
+                  </Link>
+                )}
                 <Link
                   href="/login"
                   onClick={() => setIsOpen(false)}

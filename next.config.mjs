@@ -5,6 +5,7 @@ const nextConfig = {
   },
   outputFileTracingIncludes: {
     "/": ["./datasets/*/schema.sql"],
+    "/api/datasets": ["./datasets/*/schema.sql"],
     "/api/**/*": ["./content/questions/**/*"],
     "/curriculum/**/*": ["./content/questions/**/*"],
     "/practice/**/*": ["./content/questions/**/*"],

@@ -132,4 +132,16 @@ describe("Environment Validation (src/server/env.ts)", () => {
     });
     expect(withSandboxMgrOnly.MYSQL_SANDBOX_MGR_USER).toBe("quro_sandbox_mgr");
   });
+
+  it("requires both Google OAuth credentials and a valid callback origin when enabling Google sign-in", () => {
+    const withGoogle = {
+      ...baseValidEnv,
+      GOOGLE_OAUTH_CLIENT_ID: "test.apps.googleusercontent.com",
+      GOOGLE_OAUTH_CLIENT_SECRET: "test-secret",
+    };
+    expect(parseEnv(withGoogle).GOOGLE_AUTH_MIGRATION_MODE).toBe("false");
+    expect(() => parseEnv({ ...withGoogle, GOOGLE_OAUTH_CLIENT_SECRET: "" })).toThrow(/Set both/);
+    expect(() => parseEnv({ ...withGoogle, APP_BASE_URL: "http://nuro.example" })).toThrow(/HTTPS origin/);
+    expect(() => parseEnv({ ...withGoogle, APP_BASE_URL: "https://nuro.example/profile" })).toThrow(/HTTPS origin/);
+  });
 });
