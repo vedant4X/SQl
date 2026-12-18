@@ -21,7 +21,11 @@ export function SolveBurst({ onComplete }: { onComplete?: () => void }) {
     setReducedMotion(media.matches);
 
     if (!media.matches) {
-      const colors = ["#FFC928", "#F2F4F1", "#1C1020"];
+      const colors = [
+        "rgb(var(--green-rgb))",
+        "rgb(var(--gold-rgb))",
+        "rgb(var(--fg-rgb))",
+      ];
       const newParticles: Particle[] = [];
 
       for (let i = 0; i < 24; i++) {
@@ -50,13 +54,13 @@ export function SolveBurst({ onComplete }: { onComplete?: () => void }) {
     return (
       <div
         data-testid="solve-burst-reduced"
-        className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-black/40"
+        className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-[var(--backdrop-scrim)]"
       >
-        <div className="bg-bg border-2 border-accent text-text px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3">
-          <CheckCircle2 className="w-8 h-8 text-accent-ink" />
+        <div className="bg-bg border-2 border-green text-fg px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3">
+          <CheckCircle2 className="w-8 h-8 text-green" />
           <div>
-            <div className="font-bold text-lg text-accent-ink">Solved!</div>
-            <div className="text-sm text-text-muted">All test cases passed</div>
+            <div className="font-bold text-lg text-green">Solved!</div>
+            <div className="text-sm text-muted">All test cases passed</div>
           </div>
         </div>
       </div>
@@ -68,9 +72,12 @@ export function SolveBurst({ onComplete }: { onComplete?: () => void }) {
       data-testid="solve-burst"
       className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center overflow-hidden"
     >
+      {/* Expanding Doomsday shockwave ring */}
+      <div className="dd-burst" aria-hidden="true" />
+
       <div className="relative flex items-center justify-center">
         {/* Central Burst Icon */}
-        <div className="animate-scale-in flex items-center justify-center w-20 h-20 rounded-full bg-accent/20 border-2 border-accent shadow-lg text-accent-ink">
+        <div className="animate-scale-in flex items-center justify-center w-20 h-20 rounded-full bg-green/20 border-2 border-gold shadow-lg text-green">
           <Sparkles className="w-10 h-10 animate-spin" style={{ animationDuration: "3s" }} />
         </div>
 
@@ -91,7 +98,6 @@ export function SolveBurst({ onComplete }: { onComplete?: () => void }) {
             }}
             ref={(el) => {
               if (el) {
-                // Trigger CSS animation on next tick
                 requestAnimationFrame(() => {
                   el.style.opacity = "1";
                   requestAnimationFrame(() => {

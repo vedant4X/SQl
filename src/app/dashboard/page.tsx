@@ -68,7 +68,7 @@ export default async function DashboardPage() {
           <div data-testid="stat-total-xp" className="rounded-card bg-surface border border-border p-5">
             <div className="flex items-center justify-between text-text-muted mb-2">
               <span className="text-xs uppercase font-mono tracking-wider">Total XP</span>
-              <Zap className="w-4 h-4 text-accent-ink" aria-hidden="true" />
+              <Zap className="w-4 h-4 text-gold-ink" aria-hidden="true" />
             </div>
             <div className="text-3xl font-bold font-mono text-text">{data.totalXp}</div>
             <p className="text-xs text-text-muted mt-1">
@@ -79,7 +79,7 @@ export default async function DashboardPage() {
           <div data-testid="stat-level" className="rounded-card bg-surface border border-border p-5">
             <div className="flex items-center justify-between text-text-muted mb-2">
               <span className="text-xs uppercase font-mono tracking-wider">Level</span>
-              <Award className="w-4 h-4 text-accent-ink" aria-hidden="true" />
+              <Award className="w-4 h-4 text-gold-ink" aria-hidden="true" />
             </div>
             <div className="text-3xl font-bold font-mono text-text">{data.level}</div>
             <p className="text-xs text-text-muted mt-1">
@@ -90,7 +90,7 @@ export default async function DashboardPage() {
           <div data-testid="stat-streak" className="rounded-card bg-surface border border-border p-5">
             <div className="flex items-center justify-between text-text-muted mb-2">
               <span className="text-xs uppercase font-mono tracking-wider">Day Streak</span>
-              <Flame className="w-4 h-4 text-accent-ink" aria-hidden="true" />
+              <Flame className="w-4 h-4 text-gold-ink" aria-hidden="true" />
             </div>
             <div className="text-3xl font-bold font-mono text-text">{data.streak}</div>
             <p className="text-xs text-text-muted mt-1 truncate" title={data.timezone}>

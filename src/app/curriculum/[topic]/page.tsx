@@ -166,8 +166,8 @@ export default async function TopicPage({ params }: PageProps) {
                       q.difficulty === "easy"
                         ? "text-text border-border bg-surface-raised"
                         : q.difficulty === "medium"
-                        ? "text-accent-ink border-accent/40 bg-surface-raised"
-                        : "bg-accent text-on-accent border-accent font-bold"
+                        ? "text-gold-ink border-gold/50 bg-surface-raised"
+                        : "bg-gold text-on-gold border-gold font-bold"
                     }`}
                   >
                     {q.difficulty.toUpperCase()}

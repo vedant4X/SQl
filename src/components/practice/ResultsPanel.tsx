@@ -98,14 +98,14 @@ export function ResultsPanel({
                   <span>Accepted (All 3 Tests Passed)</span>
                 </div>
               ) : isIncorrect ? (
-                <div className="flex items-center gap-2 bg-surface-raised text-accent-ink font-bold text-sm px-3 py-1 rounded-full border border-accent/40">
+                <div className="flex items-center gap-2 bg-danger/10 text-danger font-bold text-sm px-3 py-1 rounded-full border border-danger/50">
                   <XCircle className="w-4 h-4" />
                   <span>
                     Wrong Answer ({submitResult.passed}/{submitResult.total} Passed)
                   </span>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 bg-surface-raised text-text font-bold text-sm px-3 py-1 rounded-full border border-border">
+                <div className="flex items-center gap-2 bg-danger/10 text-danger font-bold text-sm px-3 py-1 rounded-full border border-danger/50">
                   <AlertTriangle className="w-4 h-4" />
                   <span>{submitResult.verdict === "timeout" ? "Time Limit Exceeded" : "Execution Error"}</span>
                 </div>
@@ -116,7 +116,7 @@ export function ResultsPanel({
                 <span>Sample Query Executed Successfully</span>
               </div>
             ) : (
-              <div className="flex items-center gap-2 bg-surface-raised text-text font-bold text-sm px-3 py-1 rounded-full border border-border">
+              <div className="flex items-center gap-2 bg-danger/10 text-danger font-bold text-sm px-3 py-1 rounded-full border border-danger/50">
                 <AlertTriangle className="w-4 h-4" />
                 <span>Query Error</span>
               </div>
@@ -126,7 +126,7 @@ export function ResultsPanel({
           {/* Metrics: Runtime & XP */}
           <div className="flex items-center gap-3 text-xs text-text-muted">
             {isSubmit && submitResult.xpAwarded > 0 && (
-              <span className="flex items-center gap-1 font-bold text-accent-ink bg-accent text-on-accent border border-accent">
+              <span className="flex items-center gap-1 font-bold bg-gold text-on-gold border border-gold px-2.5 py-0.5 rounded-full">
                 <Award className="w-3.5 h-3.5" />
                 +{submitResult.xpAwarded} XP
               </span>
@@ -175,15 +175,15 @@ export function ResultsPanel({
 
         {/* Error message card */}
         {isError && (
-          <div className="mt-3 p-3 rounded-lg bg-surface-raised border border-accent/40 text-text text-xs font-mono">
-            <div className="font-bold mb-1">Error: {errorCode || "QUERY_ERROR"}</div>
+          <div className="mt-3 p-3 rounded-lg bg-danger/10 border border-danger/40 text-fg text-xs font-mono">
+            <div className="font-bold text-danger mb-1">Error: {errorCode || "QUERY_ERROR"}</div>
             <div>{errorMessage || "Query failed to run."}</div>
           </div>
         )}
 
         {/* Incorrect message for hidden failure */}
         {isIncorrect && submitResult.message && (
-          <div className="mt-3 p-3 rounded-lg bg-surface-raised border border-accent/40 text-text text-xs">
+          <div className="mt-3 p-3 rounded-lg bg-danger/10 border border-danger/40 text-fg text-xs">
             {submitResult.message}. Your query passed the public sample tests, but returned different results or failed an edge condition on hidden test cases.
           </div>
         )}
@@ -289,9 +289,9 @@ export function ResultsPanel({
             <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-surface-raised">
               <div className="flex items-center gap-2 text-xs">
                 {submitResult.passed >= 1 ? (
-                  <CheckCircle2 className="w-4 h-4 text-accent-ink" />
+                  <CheckCircle2 className="w-4 h-4 text-green" />
                 ) : (
-                  <XCircle className="w-4 h-4 text-accent-ink" />
+                  <XCircle className="w-4 h-4 text-danger" />
                 )}
                 <span className="font-medium">Test 1: Public Sample Dataset</span>
               </div>
@@ -304,11 +304,11 @@ export function ResultsPanel({
             <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-surface-raised">
               <div className="flex items-center gap-2 text-xs">
                 {submitResult.passed >= 2 ? (
-                  <CheckCircle2 className="w-4 h-4 text-accent-ink" />
+                  <CheckCircle2 className="w-4 h-4 text-green" />
                 ) : submitResult.passed === 1 ? (
-                  <XCircle className="w-4 h-4 text-accent-ink" />
+                  <XCircle className="w-4 h-4 text-danger" />
                 ) : (
-                  <span className="w-4 h-4 rounded-full border border-foreground/30 inline-block" />
+                  <span className="w-4 h-4 rounded-full border border-line-ctl inline-block" />
                 )}
                 <span className="font-medium">Test 2: Hidden Edge Dataset 1</span>
               </div>
@@ -325,11 +325,11 @@ export function ResultsPanel({
             <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-surface-raised">
               <div className="flex items-center gap-2 text-xs">
                 {submitResult.passed === 3 ? (
-                  <CheckCircle2 className="w-4 h-4 text-accent-ink" />
+                  <CheckCircle2 className="w-4 h-4 text-green" />
                 ) : submitResult.passed === 2 ? (
-                  <XCircle className="w-4 h-4 text-accent-ink" />
+                  <XCircle className="w-4 h-4 text-danger" />
                 ) : (
-                  <span className="w-4 h-4 rounded-full border border-foreground/30 inline-block" />
+                  <span className="w-4 h-4 rounded-full border border-line-ctl inline-block" />
                 )}
                 <span className="font-medium">Test 3: Hidden Edge Dataset 2</span>
               </div>

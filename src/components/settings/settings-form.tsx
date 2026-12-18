@@ -149,7 +149,7 @@ export function SettingsForm({ initialSettings, timezones, accountMeta }: Settin
       {error && (
         <div
           role="alert"
-          className="p-4 rounded-xl bg-surface-raised border border-accent/40 text-accent-ink text-sm"
+          className="p-4 rounded-xl bg-danger/10 border border-danger/40 text-danger text-sm"
         >
           {error}
         </div>
@@ -201,7 +201,7 @@ export function SettingsForm({ initialSettings, timezones, accountMeta }: Settin
             2 to 64 characters. Shown in the navigation bar and dashboard.
           </p>
           {fieldErrors.display_name && (
-            <p id="display_name_error" className="text-xs text-accent-ink mt-1">
+            <p id="display_name_error" className="text-xs text-danger mt-1">
               {fieldErrors.display_name}
             </p>
           )}
@@ -241,7 +241,7 @@ export function SettingsForm({ initialSettings, timezones, accountMeta }: Settin
             ))}
           </select>
           {fieldErrors.timezone && (
-            <p id="timezone_error" className="text-xs text-accent-ink mt-1">
+            <p id="timezone_error" className="text-xs text-danger mt-1">
               {fieldErrors.timezone}
             </p>
           )}
@@ -278,7 +278,7 @@ export function SettingsForm({ initialSettings, timezones, accountMeta }: Settin
                     value={value}
                     checked={selected}
                     onChange={() => setTheme(value)}
-                    className="mt-1 accent-[rgb(var(--color-sun-rgb))]"
+                    className="mt-1 accent-green"
                   />
                   <div>
                     <span className="flex items-center gap-1.5 text-sm font-semibold text-text">
@@ -292,7 +292,7 @@ export function SettingsForm({ initialSettings, timezones, accountMeta }: Settin
             })}
           </div>
           {fieldErrors.theme && (
-            <p className="text-xs text-accent-ink mt-1">{fieldErrors.theme}</p>
+            <p className="text-xs text-danger mt-1">{fieldErrors.theme}</p>
           )}
         </fieldset>
 
@@ -315,7 +315,7 @@ export function SettingsForm({ initialSettings, timezones, accountMeta }: Settin
             aria-describedby="practice_mode_help"
             checked={practiceMode}
             onChange={(e) => setPracticeMode(e.target.checked)}
-            className="mt-1 h-5 w-5 rounded border-border accent-[rgb(var(--color-sun-rgb))] cursor-pointer focus-ring shrink-0"
+            className="mt-1 h-5 w-5 rounded border-line-ctl accent-green cursor-pointer focus-ring shrink-0"
           />
         </div>
       </section>

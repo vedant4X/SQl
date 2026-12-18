@@ -18,28 +18,28 @@ export default function LandingPage() {
     <div className="min-h-screen flex flex-col bg-bg text-text selection:bg-accent selection:text-on-accent">
       <LenisScroller />
 
-      {/* Hero Section: Full-bleed Deep Graphite (min 100vh, min 640px) */}
-      <section className="relative w-full min-h-screen min-h-[640px] bg-graphite text-cloud overflow-hidden flex flex-col">
+      {/* Hero Section: Full-bleed themed canvas */}
+      <section className="relative w-full min-h-screen min-h-[640px] bg-bg text-fg overflow-hidden flex flex-col">
         <HeroBlobs />
         <Navbar />
 
-        <div data-theme="dark" className="relative z-10 flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 flex flex-col justify-center">
+        <div className="relative z-10 flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 flex flex-col justify-center">
           <HeroSlider />
         </div>
       </section>
 
       <main id="main-content" className="flex-1">
-        {/* Section 1: How Grading Works (Light Cloud section for visual rhythm) */}
-        <section className="w-full py-20 md:py-28 bg-cloud text-graphite border-y border-graphite/10">
+        {/* Section 1: How Grading Works */}
+        <section className="w-full py-20 md:py-28 bg-surface text-fg border-y border-line">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <ScrollReveal className="text-center max-w-2xl mx-auto mb-16">
-              <span className="reveal-init inline-block text-xs font-semibold tracking-widest uppercase text-graphite/70 mb-3 font-mono">
+              <span className="reveal-init inline-block text-xs font-semibold tracking-widest uppercase text-gold-ink mb-3 font-mono">
                 AUTHENTIC EXECUTION
               </span>
-              <h2 className="reveal-init text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-graphite mb-4">
+              <h2 className="reveal-init text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-fg mb-4">
                 How Quro Grading Works
               </h2>
-              <p className="reveal-init text-base sm:text-lg text-graphite/70 leading-relaxed">
+              <p className="reveal-init text-base sm:text-lg text-muted leading-relaxed">
                 Most platforms use client-side regex or fragile mock engines. Quro runs every query
                 against isolated, transactional MySQL 8.4 instances with strict hidden data validation.
               </p>
@@ -47,61 +47,61 @@ export default function LandingPage() {
 
             <ScrollReveal className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {/* Step 1 */}
-              <div className="reveal-init bg-graphite/[0.03] border border-graphite/[0.08] rounded-card p-8 flex flex-col justify-between">
+              <div className="reveal-init bg-bg border border-line rounded-card p-8 flex flex-col justify-between">
                 <div>
-                  <div className="w-12 h-12 rounded-full bg-accent text-on-accent flex items-center justify-center font-bold text-lg mb-6 shadow-sm">
+                  <div className="w-12 h-12 rounded-full bg-gold text-on-gold flex items-center justify-center font-bold text-lg mb-6 shadow-sm">
                     01
                   </div>
-                  <h3 className="text-xl font-bold text-graphite mb-3 flex items-center gap-2">
-                    <Terminal className="w-5 h-5 text-graphite/80" aria-hidden="true" />
+                  <h3 className="text-xl font-bold text-fg mb-3 flex items-center gap-2">
+                    <Terminal className="w-5 h-5 text-green" aria-hidden="true" />
                     Write Real SQL
                   </h3>
-                  <p className="text-sm sm:text-base text-graphite/70 leading-relaxed">
+                  <p className="text-sm sm:text-base text-muted leading-relaxed">
                     Craft standard MySQL 8.4 statements in our bundled Monaco IDE with intelligent syntax
                     highlighting and automatic query formatting.
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-graphite/[0.08] text-xs font-mono text-graphite/75">
+                <div className="mt-6 pt-4 border-t border-line text-xs font-mono text-muted">
                   Single-statement SELECT / WITH
                 </div>
               </div>
 
               {/* Step 2 */}
-              <div className="reveal-init bg-graphite/[0.03] border border-graphite/[0.08] rounded-card p-8 flex flex-col justify-between">
+              <div className="reveal-init bg-bg border border-line rounded-card p-8 flex flex-col justify-between">
                 <div>
-                  <div className="w-12 h-12 rounded-full bg-accent text-on-accent flex items-center justify-center font-bold text-lg mb-6 shadow-sm">
+                  <div className="w-12 h-12 rounded-full bg-gold text-on-gold flex items-center justify-center font-bold text-lg mb-6 shadow-sm">
                     02
                   </div>
-                  <h3 className="text-xl font-bold text-graphite mb-3 flex items-center gap-2">
-                    <Database className="w-5 h-5 text-graphite/80" aria-hidden="true" />
+                  <h3 className="text-xl font-bold text-fg mb-3 flex items-center gap-2">
+                    <Database className="w-5 h-5 text-green" aria-hidden="true" />
                     Run Against Sample Data
                   </h3>
-                  <p className="text-sm sm:text-base text-graphite/70 leading-relaxed">
+                  <p className="text-sm sm:text-base text-muted leading-relaxed">
                     Test your logic interactively against student-visible sample schemas. Inspect exact
                     output shapes, columns, and row counts before submission.
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-graphite/[0.08] text-xs font-mono text-graphite/75">
+                <div className="mt-6 pt-4 border-t border-line text-xs font-mono text-muted">
                   Instant execution & preview
                 </div>
               </div>
 
               {/* Step 3 */}
-              <div className="reveal-init bg-graphite/[0.03] border border-graphite/[0.08] rounded-card p-8 flex flex-col justify-between">
+              <div className="reveal-init bg-bg border border-line rounded-card p-8 flex flex-col justify-between">
                 <div>
-                  <div className="w-12 h-12 rounded-full bg-accent text-on-accent flex items-center justify-center font-bold text-lg mb-6 shadow-sm">
+                  <div className="w-12 h-12 rounded-full bg-gold text-on-gold flex items-center justify-center font-bold text-lg mb-6 shadow-sm">
                     03
                   </div>
-                  <h3 className="text-xl font-bold text-graphite mb-3 flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-graphite/80" aria-hidden="true" />
+                  <h3 className="text-xl font-bold text-fg mb-3 flex items-center gap-2">
+                    <CheckCircle2 className="w-5 h-5 text-green" aria-hidden="true" />
                     Graded on Hidden Tests
                   </h3>
-                  <p className="text-sm sm:text-base text-graphite/70 leading-relaxed">
+                  <p className="text-sm sm:text-base text-muted leading-relaxed">
                     Passing requires identical results across two hidden test variants loaded with NULL
                     edge cases, ties, boundary dates, and empty joins.
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-graphite/[0.08] text-xs font-mono text-graphite/75">
+                <div className="mt-6 pt-4 border-t border-line text-xs font-mono text-muted">
                   Zero trivial or hardcoded bypasses
                 </div>
               </div>
@@ -158,7 +158,7 @@ export default function LandingPage() {
         <section className="w-full py-20 md:py-28 bg-surface border-t border-border">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <ScrollReveal className="text-center max-w-2xl mx-auto mb-16">
-              <span className="reveal-init inline-block text-xs font-semibold tracking-widest uppercase text-accent-ink mb-3 font-mono">
+              <span className="reveal-init inline-block text-xs font-semibold tracking-widest uppercase text-gold-ink mb-3 font-mono">
                 PROGRESSION
               </span>
               <h2 className="reveal-init text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-text mb-4">
@@ -178,7 +178,7 @@ export default function LandingPage() {
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-mono text-accent-ink font-semibold tracking-wider uppercase">
+                      <span className="text-xs font-mono text-gold-ink font-semibold tracking-wider uppercase">
                         Level 0{lvl.level}
                       </span>
                       <span className="text-xs font-mono text-text-muted">

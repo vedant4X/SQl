@@ -459,7 +459,7 @@ export function PracticeClient({
       {/* Tablet Slide-out Schema Drawer */}
       {showSchemaDrawer && (
         <div
-          className="fixed inset-0 z-40 lg:hidden flex justify-end bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-40 lg:hidden flex justify-end bg-[var(--backdrop-scrim)] backdrop-blur-sm"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowSchemaDrawer(false);
           }}

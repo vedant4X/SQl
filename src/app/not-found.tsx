@@ -15,7 +15,7 @@ export default function NotFound() {
           className="absolute w-[500px] h-[500px] rounded-full pointer-events-none opacity-20 -z-10"
           style={{
             background:
-              "radial-gradient(circle, rgb(var(--color-sun-rgb)) 0%, transparent 70%)",
+              "radial-gradient(circle, rgb(var(--green-rgb)) 0%, transparent 70%)",
           }}
         />
 

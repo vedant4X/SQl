@@ -76,7 +76,7 @@ export function RegisterForm() {
       {error && (
         <div
           role="alert"
-          className="p-3 rounded-lg bg-surface border border-accent/40 text-accent-ink text-sm"
+          className="p-3 rounded-lg bg-danger/10 border border-danger/40 text-danger text-sm"
         >
           {error}
         </div>

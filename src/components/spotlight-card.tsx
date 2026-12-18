@@ -51,15 +51,7 @@ export function SpotlightCard({
     <div
       ref={cardRef}
       onMouseMove={handleMouseMove}
-      className={`relative overflow-hidden rounded-card bg-surface border border-border p-6 transition-colors ${className}`}
-      style={
-        isFinePointer
-          ? {
-              backgroundImage:
-                "radial-gradient(400px circle at var(--mx, -500px) var(--my, -500px), rgb(var(--color-sun-rgb) / 0.08), transparent 80%)",
-            }
-          : undefined
-      }
+      className={`dd-card dd-prism-edge rounded-card p-6 transition-colors hover:border-green/50 ${className}`}
       {...props}
     >
       {children}

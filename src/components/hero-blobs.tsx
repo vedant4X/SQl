@@ -64,18 +64,18 @@ export function HeroBlobs() {
       aria-hidden="true"
       className="absolute inset-0 overflow-hidden pointer-events-none select-none z-0"
     >
-      {/* Light beam gradient from top-right using sun at about 10% opacity */}
+      {/* Emerald aura beam from top-right */}
       <div
-        className="absolute -top-32 -right-32 w-[700px] h-[700px] opacity-10"
+        className="absolute -top-32 -right-32 w-[700px] h-[700px] opacity-15"
         style={{
           background:
-            "radial-gradient(circle at 100% 0%, rgb(var(--color-sun-rgb)) 0%, transparent 70%)",
+            "radial-gradient(circle at 100% 0%, rgb(var(--green-rgb)) 0%, transparent 70%)",
         }}
       />
 
       {/* Parallax layer */}
       <div ref={parallaxRef} className="absolute inset-0 w-full h-full">
-        {/* Blob 1: Largest, Sun accent (25-30% opacity, ~560px), morphs path */}
+        {/* Blob 1: Doom Green accent */}
         <div className="blob-1 absolute -top-16 -left-16 w-[560px] h-[560px] opacity-25">
           <svg
             viewBox="0 0 600 600"
@@ -84,13 +84,13 @@ export function HeroBlobs() {
             xmlns="http://www.w3.org/2000/svg"
           >
             <defs>
-              <radialGradient id="sunBlobGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="rgb(var(--color-sun-rgb))" stopOpacity="1" />
-                <stop offset="70%" stopColor="rgb(var(--color-sun-rgb))" stopOpacity="0.4" />
-                <stop offset="100%" stopColor="rgb(var(--color-sun-rgb))" stopOpacity="0" />
+              <radialGradient id="doomGreenBlobGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="rgb(var(--green-rgb))" stopOpacity="1" />
+                <stop offset="70%" stopColor="rgb(var(--green-rgb))" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="rgb(var(--green-rgb))" stopOpacity="0" />
               </radialGradient>
             </defs>
-            <path d={d1} fill="url(#sunBlobGrad)">
+            <path d={d1} fill="url(#doomGreenBlobGrad)">
               {!isReducedMotion && (
                 <animate
                   attributeName="d"
@@ -103,8 +103,8 @@ export function HeroBlobs() {
           </svg>
         </div>
 
-        {/* Blob 2: Middle, Cloud (~5% opacity, ~680px) */}
-        <div className="blob-2 absolute top-1/4 right-0 w-[680px] h-[680px] opacity-[0.05]">
+        {/* Blob 2: Forged Gold accent */}
+        <div className="blob-2 absolute top-1/4 right-0 w-[680px] h-[680px] opacity-[0.10]">
           <svg
             viewBox="0 0 600 600"
             className="w-full h-full"
@@ -112,20 +112,20 @@ export function HeroBlobs() {
             xmlns="http://www.w3.org/2000/svg"
           >
             <defs>
-              <radialGradient id="cloudBlobGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="rgb(var(--color-cloud-rgb))" stopOpacity="1" />
-                <stop offset="60%" stopColor="rgb(var(--color-cloud-rgb))" stopOpacity="0.5" />
-                <stop offset="100%" stopColor="rgb(var(--color-cloud-rgb))" stopOpacity="0" />
+              <radialGradient id="goldBlobGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="rgb(var(--gold-rgb))" stopOpacity="0.9" />
+                <stop offset="60%" stopColor="rgb(var(--gold-rgb))" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="rgb(var(--gold-rgb))" stopOpacity="0" />
               </radialGradient>
             </defs>
             <path
               d="M480,310Q420,420,310,430Q200,440,150,330Q100,220,200,150Q300,80,420,170Q540,260,480,310Z"
-              fill="url(#cloudBlobGrad)"
+              fill="url(#goldBlobGrad)"
             />
           </svg>
         </div>
 
-        {/* Blob 3: Smallest, Lighter graphite tint (~40% element opacity, ~480px) */}
+        {/* Blob 3: Graphite-Green depth accent */}
         <div className="blob-3 absolute -bottom-20 left-1/3 w-[480px] h-[480px] opacity-40">
           <svg
             viewBox="0 0 600 600"
@@ -134,14 +134,14 @@ export function HeroBlobs() {
             xmlns="http://www.w3.org/2000/svg"
           >
             <defs>
-              <radialGradient id="graphiteBlobGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="rgb(var(--color-cloud-rgb))" stopOpacity="0.12" />
-                <stop offset="100%" stopColor="rgb(var(--color-graphite-rgb))" stopOpacity="0" />
+              <radialGradient id="graphiteGreenBlobGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="rgb(var(--green-deep-rgb))" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="rgb(var(--bg-rgb))" stopOpacity="0" />
               </radialGradient>
             </defs>
             <path
               d="M410,330Q380,460,260,430Q140,400,120,280Q100,160,220,120Q340,80,390,190Q440,300,410,330Z"
-              fill="url(#graphiteBlobGrad)"
+              fill="url(#graphiteGreenBlobGrad)"
             />
           </svg>
         </div>
