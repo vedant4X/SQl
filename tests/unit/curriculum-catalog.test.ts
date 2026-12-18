@@ -5,6 +5,7 @@ import {
   getTopic,
   getQuestion,
   getSanitizedQuestion,
+  getNextQuestionTarget,
 } from "@/server/curriculum/catalog";
 
 describe("Curriculum Catalog Unit Tests", () => {
@@ -108,5 +109,48 @@ describe("Curriculum Catalog Unit Tests", () => {
     expect(sanitized?.hintCount).toBe(3);
     expect(sanitized?.starterQuery).toBeDefined();
     expect(sanitized?.descriptionMarkdown).toBeDefined();
+  });
+
+  it("getNextQuestionTarget walks in-topic order, rolls across topics, and returns null at curriculum end", () => {
+    const topic1 = getTopic("select-basics");
+    const topic2 = getTopic("where-filtering");
+    expect(topic1).not.toBeNull();
+    expect(topic2).not.toBeNull();
+
+    // Within same topic
+    const first = topic1!.questions[0];
+    const second = topic1!.questions[1];
+    const nextWithinTopic = getNextQuestionTarget(first.slug);
+    expect(nextWithinTopic).toEqual({
+      slug: second.slug,
+      title: second.title,
+      topicSlug: "select-basics",
+      topicTitle: topic1!.topic.title,
+    });
+
+    // Cross-topic rollover from last question of topic 1 to first question of topic 2
+    const lastOfTopic1 = topic1!.questions[topic1!.questions.length - 1];
+    const firstOfTopic2 = topic2!.questions[0];
+    const crossTopic = getNextQuestionTarget(lastOfTopic1.slug);
+    expect(crossTopic).toEqual({
+      slug: firstOfTopic2.slug,
+      title: firstOfTopic2.title,
+      topicSlug: "where-filtering",
+      topicTitle: topic2!.topic.title,
+    });
+
+    // Terminal question returns null
+    const allTopics = getAllTopics();
+    const lastTopic = getTopic(allTopics[allTopics.length - 1].slug);
+    expect(lastTopic).not.toBeNull();
+    const veryLastQuestion = lastTopic!.questions[lastTopic!.questions.length - 1];
+    expect(getNextQuestionTarget(veryLastQuestion.slug)).toBeNull();
+    expect(getNextQuestionTarget("non-existent-question")).toBeNull();
+
+    // Zero private fields leaked
+    const raw = nextWithinTopic as unknown as Record<string, unknown>;
+    expect(raw.referenceQuery).toBeUndefined();
+    expect(raw.hints).toBeUndefined();
+    expect(raw.solutionExplanation).toBeUndefined();
   });
 });

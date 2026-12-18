@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import type { RowDataPacket } from "mysql2";
 import { BRAND_NAME } from "@/config/brand";
 import { Navbar } from "@/components/navbar";
-import { getQuestion } from "@/server/curriculum/catalog";
+import { getQuestion, getNextQuestionTarget } from "@/server/curriculum/catalog";
 import { getAppPool, getRoPool } from "@/server/db/pools";
 import { validateSession, getSessionCookieName, SESSION_COOKIE_NAME } from "@/server/auth/session";
 import { PracticeClient } from "@/components/practice/PracticeClient";
@@ -141,6 +141,7 @@ export default async function PracticePage({ params }: PracticePageProps) {
   // Hints: only send hints that the user has already unlocked!
   const hintsAllowedCount = initialProgress?.hintsUsed || 0;
   const safeHints = question.hints.slice(0, hintsAllowedCount);
+  const nextQuestion = getNextQuestionTarget(question.slug);
 
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text">
@@ -158,6 +159,7 @@ export default async function PracticePage({ params }: PracticePageProps) {
             starterQuery: question.starterQuery,
             hints: safeHints,
           }}
+          nextQuestion={nextQuestion}
           tables={tables}
           initialDraft={initialDraft}
           initialSaved={initialSaved}

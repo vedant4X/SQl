@@ -2,7 +2,7 @@ import { type NextRequest } from "next/server";
 import { z } from "zod";
 import type { RowDataPacket } from "mysql2";
 import { apiError, apiSuccess } from "@/server/api/response";
-import { getSanitizedQuestion } from "@/server/curriculum/catalog";
+import { getSanitizedQuestion, getNextQuestionTarget } from "@/server/curriculum/catalog";
 import { getSessionFromRequest } from "@/server/auth/session";
 import { getAppPool } from "@/server/db/pools";
 
@@ -59,6 +59,7 @@ export async function GET(
 
   return apiSuccess({
     ...question,
+    nextQuestion: getNextQuestionTarget(question.slug),
     userProgress,
   });
 }

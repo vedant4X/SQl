@@ -5,9 +5,11 @@ import Link from "next/link";
 import {
   Bookmark,
   ChevronLeft,
+  ChevronRight,
   CheckCircle2,
   Database,
 } from "lucide-react";
+import type { NextQuestionRef } from "@/server/curriculum/catalog";
 import { SqlEditor } from "@/components/editor/SqlEditor";
 import { ResultsPanel, RunResult, SubmitResult } from "@/components/practice/ResultsPanel";
 import { SchemaExplorer, TableMeta } from "@/components/practice/SchemaExplorer";
@@ -30,6 +32,7 @@ export interface PracticeClientProps {
     hints: string[];
   };
   tables: TableMeta[];
+  nextQuestion?: NextQuestionRef | null;
   initialDraft?: string | null;
   initialSaved?: boolean;
   initialProgress?: {
@@ -51,6 +54,7 @@ export interface PracticeClientProps {
 export function PracticeClient({
   question,
   tables,
+  nextQuestion = null,
   initialDraft,
   initialSaved = false,
   initialProgress,
@@ -82,6 +86,13 @@ export function PracticeClient({
   const [isSavingBookmark, setIsSavingBookmark] = useState(false);
   const [mobileTab, setMobileTab] = useState<"problem" | "editor" | "schema">("editor");
   const [showSchemaDrawer, setShowSchemaDrawer] = useState(false);
+
+  const allTestsPassedOnSubmit = Boolean(
+    submitResult &&
+      submitResult.verdict === "correct" &&
+      submitResult.total > 0 &&
+      submitResult.passed === submitResult.total
+  );
 
   // Autosave draft debounced (1500ms)
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -267,8 +278,31 @@ export function PracticeClient({
           </div>
         </div>
 
-        {/* Bookmark & Tablet Schema Toggle */}
+        {/* Bookmark, Next Problem (gated on passing submit), & Tablet Schema Toggle */}
         <div className="flex items-center gap-2">
+          {allTestsPassedOnSubmit && (
+            nextQuestion ? (
+              <Link
+                href={`/practice/${nextQuestion.slug}`}
+                data-testid="next-problem-btn"
+                title={`Next problem: ${nextQuestion.title}`}
+                className="flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg bg-accent text-on-accent border border-accent hover:opacity-90 transition-opacity focus-ring"
+              >
+                <span>Next Problem</span>
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            ) : (
+              <Link
+                href="/curriculum"
+                data-testid="next-problem-btn"
+                className="flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg bg-accent text-on-accent border border-accent hover:opacity-90 transition-opacity focus-ring"
+              >
+                <span>Curriculum</span>
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            )
+          )}
+
           <button
             type="button"
             data-testid="practice-bookmark-btn"
@@ -401,6 +435,7 @@ export function PracticeClient({
               runResult={runResult}
               submitResult={submitResult}
               lastAction={lastAction}
+              nextQuestion={nextQuestion}
             />
           </div>
         </div>

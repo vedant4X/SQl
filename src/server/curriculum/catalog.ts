@@ -57,6 +57,13 @@ export interface QuestionFull {
 
 export type Question = QuestionFull;
 
+export interface NextQuestionRef {
+  slug: string;
+  title: string;
+  topicSlug: string;
+  topicTitle: string;
+}
+
 export interface QuestionPublic {
   slug: string;
   title: string;
@@ -436,4 +443,47 @@ export function getSanitizedQuestion(slug: string): QuestionPublic | null {
     tags: full.tags,
     hintCount: 3,
   };
+}
+
+/**
+ * Returns the next curriculum problem after `currentSlug` (within the same topic first,
+ * rolling over to the next ordered topic when at the end of a topic), or null at the end.
+ */
+export function getNextQuestionTarget(currentSlug: string): NextQuestionRef | null {
+  const current = getQuestion(currentSlug);
+  if (!current) return null;
+
+  const topics = getAllTopics();
+  const currentTopicIndex = topics.findIndex((t) => t.slug === current.topic);
+
+  const currentTopicData = getTopic(current.topic);
+  if (currentTopicData) {
+    const idx = currentTopicData.questions.findIndex((q) => q.slug === currentSlug);
+    if (idx !== -1 && idx + 1 < currentTopicData.questions.length) {
+      const nextQ = currentTopicData.questions[idx + 1];
+      return {
+        slug: nextQ.slug,
+        title: nextQ.title,
+        topicSlug: currentTopicData.topic.slug,
+        topicTitle: currentTopicData.topic.title,
+      };
+    }
+  }
+
+  if (currentTopicIndex === -1) return null;
+
+  for (let i = currentTopicIndex + 1; i < topics.length; i++) {
+    const nextTopicData = getTopic(topics[i].slug);
+    if (nextTopicData && nextTopicData.questions.length > 0) {
+      const firstQ = nextTopicData.questions[0];
+      return {
+        slug: firstQ.slug,
+        title: firstQ.title,
+        topicSlug: nextTopicData.topic.slug,
+        topicTitle: nextTopicData.topic.title,
+      };
+    }
+  }
+
+  return null;
 }

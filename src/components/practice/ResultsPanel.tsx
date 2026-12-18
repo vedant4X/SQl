@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, XCircle, AlertTriangle, Clock, Award, Table, Layers } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, XCircle, AlertTriangle, Clock, Award, Table, Layers, ArrowRight } from "lucide-react";
 import type { SampleDiff } from "@/server/judge/judge";
+import type { NextQuestionRef } from "@/server/curriculum/catalog";
 
 export interface RunResult {
   success: boolean;
@@ -38,12 +40,14 @@ interface ResultsPanelProps {
   runResult: RunResult | null;
   submitResult: SubmitResult | null;
   lastAction: "run" | "submit" | null;
+  nextQuestion?: NextQuestionRef | null;
 }
 
 export function ResultsPanel({
   runResult,
   submitResult,
   lastAction,
+  nextQuestion,
 }: ResultsPanelProps) {
   const [activeTab, setActiveTab] = useState<"output" | "testcases" | "diff">("output");
 
@@ -61,6 +65,12 @@ export function ResultsPanel({
 
   // Active status header
   const isSubmit = lastAction === "submit" && submitResult !== null;
+  const allTestsPassedOnSubmit = Boolean(
+    submitResult &&
+      submitResult.verdict === "correct" &&
+      submitResult.total > 0 &&
+      submitResult.passed === submitResult.total
+  );
   const isCorrect = isSubmit && submitResult.verdict === "correct";
   const isIncorrect = isSubmit && submitResult.verdict === "incorrect";
   const isError =
@@ -136,6 +146,29 @@ export function ResultsPanel({
                 <Table className="w-3.5 h-3.5 text-text-muted" />
                 <span>{runResult.rowCount} rows</span>
               </span>
+            )}
+
+            {isSubmit && allTestsPassedOnSubmit && (
+              nextQuestion ? (
+                <Link
+                  href={`/practice/${nextQuestion.slug}`}
+                  data-testid="results-next-problem-btn"
+                  title={`Next problem: ${nextQuestion.title}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent text-on-accent font-semibold text-xs border border-accent hover:opacity-90 transition-opacity focus-ring"
+                >
+                  <span>Next Problem</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              ) : (
+                <Link
+                  href="/curriculum"
+                  data-testid="results-curriculum-complete-btn"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent text-on-accent font-semibold text-xs border border-accent hover:opacity-90 transition-opacity focus-ring"
+                >
+                  <span>Back to Curriculum</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              )
             )}
           </div>
         </div>
