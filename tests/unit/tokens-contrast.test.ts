@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   BRAND_COLORS,
+  DOOMSDAY_PALETTE,
   contrastRatio,
   blendOver,
 } from "@/config/tokens";
@@ -52,4 +53,32 @@ describe("WCAG AA Contrast Verification (14.1 & 14.4)", () => {
     const ratio = contrastRatio(sun, cloud);
     expect(ratio).toBeLessThan(2.0);
   });
+});
+
+describe("Doomsday Palette WCAG AA Contrast Verification", () => {
+  for (const mode of ["light", "dark"] as const) {
+    const t = DOOMSDAY_PALETTE[mode];
+
+    it(`${mode}: body fg, muted, green, goldInk, and danger meet >= 4.5:1 on bg and surface`, () => {
+      for (const base of [t.bg, t.surface, t.surface2]) {
+        expect(contrastRatio(t.fg, base)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(t.muted, base)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(t.green, base)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(t.goldInk, base)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(t.danger, base)).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+
+    it(`${mode}: button inks onGreen/green and onGold/gold meet >= 4.5:1`, () => {
+      expect(contrastRatio(t.onGreen, t.green)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(t.onGold, t.gold)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it(`${mode}: interactive control borders (lineCtl) and steel icons meet >= 3.0:1`, () => {
+      expect(contrastRatio(t.lineCtl, t.bg)).toBeGreaterThanOrEqual(3.0);
+      expect(contrastRatio(t.lineCtl, t.surface)).toBeGreaterThanOrEqual(3.0);
+      expect(contrastRatio(t.steel, t.bg)).toBeGreaterThanOrEqual(3.0);
+      expect(contrastRatio(t.steel, t.surface)).toBeGreaterThanOrEqual(3.0);
+    });
+  }
 });

@@ -101,8 +101,8 @@ export function Navbar() {
     <>
     <header className="sticky top-0 z-40 w-full border-b border-border glass-surface glass-blur-layer rounded-none">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        {/* Mobile menu button (left on mobile) */}
-        <div className="flex items-center gap-3 md:hidden">
+        {/* Mobile menu button (left below lg) */}
+        <div className="flex items-center gap-3 lg:hidden">
           <button
             ref={menuButtonRef}
             type="button"
@@ -117,12 +117,12 @@ export function Navbar() {
         </div>
 
         {/* Brand logo (desktop) */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden lg:flex items-center gap-8">
           <BrandLogo href="/" />
         </div>
 
         {/* Center links (desktop) */}
-        <nav aria-label="Main Navigation" className="hidden md:flex items-center gap-5 lg:gap-8">
+        <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-6 xl:gap-8">
           {navItems.map((item) => {
             const active = isActive(item.href);
             return (
@@ -150,7 +150,7 @@ export function Navbar() {
           <MuteToggle />
           <ThemeToggle />
           {user ? (
-            <div className="hidden md:flex items-center gap-2">
+            <div className="hidden lg:flex items-center gap-2">
               <span
                 data-testid="nav-user-name"
                 title={user.displayName}
@@ -212,7 +212,7 @@ export function Navbar() {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile Navigation Menu"
-          className="fixed inset-0 z-50 bg-bg text-text p-6 flex flex-col justify-between md:hidden"
+          className="fixed inset-0 z-50 bg-bg text-text p-6 flex flex-col justify-between lg:hidden"
         >
           <div>
             <div className="flex items-center justify-between pb-6 border-b border-border">

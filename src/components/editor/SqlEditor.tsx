@@ -253,7 +253,7 @@ export function SqlEditor({
             data-testid="run-query-btn"
             disabled={isRunning || isSubmitting}
             onClick={onRun}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-surface border border-border text-text hover:bg-surface-raised hover:border-accent/50 disabled:opacity-50 transition-all shadow-sm focus-ring"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-surface border border-border text-text hover:bg-surface-raised hover:border-accent/50 disabled:opacity-50 transition-all shadow-sm focus-ring whitespace-nowrap"
           >
             {isRunning ? (
               <span
@@ -273,7 +273,7 @@ export function SqlEditor({
               data-testid="submit-query-btn"
               disabled={isRunning || isSubmitting}
               onClick={onSubmit}
-              className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-accent text-on-accent hover:opacity-90 disabled:opacity-50 transition-all shadow-sm focus-ring"
+              className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-accent text-on-accent hover:opacity-90 disabled:opacity-50 transition-all shadow-sm focus-ring whitespace-nowrap"
             >
               {isSubmitting ? (
                 <span

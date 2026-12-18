@@ -16,7 +16,7 @@
   --surface-rgb:    255 255 255;   /* Pure White */
   --surface-2-rgb:  230 236 231;   /* Pale Sage */
   --line-rgb:       201 213 205;   /* Mist Line */
-  --line-ctl-rgb:   131 147 137;   /* >= 3:1 interactive border on light */
+  --line-ctl-rgb:   122 138 129;   /* >= 3:1 interactive border on light */
   --fg-rgb:         15 26 21;      /* Deep Obsidian Ink */
   --muted-rgb:      79 97 88;      /* Slate Sage */
   --green-rgb:      11 122 72;     /* Doom Green */
@@ -318,18 +318,23 @@ h1, h2, h3 {
 .dd-trace {
   position: relative;
   border-radius: 16px;
-  background: var(--surface);
   isolation: isolate;
 }
 .dd-trace::before {
   content: "";
   position: absolute;
-  inset: -2px;
-  border-radius: 18px;
-  z-index: -1;
-  background: conic-gradient(from var(--dd-ang), transparent 0 70%, var(--gold) 85%, var(--green) 100%);
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  z-index: 2;
+  pointer-events: none;
+  background: conic-gradient(from var(--dd-ang), transparent 0 68%, var(--gold) 84%, var(--green) 100%);
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
   animation: dd-ang 3s linear infinite;
-  opacity: 0.9;
+  opacity: 0.95;
 }
 @keyframes dd-ang {
   to { --dd-ang: 360deg; }

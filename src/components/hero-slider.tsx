@@ -83,7 +83,7 @@ export function HeroSlider() {
     }
 
     let frame = 0;
-    const totalFrames = 12;
+    const totalFrames = 6;
     const interval = setInterval(() => {
       frame += 1;
       const revealed = Math.floor((frame / totalFrames) * target.length);
@@ -100,7 +100,7 @@ export function HeroSlider() {
         clearInterval(interval);
         setDecodedAccent(target);
       }
-    }, 28);
+    }, 20);
 
     return () => clearInterval(interval);
   }, [current]);

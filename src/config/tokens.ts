@@ -21,7 +21,7 @@ export const DOOMSDAY_PALETTE = {
     surface: [255, 255, 255] as const,
     surface2: [230, 236, 231] as const,
     line: [201, 213, 205] as const,
-    lineCtl: [131, 147, 137] as const,
+    lineCtl: [122, 138, 129] as const,
     fg: [15, 26, 21] as const,
     muted: [79, 97, 88] as const,
     green: [11, 122, 72] as const,
