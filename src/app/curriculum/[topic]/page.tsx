@@ -5,6 +5,8 @@ import { cookies } from "next/headers";
 import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Database } from "lucide-react";
 import type { RowDataPacket } from "mysql2";
 import { BRAND_NAME } from "@/config/brand";
+import { GalleryBack } from "@/components/GalleryBack";
+import { DiscPrint } from "@/components/DiscPrint";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { GlassSurface } from "@/components/ui/glass-surface";
@@ -76,7 +78,8 @@ export default async function TopicPage({ params }: PageProps) {
 
       <main id="main-content" className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-10 md:py-14">
         {/* Breadcrumb Navigation */}
-        <div className="mb-8">
+        <div className="mb-8 pressing-header">
+          <GalleryBack slug={topic.slug} />
           <Link
             href="/curriculum"
             className="text-xs font-mono text-text-muted hover:text-accent-ink inline-flex items-center gap-1.5 focus-ring rounded mb-4"
@@ -85,10 +88,12 @@ export default async function TopicPage({ params }: PageProps) {
           </Link>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-8">
-            <div className="max-w-2xl">
+            <div className="flex gap-5 items-center"><div className="topic-disc" aria-hidden="true" style={{backgroundImage: "url(/pressings/"+topic.order+".webp)"}}>
+                <DiscPrint topic={topic} />
+              </div><div className="max-w-2xl">
               <div className="flex items-center gap-2 mb-2">
                 <span className="text-xs font-mono font-semibold text-accent-ink uppercase tracking-wider">
-                  Level {topic.level < 10 ? `0${topic.level}` : topic.level} Module
+                  CD {String(topic.order).padStart(2,"0")} / Level {topic.level}
                 </span>
                 <span className="text-xs font-mono text-text-muted">•</span>
                 <span className="text-xs font-mono text-text-muted uppercase">
@@ -101,7 +106,7 @@ export default async function TopicPage({ params }: PageProps) {
               <p className="text-base text-text-muted leading-relaxed">
                 {topic.description}
               </p>
-            </div>
+            </div></div>
 
             <div className="flex items-center gap-3">
               <div className="rounded-lg bg-surface border border-border px-4 py-3 text-right">
@@ -116,7 +121,7 @@ export default async function TopicPage({ params }: PageProps) {
         </div>
 
         {/* Question List */}
-        <div className="space-y-3">
+        <div className="space-y-3 problem-tracks">
           <div className="flex items-center justify-between text-xs font-mono text-text-muted px-4 py-2 uppercase tracking-wider">
             <span>Problem ({questions.length})</span>
             <div className="flex items-center gap-6">
@@ -128,7 +133,7 @@ export default async function TopicPage({ params }: PageProps) {
 
           {(() => {
             const activeSlug = questions.find((item) => progressMap.get(item.slug)?.status !== "solved")?.slug;
-            return questions.map((q) => {
+            return questions.map((q,index) => {
               const progress = progressMap.get(q.slug);
               const isSolved = progress?.status === "solved";
               const isAttempted = progress?.status === "attempted";
@@ -137,6 +142,7 @@ export default async function TopicPage({ params }: PageProps) {
               return (
                 <Link
                   key={q.slug}
+                  style={{animationDelay: Math.min(index, 9) * 45 + "ms"}}
                   href={`/practice/${q.slug}`}
                   className={`group block rounded-glass focus-ring ${isActiveTarget ? "dd-trace" : ""}`}
                 >
@@ -149,7 +155,7 @@ export default async function TopicPage({ params }: PageProps) {
                     {q.order < 10 ? `0${q.order}` : q.order}
                   </span>
                   <div className="min-w-0">
-                    <h2 className="text-base font-semibold text-text group-hover:text-accent-ink transition-colors truncate">
+                    <h2 className="text-base font-semibold text-text group-hover:text-accent-ink transition-colors break-words">
                       {q.title}
                     </h2>
                     <span className="text-xs font-mono text-text-muted sm:hidden block mt-0.5">
@@ -176,7 +182,7 @@ export default async function TopicPage({ params }: PageProps) {
                     {q.difficulty.toUpperCase()}
                   </span>
 
-                  <div className="flex items-center gap-2 w-24 justify-end">
+                  <div className="flex items-center gap-2 sm:w-24 justify-end">
                     {isSolved ? (
                       <span className="text-xs font-mono text-accent-ink inline-flex items-center gap-1">
                         <CheckCircle2 className="w-4 h-4 text-accent-ink" />

@@ -1,5 +1,12 @@
+import { wgslTurbopackRule } from "@vgpu/wgsl/next";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  turbopack: { rules: { "*.wgsl": wgslTurbopackRule() } },
+  webpack(config) {
+    config.module.rules.push({ test: /\.wgsl$/, loader: "@vgpu/wgsl/loader-webpack" });
+    return config;
+  },
   compiler: {
     removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error"] } : false,
   },
@@ -23,7 +30,10 @@ const nextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=()",
+          },
           ...(process.env.NODE_ENV === "production"
             ? [
                 {

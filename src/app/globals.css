@@ -1,18 +1,24 @@
-@import "../styles/doomsday.css";
-@import "../styles/tokens.css";
-@import "../styles/glass.css";
-@import "../styles/motion.css";
+@import "../styles/collection.css";
+@import "../styles/blueprint.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   body {
-    background-color: var(--bg);
+    background: var(--bg);
     color: var(--fg);
-    min-height: 100vh;
-    font-family: var(--font-body, system-ui, sans-serif);
-    font-size: 1.0625rem;
-    line-height: 1.5rem;
+    font-size: var(--copy);
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display), system-ui, sans-serif;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 3px;
   }
 }

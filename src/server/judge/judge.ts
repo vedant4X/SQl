@@ -43,15 +43,16 @@ export async function judgeSubmission(
   let maxRuntimeMs = 0;
 
   // 1. Test against sample
-  let sampleStudentResult;
-  try {
-    sampleStudentResult = await runJudgeQuery(
-      question.dataset,
-      "sample",
-      studentQuery
-    );
-  } catch (err: unknown) {
-    const errorObj = err as { code?: string; message?: string };
+  // Each query uses its own read-only connection. Drain both before advancing
+  // or releasing the submission slot, including when either query fails.
+  const evaluate = (variant: "sample" | "hidden1" | "hidden2") =>
+    Promise.allSettled([
+      runJudgeQuery(question.dataset, variant, studentQuery),
+      runJudgeQuery(question.dataset, variant, question.referenceQuery),
+    ]);
+  const [student, reference] = await evaluate("sample");
+  if (student.status === "rejected") {
+    const errorObj = student.reason as { code?: string; message?: string };
     const isTimeout = errorObj.code === "TIMEOUT";
     return {
       verdict: isTimeout ? "timeout" : "error",
@@ -65,13 +66,10 @@ export async function judgeSubmission(
     };
   }
 
-  maxRuntimeMs = Math.max(maxRuntimeMs, sampleStudentResult.executionTimeMs);
-
-  const sampleRefResult = await runJudgeQuery(
-    question.dataset,
-    "sample",
-    question.referenceQuery
-  );
+  if (reference.status === "rejected") throw reference.reason;
+  const sampleStudentResult = student.value;
+  const sampleRefResult = reference.value;
+  maxRuntimeMs = sampleStudentResult.executionTimeMs;
 
   const sampleComparison = compareResults(
     sampleStudentResult,
@@ -99,18 +97,12 @@ export async function judgeSubmission(
 
   // 2. Test against hidden1
   try {
-    const hidden1StudentResult = await runJudgeQuery(
-      question.dataset,
-      "hidden1",
-      studentQuery
-    );
+    const [submission, expected] = await evaluate("hidden1");
+    if (submission.status === "rejected") throw submission.reason;
+    const hidden1StudentResult = submission.value;
     maxRuntimeMs = Math.max(maxRuntimeMs, hidden1StudentResult.executionTimeMs);
-
-    const hidden1RefResult = await runJudgeQuery(
-      question.dataset,
-      "hidden1",
-      question.referenceQuery
-    );
+    if (expected.status === "rejected") throw expected.reason;
+    const hidden1RefResult = expected.value;
 
     const hidden1Comparison = compareResults(
       hidden1StudentResult,
@@ -140,18 +132,12 @@ export async function judgeSubmission(
 
   // 3. Test against hidden2
   try {
-    const hidden2StudentResult = await runJudgeQuery(
-      question.dataset,
-      "hidden2",
-      studentQuery
-    );
+    const [submission, expected] = await evaluate("hidden2");
+    if (submission.status === "rejected") throw submission.reason;
+    const hidden2StudentResult = submission.value;
     maxRuntimeMs = Math.max(maxRuntimeMs, hidden2StudentResult.executionTimeMs);
-
-    const hidden2RefResult = await runJudgeQuery(
-      question.dataset,
-      "hidden2",
-      question.referenceQuery
-    );
+    if (expected.status === "rejected") throw expected.reason;
+    const hidden2RefResult = expected.value;
 
     const hidden2Comparison = compareResults(
       hidden2StudentResult,

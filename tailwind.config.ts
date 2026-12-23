@@ -1,3 +1,5 @@
+import plugin from "tailwindcss/plugin";
+import { blueprint, themeVariables } from "./src/config/tokens";
 import type { Config } from "tailwindcss";
 
 const config: Config = {
@@ -10,12 +12,12 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        /* Legacy palette aliases (mapped to Doomsday RGB channels) */
+        /* Legacy palette aliases (mapped to Blueprint RGB channels) */
         graphite: "rgb(var(--color-graphite-rgb) / <alpha-value>)",
         cloud: "rgb(var(--color-cloud-rgb) / <alpha-value>)",
         sun: "rgb(var(--color-sun-rgb) / <alpha-value>)",
 
-        /* Doomsday token palette */
+        /* Blueprint token palette */
         bg: "rgb(var(--bg-rgb) / <alpha-value>)",
         surface: "rgb(var(--surface-rgb) / <alpha-value>)",
         "surface-2": "rgb(var(--surface-2-rgb) / <alpha-value>)",
@@ -37,30 +39,45 @@ const config: Config = {
         steel: "rgb(var(--steel-rgb) / <alpha-value>)",
         danger: "rgb(var(--danger-rgb) / <alpha-value>)",
 
-        /* Semantic accent roles (Doom green primary) */
+        /* Semantic accent roles (teal primary) */
         accent: "rgb(var(--green-rgb) / <alpha-value>)",
         "accent-ink": "rgb(var(--green-rgb) / <alpha-value>)",
         "on-accent": "rgb(var(--on-green-rgb) / <alpha-value>)",
       },
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],
-        sans: ["var(--font-body)", "var(--font-inter)", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "var(--font-jetbrains-mono)", "ui-monospace", "monospace"],
+        sans: ["var(--font-body)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       fontSize: {
-        "ios-display": ["3.5rem", { lineHeight: "3.75rem", letterSpacing: "-0.02em", fontWeight: "700" }],
-        "ios-title": ["2.125rem", { lineHeight: "2.5625rem", letterSpacing: "-0.015em", fontWeight: "600" }],
+        "ios-display": [
+          "3.5rem",
+          { lineHeight: "3.75rem", letterSpacing: "-0.02em", fontWeight: "700" },
+        ],
+        "ios-title": [
+          "2.125rem",
+          { lineHeight: "2.5625rem", letterSpacing: "-0.015em", fontWeight: "600" },
+        ],
         "ios-headline": ["1.0625rem", { lineHeight: "1.375rem", fontWeight: "600" }],
         "ios-body": ["1.0625rem", { lineHeight: "1.5rem", fontWeight: "400" }],
         "ios-caption": ["0.8125rem", { lineHeight: "1.125rem", fontWeight: "400" }],
       },
       borderRadius: {
-        card: "16px",
-        glass: "18px",
+        card: "var(--radius)",
+        glass: "var(--radius)",
       },
     },
   },
-  plugins: [],
+  plugins: [
+    plugin(({ addBase }) => {
+      const dark = themeVariables("dark");
+      addBase({
+        ":root": { ...blueprint, ...themeVariables("light") },
+        "@media (prefers-color-scheme: dark)": { ':root:not([data-theme="light"])': dark },
+        ':root[data-theme="dark"]': dark,
+      });
+    }),
+  ],
 };
 
 export default config;

@@ -1,9 +1,20 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Play, Send, Sparkles, RotateCcw, Code, AlertCircle } from "lucide-react";
+import { Play, Send, AlignLeft, RotateCcw, Code, AlertCircle } from "lucide-react";
 
 type MonacoEditorComponent = typeof import("./MonacoClient").default;
+
+const editorOptions = {
+  minimap: { enabled: false },
+  fontSize: 14,
+  fontFamily: "var(--font-mono), monospace",
+  lineNumbers: "on",
+  automaticLayout: true,
+  scrollBeyondLastLine: false,
+  wordWrap: "on",
+  tabSize: 2,
+} as const;
 
 interface SqlEditorProps {
   value: string;
@@ -33,6 +44,12 @@ export function SqlEditor({
   runLabel = "Run (Sample)",
   flickerKey = 0,
 }: SqlEditorProps) {
+  // Monaco installs commands once. Always use the latest query and busy state.
+  const actions = React.useRef({ onChange, onRun, onSubmit, isRunning, isSubmitting, showSubmit });
+  React.useLayoutEffect(() => {
+    actions.current = { onChange, onRun, onSubmit, isRunning, isSubmitting, showSubmit };
+  });
+  const handleEdit = React.useCallback((val?: string) => actions.current.onChange(val ?? ""), []);
   const [useMonaco, setUseMonaco] = useState(true);
   const [MonacoEditor, setMonacoEditor] = useState<MonacoEditorComponent | null>(null);
   const [monacoError, setMonacoError] = useState(false);
@@ -108,10 +125,11 @@ export function SqlEditor({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
       e.preventDefault();
+      if (isRunning || isSubmitting) return;
       if (e.shiftKey) {
-        if (showSubmit && !isSubmitting) onSubmit?.();
+        if (showSubmit) onSubmit?.();
       } else {
-        if (!isRunning) onRun();
+        onRun();
       }
     }
   };
@@ -126,7 +144,7 @@ export function SqlEditor({
     >
       {/* Editor Header / Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-surface-raised border-b border-border text-sm">
-        <div className="flex items-center gap-2 font-mono text-xs text-text-muted">
+        <div className="flex items-center gap-2 text-xs text-text-muted">
           <Code className="w-4 h-4 text-accent-ink" />
           <span>MySQL 8.4 Editor</span>
           {monacoError && (
@@ -144,7 +162,7 @@ export function SqlEditor({
             title="Format SQL (Indent & Style)"
             className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg text-text-muted hover:text-text hover:bg-surface border border-transparent hover:border-border transition-colors focus-ring"
           >
-            <Sparkles className="w-3.5 h-3.5 text-accent-ink" />
+            <AlignLeft className="w-3.5 h-3.5 text-accent-ink" />
             <span className="hidden sm:inline">Format</span>
           </button>
 
@@ -188,29 +206,23 @@ export function SqlEditor({
             language="sql"
             value={value}
             theme={monacoThemeName}
-            options={{
-              minimap: { enabled: false },
-              fontSize: 14,
-              fontFamily: "var(--font-jetbrains-mono), monospace",
-              lineNumbers: "on",
-              automaticLayout: true,
-              scrollBeyondLastLine: false,
-              wordWrap: "on",
-              tabSize: 2,
-            }}
-            onChange={(val) => onChange(val || "")}
+            options={editorOptions}
+            onChange={handleEdit}
             onMount={(editor, monaco) => {
               // Bind Monaco keyboard shortcuts: Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter
               editor.addCommand(
                 monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter,
                 () => {
-                  onRun();
+                  const latest = actions.current;
+                  if (!latest.isRunning && !latest.isSubmitting) latest.onRun();
                 }
               );
               editor.addCommand(
                 monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.Enter,
                 () => {
-                  onSubmit?.();
+                  const latest = actions.current;
+                  if (latest.showSubmit && !latest.isRunning && !latest.isSubmitting)
+                    latest.onSubmit?.();
                 }
               );
             }}

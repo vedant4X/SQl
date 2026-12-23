@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1106 1000" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="bevel" x2=".87" y2="1">
+      <stop stop-color="white" stop-opacity=".85"/><stop offset=".07" stop-color="white" stop-opacity=".14"/>
+      <stop offset=".26" stop-color="aliceblue" stop-opacity=".72"/><stop offset=".41" stop-color="slategray" stop-opacity=".22"/>
+      <stop offset=".62" stop-color="white" stop-opacity=".38"/><stop offset=".84" stop-color="white" stop-opacity=".08"/>
+      <stop offset=".97" stop-color="white" stop-opacity=".78"/><stop offset="1" stop-color="white" stop-opacity=".16"/>
+    </linearGradient>
+    <linearGradient id="cast">
+      <stop stop-color="black" stop-opacity=".5"/><stop offset=".13" stop-color="white" stop-opacity=".62"/>
+      <stop offset=".26" stop-color="black" stop-opacity=".38"/><stop offset=".45" stop-color="lightsteelblue" stop-opacity=".18"/>
+      <stop offset=".7" stop-color="white" stop-opacity=".07"/><stop offset=".92" stop-color="white" stop-opacity=".68"/>
+      <stop offset="1" stop-color="black" stop-opacity=".24"/>
+    </linearGradient>
+    <linearGradient id="catch" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity=".74"/><stop offset=".19" stop-color="black" stop-opacity=".6"/>
+      <stop offset=".66" stop-color="white" stop-opacity=".13"/><stop offset=".84" stop-color="white" stop-opacity=".58"/>
+      <stop offset="1" stop-color="black" stop-opacity=".45"/>
+    </linearGradient>
+    <g id="tab">
+      <path d="M0 0H124L118 28Q117 35 109 35H15Q7 35 6 28Z" fill="url(#catch)" stroke="url(#bevel)" stroke-width="3"/>
+      <path d="M10 8H114L110 24H14Z" fill="black" opacity=".45"/>
+    </g>
+    <g id="rail">
+      <path d="M93 11H1096V26H93Z" fill="url(#catch)"/>
+      <use xlink:href="#tab" x="209" y="12"/><use xlink:href="#tab" x="862" y="12"/>
+      <rect x="84" y="27" width="27" height="98" rx="7" fill="url(#cast)" stroke="url(#bevel)" stroke-width="3"/>
+      <rect x="92" y="43" width="11" height="62" rx="4" fill="url(#catch)"/>
+      <path d="M1077 26V146L1063 136V30Z" fill="url(#cast)"/>
+    </g>
+  </defs>
+  <rect x="5" y="5" width="1096" height="990" rx="12" stroke="url(#bevel)" stroke-width="9" fill="none"/>
+  <rect x="12" y="12" width="1082" height="976" rx="7" stroke="black" stroke-opacity=".55" stroke-width="5" fill="none"/>
+  <rect x="102" y="19" width="979" height="962" rx="4" stroke="url(#bevel)" stroke-width="3" fill="none"/>
+  <rect x="88" y="12" width="25" height="976" fill="url(#cast)"/>
+  <rect x="1081" y="13" width="17" height="974" fill="url(#cast)"/>
+  <use xlink:href="#rail"/><use xlink:href="#rail" transform="translate(0 1000) scale(1 -1)"/>
+  <path d="M1085 434h10v132h-10z" fill="url(#catch)"/>
+</svg>

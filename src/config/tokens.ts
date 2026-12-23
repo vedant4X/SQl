@@ -15,46 +15,84 @@ export const BRAND_COLORS = {
 
 export type RGB = readonly [number, number, number];
 
+// Pressings. Keep the public keys shared by Monaco and the Tailwind utilities.
 export const DOOMSDAY_PALETTE = {
   light: {
-    bg: [242, 244, 241] as const,
-    surface: [255, 255, 255] as const,
-    surface2: [230, 236, 231] as const,
-    line: [201, 213, 205] as const,
-    lineCtl: [122, 138, 129] as const,
-    fg: [15, 26, 21] as const,
-    muted: [79, 97, 88] as const,
-    green: [11, 122, 72] as const,
-    greenDeep: [15, 92, 58] as const,
-    onGreen: [255, 255, 255] as const,
-    gold: [255, 201, 40] as const,
-    goldInk: [122, 89, 0] as const,
-    onGold: [28, 16, 32] as const,
-    steel: [110, 124, 117] as const,
-    danger: [179, 38, 30] as const,
+    bg: [246, 245, 241],
+    surface: [255, 255, 253],
+    surface2: [233, 232, 228],
+    line: [201, 200, 196],
+    lineCtl: [125, 121, 117],
+    fg: [25, 24, 23],
+    muted: [81, 79, 77],
+    green: [168, 47, 18],
+    greenDeep: [141, 41, 19],
+    onGreen: [255, 255, 255],
+    gold: [255, 111, 66],
+    goldInk: [118, 69, 12],
+    onGold: [25, 24, 23],
+    steel: [89, 85, 80],
+    danger: [150, 24, 43],
   },
   dark: {
-    bg: [12, 17, 16] as const,
-    surface: [20, 28, 25] as const,
-    surface2: [27, 38, 34] as const,
-    line: [42, 58, 52] as const,
-    lineCtl: [90, 114, 105] as const,
-    fg: [232, 239, 234] as const,
-    muted: [143, 163, 154] as const,
-    green: [43, 214, 123] as const,
-    greenDeep: [15, 92, 58] as const,
-    onGreen: [4, 19, 12] as const,
-    gold: [255, 201, 40] as const,
-    goldInk: [255, 201, 40] as const,
-    onGold: [28, 16, 32] as const,
-    steel: [154, 167, 162] as const,
-    danger: [255, 107, 98] as const,
+    bg: [12, 12, 13],
+    surface: [23, 23, 24],
+    surface2: [36, 36, 37],
+    line: [61, 60, 61],
+    lineCtl: [139, 138, 140],
+    fg: [246, 245, 241],
+    muted: [184, 182, 180],
+    green: [255, 139, 102],
+    greenDeep: [250, 177, 148],
+    onGreen: [28, 17, 12],
+    gold: [255, 111, 66],
+    goldInk: [255, 202, 136],
+    onGold: [25, 24, 23],
+    steel: [184, 184, 194],
+    danger: [255, 154, 176],
   },
 } as const;
 
+export const blueprint = {
+  "--foil": "255 255 255",
+  "--carbon": "9 9 10",
+  "--row-1": "255 161 125",
+  "--row-2": "230 223 196",
+  "--row-3": "182 193 215",
+  "--row-ink": "25 36 55",
+  "--radius": "6px",
+  "--gutter": "24px",
+  "--step": "8px",
+  "--headline": "clamp(2.65rem,5.35vw,4.75rem)",
+  "--title": "clamp(2rem,3.2vw,3rem)",
+  "--caption": "0.875rem",
+  "--copy": "1.0625rem",
+  "--quick": "140ms",
+  "--move": "480ms",
+  "--shadow": "0 8px 24px rgb(14 27 46 / .14)",
+  "--backdrop-scrim": "rgb(14 27 46 / .65)",
+  "--color-graphite-rgb": BRAND_COLORS.graphite.rgb.join(" "),
+  "--color-sun-rgb": BRAND_COLORS.sun.rgb.join(" "),
+  "--color-cloud-rgb": BRAND_COLORS.cloud.rgb.join(" "),
+};
+
+export function themeVariables(mode: keyof typeof DOOMSDAY_PALETTE) {
+  const tokens: Record<string, string> = { "color-scheme": mode };
+  for (const [name, value] of Object.entries(DOOMSDAY_PALETTE[mode])) {
+    const key = "--" + name.replace(/[A-Z0-9]/g, (letter) => "-" + letter.toLowerCase());
+    tokens[key + "-rgb"] = value.join(" ");
+    tokens[key] = "rgb(var(" + key + "-rgb))";
+  }
+  return tokens;
+}
+
 export function rgbToHex([r, g, b]: RGB, withHash = true): string {
   const hex = [r, g, b]
-    .map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0"))
+    .map((v) =>
+      Math.max(0, Math.min(255, Math.round(v)))
+        .toString(16)
+        .padStart(2, "0")
+    )
     .join("")
     .toUpperCase();
   return withHash ? `#${hex}` : hex;

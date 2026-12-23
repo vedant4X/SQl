@@ -185,8 +185,10 @@ export async function runJudgeQuery(
   try {
     const schema = `ds_${dataset}_${variant}`;
     await conn.query(`USE \`${schema}\``);
-    await conn.query(`SET SESSION max_execution_time = ?`, [timeoutMs]);
-    await conn.query(`SET SESSION cte_max_recursion_depth = ?`, [MAX_CTE_RECURSION_DEPTH]);
+    await conn.query(
+      "SET SESSION max_execution_time = ?, SESSION cte_max_recursion_depth = ?",
+      [timeoutMs, MAX_CTE_RECURSION_DEPTH]
+    );
     await conn.query(`START TRANSACTION READ ONLY`);
 
     const streamed = await executeBoundedStreamQuery(
