@@ -132,8 +132,14 @@ export default async function TopicPage({ params }: PageProps) {
           </div>
 
           {(() => {
-            const activeSlug = questions.find((item) => progressMap.get(item.slug)?.status !== "solved")?.slug;
-            return questions.map((q,index) => {
+            const orderedQuestions = [
+              ...questions.filter((item) => progressMap.get(item.slug)?.status !== "solved"),
+              ...questions.filter((item) => progressMap.get(item.slug)?.status === "solved"),
+            ];
+            const activeSlug = orderedQuestions.find(
+              (item) => progressMap.get(item.slug)?.status !== "solved"
+            )?.slug;
+            return orderedQuestions.map((q,index) => {
               const progress = progressMap.get(q.slug);
               const isSolved = progress?.status === "solved";
               const isAttempted = progress?.status === "attempted";

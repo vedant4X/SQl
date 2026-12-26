@@ -51,8 +51,13 @@ export async function GET(
     status: progressMap.get(q.slug) || null,
   }));
 
+  const orderedQuestions = [
+    ...questionsWithStatus.filter((q) => q.status !== "solved"),
+    ...questionsWithStatus.filter((q) => q.status === "solved"),
+  ];
+
   return apiSuccess({
     topic: topicData.topic,
-    questions: questionsWithStatus,
+    questions: orderedQuestions,
   });
 }

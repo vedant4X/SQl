@@ -142,6 +142,16 @@ test.describe("Next Problem Button Gating E2E", () => {
       // Next problem starts gated until submitted & passed
       await expect(page.getByTestId("next-problem-btn")).toHaveCount(0);
       await expect(page.getByTestId("results-next-problem-btn")).toHaveCount(0);
+
+      // 6. Revisiting the topic page puts the fresh problem (#2) at the top and solved problem (#1) at the bottom without changing problem numbers
+      await page.goto("/curriculum/select-basics");
+      const trackLinks = page.locator('.problem-tracks a[href^="/practice/"]');
+      await expect(trackLinks).toHaveCount(32);
+      await expect(trackLinks.first()).toHaveAttribute("href", "/practice/select-employee-names");
+      await expect(trackLinks.first()).toContainText("#2");
+      await expect(trackLinks.last()).toHaveAttribute("href", "/practice/select-all-departments");
+      await expect(trackLinks.last()).toContainText("#1");
+      await expect(trackLinks.last()).toContainText("Solved");
     } finally {
       await conn.query("DELETE FROM users WHERE id = ?", [userId]).catch(() => {});
       await conn.end();

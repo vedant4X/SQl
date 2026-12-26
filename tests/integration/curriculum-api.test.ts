@@ -134,9 +134,17 @@ describe("Curriculum API Integration Tests (Section 7A)", () => {
       const solvedQ = questions.find((q) => q.slug === "select-all-departments");
       expect(solvedQ).toBeDefined();
       expect(solvedQ?.status).toBe("solved");
+      expect(solvedQ?.problemNumber).toBe(1);
 
       const otherQ = questions.find((q) => q.slug === "select-employee-names");
       expect(otherQ?.status).toBeNull();
+      expect(otherQ?.problemNumber).toBe(2);
+
+      // Fresh/unsolved problems stay at top; solved problems move to bottom with problemNumber unchanged
+      expect(questions[0].slug).toBe("select-employee-names");
+      expect(questions[0].problemNumber).toBe(2);
+      expect(questions[questions.length - 1].slug).toBe("select-all-departments");
+      expect(questions[questions.length - 1].problemNumber).toBe(1);
     });
 
     it("returns 200 for where-filtering and distinct topics", async () => {

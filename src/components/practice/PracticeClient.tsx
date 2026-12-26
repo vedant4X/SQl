@@ -276,7 +276,7 @@ export function PracticeClient({
               Level {question.level}
             </span>
             <h1 className="font-semibold text-text text-sm truncate max-w-[220px] sm:max-w-lg">
-              <span data-testid="practice-problem-number" className="font-mono text-text-muted mr-1.5">
+              <span data-testid="practice-problem-number" className="font-mono font-semibold text-accent-ink mr-1.5">
                 #{question.problemNumber}
               </span>{" "}
               {question.title}
