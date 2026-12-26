@@ -155,6 +155,70 @@ async function validateContent() {
             await conn.query(`SET SESSION max_execution_time = 5000`);
             await conn.query(`START TRANSACTION READ ONLY`);
             const [rows] = await conn.query(q.referenceQuery);
+
+            if (variant === "sample" && q.planCheck) {
+              const [explainRows] = await conn.query(`EXPLAIN FORMAT=JSON ${q.referenceQuery}`);
+              const rawPlan = explainRows?.[0] ? Object.values(explainRows[0])[0] : null;
+              if (typeof rawPlan !== "string") {
+                errors.push(`${rel}: EXPLAIN FORMAT=JSON returned unexpected payload on ${schema}`);
+              } else {
+                const plan = JSON.parse(rawPlan);
+                let hasFilesort = false;
+                let hasTemporaryTable = false;
+                const tables = [];
+                const walk = (node) => {
+                  if (Array.isArray(node)) { node.forEach(walk); return; }
+                  if (!node || typeof node !== "object") return;
+                  if (node.using_filesort === true) hasFilesort = true;
+                  if (node.using_temporary_table === true) hasTemporaryTable = true;
+                  if (node.table && typeof node.table === "object") {
+                    if (node.table.using_temporary_table === true) hasTemporaryTable = true;
+                    if (typeof node.table.table_name === "string") {
+                      tables.push({
+                        name: node.table.table_name.toLowerCase(),
+                        accessType: String(node.table.access_type || "").toLowerCase(),
+                        key: node.table.key ? String(node.table.key).toLowerCase() : null,
+                        usingIndex: node.table.using_index === true,
+                        rows: Number(node.table.rows_examined_per_scan || 0),
+                      });
+                    }
+                  }
+                  for (const [k, v] of Object.entries(node)) {
+                    if (k === "table" && v && typeof v === "object") {
+                      for (const sk of ["materialized_from_subquery", "attached_subqueries", "query_block"]) {
+                        if (v[sk]) walk(v[sk]);
+                      }
+                      continue;
+                    }
+                    if (v && typeof v === "object") walk(v);
+                  }
+                };
+                walk(plan);
+                if (q.planCheck.forbidFilesort && hasFilesort) {
+                  errors.push(`${rel}: referenceQuery triggered Using filesort on ${schema}`);
+                }
+                if (q.planCheck.forbidTemporaryTable && hasTemporaryTable) {
+                  errors.push(`${rel}: referenceQuery triggered Using temporary on ${schema}`);
+                }
+                if (q.planCheck.forbidFullTableScan) {
+                  const targets = Array.isArray(q.planCheck.forbidFullTableScan)
+                    ? new Set(q.planCheck.forbidFullTableScan.map((t) => t.toLowerCase()))
+                    : null;
+                  for (const t of tables) {
+                    if (t.accessType === "all" && (!targets || targets.has(t.name))) {
+                      errors.push(`${rel}: referenceQuery performed full table scan on '${t.name}'`);
+                    }
+                  }
+                }
+                if (typeof q.planCheck.maxRowsExamined === "number") {
+                  const totalRows = tables.reduce((s, t) => s + t.rows, 0);
+                  if (totalRows > q.planCheck.maxRowsExamined) {
+                    errors.push(`${rel}: referenceQuery examined ${totalRows} rows > ${q.planCheck.maxRowsExamined}`);
+                  }
+                }
+              }
+            }
+
             await conn.query(`ROLLBACK`);
 
             if (variant === "sample" && (!rows || rows.length === 0)) {

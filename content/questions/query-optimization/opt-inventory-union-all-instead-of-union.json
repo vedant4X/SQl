@@ -14,6 +14,10 @@
     "rows": "ordered",
     "duplicates": "multiset"
   },
+  "planCheck": {
+    "forbidTemporaryTable": true,
+    "forbidFilesort": true
+  },
   "hints": [
     "Replace the three separate `SELECT ... UNION SELECT ...` blocks with one `SELECT` using `WHERE status IN ('active', 'cancelled', 'completed')`.",
     "Because `record_id` is unique per row anyway, merging into one query removes two extra table passes and the union temp sort.",

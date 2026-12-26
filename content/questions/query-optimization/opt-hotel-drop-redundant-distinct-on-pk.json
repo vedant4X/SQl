@@ -14,6 +14,10 @@
     "rows": "ordered",
     "duplicates": "multiset"
   },
+  "planCheck": {
+    "forbidTemporaryTable": true,
+    "forbidFilesort": true
+  },
   "hints": [
     "Simply omit `DISTINCT` when selecting a primary key or unique key column without multiplying joins.",
     "Keep `WHERE amount >= 100` intact to filter qualifying records.",

@@ -14,6 +14,10 @@
     "rows": "ordered",
     "duplicates": "multiset"
   },
+  "planCheck": {
+    "forbidTemporaryTable": true,
+    "forbidFilesort": true
+  },
   "hints": [
     "Drop `GROUP BY product_id, title, price` and `HAVING` completely.",
     "Use `WHERE price >= 50` instead so rows are filtered directly without building a temporary grouping buffer.",
