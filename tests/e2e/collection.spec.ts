@@ -87,6 +87,7 @@ test("Back to gallery restores Inspect and Escape skips only the return animatio
   await page.goto("/");
   const reduced = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   await page.getByRole("button", { name: "Inspect cover" }).click();
+  await expect(page.getByRole("button", { name: "Show collection" })).toBeVisible();
   await page.getByRole("link", { name: "View problems" }).click();
   await expect(page.locator(".topic-disc")).toBeVisible();
   await page.getByRole("link", { name: "Back to gallery" }).click();

@@ -14,7 +14,7 @@ export function Collection({ topics }: { topics: TopicMeta[] }) {
   const [position, setPosition] = useState(0);
   const [inspect, setInspect] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
-  const finishIntro = useCollectionIntro(stageRef);
+  const pendingActionRef = useRef<(() => void) | null>(null);
   const tiltFrame = useRef(0);
   const tiltPoint = useRef({ x: 0, y: 0 });
   const tilted = useRef<HTMLElement | null>(null);
@@ -26,6 +26,18 @@ export function Collection({ topics }: { topics: TopicMeta[] }) {
     delete tilted.current.dataset.tilting;
     tilted.current = null;
   }
+  const { isSpreadRef, scrollToSpread } = useCollectionIntro(stageRef, {
+    onSpreadChange: (spread) => {
+      if (!spread) {
+        clearTilt();
+        setInspect(false);
+        return;
+      }
+      const action = pendingActionRef.current;
+      pendingActionRef.current = null;
+      action?.();
+    },
+  });
   useLayoutEffect(() => clearTilt, [position, inspect]);
   useLayoutEffect(() => {
     const trip = pendingReturn();
@@ -56,9 +68,16 @@ export function Collection({ topics }: { topics: TopicMeta[] }) {
     return () => window.removeEventListener("keydown", close);
   }, [inspect]);
   if (!active) return null;
+  const runAfterSpread = (action: () => void) => {
+    if (isSpreadRef.current) {
+      action();
+      return;
+    }
+    pendingActionRef.current = action;
+    scrollToSpread("smooth");
+  };
   const step = (by: number) => {
-    finishIntro.current?.();
-    setPosition((prev) => prev + by);
+    runAfterSpread(() => setPosition((prev) => prev + by));
   };
   return (
     <div className="collection-scroll">
@@ -74,7 +93,7 @@ export function Collection({ topics }: { topics: TopicMeta[] }) {
         }}
       >
         <div className="collection-tools">
-          <a href="#demo" onClick={() => finishIntro.current?.()}>
+          <a href="#demo">
             Interactive SQL demo ↓
           </a>
           <span className="hidden sm:block">
@@ -83,8 +102,11 @@ export function Collection({ topics }: { topics: TopicMeta[] }) {
           <button
             aria-pressed={inspect}
             onClick={() => {
-              finishIntro.current?.();
-              setInspect(!inspect);
+              if (isSpreadRef.current) {
+                setInspect((prev) => !prev);
+              } else {
+                runAfterSpread(() => setInspect(true));
+              }
             }}
           >
             {inspect ? <Layers size={16} /> : <Disc3 size={16} />}
@@ -97,7 +119,7 @@ export function Collection({ topics }: { topics: TopicMeta[] }) {
           data-inspect={inspect}
           data-restoring={arrival ? "" : undefined}
           onPointerDown={(e) => {
-            if (finishIntro.current || !e.isPrimary || e.button !== 0 || drag.current) return;
+            if (!isSpreadRef.current || !e.isPrimary || e.button !== 0 || drag.current) return;
             clearTilt();
             drag.current = { pointerId: e.pointerId, x: e.clientX };
             moved.current = false;
@@ -106,7 +128,7 @@ export function Collection({ topics }: { topics: TopicMeta[] }) {
           }}
           onPointerMove={(e) => {
             if (
-              finishIntro.current ||
+              !isSpreadRef.current ||
               !e.isPrimary ||
               (drag.current && drag.current.pointerId !== e.pointerId)
             )
@@ -185,10 +207,7 @@ export function Collection({ topics }: { topics: TopicMeta[] }) {
                 tabIndex={-1}
                 onClick={(event) => {
                   if (event.detail && moved.current) event.preventDefault();
-                  else {
-                    finishIntro.current?.();
-                    openDisc(event);
-                  }
+                  else openDisc(event);
                 }}
                 key={position + slot}
                 data-disc-link
@@ -225,8 +244,12 @@ export function Collection({ topics }: { topics: TopicMeta[] }) {
                 aria-label={"Go to " + topic.title}
                 aria-current={active === topic ? "step" : undefined}
                 onClick={() => {
-                  const delta = wrap(i - position);
-                  step(delta > count / 2 ? delta - count : delta);
+                  runAfterSpread(() =>
+                    setPosition((prev) => {
+                      const delta = wrap(i - prev);
+                      return prev + (delta > count / 2 ? delta - count : delta);
+                    })
+                  );
                 }}
               >
                 {String(topic.order).padStart(2, "0")}
@@ -248,10 +271,7 @@ export function Collection({ topics }: { topics: TopicMeta[] }) {
           <p>{active.description}</p>
           <Link
             data-disc-link
-            onClick={(event) => {
-              finishIntro.current?.();
-              openDisc(event);
-            }}
+            onClick={(event) => openDisc(event)}
             href={"/curriculum/" + active.slug}
           >
             View problems <ArrowUpRight size={19} />

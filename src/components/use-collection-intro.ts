@@ -1,116 +1,237 @@
 "use client";
 
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 import { pendingReturn } from "./open-disc";
 
-export function useCollectionIntro(stageRef: RefObject<HTMLDivElement | null>) {
-  const finish = useRef<(() => void) | null>(null);
-  const eligible = useRef(false);
+const EASING_TAU_MS = 90;
+const SETTLE_EPSILON = 0.0005;
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+interface UseCollectionIntroOptions {
+  onSpreadChange?: (spread: boolean) => void;
+}
+
+export function useCollectionIntro(
+  stageRef: RefObject<HTMLDivElement | null>,
+  options: UseCollectionIntroOptions = {}
+) {
+  const isSpreadRef = useRef(false);
+  const spreadTopRef = useRef(0);
+  const onSpreadChangeRef = useRef(options.onSpreadChange);
+  onSpreadChangeRef.current = options.onSpreadChange;
+
+  const scrollToSpread = useCallback((behavior: ScrollBehavior = "smooth") => {
+    const stage = stageRef.current;
+    const wrapper = stage?.closest("section")?.parentElement;
+    if (wrapper) {
+      const raw = parseFloat(getComputedStyle(wrapper, "::after").height) || 0;
+      spreadTopRef.current = Math.ceil(raw) + 2;
+    }
+    window.scrollTo({ top: spreadTopRef.current, behavior });
+  }, [stageRef]);
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
     const root = document.documentElement;
-    if (!stage || (!root.hasAttribute("data-cd-intro") && !eligible.current)) return;
+    if (!stage) return;
+    stage.dataset.ready = "1";
+
+    const section = stage.closest("section");
+    const wrapper = section?.parentElement;
+    if (!wrapper) return;
+
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    if (location.hash || pendingReturn() || motion.matches) {
-      delete root.dataset.cdIntro;
-      return;
-    }
-    eligible.current = true;
-    root.dataset.cdIntro = "";
     const controller = new AbortController();
     const { signal } = controller;
-    const cases = Array.from(stage.querySelectorAll<HTMLElement>(".jewel"));
-    const animations: Animation[] = [];
-    const section = stage.closest("section")!;
-    const wrapper = section.parentElement!;
-    // Measure the actual spacer. Rounding the two containing boxes independently
-    // can leave a pixel of scroll behind on fractional viewport sizes.
-    const measureTravel = () => Math.round(parseFloat(getComputedStyle(wrapper, "::after").height));
-    let travel = measureTravel();
-    let progress = 0;
-    let frame = 0;
-    let releaseFrame = 0;
-    let decoded = false;
 
-    function complete() {
-      const corrected = Math.max(0, scrollY - travel);
-      stage!.dataset.releasing = "";
-      delete root.dataset.cdIntro;
-      animations.forEach((animation) => animation.cancel());
-      window.scrollTo({ top: corrected, behavior: "instant" });
-      eligible.current = false;
-      finish.current = null;
-      controller.abort();
-      cancelAnimationFrame(frame);
-      releaseFrame = requestAnimationFrame(() => {
-        delete stage!.dataset.releasing;
+    let animations: Animation[] = [];
+    let animatedEls: HTMLElement[] = [];
+    let rafId = 0;
+    let restoreFrame = 0;
+    let lastTime = 0;
+
+    const measure = () => {
+      const raw = parseFloat(getComputedStyle(wrapper, "::after").height) || 0;
+      const clamped = Math.max(1, Math.floor(raw));
+      spreadTopRef.current = Math.ceil(raw) + 2;
+      return clamped;
+    };
+
+    let travel = measure();
+    let target = 0;
+    let displayed = 0;
+
+    const cancelAnimations = () => {
+      if (!animations.length) return;
+      for (const animation of animations) animation.cancel();
+      animations = [];
+      animatedEls = [];
+    };
+
+    const ensureAnimations = () => {
+      const currentCases = Array.from(stage.querySelectorAll<HTMLElement>(".jewel"));
+      const matchesCurrent =
+        animations.length === currentCases.length &&
+        currentCases.every((el, idx) => el === animatedEls[idx]);
+      if (matchesCurrent) return;
+
+      cancelAnimations();
+      animations = currentCases.map((el) => {
+        const animation = el.animate(
+          [{ transform: "var(--stack-pose)" }, { transform: "var(--spread-pose)" }],
+          { duration: 1000, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" }
+        );
+        animation.pause();
+        return animation;
       });
-    }
-    finish.current = complete;
+      animatedEls = currentCases;
+    };
 
-    function update() {
-      frame = 0;
-      progress = Math.max(progress, Math.min(1, scrollY / Math.max(1, travel)));
-      if (progress >= 1) return complete();
-      if (!progress) return;
-      if (!animations.length) {
-        root.dataset.cdIntro = "spreading";
-        for (const el of cases) {
-          const animation = el.animate(
-            [{ transform: "var(--stack-pose)" }, { transform: "var(--spread-pose)" }],
-            { duration: 1000, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" }
-          );
-          animation.pause();
-          animation.currentTime = 0;
-          animations.push(animation);
+    const applyProgress = (progress: number) => {
+      if (progress >= 1 || motion.matches) {
+        cancelAnimations();
+        delete root.dataset.cdIntro;
+        if (!isSpreadRef.current) {
+          isSpreadRef.current = true;
+          onSpreadChangeRef.current?.(true);
         }
+        return;
       }
-      animations.forEach((animation, index) => {
-        const delay = Math.abs(Number(cases[index].dataset.slot)) * 0.055;
-        animation.currentTime = Math.max(0, (progress - delay) / (1 - delay)) * 1000;
-      });
-    }
-    function schedule() {
-      if (decoded && !frame) frame = requestAnimationFrame(update);
-    }
-    window.addEventListener("scroll", schedule, { passive: true, signal });
-    window.addEventListener(
-      "resize",
-      () => {
-        travel = measureTravel();
-        schedule();
-      },
-      { signal }
-    );
-    window.addEventListener("keydown", complete, { capture: true, signal });
-    window.addEventListener("hashchange", complete, { signal });
-    window.addEventListener("pagehide", complete, { signal });
-    motion.addEventListener("change", complete, { signal });
 
-    // All eleven mounted cases will be exposed by scrolling. Decode their actual
-    // sources before advancing any of their transforms, including on a fast fling.
-    const covers = cases.map((el) => {
+      if (isSpreadRef.current) {
+        isSpreadRef.current = false;
+        onSpreadChangeRef.current?.(false);
+      }
+
+      if (progress <= 0) {
+        cancelAnimations();
+        root.dataset.cdIntro = "pending";
+        return;
+      }
+
+      root.dataset.cdIntro = "spreading";
+      ensureAnimations();
+      for (let i = 0; i < animations.length; i++) {
+        const slot = Number(animatedEls[i]?.dataset.slot ?? 0);
+        const delay = Math.abs(slot) * 0.055;
+        const local = clamp((progress - delay) / (1 - delay), 0, 1);
+        animations[i].currentTime = local * 1000;
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      lastTime = 0;
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (motion.matches) {
+        target = 1;
+        displayed = 1;
+        applyProgress(1);
+        lastTime = 0;
+        return;
+      }
+
+      const dt = lastTime ? Math.min(64, Math.max(0, now - lastTime)) : 16;
+      lastTime = now;
+      target = clamp(window.scrollY / travel, 0, 1);
+
+      const alpha = 1 - Math.exp(-dt / EASING_TAU_MS);
+      displayed += (target - displayed) * alpha;
+      if (Math.abs(target - displayed) < SETTLE_EPSILON) {
+        displayed = target;
+      }
+
+      applyProgress(displayed);
+
+      if (displayed !== target) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        lastTime = 0;
+      }
+    };
+
+    const schedule = () => {
+      if (motion.matches) {
+        stopLoop();
+        target = 1;
+        displayed = 1;
+        applyProgress(1);
+        return;
+      }
+      target = clamp(window.scrollY / travel, 0, 1);
+      if (displayed === target) return;
+      if (!rafId) {
+        lastTime = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const snapToScroll = () => {
+      stopLoop();
+      travel = measure();
+      target = motion.matches ? 1 : clamp(window.scrollY / travel, 0, 1);
+      displayed = target;
+      stage.dataset.restoring = "";
+      applyProgress(displayed);
+      // Flush style synchronously while data-restoring disables CSS transitions.
+      void stage.offsetWidth;
+      cancelAnimationFrame(restoreFrame);
+      restoreFrame = requestAnimationFrame(() => {
+        delete stage.dataset.restoring;
+      });
+    };
+
+    // Coming back from a topic page must land at the spread scroll position before returnDisc() measures.
+    if (!motion.matches && pendingReturn()) {
+      travel = measure();
+      if (window.scrollY < spreadTopRef.current) {
+        window.scrollTo({ top: spreadTopRef.current, behavior: "instant" });
+      }
+      target = 1;
+      displayed = 1;
+      stage.dataset.restoring = "";
+      applyProgress(1);
+      void stage.offsetWidth;
+      cancelAnimationFrame(restoreFrame);
+      restoreFrame = requestAnimationFrame(() => {
+        delete stage.dataset.restoring;
+      });
+    } else {
+      snapToScroll();
+    }
+
+    // Warm cover image decoding in the background without blocking scroll updates.
+    for (const el of stage.querySelectorAll<HTMLElement>(".jewel")) {
+      const cover = el.dataset.cover;
+      if (!cover) continue;
       const image = new Image();
-      image.src = el.dataset.cover!;
-      return image.decode();
-    });
-    void Promise.allSettled(covers).then(() => {
-      if (signal.aborted) return;
-      decoded = true;
-      schedule();
-    });
+      image.src = cover;
+      void image.decode().catch(() => {});
+    }
+
+    window.addEventListener("scroll", schedule, { passive: true, signal });
+    window.addEventListener("resize", snapToScroll, { signal });
+    window.addEventListener("pageshow", snapToScroll, { signal });
+    motion.addEventListener("change", snapToScroll, { signal });
 
     return () => {
       controller.abort();
-      cancelAnimationFrame(frame);
-      cancelAnimationFrame(releaseFrame);
-      animations.forEach((animation) => animation.cancel());
-      delete stage.dataset.releasing;
+      stopLoop();
+      cancelAnimationFrame(restoreFrame);
+      cancelAnimations();
+      delete stage.dataset.ready;
+      delete stage.dataset.restoring;
       delete root.dataset.cdIntro;
-      finish.current = null;
     };
   }, [stageRef]);
 
-  return finish;
+  return { isSpreadRef, scrollToSpread };
 }

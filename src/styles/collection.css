@@ -631,19 +631,22 @@ body:has(.disc-flight:not([data-landing])) .pressing-header {
   transition: none;
 }
 
-/* The entry script opts in only for a fresh document at the top of the gallery. */
-html[data-cd-intro] .collection-scroll::after {
-  content: "";
-  display: block;
-  height: 80svh;
+/* Keep the 80svh scroll travel and sticky stage permanently when motion is enabled. */
+@media (prefers-reduced-motion: no-preference) {
+  .collection-scroll {
+    overflow-anchor: none;
+  }
+  .collection-scroll::after {
+    content: "";
+    display: block;
+    height: 80svh;
+  }
+  .collection {
+    position: sticky;
+    top: 65px;
+  }
 }
-html[data-cd-intro] .collection {
-  position: sticky;
-  top: 65px;
-}
-html[data-cd-intro] .collection-scroll {
-  overflow-anchor: none;
-}
+
 html[data-cd-intro] .stage .jewel {
   --stack-pose: translate(-50%, -50%)
     translate3d(calc(var(--slot) * 2px), calc(var(--depth) * -2px), calc(var(--depth) * -3px))
@@ -651,7 +654,12 @@ html[data-cd-intro] .stage .jewel {
   transform: var(--stack-pose);
   transition: none;
 }
-.stage[data-releasing] .jewel,
+html[data-cd-intro] .stage[data-inspect="true"] .jewel:not([data-slot="0"]) {
+  opacity: 1;
+}
+html[data-cd-intro] .stage[data-inspect="true"] .jewel[data-slot="0"] {
+  transform: var(--stack-pose);
+}
 .stage .jewel[data-tilting],
 .stage .jewel[data-tilting] .lid::after {
   transition: none;
