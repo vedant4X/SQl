@@ -41,7 +41,7 @@ export function ViewTransitionManager() {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
       const anchor = (e.target as HTMLElement | null)?.closest("a[href]") as HTMLAnchorElement | null;
-      if (!anchor) return;
+      if (!anchor || anchor.hasAttribute("data-disc-link")) return;
       if (anchor.target && anchor.target !== "_self") return;
       if (anchor.hasAttribute("download")) return;
 

@@ -13,8 +13,10 @@ import { getLastSentEmail, clearSentEmails } from "@/server/email";
 import { createSession, hashToken } from "@/server/auth/session";
 import { hashOtpCode } from "@/server/auth/reset";
 import { formatUtcDateTime } from "@/server/db";
+import { usePasswordAuth } from "../fixtures/password-auth";
 
 describe("Auth Lifecycle & Session Integration Tests (Section 6 & 7A)", () => {
+  usePasswordAuth();
   let appConn: mysql.Connection;
   const testEmail = `learner-${crypto.randomUUID()}@test-auth.dev`;
   const testUsername = `user_${crypto.randomUUID().slice(0, 8)}`;

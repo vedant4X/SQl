@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { headers } from "next/headers";
 import localFont from "next/font/local";
 import { SkipToContent } from "@/components/skip-to-content";
 import { SessionProvider } from "@/components/auth/session-provider";
 import { ViewTransitionManager } from "@/components/view-transition-manager";
-import { validateSession, getSessionCookieName, SESSION_COOKIE_NAME, type SessionUser } from "@/server/auth/session";
-import { googleSignInEnabled } from "@/server/auth/methods";
 import "./globals.css";
 import { BRAND_NAME } from "@/config/brand";
 
@@ -41,37 +39,30 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = await cookies();
-  const themeCookie = cookieStore.get("quro_theme")?.value;
-  const initialTheme =
-    themeCookie === "light"
-      ? "light"
-      : themeCookie === "system"
-        ? undefined
-        : "dark";
-  const sessionToken =
-    cookieStore.get(getSessionCookieName())?.value ??
-    cookieStore.get(SESSION_COOKIE_NAME)?.value;
-
-  let initialUser: SessionUser | null = null;
-  if (sessionToken) {
-    try {
-      const session = await validateSession(sessionToken);
-      initialUser = session?.user ?? null;
-    } catch {
-      initialUser = null;
-    }
-  }
-
+  // Development serves public assets immediately after edits. Use its request
+  // nonce there. Production HTML stays static and pins the built asset by hash.
+  const development = process.env.NODE_ENV === "development";
+  const nonce = development ? (await headers()).get("x-nonce") ?? undefined : undefined;
   return (
     <html
       lang="en"
-      data-theme={initialTheme}
+      data-theme="dark"
       suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} js`}
     >
+      <head>
+        {/* Apply the saved theme and entry pose before the browser paints the static page. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script
+          src="/quro-entry.js"
+          nonce={nonce}
+          // Browsers conceal the nonce content attribute before React hydrates.
+          suppressHydrationWarning={Boolean(nonce)}
+          integrity={development ? undefined : process.env.QURO_ENTRY_INTEGRITY}
+        />
+      </head>
       <body className="antialiased font-sans bg-bg text-text selection:bg-accent selection:text-on-accent min-h-screen">
-        <SessionProvider initialUser={initialUser} googleSignIn={googleSignInEnabled()}>
+        <SessionProvider>
           <ViewTransitionManager />
           <SkipToContent />
           {children}

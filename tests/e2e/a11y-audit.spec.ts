@@ -16,7 +16,7 @@ const PUBLIC_ROUTES = [
   "/does-not-exist-404",
 ];
 
-test.describe("UI, Theme, Accessibility, Lenis & Editor Audit", () => {
+test.describe("UI, Theme, Accessibility, Scrolling & Editor Audit", () => {
   for (const route of PUBLIC_ROUTES) {
     test(`Public route ${route} passes accessibility checks in both themes`, async ({
       page,
@@ -77,21 +77,7 @@ test.describe("UI, Theme, Accessibility, Lenis & Editor Audit", () => {
         await expect(page.locator('a[href="#main-content"]')).toHaveCount(1);
         await expect(page.locator("#main-content")).toHaveCount(1);
 
-        // Verify Lenis active ONLY on landing page after client hydration
-        if (route === "/") {
-          if (testInfo.project.name === "desktop") {
-            await expect
-              .poll(() =>
-                page.evaluate(() => document.documentElement.classList.contains("lenis"))
-              )
-              .toBe(true);
-          }
-        } else {
-          const hasLenis = await page.evaluate(() =>
-            document.documentElement.classList.contains("lenis")
-          );
-          expect(hasLenis).toBe(false);
-        }
+        await expect(page.locator("html")).not.toHaveClass(/\blenis\b/);
 
         // Verify no horizontal overflow
         const overflow = await page.evaluate(() => ({
@@ -205,25 +191,23 @@ test.describe("UI, Theme, Accessibility, Lenis & Editor Audit", () => {
     await expect(previewDialog).toBeHidden();
   });
 
-  test("Plain-mode fallback editor works and Lenis tears down when leaving /", async ({
+  test("Native scrolling works on entry and the plain-mode editor works after leaving the gallery", async ({
     page,
   }, testInfo) => {
     if (testInfo.project.name !== "desktop") return;
     test.setTimeout(60000);
 
-    // Start on landing page -> Lenis active
     await page.goto("/", { waitUntil: "load" });
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.classList.contains("lenis")))
-      .toBe(true);
+    await expect(page.locator("html[data-cd-intro]")).toHaveCount(1);
+    await page.mouse.wheel(0, 160);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(160);
+    await expect(page.locator("html")).not.toHaveClass(/\blenis\b/);
 
-    // Client-side navigation via link to /curriculum -> Lenis removed
     await page.locator('header a[href="/curriculum"]').first().click();
     await expect(page).toHaveURL(/\/curriculum$/);
     await expect(page.locator("h1")).toBeVisible();
-    expect(
-      await page.evaluate(() => document.documentElement.classList.contains("lenis"))
-    ).toBe(false);
+    await expect(page.locator("html[data-cd-intro]")).toHaveCount(0);
+    await expect(page.locator("html")).not.toHaveClass(/\blenis\b/);
 
     // Practice editor: toggle to Plain Mode fallback textarea and run query
     await page.goto("/practice/select-all-departments");
@@ -240,7 +224,7 @@ test.describe("UI, Theme, Accessibility, Lenis & Editor Audit", () => {
     });
   });
 
-  test("Reduced motion disables Lenis, nav-link underline transitions, and Tailwind animations", async ({
+  test("Reduced motion disables the gallery intro, nav-link underline transitions, and Tailwind animations", async ({
     page,
   }, testInfo) => {
     if (testInfo.project.name !== "reduced-motion") return;
@@ -262,6 +246,7 @@ test.describe("UI, Theme, Accessibility, Lenis & Editor Audit", () => {
     });
 
     expect(checks.lenisActive).toBe(false);
+    await expect(page.locator("html[data-cd-intro]")).toHaveCount(0);
     expect(checks.navAfterDuration).toBe("0s");
     expect(checks.pulseAnim).toBe("none");
   });

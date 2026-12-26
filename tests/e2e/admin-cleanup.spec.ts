@@ -190,7 +190,7 @@ test.describe("Admin Console & Access Controls E2E (Guest, User, Admin)", () => 
       await expect(page.getByTestId(`admin-audit-row-${targetPgId}`)).toBeVisible();
 
       // Switch to light theme & verify Axe WCAG AA + screenshot
-      const themeBtn = page.getByRole("button", { name: /Switch to (light|dark) theme/i });
+      const themeBtn = page.getByRole("button", { name: "Switch to light theme", exact: true });
       await themeBtn.click();
       await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
       const lightAxe = await new AxeBuilder({ page }).analyze();

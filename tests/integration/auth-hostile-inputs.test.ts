@@ -6,8 +6,10 @@ import { HOSTILE_STRINGS } from "../fixtures/hostile-strings";
 import { POST as registerHandler } from "@/app/api/auth/register/route";
 import { POST as loginHandler } from "@/app/api/auth/login/route";
 import { POST as resetHandler } from "@/app/api/auth/reset/route";
+import { usePasswordAuth } from "../fixtures/password-auth";
 
 describe("Auth Hostile Input & Boundary Suite (Section 6A & 18)", () => {
+  usePasswordAuth();
   let appConn: mysql.Connection;
 
   beforeAll(async () => {

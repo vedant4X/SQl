@@ -16,6 +16,7 @@ export function GalleryBack({ slug }: { slug: string }) {
   return (
     <Link
       className="mr-6 text-xs font-mono text-text-muted hover:text-accent-ink inline-flex items-center gap-1.5 focus-ring rounded mb-4"
+      data-disc-link
       href="/"
       onNavigate={() => prepareReturn(slug)}
     >

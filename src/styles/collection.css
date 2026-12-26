@@ -64,7 +64,7 @@
   width: var(--size);
   aspect-ratio: 1.106;
   transform-style: preserve-3d;
-  transform: translate(-50%, -50%)
+  --spread-pose: translate(-50%, -50%)
     translate3d(
       calc(var(--size) * var(--x)),
       calc(var(--size) * var(--y)),
@@ -72,13 +72,14 @@
     )
     rotateZ(var(--roll)) rotateY(calc(var(--angle) + var(--yaw, 0deg) * 0.35))
     rotateX(calc(var(--lean) + var(--pitch, 0deg) * 0.4));
+  transform: var(--spread-pose);
   transition:
     transform 0.48s cubic-bezier(0.18, 0.79, 0.16, 1),
     opacity 0.45s;
 }
 .jewel[data-slot="0"] {
   --tilt: var(--yaw, 0deg);
-  transform: translate(-50%, -50%) translate3d(0, 0, 0) rotateZ(var(--roll))
+  --spread-pose: translate(-50%, -50%) translate3d(0, 0, 0) rotateZ(var(--roll))
     rotateY(calc(var(--angle) + var(--tilt))) rotateX(calc(var(--lean) + var(--pitch, 0deg)));
 }
 .stage[data-inspect="true"] .jewel:not([data-slot="0"]) {
@@ -102,17 +103,11 @@
   border-radius: 1.2%;
 }
 .tray {
-  /* Oversample the art and type, then smooth fine edges before perspective projection. */
-  width: 200%;
-  height: 200%;
-  transform-origin: top left;
-  transform: scale(0.5);
-  filter: blur(0.46px);
   background:
     linear-gradient(135deg, rgb(var(--foil) / 0.28), transparent 43%, rgb(var(--foil) / 0.13)),
     var(--black);
   box-shadow:
-    0 36px 76px rgb(var(--carbon) / 0.27),
+    0 10px 22px rgb(var(--carbon) / 0.27),
     inset 0 0 0 3px var(--black),
     inset 0 0 0 4px var(--glint);
 }
@@ -151,10 +146,10 @@
     rgb(var(--foil) / 0.18) 71%
   );
   box-shadow:
-    inset 0 0 0 4px var(--smoke),
-    0 0 0 5px var(--black),
-    0 0 3px 7px rgb(var(--foil) / 0.22),
-    0 6px 14px 6px var(--smoke);
+    inset 0 0 0 2px var(--smoke),
+    0 0 0 3px var(--black),
+    0 0 2px 4px rgb(var(--foil) / 0.22),
+    0 2px 5px 2px var(--smoke);
 }
 .record {
   background: var(--cover) center/cover;
@@ -322,12 +317,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  width: 200%;
-  height: 200%;
-  transform-origin: top left;
-  transform: scale(0.5);
   background: url(/pressings/crystal.svg) center/100% 100% no-repeat;
-  filter: blur(0.5px);
 }
 .spine,
 .rim {
@@ -580,7 +570,6 @@
 }
 @keyframes track-arrival {
   from {
-    opacity: 0;
     transform: perspective(800px) translateY(18px) rotateX(-14deg);
   }
 }
@@ -642,7 +631,35 @@ body:has(.disc-flight:not([data-landing])) .pressing-header {
   transition: none;
 }
 
-/* Lower the contrast of subpixel detail on cases seen nearly edge-on. */
-.stage .jewel:not([data-slot="0"]) .tray {
-  filter: blur(0.9px);
+/* The entry script opts in only for a fresh document at the top of the gallery. */
+html[data-cd-intro] .collection-scroll::after {
+  content: "";
+  display: block;
+  height: 80svh;
+}
+html[data-cd-intro] .collection {
+  position: sticky;
+  top: 65px;
+}
+html[data-cd-intro] .collection-scroll {
+  overflow-anchor: none;
+}
+html[data-cd-intro] .stage .jewel {
+  --stack-pose: translate(-50%, -50%)
+    translate3d(calc(var(--slot) * 2px), calc(var(--depth) * -2px), calc(var(--depth) * -3px))
+    rotateZ(-5deg) rotateY(-11deg) rotateX(5deg);
+  transform: var(--stack-pose);
+  transition: none;
+}
+.stage[data-releasing] .jewel,
+.stage .jewel[data-tilting],
+.stage .jewel[data-tilting] .lid::after {
+  transition: none;
+}
+
+/* At rest, only the edges of the lower cases are exposed. Defer drawing
+   their covered faces until the first scroll frame separates them. */
+html[data-cd-intro]:not([data-cd-intro="spreading"]) .jewel:not([data-slot="0"]) :is(.well, .record),
+html[data-cd-intro]:not([data-cd-intro="spreading"]) .jewel:not([data-slot="0"]) .lid::before {
+  visibility: hidden;
 }

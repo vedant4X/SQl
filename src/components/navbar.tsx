@@ -23,7 +23,7 @@ const PUBLIC_NAV_ITEMS: NavItem[] = [
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, googleSignIn, setUser } = useSession();
+  const { user, status, googleSignIn, setUser, refreshSession } = useSession();
   const [isOpen, setIsOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -97,10 +97,16 @@ export function Navbar() {
     return pathname === href;
   };
 
+  const retrySession = (
+    <button type="button" className="text-sm focus-ring" onClick={() => void refreshSession()}>
+      Retry account status
+    </button>
+  );
+
   return (
     <>
     <header className="sticky top-0 z-40 w-full border-b border-border glass-surface glass-blur-layer rounded-none">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between lg:justify-start lg:gap-2 xl:gap-8">
         {/* Mobile menu button (left below lg) */}
         <div className="flex items-center gap-3 lg:hidden">
           <button
@@ -122,7 +128,7 @@ export function Navbar() {
         </div>
 
         {/* Center links (desktop) */}
-        <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-6 xl:gap-8">
+        <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-3 xl:gap-8">
           {navItems.map((item) => {
             const active = isActive(item.href);
             return (
@@ -146,10 +152,11 @@ export function Navbar() {
         </nav>
 
         {/* Right side controls: Theme, Mute, Session Controls */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="ml-auto flex items-center justify-end gap-2 sm:gap-3">
           <MuteToggle />
           <ThemeToggle />
-          {user ? (
+          <div aria-busy={status === "loading"} className="hidden sm:flex sm:w-[12rem] lg:w-[17rem] xl:w-[21rem] justify-end">
+          {status === "loading" ? null : status === "error" ? retrySession : user ? (
             <div className="hidden lg:flex items-center gap-2">
               <span
                 data-testid="nav-user-name"
@@ -201,6 +208,7 @@ export function Navbar() {
               )}
             </div>
           )}
+          </div>
         </div>
       </div>
     </header>
@@ -248,7 +256,7 @@ export function Navbar() {
           </div>
 
           <div className="pt-6 border-t border-border flex flex-col gap-3">
-            {user ? (
+            {status === "loading" ? null : status === "error" ? retrySession : user ? (
               <>
                 <div
                   data-testid="mobile-nav-user-name"

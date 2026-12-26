@@ -1,5 +1,4 @@
 import { Collection } from "@/components/Collection";
-import { LenisScroller } from "@/components/lenis-scroller";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Navbar } from "@/components/navbar";
@@ -18,7 +17,6 @@ export default function LandingPage() {
   const levels = getCurriculumLevels();
   return (
     <>
-      <LenisScroller />
       <Navbar />
       <main id="main-content">
         <Collection topics={getAllTopics()} />

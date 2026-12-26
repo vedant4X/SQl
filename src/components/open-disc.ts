@@ -96,8 +96,9 @@ function fly(source: HTMLElement, stage: HTMLElement, headerDisc?: DOMRect) {
   const controller = new AbortController();
   const { signal } = controller;
   const close = () => controller.abort();
-  scene.addEventListener("click", close, { signal });
-  const timeout = window.setTimeout(close, 5500);
+  window.addEventListener("click", close, { signal, capture: true });
+  window.addEventListener("touchstart", close, { signal, passive: true, capture: true });
+  const timeout = window.setTimeout(close, 640);
   signal.addEventListener("abort", () => {
     clearTimeout(timeout);
     scene.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
@@ -112,7 +113,7 @@ function fly(source: HTMLElement, stage: HTMLElement, headerDisc?: DOMRect) {
     "keydown",
     (e) => {
       if (e.key === "Escape") e.preventDefault();
-      if (e.key === "Escape" || e.key === "Tab") close();
+      close();
     },
     { signal, capture: true }
   );
@@ -158,7 +159,7 @@ function fly(source: HTMLElement, stage: HTMLElement, headerDisc?: DOMRect) {
           { transform: center + " translateX(-85%) rotate(-9deg)", opacity: 0 },
           { transform: center, opacity: 1 },
         ],
-        { delay: 260, duration: 650, easing: glide, fill: "both" }
+        { delay: 65, duration: 205, easing: glide, fill: "both" }
       );
       const glideIn = disc.animate(
         [
@@ -173,7 +174,7 @@ function fly(source: HTMLElement, stage: HTMLElement, headerDisc?: DOMRect) {
             ),
           },
         ],
-        { duration: 1040, fill: "both" }
+        { duration: 260, fill: "both" }
       );
       await glideIn.finished;
       if (signal.aborted) return;
@@ -182,7 +183,7 @@ function fly(source: HTMLElement, stage: HTMLElement, headerDisc?: DOMRect) {
       tray.append(disc);
       scene.dataset.seated = "true";
       await caseLid.animate([{ transform: open }, { transform: closed }], {
-        duration: 510,
+        duration: 130,
         easing: glide,
         fill: "both",
       }).finished;
@@ -191,97 +192,92 @@ function fly(source: HTMLElement, stage: HTMLElement, headerDisc?: DOMRect) {
       const end = stage.getBoundingClientRect();
       const delta = end.top + end.height / 2 - innerHeight / 2;
       pivot.animate([{ transform: "none" }, { transform: "translateY(" + delta + "px)" }], {
-        duration: 510,
+        duration: 130,
         easing: glide,
         fill: "both",
       });
-      backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: "both" });
+      backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, fill: "both" });
       await frame.animate(
         [{ transform: center }, { transform: getComputedStyle(source).transform }],
-        { duration: 510, easing: glide, fill: "both" }
+        { duration: 130, easing: glide, fill: "both" }
       ).finished;
       return;
     }
 
-    backdrop.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 270, fill: "both" });
-    pivot.animate(
-      [
-        { transform: "none" },
-        { transform: "translateY(" + (innerHeight / 2 - bounds.top - bounds.height / 2) + "px)" },
-      ],
-      { duration: 410, easing: ease, fill: "both" }
+    // Schedule the outbound choreography on one timeline. Cold navigation can
+    // mount the topic late, so give the disc a header destination immediately.
+    const release = 180;
+    const landing = 340;
+    const duration = 560;
+    const pivotMove = "translateY(" + (innerHeight / 2 - bounds.top - bounds.height / 2) + "px)";
+    pivot.style.transform = pivotMove;
+    frame.style.transform = center;
+    const origin = disc.getBoundingClientRect();
+    const seated = disc.cloneNode(true) as HTMLElement;
+    disc.replaceWith(seated);
+    moveToScreen();
+    const startPose = pose(
+      origin.left + origin.width / 2,
+      origin.top + origin.height / 2,
+      origin.width,
+      0
     );
-    frame.animate([{ transform: start }, { transform: center }], {
-      duration: 410,
+
+    const destination = () => {
+      const target = document.querySelector<HTMLElement>(".pressing-header .topic-disc");
+      if (target) {
+        target.dataset.arrived = "true";
+        const rect = target.getBoundingClientRect();
+        return pose(rect.left + rect.width / 2, rect.top + rect.height / 2, rect.width, 360);
+      }
+      const width = innerWidth < 640 ? 72 : Math.min(166, Math.max(100, innerWidth * 0.14));
+      const gutter = Math.max(0, (innerWidth - 1200) / 2) + (innerWidth < 640 ? 16 : 24);
+      return pose(gutter + width / 2, (innerWidth < 768 ? 140 : 158) + width / 2, width, 360);
+    };
+    const frames = () => [
+      { transform: startPose, opacity: 0, offset: 0 },
+      { transform: startPose, opacity: 0, offset: release / duration },
+      { transform: startPose, opacity: 1, offset: release / duration },
+      { transform: lifted, opacity: 1, offset: landing / duration, easing: glide },
+      { transform: destination(), opacity: 1 },
+    ];
+    backdrop.animate(
+      [
+        { opacity: 0 },
+        { opacity: 1, offset: 0.18 },
+        { opacity: 1, offset: landing / duration },
+        { opacity: 0 },
+      ],
+      { duration, fill: "both" }
+    );
+    pivot.animate([{ transform: "none" }, { transform: pivotMove }], {
+      duration: 120,
       easing: ease,
       fill: "both",
     });
-
-    await caseLid.animate([{ transform: closed }, { transform: open }], {
-      duration: 600,
-      delay: 180,
-      easing: glide,
-      fill: "both",
-    }).finished;
-    if (signal.aborted) return;
-
-    // The lid has cleared the spindle. Continue in viewport coordinates so
-    // the disc can leave the case and land exactly over the destination art.
-    const origin = disc.getBoundingClientRect();
-
-    moveToScreen();
     frame.animate(
       [
-        { transform: center, opacity: 1 },
+        { transform: start, opacity: 1, easing: ease },
+        { transform: center, opacity: 1, offset: 0.4 },
+        { transform: center, opacity: 1, offset: 0.6 },
         { transform: center + " translateX(-85%) rotate(-9deg)", opacity: 0 },
       ],
-      { duration: 620, easing: glide, fill: "both" }
+      { duration: 350, fill: "both" }
     );
-    await disc.animate(
-      [
-        {
-          transform: pose(
-            origin.left + origin.width / 2,
-            origin.top + origin.height / 2,
-            origin.width,
-            0
-          ),
-        },
-        { transform: lifted },
-      ],
-      { duration: 590, easing: "cubic-bezier(.33,0,.63,.62)", fill: "both" }
-    ).finished;
-    if (signal.aborted) return;
-    const spin = disc.animate([{ transform: lifted }, { transform: pose(x, y, diameter, 570) }], {
-      duration: 800,
-      iterations: Infinity,
+    caseLid.animate([{ transform: closed }, { transform: open }], {
+      delay: 25,
+      duration: 155,
+      easing: glide,
+      fill: "both",
     });
-    let target = document.querySelector<HTMLElement>(".pressing-header .topic-disc");
-    while (!target && !signal.aborted) {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      target = document.querySelector<HTMLElement>(".pressing-header .topic-disc");
-    }
-    if (!target || signal.aborted) return;
-    target.dataset.arrived = "true";
-    const dest = target.getBoundingClientRect();
-    const angle = 210 + (Number(spin.currentTime) * 360) / 800;
-    spin.cancel();
-    scene.dataset.landing = "true";
-    backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 440, fill: "both" });
-    await disc.animate(
-      [
-        { transform: pose(x, y, diameter, angle) },
-        {
-          transform: pose(
-            dest.left + dest.width / 2,
-            dest.top + dest.height / 2,
-            dest.width,
-            Math.ceil((angle + 100) / 360) * 360
-          ),
-        },
-      ],
-      { duration: 640, easing: "cubic-bezier(.32,.68,.32,1)", fill: "both" }
-    ).finished;
+    seated.animate([{ opacity: 1 }, { opacity: 0 }], { delay: release, duration: 1, fill: "both" });
+    const flight = disc.animate(frames(), { duration, fill: "both" });
+    const handoff = window.setTimeout(() => {
+      scene.dataset.landing = "true";
+      (flight.effect as KeyframeEffect).setKeyframes(frames());
+    }, landing);
+    signal.addEventListener("abort", () => clearTimeout(handoff), { once: true });
+    await flight.finished;
   }
 
   void play(lid, record)

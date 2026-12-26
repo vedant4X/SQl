@@ -1,7 +1,14 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { wgslTurbopackRule } from "@vgpu/wgsl/next";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: {
+    QURO_ENTRY_INTEGRITY: "sha256-" + createHash("sha256")
+      .update(readFileSync(new URL("./public/quro-entry.js", import.meta.url)))
+      .digest("base64"),
+  },
   turbopack: { rules: { "*.wgsl": wgslTurbopackRule() } },
   webpack(config) {
     config.module.rules.push({ test: /\.wgsl$/, loader: "@vgpu/wgsl/loader-webpack" });

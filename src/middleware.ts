@@ -15,9 +15,12 @@ export function middleware(req: NextRequest) {
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-nonce", nonce);
 
+  // The static document can authorize its exact external pre-paint script by hash.
+  const entryHash = process.env.QURO_ENTRY_INTEGRITY;
+  const trustedEntry = entryHash ? ` '${entryHash}'` : "";
   const cspReportOnly = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://accounts.google.com`,
+    `script-src 'self' 'nonce-${nonce}'${trustedEntry} 'strict-dynamic' https://accounts.google.com`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://lh3.googleusercontent.com",
     "font-src 'self'",
