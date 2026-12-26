@@ -307,6 +307,7 @@ export async function POST(
     solutionSaved: judgeResult.verdict === "correct",
     savedAt: now.toISOString(),
     sampleDiff: judgeResult.sampleDiff,
+    planFeedback: judgeResult.planFeedback,
     error: judgeResult.error,
     message: judgeResult.message,
     attestation: signature,

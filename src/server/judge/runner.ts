@@ -4,6 +4,7 @@ import { getRoPool, getJudgePool } from "@/server/db/pools";
 import { env } from "@/server/env";
 import { formatFriendlyMySqlError } from "./errors";
 import { TabularData } from "./comparator";
+import { extractPlanSummary, type ExplainPlanSummary } from "./explain";
 import { validateStudentSql } from "./validator";
 
 export interface ExecutionResult extends TabularData {
@@ -237,6 +238,96 @@ export async function runJudgeQuery(
       }
     }
 
+    throw formatFriendlyMySqlError(err);
+  } finally {
+    if (!isDestroyed) {
+      try {
+        conn.release();
+      } catch {
+        // already closed
+      }
+    }
+  }
+}
+
+/**
+ * Executes `EXPLAIN FORMAT=JSON` for a validated read-only student SQL query
+ * against the specified dataset variant (used on `sample` for execution-plan grading).
+ */
+export async function runExplainQuery(
+  dataset: string,
+  variant: "sample" | "hidden1" | "hidden2",
+  sql: string
+): Promise<ExplainPlanSummary> {
+  if (!/^[a-z0-9_]+$/i.test(dataset)) {
+    throw { code: "INVALID_DATASET", message: "Invalid dataset identifier." };
+  }
+  if (!["sample", "hidden1", "hidden2"].includes(variant)) {
+    throw { code: "INVALID_VARIANT", message: "Invalid dataset variant." };
+  }
+
+  try {
+    validateStudentSql(sql, env.MAX_QUERY_LENGTH || 10000);
+  } catch (err) {
+    throw formatFriendlyMySqlError(err);
+  }
+
+  const timeoutMs = env.STATEMENT_TIMEOUT_MS || QUERY_TIMEOUT_MS;
+  const pool = variant === "sample" ? getRoPool() : getJudgePool();
+  const conn = await pool.getConnection();
+  let isDestroyed = false;
+
+  try {
+    const schema = `ds_${dataset}_${variant}`;
+    await conn.query(`USE \`${schema}\``);
+    await conn.query(
+      "SET SESSION max_execution_time = ?, SESSION cte_max_recursion_depth = ?",
+      [timeoutMs, MAX_CTE_RECURSION_DEPTH]
+    );
+    await conn.query(`START TRANSACTION READ ONLY`);
+
+    const streamed = await executeBoundedStreamQuery(
+      conn,
+      `EXPLAIN FORMAT=JSON ${sql}`,
+      10,
+      MAX_RESULT_BYTES,
+      timeoutMs
+    );
+
+    if (streamed.abortedEarly) {
+      isDestroyed = true;
+    } else {
+      await conn.query(`ROLLBACK`);
+    }
+
+    const rawJson = streamed.rows[0]?.[0];
+    if (typeof rawJson !== "string") {
+      throw { code: "EXPLAIN_ERROR", message: "Unable to read execution plan from MySQL." };
+    }
+
+    return extractPlanSummary(rawJson);
+  } catch (err: unknown) {
+    if (
+      err &&
+      typeof err === "object" &&
+      ((err as { code?: string }).code === "TIMEOUT" ||
+        (err as { code?: string }).code === "RESULT_TOO_LARGE" ||
+        (err as { errno?: number }).errno === 3024 ||
+        (err as { errno?: number }).errno === 1317)
+    ) {
+      isDestroyed = true;
+      try {
+        conn.destroy();
+      } catch {
+        // ignore
+      }
+    } else {
+      try {
+        await conn.query(`ROLLBACK`);
+      } catch {
+        // ignore
+      }
+    }
     throw formatFriendlyMySqlError(err);
   } finally {
     if (!isDestroyed) {

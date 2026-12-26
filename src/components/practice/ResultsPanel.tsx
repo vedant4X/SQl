@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, XCircle, AlertTriangle, Clock, Award, Table, Layers, ArrowRight } from "lucide-react";
 import type { SampleDiff } from "@/server/judge/judge";
+import type { PlanCheckFeedback } from "@/server/judge/explain";
 import type { NextQuestionRef } from "@/server/curriculum/catalog";
 
 export interface RunResult {
@@ -28,6 +29,7 @@ export interface SubmitResult {
   solutionSaved?: boolean;
   savedAt?: string;
   sampleDiff?: SampleDiff;
+  planFeedback?: PlanCheckFeedback;
   error?: {
     code: string;
     message: string;
@@ -110,7 +112,7 @@ export function ResultsPanel({
               isCorrect ? (
                 <div className="flex items-center gap-2 bg-accent text-on-accent font-bold text-sm px-3 py-1 rounded-full border border-accent">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Accepted (All 3 Tests Passed)</span>
+                  <span>Accepted (All {submitResult.total} Tests Passed)</span>
                 </div>
               ) : isIncorrect ? (
                 <div className="flex items-center gap-2 bg-danger/10 text-danger font-bold text-sm px-3 py-1 rounded-full border border-danger/50">
@@ -196,10 +198,51 @@ export function ResultsPanel({
           </div>
         )}
 
-        {/* Incorrect message for hidden failure */}
+        {/* Incorrect message for hidden or execution-plan failure */}
         {isIncorrect && submitResult.message && (
           <div className="mt-3 p-3 rounded-lg bg-danger/10 border border-danger/40 text-fg text-xs">
-            {submitResult.message}. Your query passed the public sample tests, but returned different results or failed an edge condition on hidden test cases.
+            {submitResult.planFeedback && !submitResult.planFeedback.passed ? (
+              <div className="space-y-1">
+                <div className="font-semibold text-danger">Execution Plan Check Failed</div>
+                <ul className="list-disc list-inside space-y-0.5">
+                  {submitResult.planFeedback.failures.map((failure, idx) => (
+                    <li key={idx}>{failure}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <>
+                {submitResult.message}. Your query passed the public sample tests, but returned different results or failed an edge condition on hidden test cases.
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Execution plan summary when planCheck ran */}
+        {isSubmit && submitResult.planFeedback && (
+          <div className="mt-3 p-3 rounded-lg bg-surface border border-border text-xs space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold text-fg">EXPLAIN Plan Summary (Sample)</span>
+              <span className="text-text-muted font-mono">
+                Rows examined: {submitResult.planFeedback.summary.totalRowsExamined}
+                {submitResult.planFeedback.summary.hasFilesort ? " · Using filesort" : ""}
+                {submitResult.planFeedback.summary.hasTemporaryTable ? " · Using temporary" : ""}
+              </span>
+            </div>
+            {submitResult.planFeedback.summary.tables.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {submitResult.planFeedback.summary.tables.map((t, idx) => (
+                  <span
+                    key={`${t.tableName}-${idx}`}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-raised border border-border font-mono text-[11px]"
+                  >
+                    <strong>{t.tableName}</strong>: {t.accessType}
+                    {t.key ? ` (${t.key})` : ""}
+                    {t.usingIndex ? " [covering]" : ""}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -25,6 +25,19 @@ const questionSchema = z.object({
     rows: z.enum(["unordered", "ordered"]).default("unordered"),
     duplicates: z.enum(["multiset", "set"]).default("multiset"),
   }),
+  planCheck: z
+    .object({
+      forbidFullTableScan: z.union([z.boolean(), z.array(z.string().min(1))]).optional(),
+      allowedAccessTypes: z.record(z.string(), z.array(z.string().min(1))).optional(),
+      requireIndexOn: z
+        .record(z.string(), z.union([z.boolean(), z.string().min(1), z.array(z.string().min(1))]))
+        .optional(),
+      requireCoveringIndexOn: z.array(z.string().min(1)).optional(),
+      forbidFilesort: z.boolean().optional(),
+      forbidTemporaryTable: z.boolean().optional(),
+      maxRowsExamined: z.number().int().positive().optional(),
+    })
+    .optional(),
   hints: z.array(z.string().min(1)).length(3),
   solutionExplanation: z.string().min(1),
   tags: z.array(z.string()).default([]),

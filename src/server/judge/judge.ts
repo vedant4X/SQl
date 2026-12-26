@@ -1,6 +1,7 @@
 import { Question } from "@/server/curriculum/catalog";
 import { compareResults } from "./comparator";
-import { runJudgeQuery } from "./runner";
+import { evaluatePlanCheck, type PlanCheckFeedback } from "./explain";
+import { runExplainQuery, runJudgeQuery } from "./runner";
 
 export interface SampleDiff {
   reason?: string;
@@ -18,6 +19,7 @@ export interface JudgeResult {
   total: number;
   runtimeMs: number;
   sampleDiff?: SampleDiff;
+  planFeedback?: PlanCheckFeedback;
   error?: {
     code: string;
     message: string;
@@ -39,7 +41,7 @@ export async function judgeSubmission(
   question: Question,
   studentQuery: string
 ): Promise<JudgeResult> {
-  const total = 3;
+  const total = question.planCheck ? 4 : 3;
   let maxRuntimeMs = 0;
 
   // 1. Test against sample
@@ -163,6 +165,39 @@ export async function judgeSubmission(
       runtimeMs: maxRuntimeMs,
       message: "Failed hidden test 2 of 2",
     };
+  }
+
+  // 4. Optional EXPLAIN FORMAT=JSON execution-plan check (evaluated strictly on sample)
+  if (question.planCheck) {
+    try {
+      const planSummary = await runExplainQuery(question.dataset, "sample", studentQuery);
+      const planFeedback = evaluatePlanCheck(planSummary, question.planCheck);
+      if (!planFeedback.passed) {
+        return {
+          verdict: "incorrect",
+          passed: 3,
+          total,
+          runtimeMs: maxRuntimeMs,
+          planFeedback,
+          message: `Execution plan check failed: ${planFeedback.failures[0]}`,
+        };
+      }
+      return {
+        verdict: "correct",
+        passed: 4,
+        total,
+        runtimeMs: maxRuntimeMs,
+        planFeedback,
+      };
+    } catch {
+      return {
+        verdict: "incorrect",
+        passed: 3,
+        total,
+        runtimeMs: maxRuntimeMs,
+        message: "Execution plan check could not be completed.",
+      };
+    }
   }
 
   // All 3 passed!

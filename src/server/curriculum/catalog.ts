@@ -38,6 +38,8 @@ export interface QuestionCompareOptions {
   duplicates: "multiset" | "set";
 }
 
+import type { PlanCheckOptions } from "@/server/judge/explain";
+
 export interface QuestionFull {
   slug: string;
   title: string;
@@ -50,6 +52,7 @@ export interface QuestionFull {
   starterQuery: string;
   referenceQuery: string;
   compare: QuestionCompareOptions;
+  planCheck?: PlanCheckOptions;
   hints: [string, string, string];
   solutionExplanation: string;
   tags: string[];
