@@ -4,8 +4,9 @@ test.describe("Practice IDE & Judge (Phase 5 E2E)", () => {
   test("1. Renders /practice/[slug] with problem, editor, and schema explorer", async ({ page, isMobile }) => {
     await page.goto("/practice/select-all-departments");
 
-    // Check title and problem description
-    await expect(page.getByRole("heading", { name: "Browse All Corporate Departments" })).toBeVisible();
+    // Check title, problem number, and problem description
+    await expect(page.getByTestId("practice-problem-number")).toHaveText("#1");
+    await expect(page.getByRole("heading", { name: "#1 Browse All Corporate Departments" })).toBeVisible();
     await expect(page.getByText("Level 1", { exact: true })).toBeVisible();
 
     if (isMobile) {
@@ -151,8 +152,10 @@ test.describe("Practice IDE & Judge (Phase 5 E2E)", () => {
     // 4. Submit
     await page.getByTestId("submit-query-btn").click();
 
-    // 5. Verify accepted status and XP award
+    // 5. Verify accepted status, problem number in results, and XP award
     await expect(page.getByText("Accepted (All 3 Tests Passed)")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId("results-problem-label")).toContainText("#1");
+    await expect(page.getByTestId("results-problem-label")).toContainText("Browse All Corporate Departments");
     await expect(page.getByText("+20 XP")).toBeVisible();
 
     // 6. Verify solve burst element is triggered

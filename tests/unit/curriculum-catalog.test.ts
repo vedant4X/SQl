@@ -4,6 +4,7 @@ import {
   getAllTopics,
   getTopic,
   getQuestion,
+  getQuestionNumber,
   getSanitizedQuestion,
   getNextQuestionTarget,
 } from "@/server/curriculum/catalog";
@@ -111,6 +112,27 @@ describe("Curriculum Catalog Unit Tests", () => {
     expect(sanitized?.descriptionMarkdown).toBeDefined();
   });
 
+  it("getQuestionNumber assigns unique sequential numbers 1..384 across all topics", () => {
+    const topics = getAllTopics();
+    let expected = 1;
+    const seen = new Set<number>();
+
+    for (const topic of topics) {
+      const topicData = getTopic(topic.slug);
+      expect(topicData).not.toBeNull();
+      for (const q of topicData!.questions) {
+        expect(q.problemNumber).toBe(expected);
+        expect(getQuestionNumber(q.slug)).toBe(expected);
+        expect(seen.has(q.problemNumber)).toBe(false);
+        seen.add(q.problemNumber);
+        expected += 1;
+      }
+    }
+
+    expect(expected - 1).toBe(384);
+    expect(getQuestionNumber("non-existent-question")).toBeNull();
+  });
+
   it("getNextQuestionTarget walks in-topic order, rolls across topics, and returns null at curriculum end", () => {
     const topic1 = getTopic("select-basics");
     const topic2 = getTopic("where-filtering");
@@ -124,6 +146,7 @@ describe("Curriculum Catalog Unit Tests", () => {
     expect(nextWithinTopic).toEqual({
       slug: second.slug,
       title: second.title,
+      problemNumber: 2,
       topicSlug: "select-basics",
       topicTitle: topic1!.topic.title,
     });
@@ -135,6 +158,7 @@ describe("Curriculum Catalog Unit Tests", () => {
     expect(crossTopic).toEqual({
       slug: firstOfTopic2.slug,
       title: firstOfTopic2.title,
+      problemNumber: 33,
       topicSlug: "where-filtering",
       topicTitle: topic2!.topic.title,
     });

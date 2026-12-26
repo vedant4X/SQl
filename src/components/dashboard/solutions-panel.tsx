@@ -7,6 +7,7 @@ import { Check, Code2, Copy, ExternalLink, X } from "lucide-react";
 interface SolutionItem {
   questionId: string;
   title: string;
+  problemNumber?: number | null;
   topicSlug: string;
   difficulty: "easy" | "medium" | "hard";
   attempts: number;
@@ -190,7 +191,16 @@ export function SolutionsPanel({ timezone }: SolutionsPanelProps) {
                         href={`/practice/${s.questionId}`}
                         className="font-medium text-text hover:text-accent-ink transition-colors focus-ring rounded inline-flex items-center gap-1.5"
                       >
-                        <span>{s.title}</span>
+                        <span>
+                          {s.problemNumber != null && (
+                            <>
+                              <span className="font-mono text-text-muted mr-1.5">
+                                #{s.problemNumber}
+                              </span>{" "}
+                            </>
+                          )}
+                          {s.title}
+                        </span>
                       </Link>
                       <div className="text-xs font-mono text-text-muted sm:hidden mt-0.5">
                         {s.difficulty.toUpperCase()} • {s.attempts} attempts
@@ -279,7 +289,20 @@ export function SolutionsPanel({ timezone }: SolutionsPanelProps) {
                   Accepted Solution
                 </span>
                 <h3 id="solution-detail-title" className="text-lg font-bold text-text">
-                  {selectedSolution ? selectedSolution.title : "Loading solution..."}
+                  {selectedSolution ? (
+                    <>
+                      {selectedSolution.problemNumber != null && (
+                        <>
+                          <span className="font-mono text-text-muted mr-1.5">
+                            #{selectedSolution.problemNumber}
+                          </span>{" "}
+                        </>
+                      )}
+                      {selectedSolution.title}
+                    </>
+                  ) : (
+                    "Loading solution..."
+                  )}
                 </h3>
               </div>
               <button

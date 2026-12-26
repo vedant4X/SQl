@@ -3,7 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 
-export function SolveBurst({ onComplete }: { onComplete?: () => void }) {
+export function SolveBurst({
+  problemNumber,
+  onComplete,
+}: {
+  problemNumber?: number;
+  onComplete?: () => void;
+}) {
   const callback = useRef(onComplete);
   const [still, setStill] = useState(true);
   useEffect(() => {
@@ -20,7 +26,8 @@ export function SolveBurst({ onComplete }: { onComplete?: () => void }) {
       data-testid={still ? "solve-burst-reduced" : "solve-burst"}
       className="solved pointer-events-none fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-card bg-green text-on-green px-4 py-3 font-semibold"
     >
-      <Check aria-hidden="true" size={20} /> All tests passed
+      <Check aria-hidden="true" size={20} />{" "}
+      {problemNumber != null ? `#${problemNumber} — All tests passed` : "All tests passed"}
     </div>
   );
 }

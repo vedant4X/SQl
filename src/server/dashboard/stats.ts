@@ -1,12 +1,13 @@
 import type { RowDataPacket } from "mysql2";
 import { getAppPool, toDate } from "@/server/db";
 import { calculateLevel } from "@/server/xp";
-import { getAllTopics, getQuestion, getTopic } from "@/server/curriculum/catalog";
+import { getAllTopics, getQuestion, getQuestionNumber, getTopic } from "@/server/curriculum/catalog";
 import { isValidTimeZone } from "@/server/settings/validation";
 
 export interface SavedQuestionItem {
   slug: string;
   title: string;
+  problemNumber: number;
   topicSlug: string;
   topicTitle: string;
   difficulty: "easy" | "medium" | "hard";
@@ -18,6 +19,7 @@ export interface SavedQuestionItem {
 export interface RecommendedQuestionItem {
   slug: string;
   title: string;
+  problemNumber: number;
   topicSlug: string;
   topicTitle: string;
   level: number;
@@ -200,6 +202,7 @@ export async function getUserDashboardData(
         attemptedQueue.push({
           slug: q.slug,
           title: q.title,
+          problemNumber: q.problemNumber,
           topicSlug: topicMeta.slug,
           topicTitle: topicMeta.title,
           level: q.level,
@@ -211,6 +214,7 @@ export async function getUserDashboardData(
         untouchedQueue.push({
           slug: q.slug,
           title: q.title,
+          problemNumber: q.problemNumber,
           topicSlug: topicMeta.slug,
           topicTitle: topicMeta.title,
           level: q.level,
@@ -232,6 +236,7 @@ export async function getUserDashboardData(
     savedQuestions.push({
       slug: q.slug,
       title: q.title,
+      problemNumber: getQuestionNumber(q.slug) ?? q.order,
       topicSlug: q.topic,
       topicTitle: topicTitleBySlug.get(q.topic) || q.topic,
       difficulty: q.difficulty,

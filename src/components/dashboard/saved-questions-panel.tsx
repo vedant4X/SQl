@@ -79,7 +79,10 @@ export function SavedQuestionsPanel({ initialSaved }: SavedQuestionsPanelProps) 
                   href={`/practice/${item.slug}`}
                   className="font-semibold text-sm text-text hover:text-accent-ink transition-colors focus-ring rounded inline-flex items-center gap-1.5"
                 >
-                  <span className="truncate">{item.title}</span>
+                  <span className="truncate">
+                    <span className="font-mono text-text-muted mr-1.5">#{item.problemNumber}</span>{" "}
+                    {item.title}
+                  </span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 </Link>
                 <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-text-muted mt-1">

@@ -89,6 +89,8 @@ test.describe("Next Problem Button Gating E2E", () => {
       ]);
 
       await page.goto("/practice/select-all-departments");
+      await expect(page.getByTestId("practice-problem-number")).toHaveText("#1");
+      await expect(page.getByRole("heading", { name: "#1 Browse All Corporate Departments" })).toBeVisible();
 
       // 1. Not available initially
       await expect(page.getByTestId("next-problem-btn")).toHaveCount(0);
@@ -108,10 +110,12 @@ test.describe("Next Problem Button Gating E2E", () => {
       await expect(page.getByTestId("next-problem-btn")).toHaveCount(0);
       await expect(page.getByTestId("results-next-problem-btn")).toHaveCount(0);
 
-      // 3. Submit wrong query -> Next Problem MUST NOT be available
+      // 3. Submit wrong query -> Next Problem MUST NOT be available, problem number still shown
       await textarea.fill("SELECT name FROM departments;");
       await page.getByTestId("submit-query-btn").click();
       await expect(page.getByText(/Wrong Answer/)).toBeVisible({ timeout: 15000 });
+      await expect(page.getByTestId("results-problem-label")).toContainText("#1");
+      await expect(page.getByTestId("results-problem-label")).toContainText("Browse All Corporate Departments");
       await expect(page.getByTestId("next-problem-btn")).toHaveCount(0);
       await expect(page.getByTestId("results-next-problem-btn")).toHaveCount(0);
 
@@ -119,6 +123,8 @@ test.describe("Next Problem Button Gating E2E", () => {
       await textarea.fill("SELECT department_id, name FROM departments ORDER BY department_id ASC;");
       await page.getByTestId("submit-query-btn").click();
       await expect(page.getByText("Accepted (All 3 Tests Passed)")).toBeVisible({ timeout: 20000 });
+      await expect(page.getByTestId("results-problem-label")).toContainText("#1");
+      await expect(page.getByTestId("results-problem-label")).toContainText("Browse All Corporate Departments");
 
       await expect(page.getByTestId("next-problem-btn")).toBeVisible();
       const resultsNextBtn = page.getByTestId("results-next-problem-btn");
@@ -131,6 +137,7 @@ test.describe("Next Problem Button Gating E2E", () => {
 
       await resultsNextBtn.click();
       await expect(page).toHaveURL(new RegExp(`${nextHref}$`), { timeout: 15000 });
+      await expect(page.getByTestId("practice-problem-number")).toHaveText("#2");
 
       // Next problem starts gated until submitted & passed
       await expect(page.getByTestId("next-problem-btn")).toHaveCount(0);

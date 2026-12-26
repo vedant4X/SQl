@@ -151,8 +151,8 @@ export default async function TopicPage({ params }: PageProps) {
                   className="flex items-center justify-between p-4 sm:p-5"
                 >
                 <div className="flex items-center gap-4 min-w-0 pr-4">
-                  <span className="text-xs font-mono text-text-muted w-8 shrink-0">
-                    {q.order < 10 ? `0${q.order}` : q.order}
+                  <span className="text-xs font-mono text-text-muted w-12 shrink-0">
+                    #{q.problemNumber}
                   </span>
                   <div className="min-w-0">
                     <h2 className="text-base font-semibold text-text group-hover:text-accent-ink transition-colors break-words">

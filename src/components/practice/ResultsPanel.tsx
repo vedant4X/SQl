@@ -43,6 +43,8 @@ interface ResultsPanelProps {
   submitResult: SubmitResult | null;
   lastAction: "run" | "submit" | null;
   nextQuestion?: NextQuestionRef | null;
+  questionNumber?: number;
+  questionTitle?: string;
   isExecuting?: boolean;
 }
 
@@ -51,6 +53,8 @@ export function ResultsPanel({
   submitResult,
   lastAction,
   nextQuestion,
+  questionNumber,
+  questionTitle,
   isExecuting = false,
 }: ResultsPanelProps) {
   const [activeTab, setActiveTab] = useState<"output" | "testcases" | "diff">("output");
@@ -63,7 +67,20 @@ export function ResultsPanel({
         className="dd-scanline is-running flex flex-col items-center justify-center gap-3 p-8 text-center text-muted border border-border rounded-xl bg-surface h-full min-h-[160px]"
       >
         <div className="dd-spinner dd-spinner--lg" aria-hidden="true" />
-        <p className="text-sm font-medium text-fg">Executing against MySQL 8.4...</p>
+        <p className="text-sm font-medium text-fg">
+          {lastAction === "submit" ? "Submitting" : "Running"}{" "}
+          {questionNumber != null && questionTitle ? (
+            <>
+              <span data-testid="results-executing-problem-number" className="font-mono text-accent-ink">
+                #{questionNumber}
+              </span>{" "}
+              <span>{questionTitle}</span>
+            </>
+          ) : (
+            "query"
+          )}{" "}
+          against MySQL 8.4...
+        </p>
       </div>
     );
   }
@@ -106,6 +123,17 @@ export function ResultsPanel({
     <div className="dd-scanline flex flex-col h-full bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
       {/* Result Status Header */}
       <div className="p-4 border-b border-border bg-surface-raised">
+        {questionNumber != null && questionTitle && (
+          <div
+            data-testid="results-problem-label"
+            className="flex items-center gap-1.5 text-xs text-text-muted mb-2.5 min-w-0"
+          >
+            <span className="font-mono font-semibold text-accent-ink shrink-0">
+              #{questionNumber}
+            </span>
+            <span className="font-medium text-text truncate">{questionTitle}</span>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             {isSubmit ? (
@@ -170,7 +198,7 @@ export function ResultsPanel({
                 <Link
                   href={`/practice/${nextQuestion.slug}`}
                   data-testid="results-next-problem-btn"
-                  title={`Next problem: ${nextQuestion.title}`}
+                  title={`Next problem: #${nextQuestion.problemNumber} ${nextQuestion.title}`}
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent text-on-accent font-semibold text-xs border border-accent hover:opacity-90 transition-opacity focus-ring"
                 >
                   <span>Next Problem</span>

@@ -189,6 +189,7 @@ export default async function DashboardPage() {
                       </span>
                     </div>
                     <h3 className="text-sm font-semibold text-text group-hover:text-accent-ink transition-colors truncate">
+                      <span className="font-mono text-text-muted mr-1.5">#{q.problemNumber}</span>{" "}
                       {q.title}
                     </h3>
                     <span className="text-xs font-mono text-text-muted mt-1 block">

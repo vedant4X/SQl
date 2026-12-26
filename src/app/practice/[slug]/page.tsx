@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import type { RowDataPacket } from "mysql2";
 import { BRAND_NAME } from "@/config/brand";
 import { Navbar } from "@/components/navbar";
-import { getQuestion, getNextQuestionTarget } from "@/server/curriculum/catalog";
+import { getQuestion, getQuestionNumber, getNextQuestionTarget } from "@/server/curriculum/catalog";
 import { getAppPool, getRoPool } from "@/server/db/pools";
 import { validateSession, getSessionCookieName, SESSION_COOKIE_NAME } from "@/server/auth/session";
 import { PracticeClient } from "@/components/practice/PracticeClient";
@@ -25,9 +25,11 @@ export async function generateMetadata({
     };
   }
 
+  const problemNumber = getQuestionNumber(question.slug) ?? question.order;
+
   return {
-    title: `${question.title} - Practice IDE - ${BRAND_NAME}`,
-    description: `Solve "${question.title}" in MySQL 8.4 against deterministic hidden test suites.`,
+    title: `#${problemNumber} ${question.title} - Practice IDE - ${BRAND_NAME}`,
+    description: `Solve "#${problemNumber} ${question.title}" in MySQL 8.4 against deterministic hidden test suites.`,
   };
 }
 
@@ -142,6 +144,7 @@ export default async function PracticePage({ params }: PracticePageProps) {
   const hintsAllowedCount = initialProgress?.hintsUsed || 0;
   const safeHints = question.hints.slice(0, hintsAllowedCount);
   const nextQuestion = getNextQuestionTarget(question.slug);
+  const problemNumber = getQuestionNumber(question.slug) ?? question.order;
 
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text">
@@ -151,6 +154,7 @@ export default async function PracticePage({ params }: PracticePageProps) {
           question={{
             slug: question.slug,
             title: question.title,
+            problemNumber,
             topicSlug: question.topic,
             level: question.level,
             difficulty: question.difficulty,

@@ -55,6 +55,7 @@ test.describe("Curriculum & Topic Pages (Phase 4 E2E)", () => {
     const problemLinks = page.locator('a[href^="/practice/"]');
     await expect(problemLinks).toHaveCount(32);
 
+    await expect(page.getByText("#33")).toBeVisible();
     await expect(page.getByText("Filter Employees by Department ID")).toBeVisible();
   });
 

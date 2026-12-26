@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { RowDataPacket } from "mysql2";
 import { getSessionFromRequest } from "@/server/auth/session";
 import { getAppPool } from "@/server/db/pools";
-import { getQuestion } from "@/server/curriculum/catalog";
+import { getQuestion, getQuestionNumber } from "@/server/curriculum/catalog";
 
 export async function GET(
   req: Request,
@@ -47,6 +47,7 @@ export async function GET(
   return NextResponse.json({
     questionId: r.question_id,
     title: q?.title || r.question_id,
+    problemNumber: q ? (getQuestionNumber(q.slug) ?? q.order) : null,
     topicSlug: q?.topic || "unknown",
     difficulty: q?.difficulty || "easy",
     attempts: r.attempts,

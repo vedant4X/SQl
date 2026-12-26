@@ -23,6 +23,7 @@ export interface PracticeClientProps {
   question: {
     slug: string;
     title: string;
+    problemNumber: number;
     topicSlug: string;
     level: number;
     difficulty: "easy" | "medium" | "hard";
@@ -274,7 +275,10 @@ export function PracticeClient({
             <span className="text-xs uppercase font-mono px-2 py-0.5 rounded bg-accent text-on-accent font-bold border border-accent">
               Level {question.level}
             </span>
-            <h1 className="font-semibold text-text text-sm truncate max-w-[200px] sm:max-w-md">
+            <h1 className="font-semibold text-text text-sm truncate max-w-[220px] sm:max-w-lg">
+              <span data-testid="practice-problem-number" className="font-mono text-text-muted mr-1.5">
+                #{question.problemNumber}
+              </span>{" "}
               {question.title}
             </h1>
             {isSolved && (
@@ -293,7 +297,7 @@ export function PracticeClient({
               <Link
                 href={`/practice/${nextQuestion.slug}`}
                 data-testid="next-problem-btn"
-                title={`Next problem: ${nextQuestion.title}`}
+                title={`Next problem: #${nextQuestion.problemNumber} ${nextQuestion.title}`}
                 className="flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg bg-accent text-on-accent border border-accent hover:opacity-90 transition-opacity focus-ring"
               >
                 <span>Next Problem</span>
@@ -445,6 +449,8 @@ export function PracticeClient({
               submitResult={submitResult}
               lastAction={lastAction}
               nextQuestion={nextQuestion}
+              questionNumber={question.problemNumber}
+              questionTitle={question.title}
               isExecuting={isRunning || isSubmitting}
             />
           </div>
@@ -501,7 +507,12 @@ export function PracticeClient({
       )}
 
       {/* Solve Burst Animation */}
-      {showBurst && <SolveBurst onComplete={() => setShowBurst(false)} />}
+      {showBurst && (
+        <SolveBurst
+          problemNumber={question.problemNumber}
+          onComplete={() => setShowBurst(false)}
+        />
+      )}
 
       {/* Guest Submit Auth Modal */}
       <GuestSubmitModal

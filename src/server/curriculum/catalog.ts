@@ -29,6 +29,7 @@ export interface QuestionSummary {
   difficulty: "easy" | "medium" | "hard";
   dataset: string;
   order: number;
+  problemNumber: number;
   status: "attempted" | "solved" | null;
 }
 
@@ -63,6 +64,7 @@ export type Question = QuestionFull;
 export interface NextQuestionRef {
   slug: string;
   title: string;
+  problemNumber: number;
   topicSlug: string;
   topicTitle: string;
 }
@@ -75,6 +77,7 @@ export interface QuestionPublic {
   difficulty: "easy" | "medium" | "hard";
   dataset: string;
   order: number;
+  problemNumber: number;
   descriptionMarkdown: string;
   starterQuery: string;
   compare: {
@@ -270,6 +273,8 @@ const contentDir = path.resolve(process.cwd(), "content/questions");
 
 // Cache question slug -> topic folder lookup
 let questionTopicIndex: Map<string, string> | null = null;
+// Cache question slug -> deterministic global 1-based curriculum number
+let questionNumberIndex: Map<string, number> | null = null;
 
 function buildQuestionIndex(): Map<string, string> {
   if (questionTopicIndex) return questionTopicIndex;
@@ -291,6 +296,50 @@ function buildQuestionIndex(): Map<string, string> {
 
   questionTopicIndex = index;
   return index;
+}
+
+function buildQuestionNumberIndex(): Map<string, number> {
+  if (questionNumberIndex) return questionNumberIndex;
+  const numbers = new Map<string, number>();
+  if (!fs.existsSync(contentDir)) return numbers;
+
+  const topicDirs = fs.readdirSync(contentDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort((a, b) => {
+      const orderA = KNOWN_TOPICS[a]?.order ?? 99;
+      const orderB = KNOWN_TOPICS[b]?.order ?? 99;
+      return orderA !== orderB ? orderA - orderB : a.localeCompare(b);
+    });
+
+  let counter = 1;
+  for (const dir of topicDirs) {
+    const topicPath = path.join(contentDir, dir);
+    const files = fs.readdirSync(topicPath).filter((f) => f.endsWith(".json"));
+    const items: Array<{ slug: string; order: number }> = [];
+    for (const f of files) {
+      try {
+        const raw = fs.readFileSync(path.join(topicPath, f), "utf8");
+        const json = JSON.parse(raw);
+        if (typeof json.slug === "string") {
+          items.push({ slug: json.slug, order: Number(json.order || 0) });
+        }
+      } catch {
+        // Ignore invalid files
+      }
+    }
+    items.sort((a, b) => a.order - b.order);
+    for (const item of items) {
+      numbers.set(item.slug, counter++);
+    }
+  }
+
+  questionNumberIndex = numbers;
+  return numbers;
+}
+
+export function getQuestionNumber(slug: string): number | null {
+  return buildQuestionNumberIndex().get(slug) ?? null;
 }
 
 export function getCurriculumLevels(): CurriculumLevelMeta[] {
@@ -379,11 +428,13 @@ export function getTopic(topicSlug: string): { topic: TopicMeta; questions: Arra
 
   const files = fs.readdirSync(topicDir).filter((f) => f.endsWith(".json"));
   const questions: Array<Omit<QuestionSummary, "status">> = [];
+  const numberIndex = buildQuestionNumberIndex();
 
   for (const f of files) {
     try {
       const raw = fs.readFileSync(path.join(topicDir, f), "utf8");
       const json = JSON.parse(raw);
+      const order = json.order || 0;
       questions.push({
         slug: json.slug,
         title: json.title,
@@ -391,7 +442,8 @@ export function getTopic(topicSlug: string): { topic: TopicMeta; questions: Arra
         level: json.level || 1,
         difficulty: json.difficulty || "easy",
         dataset: json.dataset,
-        order: json.order || 0,
+        order,
+        problemNumber: numberIndex.get(json.slug) ?? order,
       });
     } catch {
       // Ignore invalid files
@@ -437,6 +489,7 @@ export function getSanitizedQuestion(slug: string): QuestionPublic | null {
     difficulty: full.difficulty,
     dataset: full.dataset,
     order: full.order,
+    problemNumber: getQuestionNumber(full.slug) ?? full.order,
     descriptionMarkdown: full.descriptionMarkdown,
     starterQuery: full.starterQuery,
     compare: {
@@ -467,6 +520,7 @@ export function getNextQuestionTarget(currentSlug: string): NextQuestionRef | nu
       return {
         slug: nextQ.slug,
         title: nextQ.title,
+        problemNumber: nextQ.problemNumber,
         topicSlug: currentTopicData.topic.slug,
         topicTitle: currentTopicData.topic.title,
       };
@@ -482,6 +536,7 @@ export function getNextQuestionTarget(currentSlug: string): NextQuestionRef | nu
       return {
         slug: firstQ.slug,
         title: firstQ.title,
+        problemNumber: firstQ.problemNumber,
         topicSlug: nextTopicData.topic.slug,
         topicTitle: nextTopicData.topic.title,
       };
