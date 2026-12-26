@@ -47,7 +47,7 @@
 .stage {
   position: relative;
   perspective: calc(var(--size) * 3.7);
-  transition: translate 0.48s cubic-bezier(0.18, 0.79, 0.16, 1);
+  transition: translate 0.56s cubic-bezier(0.22, 1, 0.36, 1);
   cursor: grab;
   touch-action: pan-y pinch-zoom;
   user-select: none;
@@ -74,8 +74,8 @@
     rotateX(calc(var(--lean) + var(--pitch, 0deg) * 0.4));
   transform: var(--spread-pose);
   transition:
-    transform 0.48s cubic-bezier(0.18, 0.79, 0.16, 1),
-    opacity 0.45s;
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease-out;
 }
 .jewel[data-slot="0"] {
   --tilt: var(--yaw, 0deg);
@@ -655,6 +655,10 @@ html[data-cd-intro] .stage .jewel {
 .stage .jewel[data-tilting],
 .stage .jewel[data-tilting] .lid::after {
   transition: none;
+}
+html[data-cd-intro="spreading"] .stage .jewel,
+.stage .jewel[data-tilting] {
+  will-change: transform;
 }
 
 /* At rest, only the edges of the lower cases are exposed. Defer drawing

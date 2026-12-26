@@ -1,7 +1,7 @@
 import type { MouseEvent } from "react";
 
-const ease = "cubic-bezier(.22,.75,.19,1)";
-const glide = "cubic-bezier(.45,0,.2,1)";
+const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
+const glide = "cubic-bezier(0.32, 0.72, 0, 1)";
 
 type Visit = { slug: string; slot: number; inspect: boolean };
 type Arrival = Visit & { origin: DOMRect };
@@ -98,7 +98,7 @@ function fly(source: HTMLElement, stage: HTMLElement, headerDisc?: DOMRect) {
   const close = () => controller.abort();
   window.addEventListener("click", close, { signal, capture: true });
   window.addEventListener("touchstart", close, { signal, passive: true, capture: true });
-  const timeout = window.setTimeout(close, 640);
+  const timeout = window.setTimeout(close, 1350);
   signal.addEventListener("abort", () => {
     clearTimeout(timeout);
     scene.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
@@ -156,15 +156,15 @@ function fly(source: HTMLElement, stage: HTMLElement, headerDisc?: DOMRect) {
         : pose(innerWidth / 2, 0, diameter * 0.38, 360);
       frame.animate(
         [
-          { transform: center + " translateX(-85%) rotate(-9deg)", opacity: 0 },
+          { transform: center + " translateX(-65%) rotate(-6deg)", opacity: 0 },
           { transform: center, opacity: 1 },
         ],
-        { delay: 65, duration: 205, easing: glide, fill: "both" }
+        { delay: 60, duration: 360, easing: ease, fill: "both" }
       );
       const glideIn = disc.animate(
         [
-          { transform: from, easing: "cubic-bezier(.3,0,.6,.65)" },
-          { transform: lifted, offset: 0.48, easing: "cubic-bezier(.36,.46,.5,1)" },
+          { transform: from, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" },
+          { transform: lifted, offset: 0.5, easing: ease },
           {
             transform: pose(
               socket.left + socket.width / 2,
@@ -174,7 +174,7 @@ function fly(source: HTMLElement, stage: HTMLElement, headerDisc?: DOMRect) {
             ),
           },
         ],
-        { duration: 260, fill: "both" }
+        { duration: 460, fill: "both" }
       );
       await glideIn.finished;
       if (signal.aborted) return;
@@ -183,8 +183,8 @@ function fly(source: HTMLElement, stage: HTMLElement, headerDisc?: DOMRect) {
       tray.append(disc);
       scene.dataset.seated = "true";
       await caseLid.animate([{ transform: open }, { transform: closed }], {
-        duration: 130,
-        easing: glide,
+        duration: 290,
+        easing: ease,
         fill: "both",
       }).finished;
       if (signal.aborted) return;
@@ -192,23 +192,23 @@ function fly(source: HTMLElement, stage: HTMLElement, headerDisc?: DOMRect) {
       const end = stage.getBoundingClientRect();
       const delta = end.top + end.height / 2 - innerHeight / 2;
       pivot.animate([{ transform: "none" }, { transform: "translateY(" + delta + "px)" }], {
-        duration: 130,
-        easing: glide,
+        duration: 300,
+        easing: ease,
         fill: "both",
       });
-      backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, fill: "both" });
+      backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-out", fill: "both" });
       await frame.animate(
         [{ transform: center }, { transform: getComputedStyle(source).transform }],
-        { duration: 130, easing: glide, fill: "both" }
+        { duration: 300, easing: ease, fill: "both" }
       ).finished;
       return;
     }
 
     // Schedule the outbound choreography on one timeline. Cold navigation can
     // mount the topic late, so give the disc a header destination immediately.
-    const release = 180;
-    const landing = 340;
-    const duration = 560;
+    const release = 420;
+    const landing = 780;
+    const duration = 1150;
     const pivotMove = "translateY(" + (innerHeight / 2 - bounds.top - bounds.height / 2) + "px)";
     pivot.style.transform = pivotMove;
     frame.style.transform = center;
@@ -251,23 +251,23 @@ function fly(source: HTMLElement, stage: HTMLElement, headerDisc?: DOMRect) {
       { duration, fill: "both" }
     );
     pivot.animate([{ transform: "none" }, { transform: pivotMove }], {
-      duration: 120,
+      duration: 320,
       easing: ease,
       fill: "both",
     });
     frame.animate(
       [
         { transform: start, opacity: 1, easing: ease },
-        { transform: center, opacity: 1, offset: 0.4 },
-        { transform: center, opacity: 1, offset: 0.6 },
-        { transform: center + " translateX(-85%) rotate(-9deg)", opacity: 0 },
+        { transform: center, opacity: 1, offset: 0.34 },
+        { transform: center, opacity: 1, offset: 0.62 },
+        { transform: center + " translateX(-65%) rotate(-6deg)", opacity: 0 },
       ],
-      { duration: 350, fill: "both" }
+      { duration: 780, fill: "both" }
     );
     caseLid.animate([{ transform: closed }, { transform: open }], {
-      delay: 25,
-      duration: 155,
-      easing: glide,
+      delay: 90,
+      duration: 360,
+      easing: ease,
       fill: "both",
     });
     seated.animate([{ opacity: 1 }, { opacity: 0 }], { delay: release, duration: 1, fill: "both" });

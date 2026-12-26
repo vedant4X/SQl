@@ -59,7 +59,7 @@ export function useCollectionIntro(stageRef: RefObject<HTMLDivElement | null>) {
         for (const el of cases) {
           const animation = el.animate(
             [{ transform: "var(--stack-pose)" }, { transform: "var(--spread-pose)" }],
-            { duration: 1000, fill: "both" }
+            { duration: 1000, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" }
           );
           animation.pause();
           animation.currentTime = 0;
@@ -67,7 +67,7 @@ export function useCollectionIntro(stageRef: RefObject<HTMLDivElement | null>) {
         }
       }
       animations.forEach((animation, index) => {
-        const delay = Math.abs(Number(cases[index].dataset.slot)) * 0.028;
+        const delay = Math.abs(Number(cases[index].dataset.slot)) * 0.055;
         animation.currentTime = Math.max(0, (progress - delay) / (1 - delay)) * 1000;
       });
     }
