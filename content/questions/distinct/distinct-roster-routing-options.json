@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-roster-routing-options",
+  "title": "Roster Routing Options",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 35,
+  "descriptionMarkdown": "HR is preparing one routing option for each department and onboarding group represented in the employee roster. Use `1` for employees hired on or after 2023-01-01 and `0` for earlier hires. Treat an employee with no department assignment as belonging to the NULL department for this report. Return each represented combination once, with `department_id` followed by `recent_hire`. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT DISTINCT department_id, hire_date >= '2023-01-01' AS recent_hire\nFROM employees;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A routing option describes a department and an onboarding group rather than one employee.",
+    "Translate each hire date to its onboarding group before checking whether the combination already exists.",
+    "The unknown department is a legitimate value in this result. Keep a row for every represented onboarding group within it."
+  ],
+  "solutionExplanation": "Duplicate removal treats two output rows with the same values and NULL in the same place as one option. It can retain a NULL department without inventing a sentinel or suppressing unassigned employees. Several hire dates can lead to the same onboarding group, so deduplicate the department and computed flag.",
+  "tags": [
+    "challenge-tier-2",
+    "roster"
+  ]
+}

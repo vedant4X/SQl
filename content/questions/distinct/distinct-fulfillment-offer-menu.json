@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-fulfillment-offer-menu",
+  "title": "Fulfillment Offer Menu",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 37,
+  "descriptionMarkdown": "The fulfillment desk needs a menu of merchandise-value bands by product. Consider only order lines with an actual merchandise value from 0.00 through 200.00, inclusive, where the value is quantity times billed unit price. Publish the lower end of the 200.00-wide band containing that value, starting with bands at 0.00, 200.00, and 400.00. A value at a band boundary starts the new band. List each product and published band combination once. Return `product_id` and `value_band_start` in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT DISTINCT product_id, FLOOR((quantity * unit_price) / 200) * 200 AS value_band_start\nFROM order_items\nWHERE quantity * unit_price BETWEEN 0.00 AND 200.00;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Decide if each line is eligible using the billed unit price and that line’s quantity.",
+    "The displayed lower band edge is different from the value tested against the cap.",
+    "Separate eligible lines can land in the same band for the same product."
+  ],
+  "solutionExplanation": "Thresholds on source values apply before translating those values into published bands. An over-cap line can round down far enough to look eligible. Filter on the merchandise value first, then compute and deduplicate the product-and-band pairs.",
+  "tags": [
+    "challenge-tier-3",
+    "fulfillment"
+  ]
+}

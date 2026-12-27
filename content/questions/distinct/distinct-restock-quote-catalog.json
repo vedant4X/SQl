@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-restock-quote-catalog",
+  "title": "Restock Quote Catalog",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 40,
+  "descriptionMarkdown": "The restock desk wants one quote template per observed combination of cases needed and quoted price per case. A line requesting exactly one unit qualifies when the billed unit price is at most 120.00. A line requesting at least two units qualifies when the billed unit price is at most 50.00. A case holds six units, so round the required number of cases up to a whole case. A quoted case always includes six units at the billed unit price plus a flat 5.00 case charge. Round the resulting price to the nearest 10.00, with midpoints away from zero. List each pair of results once across the eligible lines. Return `cases_needed` followed by `quoted_case_price`. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT DISTINCT CEILING(quantity / 6) AS cases_needed,\n       ROUND(6 * unit_price + 5.00, -1) AS quoted_case_price\nFROM order_items\nWHERE (quantity = 1 AND unit_price <= 120.00)\n   OR (quantity >= 2 AND unit_price <= 50.00);",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Choose the price limit from the actual quantity requested.",
+    "The case count covers the requested units, but the quoted price is for one full case.",
+    "Two lines with different quantities or different products can lead to the same rounded case quote and case count."
+  ],
+  "solutionExplanation": "The actual quantity is needed for eligibility and case count, while the case price describes six units even on a one-unit line. Collapsing quantity to case count before testing eligibility mixes the two pricing paths. Build both output values only after selecting eligible lines, then deduplicate the complete pair.",
+  "tags": [
+    "challenge-tier-4",
+    "restock-quotes"
+  ]
+}

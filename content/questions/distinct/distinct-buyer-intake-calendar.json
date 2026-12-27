@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-buyer-intake-calendar",
+  "title": "Buyer Intake Calendar",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 33,
+  "descriptionMarkdown": "The intake team schedules one account check for each month in which a customer placed an order. Use the month of the order date for every order status. List each customer and calendar month combination once, even when the customer placed several orders that month. Return `customer_id` and `intake_month` in that column order. Format `intake_month` as four-digit year, hyphen, and two-digit month, such as `2023-10`. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT DISTINCT customer_id, LEFT(order_date, 7) AS intake_month\nFROM orders;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A check belongs to a customer and a month, even when several orders triggered it.",
+    "Convert each order date to the requested year-month before deciding which rows are the same.",
+    "Keeping the day or the order ID can make two requests for the same monthly check look different."
+  ],
+  "solutionExplanation": "A calendar-month report changes the result grain from the order to the customer and month. Project the month label alongside the customer, then remove duplicate pairs. Taking unique order dates or order IDs keeps separate records that belong to the same monthly check.",
+  "tags": [
+    "challenge-tier-1",
+    "intake"
+  ]
+}

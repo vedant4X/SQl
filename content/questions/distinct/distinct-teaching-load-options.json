@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-teaching-load-options",
+  "title": "Teaching Load Options",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 34,
+  "descriptionMarkdown": "The classroom scheduler wants to know the contact loads each professor currently offers. One course credit corresponds to 1.5 hours of classroom contact per week. Consider courses with an assigned professor. List each professor and weekly contact-hours combination once, retaining half hours where applicable. Return `professor_id` and `weekly_contact_hours` in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT DISTINCT professor_id, credits * 1.5 AS weekly_contact_hours\nFROM courses\nWHERE professor_id IS NOT NULL;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The scheduler needs a set of options per professor, independent of the course titles.",
+    "Convert credits to hours before building the output pairs.",
+    "Hours that appear under different professors describe different options. Do not round away half hours."
+  ],
+  "solutionExplanation": "Keep both dimensions of the requested key. Several courses can produce the same professor-and-load pair, while a load offered by a second professor belongs in a second row. Converting one course’s credits to weekly hours gives the value to deduplicate without losing fractional hours.",
+  "tags": [
+    "challenge-tier-1",
+    "classroom-scheduling"
+  ]
+}

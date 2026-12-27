@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "distinct-buyer-intake-calendar",
+    "mistake": "keeps duplicate output pairs",
+    "sql": "SELECT customer_id, LEFT(order_date, 7) AS intake_month\nFROM orders;"
+  },
+  {
+    "slug": "distinct-buyer-intake-calendar",
+    "mistake": "drops the year from the month key",
+    "sql": "SELECT DISTINCT customer_id, DATE_FORMAT(order_date, '%m') AS intake_month\nFROM orders;"
+  },
+  {
+    "slug": "distinct-teaching-load-options",
+    "mistake": "keeps duplicate output pairs",
+    "sql": "SELECT professor_id, credits * 1.5 AS weekly_contact_hours\nFROM courses\nWHERE professor_id IS NOT NULL;"
+  },
+  {
+    "slug": "distinct-teaching-load-options",
+    "mistake": "truncates half hours",
+    "sql": "SELECT DISTINCT professor_id, (credits * 3) DIV 2 AS weekly_contact_hours\nFROM courses\nWHERE professor_id IS NOT NULL;"
+  },
+  {
+    "slug": "distinct-roster-routing-options",
+    "mistake": "keeps duplicate output pairs",
+    "sql": "SELECT department_id, hire_date >= '2023-01-01' AS recent_hire\nFROM employees;"
+  },
+  {
+    "slug": "distinct-roster-routing-options",
+    "mistake": "filters out the unknown department",
+    "sql": "SELECT DISTINCT department_id, hire_date >= '2023-01-01' AS recent_hire\nFROM employees\nWHERE department_id IS NOT NULL;"
+  },
+  {
+    "slug": "distinct-honors-entry-states",
+    "mistake": "keeps duplicate output pairs",
+    "sql": "SELECT course_id < 200 AS is_foundation,\n       COALESCE(grade = 'A', 0) AS is_honors\nFROM enrollments;"
+  },
+  {
+    "slug": "distinct-honors-entry-states",
+    "mistake": "leaves the honors flag unknown for B grades",
+    "sql": "SELECT DISTINCT course_id < 200 AS is_foundation,\n       CASE WHEN grade = 'A' THEN 1 END AS is_honors\nFROM enrollments;"
+  },
+  {
+    "slug": "distinct-fulfillment-offer-menu",
+    "mistake": "keeps duplicate output pairs",
+    "sql": "SELECT product_id, FLOOR((quantity * unit_price) / 200) * 200 AS value_band_start\nFROM order_items\nWHERE quantity * unit_price BETWEEN 0.00 AND 200.00;"
+  },
+  {
+    "slug": "distinct-fulfillment-offer-menu",
+    "mistake": "tests the published band against the eligibility cap",
+    "sql": "SELECT DISTINCT product_id, FLOOR((quantity * unit_price) / 200) * 200 AS value_band_start\nFROM order_items\nWHERE FLOOR((quantity * unit_price) / 200) * 200 BETWEEN 0.00 AND 200.00;"
+  },
+  {
+    "slug": "distinct-inventory-review-cards",
+    "mistake": "keeps duplicate output pairs",
+    "sql": "SELECT category_id, amount >= 300.00 AS needs_slot,\n       amount >= 1000.00 AS needs_supervisor\nFROM inventory_records\nWHERE record_date >= '2023-01-01' AND record_date < '2023-04-01'\n  AND (status = 'active' OR amount >= 1000.00);"
+  },
+  {
+    "slug": "distinct-inventory-review-cards",
+    "mistake": "omits the exact slot threshold",
+    "sql": "SELECT DISTINCT category_id, amount > 300.00 AS needs_slot,\n       amount >= 1000.00 AS needs_supervisor\nFROM inventory_records\nWHERE record_date >= '2023-01-01' AND record_date < '2023-04-01'\n  AND (status = 'active' OR amount >= 1000.00);"
+  },
+  {
+    "slug": "distinct-compensation-quote-options",
+    "mistake": "keeps duplicate output pairs",
+    "sql": "SELECT FLOOR(salary / 12000) * 1000 AS monthly_salary_band,\n       ROUND(salary * 0.06 / 12, -2) AS monthly_allowance\nFROM salaries\nWHERE salary <= 91000.00;"
+  },
+  {
+    "slug": "distinct-compensation-quote-options",
+    "mistake": "tests the published salary band against the annual cap",
+    "sql": "SELECT DISTINCT FLOOR(salary / 12000) * 1000 AS monthly_salary_band,\n       ROUND(salary * 0.06 / 12, -2) AS monthly_allowance\nFROM salaries\nWHERE FLOOR(salary / 12000) * 12000 <= 91000.00;"
+  },
+  {
+    "slug": "distinct-restock-quote-catalog",
+    "mistake": "keeps duplicate output pairs",
+    "sql": "SELECT CEILING(quantity / 6) AS cases_needed,\n       ROUND(6 * unit_price + 5.00, -1) AS quoted_case_price\nFROM order_items\nWHERE (quantity = 1 AND unit_price <= 120.00)\n   OR (quantity >= 2 AND unit_price <= 50.00);"
+  },
+  {
+    "slug": "distinct-restock-quote-catalog",
+    "mistake": "quotes the ordered units instead of a full case",
+    "sql": "SELECT DISTINCT CEILING(quantity / 6) AS cases_needed,\n       ROUND(quantity * unit_price + 5.00, -1) AS quoted_case_price\nFROM order_items\nWHERE (quantity = 1 AND unit_price <= 120.00)\n   OR (quantity >= 2 AND unit_price <= 50.00);"
+  }
+]

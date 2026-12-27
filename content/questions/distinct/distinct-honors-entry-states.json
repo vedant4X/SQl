@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-honors-entry-states",
+  "title": "Honors Entry States",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 36,
+  "descriptionMarkdown": "The registrar wants a menu of enrollment states for the honors desk. Classify course IDs below 200 as foundation (`1`) and all other course IDs as advanced (`0`). Mark an enrollment as honors (`1`) only when its stored grade equals A under the database's default text comparison. Use `0` for other or missing grades. List each combination of the two flags once. Return `is_foundation` followed by `is_honors`. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT DISTINCT course_id < 200 AS is_foundation,\n       COALESCE(grade = 'A', 0) AS is_honors\nFROM enrollments;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Neither the student ID nor the individual course ID belongs in the menu.",
+    "Derive the two flags for each enrollment, then identify the pairs the data actually contains.",
+    "The same honors flag can appear in both programs, and a missing grade must produce a zero flag."
+  ],
+  "solutionExplanation": "Both flags are many-to-one expressions. Several course IDs and grades can map to a single pair, so selecting unique raw columns first is not enough. Mark a missing grade as zero, then remove duplicates at the level of the two displayed flags.",
+  "tags": [
+    "challenge-tier-2",
+    "honors"
+  ]
+}

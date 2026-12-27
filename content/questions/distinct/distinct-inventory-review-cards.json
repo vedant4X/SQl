@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-inventory-review-cards",
+  "title": "Inventory Review Cards",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "inventory",
+  "order": 38,
+  "descriptionMarkdown": "The inventory desk wants to print one card for each observed category and combination of review requirements. Use records dated from 2023-01-01 through 2023-03-31, inclusive. A record qualifies if it is active or its amount is at least 1000.00. For each eligible record, mark `needs_slot` as `1` when the amount is at least 300.00, and `needs_supervisor` as `1` when the amount is at least 1000.00. Use `0` for each requirement that does not apply. List each resulting combination once. Return `category_id`, `needs_slot`, and `needs_supervisor`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT DISTINCT category_id, amount >= 300.00 AS needs_slot,\n       amount >= 1000.00 AS needs_supervisor\nFROM inventory_records\nWHERE record_date >= '2023-01-01' AND record_date < '2023-04-01'\n  AND (status = 'active' OR amount >= 1000.00);",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Eligibility decides which movements get to propose cards.",
+    "Each eligible movement proposes a card with a category and two separate requirements.",
+    "A movement at 300.00 needs a slot. Compare card contents after setting both flags."
+  ],
+  "solutionExplanation": "A row filter and an output flag answer different questions. First test the shared date window and the eligibility alternatives. Then compute both flags for each remaining record and remove duplicate combinations. Treating the slot flag as a filter would remove eligible cards that have no slot requirement.",
+  "tags": [
+    "challenge-tier-3",
+    "inventory-review"
+  ]
+}

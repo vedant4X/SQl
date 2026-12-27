@@ -1,0 +1,27 @@
+{
+  "slug": "distinct-compensation-quote-options",
+  "title": "Compensation Quote Options",
+  "topic": "distinct",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 39,
+  "descriptionMarkdown": "Payroll is preparing quote templates for salary records with annual salary of 91000.00 or less. For each eligible record, divide the annual salary by 12. The published monthly salary is that amount rounded down to a multiple of 1000.00. The published monthly allowance is 6% of the monthly salary before rounding, rounded to the nearest 100.00. Round a midpoint away from zero for the allowance. Keep each unique pair of published amounts once. Return `monthly_salary_band` followed by `monthly_allowance`. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT DISTINCT FLOOR(salary / 12000) * 1000 AS monthly_salary_band,\n       ROUND(salary * 0.06 / 12, -2) AS monthly_allowance\nFROM salaries\nWHERE salary <= 91000.00;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The annual salary determines whether a record can be used.",
+    "Both published amounts come from the original salary. One published amount does not feed the other.",
+    "Compare the two published amounts together. A more expensive record can appear affordable after you round it down."
+  ],
+  "solutionExplanation": "Keep the source eligibility test, the two published amounts, and duplicate removal separate. Testing annual eligibility against the display band can admit a salary above the cap. The allowance uses exact monthly pay, so basing it on the salary band can also change the pair. Remove duplicates only after computing both published amounts.",
+  "tags": [
+    "challenge-tier-4",
+    "payroll-quotes"
+  ]
+}
