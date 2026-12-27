@@ -1,0 +1,27 @@
+{
+  "slug": "filter-registrars-exception-list",
+  "title": "Registrar’s Exception List",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 38,
+  "descriptionMarkdown": "The registrar is curating a methods catalog. A course needs at least three credits and a title that meets at least one of these rules. It contains SQL anywhere, begins with Alg, or ends with Algebra. Skip a course when both its title begins with Linear and it carries exactly three credits, even if it meets the other requirements. Use the database's default text comparison. Return `course_id`, `title`, and `credits`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT course_id, title, credits\nFROM courses\nWHERE credits >= 3\n  AND (title LIKE '%SQL%' OR title LIKE 'Alg%' OR title LIKE '%Algebra')\n  AND NOT (title LIKE 'Linear%' AND credits = 3);",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The catalog has three different ways a title can fit.",
+    "After identifying those title matches, apply the credit floor and the foundation-course exception.",
+    "The exception requires both the Linear prefix and exactly three credits. It still applies to suffix matches."
+  ],
+  "solutionExplanation": "Combine the title tests as one positive condition. Prefix, suffix, and substring tests put the wildcard in different places. Apply the credit floor and the compound exclusion to that whole set. Treating the suffix match as a separate alternative can accidentally exempt it from the foundation-course rule.",
+  "tags": [
+    "challenge-tier-3",
+    "course-catalog"
+  ]
+}

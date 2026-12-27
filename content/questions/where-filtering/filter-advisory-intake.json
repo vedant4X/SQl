@@ -1,0 +1,27 @@
+{
+  "slug": "filter-advisory-intake",
+  "title": "Advisory Intake",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 34,
+  "descriptionMarkdown": "The registrar has two advising batches. For the 2022 entry cohort, include students whose stored name begins with A. For the 2023 entry cohort, include students whose stored name begins with C or G. Exclude students from all other entry years. Use the database's default text comparison. Return `student_id`, `name`, and `enrollment_year`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT student_id, name, enrollment_year\nFROM students\nWHERE (enrollment_year = 2022 AND name LIKE 'A%')\n   OR (enrollment_year = 2023 AND (name LIKE 'C%' OR name LIKE 'G%'));",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A matching initial is only useful in the corresponding year.",
+    "Build the two batch rules separately before combining them.",
+    "A G-initial from the 2022 cohort stays out, even though G is used in the other batch."
+  ],
+  "solutionExplanation": "When eligibility depends on combinations of values, keep each cohort and its initials together. Independent lists of allowed years and initials introduce combinations the registrar did not ask for. The two initials for the later cohort share that cohort's year requirement.",
+  "tags": [
+    "challenge-tier-1",
+    "advising"
+  ]
+}

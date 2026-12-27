@@ -1,0 +1,27 @@
+{
+  "slug": "filter-october-close",
+  "title": "October Close",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 36,
+  "descriptionMarkdown": "Finance is replaying the first October 2023 close. Include orders dated from 2023-10-01 through 2023-10-09, inclusive. October 10 belongs to the next close. Completed orders dated 2023-10-05 were reconciled separately, so omit those orders. Other statuses on October 5 are still eligible. Return `order_id`, `order_date`, and `status`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT order_id, order_date, status\nFROM orders\nWHERE order_date >= '2023-10-01' AND order_date < '2023-10-10'\n  AND NOT (order_date = '2023-10-05' AND status = 'completed');",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The first day is part of this close.",
+    "Use the start of the next close as the cutoff.",
+    "October 5 is in the window. Only completed orders on that date were reconciled separately."
+  ],
+  "solutionExplanation": "Include the start of the period and exclude the next period's start so a cutoff date cannot belong to two closes. Then remove rows that match both facts of the reconciliation exception. Omitting the entire exception date would also drop orders on that date whose status was never reconciled.",
+  "tags": [
+    "challenge-tier-2",
+    "finance-close"
+  ]
+}

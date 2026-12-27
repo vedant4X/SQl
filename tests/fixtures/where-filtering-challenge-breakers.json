@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "filter-dispatch-eligibility",
+    "mistake": "lets completed orders bypass the date requirement",
+    "sql": "SELECT order_id, customer_id, order_date, status\nFROM orders\nWHERE status = 'completed'\n   OR (status = 'pending' AND customer_id = 1 AND order_date >= '2023-10-05');"
+  },
+  {
+    "slug": "filter-dispatch-eligibility",
+    "mistake": "omits the first dispatch day",
+    "sql": "SELECT order_id, customer_id, order_date, status\nFROM orders\nWHERE order_date > '2023-10-05'\n  AND (status = 'completed' OR (status = 'pending' AND customer_id = 1));"
+  },
+  {
+    "slug": "filter-advisory-intake",
+    "mistake": "matches years and initials independently",
+    "sql": "SELECT student_id, name, enrollment_year\nFROM students\nWHERE enrollment_year IN (2022, 2023)\n  AND (name LIKE 'A%' OR name LIKE 'C%' OR name LIKE 'G%');"
+  },
+  {
+    "slug": "filter-advisory-intake",
+    "mistake": "requires both initials in the 2023 cohort",
+    "sql": "SELECT student_id, name, enrollment_year\nFROM students\nWHERE (enrollment_year = 2022 AND name LIKE 'A%')\n   OR (enrollment_year = 2023 AND name LIKE 'C%' AND name LIKE 'G%');"
+  },
+  {
+    "slug": "filter-assignment-exceptions",
+    "mistake": "loses employees whose department is unknown",
+    "sql": "SELECT employee_id, department_id, hire_date\nFROM employees\nWHERE NOT (department_id = 1 AND hire_date >= '2022-01-01');"
+  },
+  {
+    "slug": "filter-assignment-exceptions",
+    "mistake": "exempts all department 1 employees regardless of hire date",
+    "sql": "SELECT employee_id, department_id, hire_date\nFROM employees\nWHERE department_id IS NULL OR department_id <> 1;"
+  },
+  {
+    "slug": "filter-october-close",
+    "mistake": "includes the first day of the next close",
+    "sql": "SELECT order_id, order_date, status\nFROM orders\nWHERE order_date BETWEEN '2023-10-01' AND '2023-10-10'\n  AND NOT (order_date = '2023-10-05' AND status = 'completed');"
+  },
+  {
+    "slug": "filter-october-close",
+    "mistake": "excludes every completed order or every October 5 order",
+    "sql": "SELECT order_id, order_date, status\nFROM orders\nWHERE order_date >= '2023-10-01' AND order_date < '2023-10-10'\n  AND NOT (order_date = '2023-10-05' OR status = 'completed');"
+  },
+  {
+    "slug": "filter-safety-review-intake",
+    "mistake": "applies the review period only to completed movements",
+    "sql": "SELECT record_id, record_date, status, amount\nFROM inventory_records\nWHERE (status = 'active' AND amount >= 300.00)\n   OR (status = 'completed' AND amount >= 1200.50\n       AND record_date >= '2023-01-15' AND record_date < '2023-03-10');"
+  },
+  {
+    "slug": "filter-safety-review-intake",
+    "mistake": "rejects a completed movement at the amount threshold",
+    "sql": "SELECT record_id, record_date, status, amount\nFROM inventory_records\nWHERE record_date >= '2023-01-15' AND record_date < '2023-03-10'\n  AND ((status = 'active' AND amount >= 300.00)\n    OR (status = 'completed' AND amount > 1200.50));"
+  },
+  {
+    "slug": "filter-registrars-exception-list",
+    "mistake": "matches SQL only at the start of the title",
+    "sql": "SELECT course_id, title, credits\nFROM courses\nWHERE credits >= 3\n  AND (title LIKE 'SQL%' OR title LIKE 'Alg%' OR title LIKE '%Algebra')\n  AND NOT (title LIKE 'Linear%' AND credits = 3);"
+  },
+  {
+    "slug": "filter-registrars-exception-list",
+    "mistake": "keeps previously excluded foundation courses",
+    "sql": "SELECT course_id, title, credits\nFROM courses\nWHERE credits >= 3\n  AND (title LIKE '%SQL%' OR title LIKE 'Alg%' OR title LIKE '%Algebra');"
+  },
+  {
+    "slug": "filter-roster-escalation",
+    "mistake": "omits the unassigned group",
+    "sql": "SELECT employee_id, department_id, hire_date\nFROM employees\nWHERE (department_id = 1 AND hire_date < '2022-01-01')\n   OR (department_id <> 1 AND hire_date >= '2023-01-01');"
+  },
+  {
+    "slug": "filter-roster-escalation",
+    "mistake": "inverts the hire cutoff for department 1",
+    "sql": "SELECT employee_id, department_id, hire_date\nFROM employees\nWHERE (department_id IS NULL AND hire_date >= '2022-01-01')\n   OR (department_id = 1 AND hire_date >= '2022-01-01')\n   OR (department_id <> 1 AND hire_date >= '2023-01-01');"
+  },
+  {
+    "slug": "filter-ledger-holdback",
+    "mistake": "applies the completed-record veto only to the standard rule",
+    "sql": "SELECT record_id, category_id, record_date, status, amount\nFROM banking_records\nWHERE (category_id = 10 AND record_date >= '2023-03-01' AND amount >= 300.00\n       AND NOT (status = 'completed' AND record_date < '2023-03-01'))\n   OR amount >= 450.00;"
+  },
+  {
+    "slug": "filter-ledger-holdback",
+    "mistake": "requires the standard date even for the large-amount override",
+    "sql": "SELECT record_id, category_id, record_date, status, amount\nFROM banking_records\nWHERE record_date >= '2023-03-01'\n  AND ((category_id = 10 AND amount >= 300.00) OR amount >= 450.00)\n  AND NOT (status = 'completed' AND record_date < '2023-03-01');"
+  }
+]

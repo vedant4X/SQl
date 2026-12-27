@@ -1,0 +1,27 @@
+{
+  "slug": "filter-safety-review-intake",
+  "title": "Safety Review Intake",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "inventory",
+  "order": 37,
+  "descriptionMarkdown": "The safety team is reviewing warehouse movements recorded from 2023-01-15 through 2023-03-09, inclusive. An active movement needs an amount of at least 300.00. A completed movement needs an amount of at least 1200.50. Other statuses are outside this review. Return `record_id`, `record_date`, `status`, and `amount`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT record_id, record_date, status, amount\nFROM inventory_records\nWHERE record_date >= '2023-01-15' AND record_date < '2023-03-10'\n  AND ((status = 'active' AND amount >= 300.00)\n    OR (status = 'completed' AND amount >= 1200.50));",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Choose the applicable threshold from the movement's status.",
+    "A row must satisfy its own status and amount path within the review period.",
+    "A movement can hit its threshold exactly and still fail the period rule."
+  ],
+  "solutionExplanation": "Build each status-and-threshold pair as its own eligibility path, then enforce the review period for both. A single threshold accepts the wrong records for one status. Applying the dates to one branch leaves the other branch able to admit out-of-period movements.",
+  "tags": [
+    "challenge-tier-3",
+    "warehouse-review"
+  ]
+}

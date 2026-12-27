@@ -1,0 +1,27 @@
+{
+  "slug": "filter-roster-escalation",
+  "title": "Roster Escalation",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 39,
+  "descriptionMarkdown": "HR is checking three groups before a records handoff. Include an employee without a department assignment if hired on or after 2022-01-01. Include an employee assigned to department 1 if hired before 2022-01-01. Include an employee assigned to any other department if hired on or after 2023-01-01. These are the complete eligibility rules. Return `employee_id`, `department_id`, and `hire_date`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT employee_id, department_id, hire_date\nFROM employees\nWHERE (department_id IS NULL AND hire_date >= '2022-01-01')\n   OR (department_id = 1 AND hire_date < '2022-01-01')\n   OR (department_id <> 1 AND hire_date >= '2023-01-01');",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Sort each employee into one of three groups before checking the date.",
+    "An unassigned employee has a different date test from an employee assigned outside department 1.",
+    "An unknown department is not the same as a known department different from 1."
+  ],
+  "solutionExplanation": "Model the three cases separately. SQL treats an inequality against a missing department as unknown, so folding the unassigned case into the other-department comparison can drop eligible employees. Keep each hire-date test with its own assignment case.",
+  "tags": [
+    "challenge-tier-4",
+    "hr-handoff"
+  ]
+}

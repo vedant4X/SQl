@@ -1,0 +1,27 @@
+{
+  "slug": "filter-dispatch-eligibility",
+  "title": "Dispatch Eligibility",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 33,
+  "descriptionMarkdown": "The dispatch desk is catching up on orders dated 2023-10-05 or later. Include a completed order for any customer and a pending order only for customer 1. The date rule applies to both kinds of order. Return `order_id`, `customer_id`, `order_date`, and `status`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT order_id, customer_id, order_date, status\nFROM orders\nWHERE order_date >= '2023-10-05'\n  AND (status = 'completed' OR (status = 'pending' AND customer_id = 1));",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Think of the desk as having two ways for an order to qualify.",
+    "Only the pending path checks the customer number.",
+    "The date test applies even when the order is already completed."
+  ],
+  "solutionExplanation": "A shared requirement belongs outside the choice between the two paths. Writing the alternatives without grouping can attach the date to only the last path. Group the status rules together and compare every order with the inclusive start date.",
+  "tags": [
+    "challenge-tier-1",
+    "dispatch"
+  ]
+}

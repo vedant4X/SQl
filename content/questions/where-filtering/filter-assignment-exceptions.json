@@ -1,0 +1,27 @@
+{
+  "slug": "filter-assignment-exceptions",
+  "title": "Assignment Exceptions",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 35,
+  "descriptionMarkdown": "HR is sending badge refresh notices to every employee except those assigned to department 1 who were hired on or after 2022-01-01. Staff in department 1 hired before that date still receive notices. Employees without a department assignment also receive notices. Return `employee_id`, `department_id`, and `hire_date`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT employee_id, department_id, hire_date\nFROM employees\nWHERE department_id IS NULL\n   OR NOT (department_id = 1 AND hire_date >= '2022-01-01');",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Start with the people who are exempt, then ask who remains.",
+    "Both facts about the department and hire date must hold for the exemption.",
+    "An unassigned employee cannot meet the department requirement. Give that case an explicit path."
+  ],
+  "solutionExplanation": "Negating a compound restriction is useful when a policy starts with everyone and exempts a narrow class. A comparison with a missing department can evaluate to unknown, which a row filter discards. Include unknown departments explicitly, and negate the two exemption conditions as a group so earlier department 1 hires stay on the list.",
+  "tags": [
+    "challenge-tier-2",
+    "badge-refresh"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "slug": "filter-ledger-holdback",
+  "title": "Ledger Holdback",
+  "topic": "where-filtering",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "banking",
+  "order": 40,
+  "descriptionMarkdown": "The banking desk is building a manual review queue. Under the standard rule, include records in category 10 dated on or after 2023-03-01 with an amount of at least 300.00. A large-amount override also admits any record of at least 450.00 regardless of its date or category. After applying those rules, exclude any record that is both completed and dated before 2023-03-01, even if it qualified under the override. No other status restriction applies. Return `record_id`, `category_id`, `record_date`, `status`, and `amount`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT record_id, category_id, record_date, status, amount\nFROM banking_records\nWHERE ((category_id = 10 AND record_date >= '2023-03-01' AND amount >= 300.00)\n      OR amount >= 450.00)\n  AND NOT (status = 'completed' AND record_date < '2023-03-01');",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Find the two routes into the queue before deciding which rows must be removed.",
+    "The large-amount route ignores the date and category from the standard route.",
+    "A completed record from before the cutoff cannot use either route to stay in the queue."
+  ],
+  "solutionExplanation": "This policy makes a union of two eligibility paths and then removes a forbidden subset. Putting the exclusion inside only one path leaves a bypass. Conversely, applying the standard category and date checks to the override removes its purpose. Group both ways into the queue, then apply the compound veto to the resulting candidates.",
+  "tags": [
+    "challenge-tier-4",
+    "banking-review"
+  ]
+}
