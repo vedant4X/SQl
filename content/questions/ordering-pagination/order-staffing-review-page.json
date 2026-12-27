@@ -1,0 +1,27 @@
+{
+  "slug": "order-staffing-review-page",
+  "title": "Staffing Review Page",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 35,
+  "descriptionMarkdown": "HR is reviewing the staffing roster in pages of two. Sort by department ID from smallest to largest, putting employees without a department at the end as one group. Within each department or the unassigned group, show the newest hire date first, then the highest employee ID first. Return page 2, or fewer than two rows if the roster ends. Return `employee_id`, `department_id`, and `hire_date`, in that column order and in roster order.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT employee_id, department_id, hire_date\nFROM employees\nORDER BY department_id IS NULL ASC, department_id ASC, hire_date DESC, employee_id DESC\nLIMIT 2 OFFSET 2;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Build the entire roster in the required order before taking its second page.",
+    "The unassigned employees belong in a final group, even though their department IDs are missing.",
+    "The second page skips two employees. Resolve date ties before that skip."
+  ],
+  "solutionExplanation": "MySQL's default ascending department order puts NULL first. An explicit missing-department sort key places the group last, where it belongs. Date and employee ID complete a stable order before skipping the first two rows.",
+  "tags": [
+    "challenge-tier-2",
+    "staffing"
+  ]
+}

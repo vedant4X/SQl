@@ -1,0 +1,27 @@
+{
+  "slug": "order-roster-resume-token",
+  "title": "Roster Resume Token",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 39,
+  "descriptionMarkdown": "HR's roster runs from the lowest department ID to the highest, followed by the unassigned employees as one final group. Within each department or the unassigned group, show newest hire date first, then lowest employee ID first. Resume strictly after a bookmark for department 1, hire date 2022-06-01, and employee ID 102. Use those bookmark values even if no employee matches them. Return up to the next five rows in roster order, with `employee_id`, `department_id`, and `hire_date` in that column order.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT employee_id, department_id, hire_date\nFROM employees\nWHERE department_id IS NULL OR department_id > 1\n   OR (department_id = 1 AND (hire_date < '2022-06-01'\n       OR (hire_date = '2022-06-01' AND employee_id > 102)))\nORDER BY department_id IS NULL ASC, department_id ASC, hire_date DESC, employee_id ASC\nLIMIT 5;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Look for later groups as well as later hires within the bookmark's department.",
+    "Inside the same department, the newest-first rule makes an older date come after the bookmark.",
+    "A missing department belongs to the final group. A normal numeric comparison does not select it."
+  ],
+  "solutionExplanation": "A continuation can cross both ties and a missing-value group. Admit later numbered departments and the final unassigned group regardless of their dates. For the bookmark's department, compare dates in descending order and employee ID in ascending order. The sorting and the continuation predicate must describe the same roster.",
+  "tags": [
+    "challenge-tier-4",
+    "roster"
+  ]
+}

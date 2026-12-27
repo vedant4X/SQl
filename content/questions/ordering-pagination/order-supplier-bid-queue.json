@@ -1,0 +1,27 @@
+{
+  "slug": "order-supplier-bid-queue",
+  "title": "Supplier Bid Queue",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 33,
+  "descriptionMarkdown": "Procurement reviews all products by the value of their current stock. Multiply catalog price by stock quantity and round that value down to the nearest multiple of 1000.00 to get the review band. Show higher bands first. Within a band, show lower stock quantities first, then lower product IDs first. Return `product_id`, `title`, `stock_quantity`, and `stock_value_band`, in that column order.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT product_id, title, stock_quantity, FLOOR(price * stock_quantity / 1000) * 1000 AS stock_value_band\nFROM products\nORDER BY stock_value_band DESC, stock_quantity ASC, product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The review band is shared by products with different exact inventory values.",
+    "Build the same band you will display before ranking the products.",
+    "Stock quantity decides the order inside a band, even when the exact values differ."
+  ],
+  "solutionExplanation": "Ordering on a displayed band intentionally introduces ties. Order by the band, then use the stock quantity and product ID to resolve them. Using exact inventory value ranks within bands by the wrong measure, and reversing the stock sort gives the busiest items attention first.",
+  "tags": [
+    "challenge-tier-1",
+    "procurement"
+  ]
+}

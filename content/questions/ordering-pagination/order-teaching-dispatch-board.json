@@ -1,0 +1,27 @@
+{
+  "slug": "order-teaching-dispatch-board",
+  "title": "Teaching Dispatch Board",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 34,
+  "descriptionMarkdown": "The scheduling office dispatches courses whose credit count is even to the paired-block team before sending the odd-credit courses to the single-block team. Within each team, show fewer credits first, then titles in reverse alphabetical order, then smaller course IDs first. Use the database's default text comparison. Return `course_id`, `title`, and `credits`, in that column order.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT course_id, title, credits\nFROM courses\nORDER BY MOD(credits, 2) <> 0 ASC, credits ASC, title DESC, course_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The two teams give every course its first priority.",
+    "A credit count tells you both which team gets a course and its position within that team.",
+    "The title uses the opposite direction from the credits and course IDs."
+  ],
+  "solutionExplanation": "Sort by the team designation before comparing courses inside each team. Even credit counts have zero remainder when divided by two, so testing for a nonzero remainder puts all even credits in the first group. Title and ID then make the ordering deterministic without mixing the two teams.",
+  "tags": [
+    "challenge-tier-1",
+    "scheduling"
+  ]
+}

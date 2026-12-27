@@ -1,0 +1,27 @@
+{
+  "slug": "order-transfer-review-page",
+  "title": "Transfer Review Page",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "hard",
+  "dataset": "banking",
+  "order": 37,
+  "descriptionMarkdown": "Analysts are paging through a review of active banking transfers. Include only records with active status. Rank those eligible records by absolute distance from 375.00, nearest first. Break distance ties by most recent record date, then smallest record ID. Return only the second record in that ordering, or no row when fewer than two qualify. Return `record_id`, `record_date`, `amount`, and `distance_from_target`, in that column order.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT record_id, record_date, amount, ABS(amount - 375.00) AS distance_from_target\nFROM banking_records\nWHERE status = 'active'\nORDER BY distance_from_target ASC, record_date DESC, record_id ASC\nLIMIT 1 OFFSET 1;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Only active transfers get a place in the review queue.",
+    "Distance is nonnegative and should be calculated from the original amount.",
+    "The offset counts one eligible record sorted by distance, rather than one record from the full ledger."
+  ],
+  "solutionExplanation": "Pagination counts eligible rows after filtration. Start with the active transfers, then sort by nonnegative distance and the stable tie-breaks. Transfers on either side of the target can tie. Sorting by signed differences or choosing the oldest transfer first on a tie can change the second row.",
+  "tags": [
+    "challenge-tier-3",
+    "transfer-review"
+  ]
+}

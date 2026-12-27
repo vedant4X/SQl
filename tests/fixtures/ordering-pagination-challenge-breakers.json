@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "order-supplier-bid-queue",
+    "mistake": "sorts the exact stock value before its band",
+    "sql": "SELECT product_id, title, stock_quantity, FLOOR(price * stock_quantity / 1000) * 1000 AS stock_value_band\nFROM products\nORDER BY price * stock_quantity DESC, stock_quantity ASC, product_id ASC;"
+  },
+  {
+    "slug": "order-supplier-bid-queue",
+    "mistake": "gives higher-stock products priority inside a band",
+    "sql": "SELECT product_id, title, stock_quantity, FLOOR(price * stock_quantity / 1000) * 1000 AS stock_value_band\nFROM products\nORDER BY stock_value_band DESC, stock_quantity DESC, product_id ASC;"
+  },
+  {
+    "slug": "order-teaching-dispatch-board",
+    "mistake": "sorts by credits before dispatch team",
+    "sql": "SELECT course_id, title, credits\nFROM courses\nORDER BY credits ASC, MOD(credits, 2) <> 0 ASC, title DESC, course_id ASC;"
+  },
+  {
+    "slug": "order-teaching-dispatch-board",
+    "mistake": "sorts tied titles alphabetically",
+    "sql": "SELECT course_id, title, credits\nFROM courses\nORDER BY MOD(credits, 2) <> 0 ASC, credits ASC, title ASC, course_id ASC;"
+  },
+  {
+    "slug": "order-staffing-review-page",
+    "mistake": "lets missing department IDs sort first",
+    "sql": "SELECT employee_id, department_id, hire_date\nFROM employees\nORDER BY department_id ASC, hire_date DESC, employee_id DESC\nLIMIT 2 OFFSET 2;"
+  },
+  {
+    "slug": "order-staffing-review-page",
+    "mistake": "skips one employee instead of a full page",
+    "sql": "SELECT employee_id, department_id, hire_date\nFROM employees\nORDER BY department_id IS NULL ASC, department_id ASC, hire_date DESC, employee_id DESC\nLIMIT 2 OFFSET 1;"
+  },
+  {
+    "slug": "order-shipment-resume-point",
+    "mistake": "ignores lines at the bookmark price",
+    "sql": "SELECT order_id, product_id, quantity, unit_price\nFROM order_items\nWHERE unit_price < 45.00\nORDER BY unit_price DESC, quantity ASC, order_id DESC, product_id ASC\nLIMIT 2;"
+  },
+  {
+    "slug": "order-shipment-resume-point",
+    "mistake": "includes the exact bookmark again",
+    "sql": "SELECT order_id, product_id, quantity, unit_price\nFROM order_items\nWHERE unit_price < 45.00\n   OR (unit_price = 45.00 AND (quantity > 1\n       OR (quantity = 1 AND (order_id < 1003 OR (order_id = 1003 AND product_id >= 20)))))\nORDER BY unit_price DESC, quantity ASC, order_id DESC, product_id ASC\nLIMIT 2;"
+  },
+  {
+    "slug": "order-transfer-review-page",
+    "mistake": "prefers the oldest record when distances match",
+    "sql": "SELECT record_id, record_date, amount, ABS(amount - 375.00) AS distance_from_target\nFROM banking_records\nWHERE status = 'active'\nORDER BY distance_from_target ASC, record_date ASC, record_id ASC\nLIMIT 1 OFFSET 1;"
+  },
+  {
+    "slug": "order-transfer-review-page",
+    "mistake": "returns the first eligible record instead of the second",
+    "sql": "SELECT record_id, record_date, amount, ABS(amount - 375.00) AS distance_from_target\nFROM banking_records\nWHERE status = 'active'\nORDER BY distance_from_target ASC, record_date DESC, record_id ASC\nLIMIT 1 OFFSET 0;"
+  },
+  {
+    "slug": "order-compensation-review-queue",
+    "mistake": "sorts by raw annual pay instead of the published quote",
+    "sql": "SELECT employee_id, from_date, ROUND(salary / 12, -3) AS monthly_quote\nFROM salaries\nORDER BY salary DESC, from_date DESC, employee_id ASC\nLIMIT 2 OFFSET 2;"
+  },
+  {
+    "slug": "order-compensation-review-queue",
+    "mistake": "starts the second page one row too early",
+    "sql": "SELECT employee_id, from_date, ROUND(salary / 12, -3) AS monthly_quote\nFROM salaries\nORDER BY monthly_quote DESC, from_date DESC, employee_id ASC\nLIMIT 2 OFFSET 1;"
+  },
+  {
+    "slug": "order-roster-resume-token",
+    "mistake": "loses the final group of unassigned employees",
+    "sql": "SELECT employee_id, department_id, hire_date\nFROM employees\nWHERE department_id > 1\n   OR (department_id = 1 AND (hire_date < '2022-06-01'\n       OR (hire_date = '2022-06-01' AND employee_id > 102)))\nORDER BY department_id IS NULL ASC, department_id ASC, hire_date DESC, employee_id ASC\nLIMIT 5;"
+  },
+  {
+    "slug": "order-roster-resume-token",
+    "mistake": "uses newer dates to continue within the bookmarked department",
+    "sql": "SELECT employee_id, department_id, hire_date\nFROM employees\nWHERE department_id IS NULL OR department_id > 1\n   OR (department_id = 1 AND (hire_date > '2022-06-01'\n       OR (hire_date = '2022-06-01' AND employee_id > 102)))\nORDER BY department_id IS NULL ASC, department_id ASC, hire_date DESC, employee_id ASC\nLIMIT 5;"
+  },
+  {
+    "slug": "order-exception-desk-continuation",
+    "mistake": "skips urgent products tied at the bookmark value",
+    "sql": "SELECT product_id, title, stock_quantity, price * stock_quantity AS stock_value\nFROM products\nWHERE stock_quantity > 50\n   OR (stock_quantity <= 50 AND price * stock_quantity < 6000.00)\nORDER BY stock_quantity > 50 ASC, stock_value DESC, product_id ASC\nLIMIT 2;"
+  },
+  {
+    "slug": "order-exception-desk-continuation",
+    "mistake": "applies the bookmark value to products in the later group",
+    "sql": "SELECT product_id, title, stock_quantity, price * stock_quantity AS stock_value\nFROM products\nWHERE price * stock_quantity <= 6000.00\n  AND (stock_quantity > 50\n    OR (stock_quantity <= 50 AND (price * stock_quantity < 6000.00\n        OR (price * stock_quantity = 6000.00 AND product_id > 10))))\nORDER BY stock_quantity > 50 ASC, stock_value DESC, product_id ASC\nLIMIT 2;"
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "slug": "order-compensation-review-queue",
+  "title": "Compensation Review Queue",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 38,
+  "descriptionMarkdown": "Compensation reviews salary records in pages of two. Each record's published monthly quote is its annual salary divided by 12 and rounded to the nearest 1000.00, with halfway values rounded away from zero. Order by highest published monthly quote first. Within a quote, show the most recent salary start date first, then the lowest employee ID first. Return page 2, or fewer than two rows if the queue ends. Return `employee_id`, `from_date`, and `monthly_quote`, in that column order and in queue order.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT employee_id, from_date, ROUND(salary / 12, -3) AS monthly_quote\nFROM salaries\nORDER BY monthly_quote DESC, from_date DESC, employee_id ASC\nLIMIT 2 OFFSET 2;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The published monthly quote is the priority, even when annual salaries differ.",
+    "Find the first salary record for each position using the quote and the date tie-break.",
+    "The page skips two rows after all ties have been resolved."
+  ],
+  "solutionExplanation": "Rounding before comparing records can turn unequal annual salaries into equal quotes. Sort on the published quote so the effective date and employee ID can decide which records are on each page. Ordering by annual pay resolves quote ties using a value the queue does not use.",
+  "tags": [
+    "challenge-tier-3",
+    "compensation"
+  ]
+}

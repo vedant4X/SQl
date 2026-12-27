@@ -1,0 +1,27 @@
+{
+  "slug": "order-shipment-resume-point",
+  "title": "Shipment Resume Point",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 36,
+  "descriptionMarkdown": "The shipment desk reviews order lines by highest billed unit price first. For lines with the same price, show smaller quantities first. For remaining ties, show higher order IDs first, then smaller product IDs first. A bookmark records price 45.00, quantity 1, order ID 1003, and product ID 20. Return up to the next two lines strictly after that position in the same review order. Use the bookmark values even if no line matches all four. Return `order_id`, `product_id`, `quantity`, and `unit_price`, in that column order.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT order_id, product_id, quantity, unit_price\nFROM order_items\nWHERE unit_price < 45.00\n   OR (unit_price = 45.00 AND (quantity > 1\n       OR (quantity = 1 AND (order_id < 1003 OR (order_id = 1003 AND product_id > 20)))))\nORDER BY unit_price DESC, quantity ASC, order_id DESC, product_id ASC\nLIMIT 2;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The bookmark describes a position in the review order, even if that line is absent.",
+    "Only consider a later sort key when all earlier keys match the bookmark.",
+    "A smaller price comes later, while a larger quantity comes later at the same price. The exact bookmark is excluded."
+  ],
+  "solutionExplanation": "A continuation starts at the first differing sort key. Lower prices qualify outright, while price peers must be tested by quantity and then by the two IDs in their respective directions. Filtering to lower prices alone discards valid lines at the bookmark's price.",
+  "tags": [
+    "challenge-tier-2",
+    "shipments"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "slug": "order-exception-desk-continuation",
+  "title": "Exception Desk Continuation",
+  "topic": "ordering-pagination",
+  "level": 2,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 40,
+  "descriptionMarkdown": "The stock exception desk processes urgent products first. Products with at most 50 units in stock are urgent. Within each urgency group, show higher exact stock value first, then smaller product ID first. Stock value is catalog price times stock quantity. A bookmark records an urgent product with stock value 6000.00 and product ID 10. Use that position even if no current product matches it. Return up to the next two products strictly after the bookmark, in desk order. Return `product_id`, `title`, `stock_quantity`, and `stock_value`, in that column order.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT product_id, title, stock_quantity, price * stock_quantity AS stock_value\nFROM products\nWHERE stock_quantity > 50\n   OR (stock_quantity <= 50 AND (price * stock_quantity < 6000.00\n       OR (price * stock_quantity = 6000.00 AND product_id > 10)))\nORDER BY stock_quantity > 50 ASC, stock_value DESC, product_id ASC\nLIMIT 2;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A product can come later because of its group even when its stock value is larger.",
+    "For urgent products, compare the exact stock value before using the ID to resolve a tie.",
+    "The bookmark limits values only inside the urgent group. Every nonurgent product is after that group."
+  ],
+  "solutionExplanation": "The outer sort key is a business tier. The bookmark's stock value and product ID restrict only products in the same tier. Extending those restrictions to later tiers loses candidates. Once the surviving products are ordered by the same three rules, take the first two to form the continuation page.",
+  "tags": [
+    "challenge-tier-4",
+    "stock-exceptions"
+  ]
+}
