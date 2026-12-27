@@ -1,0 +1,27 @@
+{
+  "slug": "agg-warehouse-throughput-scorecard",
+  "title": "Warehouse Throughput Scorecard",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "inventory",
+  "order": 38,
+  "descriptionMarkdown": "Operations wants a scorecard for inventory units in the first quarter of 2023. Use movements dated 2023-01-01 through 2023-03-31, inclusive. Keep a unit only when its total movement amount in that period is at least 1500.00 and it has at least one active movement. For each retained unit report counts of active and completed movements, the total amount across all statuses, and the percentage of that total amount contributed by active movements. Round the percentage to two decimal places. Return `primary_id`, `active_count`, `completed_count`, `quarter_amount`, and `active_amount_pct`, in that column order. Sort by `quarter_amount` descending, then `primary_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT primary_id, COUNT(CASE WHEN status = 'active' THEN 1 END) AS active_count,\n       COUNT(CASE WHEN status = 'completed' THEN 1 END) AS completed_count,\n       SUM(amount) AS quarter_amount,\n       ROUND(100.0 * SUM(CASE WHEN status = 'active' THEN amount ELSE 0 END) / NULLIF(SUM(amount), 0), 2) AS active_amount_pct\nFROM inventory_records\nWHERE record_date >= '2023-01-01' AND record_date < '2023-04-01'\nGROUP BY primary_id\nHAVING quarter_amount >= 1500.00 AND active_count > 0\nORDER BY quarter_amount DESC, primary_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Trim the input by date, then build a quarter summary for each unit.",
+    "Use every status for the quarter's amount, even though the scorecard also singles out active movements.",
+    "The minimum is a unit total, and the active share measures dollars rather than rows."
+  ],
+  "solutionExplanation": "Apply the date window to movements before grouping. Inside each group, compute status-specific counts and amount while retaining the overall volume. Enforce both eligibility conditions on the group summary. A per-row minimum misses units that cross the target through several movements, and count share answers a different question than amount share.",
+  "tags": [
+    "challenge-tier-3",
+    "warehouse-throughput"
+  ]
+}

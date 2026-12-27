@@ -1,0 +1,27 @@
+{
+  "slug": "agg-ledger-quality-scorecard",
+  "title": "Ledger Quality Scorecard",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "banking",
+  "order": 40,
+  "descriptionMarkdown": "Banking operations wants one quality scorecard per unit whose total recorded amount across all statuses is at least 300.00. Show that total and the separate sums for active and completed records. Also report two percentages. The active review percentage is the percentage of active records whose amount is at least 400.00. The high-value settlement percentage is the share of amount on records of at least 1000.00 that came from completed records of at least 1000.00, across the same unit. Round both percentages to two decimal places. Use NULL for a percentage when its own denominator is zero. A status with no records contributes zero to its amount sum. Return `primary_id`, `total_amount`, `active_amount`, `completed_amount`, `active_review_pct`, and `high_value_settled_pct`, in that column order. Sort by `total_amount` descending, then `primary_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT primary_id, SUM(amount) AS total_amount,\n       SUM(CASE WHEN status = 'active' THEN amount ELSE 0 END) AS active_amount,\n       SUM(CASE WHEN status = 'completed' THEN amount ELSE 0 END) AS completed_amount,\n       ROUND(100.0 * COUNT(CASE WHEN status = 'active' AND amount >= 400.00 THEN 1 END)\n             / NULLIF(COUNT(CASE WHEN status = 'active' THEN 1 END), 0), 2) AS active_review_pct,\n       ROUND(100.0 * SUM(CASE WHEN status = 'completed' AND amount >= 1000.00 THEN amount ELSE 0 END)\n             / NULLIF(SUM(CASE WHEN amount >= 1000.00 THEN amount ELSE 0 END), 0), 2) AS high_value_settled_pct\nFROM banking_records\nGROUP BY primary_id\nHAVING total_amount >= 300.00\nORDER BY total_amount DESC, primary_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The unit's inclusion depends on its total across every status.",
+    "One percentage counts active records. The other measures monetary value across high-value records.",
+    "Write down the two denominators separately. An eligible unit can have enough activity to report one percentage but not the other."
+  ],
+  "solutionExplanation": "Build separate measures in the same unit group. The review rate is a count ratio within active records, while the settlement rate is an amount ratio within high-value records. An overall volume requirement applies independently to the full unit total. Using one shared denominator, or filtering the whole source down to a single measure's population, changes the scorecard.",
+  "tags": [
+    "challenge-tier-4",
+    "banking-quality"
+  ]
+}

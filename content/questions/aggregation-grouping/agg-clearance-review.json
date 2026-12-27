@@ -1,0 +1,27 @@
+{
+  "slug": "agg-clearance-review",
+  "title": "Clearance Review",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "inventory",
+  "order": 35,
+  "descriptionMarkdown": "The warehouse can clear an inventory unit for routine handling only when every movement recorded for that unit has an amount between 250.00 and 1000.00, inclusive. Review only units represented in the movement register. For each cleared unit, report its movement count and the lowest and highest movement amounts. Return `primary_id`, `movement_count`, `lowest_amount`, and `highest_amount`, in that column order. Sort by `primary_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT primary_id, COUNT(*) AS movement_count, MIN(amount) AS lowest_amount, MAX(amount) AS highest_amount\nFROM inventory_records\nGROUP BY primary_id\nHAVING MIN(amount) >= 250.00 AND MAX(amount) <= 1000.00\nORDER BY primary_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A single out-of-range movement disqualifies the whole unit.",
+    "Look at the extremes of the full unit history.",
+    "Removing out-of-range movements before checking a unit hides the violations you need to see."
+  ],
+  "solutionExplanation": "A universal rule over a nonempty group can be checked from the extreme values. The minimum must clear the lower bound and the maximum must stay within the upper bound. An average can hide outliers, and filtering outliers before assembling groups can falsely clear units.",
+  "tags": [
+    "challenge-tier-2",
+    "warehouse-clearance"
+  ]
+}

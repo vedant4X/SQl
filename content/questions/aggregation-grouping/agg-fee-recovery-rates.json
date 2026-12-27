@@ -1,0 +1,27 @@
+{
+  "slug": "agg-fee-recovery-rates",
+  "title": "Fee Recovery Rates",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "finance",
+  "order": 36,
+  "descriptionMarkdown": "For every unit represented in the fee ledger, report how much of its eligible fee value has been recovered. A fee is eligible when its amount is at least 400.00, and recovered when its status is completed. The denominator is the total eligible amount for the unit, including eligible fees that have not been recovered. Express the recovered share as a percentage rounded to two decimal places. If the eligible amount is zero, keep the unit with zero eligible amount and a NULL percentage. Return `primary_id`, `eligible_amount`, and `recovered_pct`, in that column order. Sort by `primary_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT primary_id,\n       SUM(CASE WHEN amount >= 400.00 THEN amount ELSE 0 END) AS eligible_amount,\n       ROUND(100.0 * SUM(CASE WHEN amount >= 400.00 AND status = 'completed' THEN amount ELSE 0 END)\n             / NULLIF(SUM(CASE WHEN amount >= 400.00 THEN amount ELSE 0 END), 0), 2) AS recovered_pct\nFROM finance_records\nGROUP BY primary_id\nORDER BY primary_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The share measures fee value rather than the number of ledger records.",
+    "Build the numerator and denominator from the same eligibility rule.",
+    "A unit can have ledger activity without any eligible fees. Its percentage should be unknown."
+  ],
+  "solutionExplanation": "Calculate the two monetary totals from the full set of represented units. The numerator needs both eligibility and recovery, while the denominator needs only eligibility. Removing ineligible rows before grouping can remove a unit altogether. Use a NULL result for a zero eligible denominator.",
+  "tags": [
+    "challenge-tier-2",
+    "fee-recovery"
+  ]
+}

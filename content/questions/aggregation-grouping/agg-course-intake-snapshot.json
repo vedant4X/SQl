@@ -1,0 +1,27 @@
+{
+  "slug": "agg-course-intake-snapshot",
+  "title": "Course Intake Snapshot",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 33,
+  "descriptionMarkdown": "The registrar wants one row per student represented in the enrollment register. Report how many course enrollments each student has and how many different recorded grades appear across those enrollments. An enrollment with no grade still counts as an enrollment, but missing grades are not a grade option. Use the database's default text comparison for recorded grades. Return `student_id`, `enrollment_count`, and `distinct_recorded_grades`, in that column order. Sort by `enrollment_count` descending, then `student_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT student_id, COUNT(*) AS enrollment_count, COUNT(DISTINCT grade) AS distinct_recorded_grades\nFROM enrollments\nGROUP BY student_id\nORDER BY enrollment_count DESC, student_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "One result row covers the whole enrollment history of one student.",
+    "Keep the count of enrollment rows separate from the count of grade values.",
+    "Two A grades are two enrollments but only one recorded grade option."
+  ],
+  "solutionExplanation": "Count the enrollment rows at student grain and count distinct grade values separately. Counting the grade column without deduplication repeats common grades, while including grade in the grouping breaks one student into several result rows. The distinct grade count ignores NULL without removing the enrollment.",
+  "tags": [
+    "challenge-tier-1",
+    "registrar"
+  ]
+}

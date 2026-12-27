@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "agg-course-intake-snapshot",
+    "mistake": "counts repeated grades as different grades",
+    "sql": "SELECT student_id, COUNT(*) AS enrollment_count, COUNT(grade) AS distinct_recorded_grades\nFROM enrollments\nGROUP BY student_id\nORDER BY enrollment_count DESC, student_id ASC;"
+  },
+  {
+    "slug": "agg-course-intake-snapshot",
+    "mistake": "deduplicates enrollments by grade",
+    "sql": "SELECT student_id, COUNT(DISTINCT grade) AS enrollment_count, COUNT(DISTINCT grade) AS distinct_recorded_grades\nFROM enrollments\nGROUP BY student_id\nORDER BY enrollment_count DESC, student_id ASC;"
+  },
+  {
+    "slug": "agg-buyer-activity-mix",
+    "mistake": "counts zero placeholders as completed orders",
+    "sql": "SELECT customer_id, COUNT(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed_count,\n       SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_count,\n       SUM(CASE WHEN status NOT IN ('completed', 'pending') THEN 1 ELSE 0 END) AS other_count\nFROM orders\nGROUP BY customer_id\nORDER BY pending_count DESC, customer_id ASC;"
+  },
+  {
+    "slug": "agg-buyer-activity-mix",
+    "mistake": "counts pending orders again under other statuses",
+    "sql": "SELECT customer_id, SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed_count,\n       SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_count,\n       SUM(CASE WHEN status <> 'completed' THEN 1 ELSE 0 END) AS other_count\nFROM orders\nGROUP BY customer_id\nORDER BY pending_count DESC, customer_id ASC;"
+  },
+  {
+    "slug": "agg-clearance-review",
+    "mistake": "uses the average to clear the unit",
+    "sql": "SELECT primary_id, COUNT(*) AS movement_count, MIN(amount) AS lowest_amount, MAX(amount) AS highest_amount\nFROM inventory_records\nGROUP BY primary_id\nHAVING AVG(amount) BETWEEN 250.00 AND 1000.00\nORDER BY primary_id;"
+  },
+  {
+    "slug": "agg-clearance-review",
+    "mistake": "removes noncompliant movements before checking each unit",
+    "sql": "SELECT primary_id, COUNT(*) AS movement_count, MIN(amount) AS lowest_amount, MAX(amount) AS highest_amount\nFROM inventory_records\nWHERE amount BETWEEN 250.00 AND 1000.00\nGROUP BY primary_id\nORDER BY primary_id;"
+  },
+  {
+    "slug": "agg-fee-recovery-rates",
+    "mistake": "reports a zero percentage when there are no eligible fees",
+    "sql": "SELECT primary_id,\n       SUM(CASE WHEN amount >= 400.00 THEN amount ELSE 0 END) AS eligible_amount,\n       COALESCE(ROUND(100.0 * SUM(CASE WHEN amount >= 400.00 AND status = 'completed' THEN amount ELSE 0 END)\n             / NULLIF(SUM(CASE WHEN amount >= 400.00 THEN amount ELSE 0 END), 0), 2), 0.00) AS recovered_pct\nFROM finance_records\nGROUP BY primary_id\nORDER BY primary_id;"
+  },
+  {
+    "slug": "agg-fee-recovery-rates",
+    "mistake": "measures the share of records instead of the share of fee value",
+    "sql": "SELECT primary_id,\n       SUM(CASE WHEN amount >= 400.00 THEN amount ELSE 0 END) AS eligible_amount,\n       ROUND(100.0 * COUNT(CASE WHEN amount >= 400.00 AND status = 'completed' THEN 1 END)\n             / NULLIF(COUNT(CASE WHEN amount >= 400.00 THEN 1 END), 0), 2) AS recovered_pct\nFROM finance_records\nGROUP BY primary_id\nORDER BY primary_id;"
+  },
+  {
+    "slug": "agg-advising-load-mix",
+    "mistake": "counts non-A rows as A grades because the fallback is zero",
+    "sql": "SELECT course_id, COUNT(*) AS enrollment_count,\n       COUNT(CASE WHEN grade = 'A' THEN 1 ELSE 0 END) AS a_count,\n       COUNT(CASE WHEN grade <> 'A' THEN 1 END) AS other_grade_count,\n       ROUND(100.0 * COUNT(CASE WHEN grade = 'A' THEN 1 END) / NULLIF(COUNT(grade), 0), 2) AS a_pct\nFROM enrollments\nGROUP BY course_id\nHAVING a_count > 0 AND other_grade_count > 0\nORDER BY a_pct DESC, course_id ASC;"
+  },
+  {
+    "slug": "agg-advising-load-mix",
+    "mistake": "keeps courses with only one of the two grade categories",
+    "sql": "SELECT course_id, COUNT(*) AS enrollment_count,\n       COUNT(CASE WHEN grade = 'A' THEN 1 END) AS a_count,\n       COUNT(CASE WHEN grade <> 'A' THEN 1 END) AS other_grade_count,\n       ROUND(100.0 * COUNT(CASE WHEN grade = 'A' THEN 1 END) / NULLIF(COUNT(grade), 0), 2) AS a_pct\nFROM enrollments\nGROUP BY course_id\nHAVING a_count > 0 OR other_grade_count > 0\nORDER BY a_pct DESC, course_id ASC;"
+  },
+  {
+    "slug": "agg-warehouse-throughput-scorecard",
+    "mistake": "applies the unit minimum to its largest movement",
+    "sql": "SELECT primary_id, COUNT(CASE WHEN status = 'active' THEN 1 END) AS active_count,\n       COUNT(CASE WHEN status = 'completed' THEN 1 END) AS completed_count,\n       SUM(amount) AS quarter_amount,\n       ROUND(100.0 * SUM(CASE WHEN status = 'active' THEN amount ELSE 0 END) / NULLIF(SUM(amount), 0), 2) AS active_amount_pct\nFROM inventory_records\nWHERE record_date >= '2023-01-01' AND record_date < '2023-04-01'\nGROUP BY primary_id\nHAVING MAX(amount) >= 1500.00 AND active_count > 0\nORDER BY quarter_amount DESC, primary_id ASC;"
+  },
+  {
+    "slug": "agg-warehouse-throughput-scorecard",
+    "mistake": "uses movement count rather than amount to measure the active share",
+    "sql": "SELECT primary_id, COUNT(CASE WHEN status = 'active' THEN 1 END) AS active_count,\n       COUNT(CASE WHEN status = 'completed' THEN 1 END) AS completed_count,\n       SUM(amount) AS quarter_amount,\n       ROUND(100.0 * COUNT(CASE WHEN status = 'active' THEN 1 END) / COUNT(*), 2) AS active_amount_pct\nFROM inventory_records\nWHERE record_date >= '2023-01-01' AND record_date < '2023-04-01'\nGROUP BY primary_id\nHAVING quarter_amount >= 1500.00 AND active_count > 0\nORDER BY quarter_amount DESC, primary_id ASC;"
+  },
+  {
+    "slug": "agg-purchase-volume-mix",
+    "mistake": "gives each line the same weight in the average price",
+    "sql": "SELECT order_id, SUM(quantity) AS total_units, SUM(quantity * unit_price) AS merchandise_value,\n       MAX(quantity * unit_price) AS largest_line_value,\n       ROUND(AVG(unit_price), 2) AS blended_unit_price,\n       ROUND(100.0 * SUM(CASE WHEN quantity >= 2 THEN quantity ELSE 0 END) / NULLIF(SUM(quantity), 0), 2) AS bulk_unit_pct\nFROM order_items\nGROUP BY order_id\nHAVING total_units >= 3 AND COUNT(CASE WHEN quantity = 1 THEN 1 END) > 0\nORDER BY merchandise_value DESC, order_id ASC;"
+  },
+  {
+    "slug": "agg-purchase-volume-mix",
+    "mistake": "requires three lines in place of three units",
+    "sql": "SELECT order_id, SUM(quantity) AS total_units, SUM(quantity * unit_price) AS merchandise_value,\n       MAX(quantity * unit_price) AS largest_line_value,\n       ROUND(SUM(quantity * unit_price) / NULLIF(SUM(quantity), 0), 2) AS blended_unit_price,\n       ROUND(100.0 * SUM(CASE WHEN quantity >= 2 THEN quantity ELSE 0 END) / NULLIF(SUM(quantity), 0), 2) AS bulk_unit_pct\nFROM order_items\nGROUP BY order_id\nHAVING COUNT(*) >= 3 AND COUNT(CASE WHEN quantity = 1 THEN 1 END) > 0\nORDER BY merchandise_value DESC, order_id ASC;"
+  },
+  {
+    "slug": "agg-ledger-quality-scorecard",
+    "mistake": "includes inactive records in the active review denominator",
+    "sql": "SELECT primary_id, SUM(amount) AS total_amount,\n       SUM(CASE WHEN status = 'active' THEN amount ELSE 0 END) AS active_amount,\n       SUM(CASE WHEN status = 'completed' THEN amount ELSE 0 END) AS completed_amount,\n       ROUND(100.0 * COUNT(CASE WHEN status = 'active' AND amount >= 400.00 THEN 1 END)\n             / NULLIF(COUNT(*), 0), 2) AS active_review_pct,\n       ROUND(100.0 * SUM(CASE WHEN status = 'completed' AND amount >= 1000.00 THEN amount ELSE 0 END)\n             / NULLIF(SUM(CASE WHEN amount >= 1000.00 THEN amount ELSE 0 END), 0), 2) AS high_value_settled_pct\nFROM banking_records\nGROUP BY primary_id\nHAVING total_amount >= 300.00\nORDER BY total_amount DESC, primary_id ASC;"
+  },
+  {
+    "slug": "agg-ledger-quality-scorecard",
+    "mistake": "uses the full unit amount in the high-value denominator",
+    "sql": "SELECT primary_id, SUM(amount) AS total_amount,\n       SUM(CASE WHEN status = 'active' THEN amount ELSE 0 END) AS active_amount,\n       SUM(CASE WHEN status = 'completed' THEN amount ELSE 0 END) AS completed_amount,\n       ROUND(100.0 * COUNT(CASE WHEN status = 'active' AND amount >= 400.00 THEN 1 END)\n             / NULLIF(COUNT(CASE WHEN status = 'active' THEN 1 END), 0), 2) AS active_review_pct,\n       ROUND(100.0 * SUM(CASE WHEN status = 'completed' AND amount >= 1000.00 THEN amount ELSE 0 END)\n             / NULLIF(SUM(amount), 0), 2) AS high_value_settled_pct\nFROM banking_records\nGROUP BY primary_id\nHAVING total_amount >= 300.00\nORDER BY total_amount DESC, primary_id ASC;"
+  }
+]

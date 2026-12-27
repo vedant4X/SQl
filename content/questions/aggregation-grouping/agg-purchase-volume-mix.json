@@ -1,0 +1,27 @@
+{
+  "slug": "agg-purchase-volume-mix",
+  "title": "Purchase Volume and Mix",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 39,
+  "descriptionMarkdown": "Merchandising is reviewing orders that contain at least three units overall and at least one line with exactly one unit. Each line value is its quantity times its billed unit price. For each qualifying order report total units, merchandise value, the largest individual line value, and the average price paid per unit across the order. Also report the percentage of units that came from lines with two or more units. Round the average unit price and the percentage to two decimal places. Return `order_id`, `total_units`, `merchandise_value`, `largest_line_value`, `blended_unit_price`, and `bulk_unit_pct`, in that column order. Sort by `merchandise_value` descending, then `order_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT order_id, SUM(quantity) AS total_units, SUM(quantity * unit_price) AS merchandise_value,\n       MAX(quantity * unit_price) AS largest_line_value,\n       ROUND(SUM(quantity * unit_price) / NULLIF(SUM(quantity), 0), 2) AS blended_unit_price,\n       ROUND(100.0 * SUM(CASE WHEN quantity >= 2 THEN quantity ELSE 0 END) / NULLIF(SUM(quantity), 0), 2) AS bulk_unit_pct\nFROM order_items\nGROUP BY order_id\nHAVING total_units >= 3 AND COUNT(CASE WHEN quantity = 1 THEN 1 END) > 0\nORDER BY merchandise_value DESC, order_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Translate each line into merchandise value and the units it contributes.",
+    "An order can only qualify after examining all its lines.",
+    "A line with multiple units affects the average and bulk percentage more than a line with one unit."
+  ],
+  "solutionExplanation": "This report uses two grains: line-level values and eligibility, then order-level totals and composition. Average the actual cost per unit by dividing total billed value by total units. Counting bulk lines instead of their units changes the percentage. Keep single-unit and bulk lines until the order qualifies so the totals include both.",
+  "tags": [
+    "challenge-tier-4",
+    "merchandising"
+  ]
+}

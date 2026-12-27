@@ -1,0 +1,27 @@
+{
+  "slug": "agg-advising-load-mix",
+  "title": "Advising Load Mix",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 37,
+  "descriptionMarkdown": "The advising team wants to review courses with both kinds of recorded outcomes: at least one A grade and at least one other recorded grade. An A means the grade equals A under the database's default text comparison. For each qualifying course, show its full enrollment count, the count of A grades, and the count of other recorded grades. Also show the percentage of recorded grades that are A, rounded to two decimal places. A missing grade counts toward enrollments only. Return `course_id`, `enrollment_count`, `a_count`, `other_grade_count`, and `a_pct`, in that column order. Sort by `a_pct` descending, then `course_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT course_id, COUNT(*) AS enrollment_count,\n       COUNT(CASE WHEN grade = 'A' THEN 1 END) AS a_count,\n       COUNT(CASE WHEN grade <> 'A' THEN 1 END) AS other_grade_count,\n       ROUND(100.0 * COUNT(CASE WHEN grade = 'A' THEN 1 END) / NULLIF(COUNT(grade), 0), 2) AS a_pct\nFROM enrollments\nGROUP BY course_id\nHAVING a_count > 0 AND other_grade_count > 0\nORDER BY a_pct DESC, course_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Use the entire course roster to count its enrollments.",
+    "The course needs evidence of both grade categories, and only known grades enter the percentage.",
+    "A blank grade cannot make an A-only course qualify for review."
+  ],
+  "solutionExplanation": "Compute the counts for both kinds of recorded grades without dropping enrollment rows. Once each course has a single row, keep the courses with positive counts in both categories. The ratio uses recorded grades as its denominator, which is distinct from the full roster count.",
+  "tags": [
+    "challenge-tier-3",
+    "advising"
+  ]
+}

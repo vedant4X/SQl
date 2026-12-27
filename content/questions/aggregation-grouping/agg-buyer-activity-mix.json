@@ -1,0 +1,27 @@
+{
+  "slug": "agg-buyer-activity-mix",
+  "title": "Buyer Activity Mix",
+  "topic": "aggregation-grouping",
+  "level": 3,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 34,
+  "descriptionMarkdown": "The service desk wants one order activity row per customer who appears in the order register. For each customer, count completed orders, pending orders, and orders in all other statuses. Show a zero for a status count with no matching orders. Return `customer_id`, `completed_count`, `pending_count`, and `other_count`, in that column order. Sort by `pending_count` descending, then `customer_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT customer_id, SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed_count,\n       SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_count,\n       SUM(CASE WHEN status NOT IN ('completed', 'pending') THEN 1 ELSE 0 END) AS other_count\nFROM orders\nGROUP BY customer_id\nORDER BY pending_count DESC, customer_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Everyone in the order register gets one row, regardless of which statuses they have.",
+    "Let each order contribute to just one of the three counters.",
+    "Filtering to the pending queue before counting would discard orders needed by the other counters."
+  ],
+  "solutionExplanation": "Keep all order rows and decide which counter each row contributes to. Grouping by both customer and status would split the row into multiple results. Conditional counts group only by customer and leave an explicit zero when that customer has no matching status.",
+  "tags": [
+    "challenge-tier-1",
+    "customer-service"
+  ]
+}
