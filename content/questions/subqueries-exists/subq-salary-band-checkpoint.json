@@ -1,0 +1,27 @@
+{
+  "slug": "subq-salary-band-checkpoint",
+  "title": "Salary Band Checkpoint",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 35,
+  "descriptionMarkdown": "Payroll is checking the third-highest annual pay band represented in the salary register. A record's band is its salary rounded down to the nearest multiple of 10000.00. Count different band values when determining third place, and show every record in the third band, including ties. If fewer than three different bands are present, return no rows. Return `employee_id`, `from_date`, `salary`, and `salary_band`, in that column order. Sort by `employee_id` ascending, then `from_date` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT s.employee_id, s.from_date, s.salary, FLOOR(s.salary / 10000) * 10000 AS salary_band\nFROM salaries s\nWHERE 2 = (\n    SELECT COUNT(DISTINCT FLOOR(peer.salary / 10000))\n    FROM salaries peer\n    WHERE FLOOR(peer.salary / 10000) > FLOOR(s.salary / 10000)\n)\nORDER BY s.employee_id ASC, s.from_date ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A band can cover salary records with different exact amounts.",
+    "At third place there are exactly two different bands above the selected band.",
+    "Counting salary records above a candidate can count the same band more than once."
+  ],
+  "solutionExplanation": "Count the number of distinct higher band values for each record. Two higher bands identify third place without discarding peers in the selected band. Ranking raw salaries or counting all rows above the current record can move a band down merely because more records fall into a higher band.",
+  "tags": [
+    "challenge-tier-2",
+    "payroll"
+  ]
+}

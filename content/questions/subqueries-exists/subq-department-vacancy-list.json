@@ -1,0 +1,27 @@
+{
+  "slug": "subq-department-vacancy-list",
+  "title": "Department Vacancy List",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 33,
+  "descriptionMarkdown": "Recruiting wants departments with a legacy roster and no newer hires. Include a department if at least one employee assigned to it was hired before 2022-01-01 and no employee assigned to it was hired on or after that date. A hire with no department assignment does not belong to any department. Return `department_id` and `department_name`, in that column order. Sort by `department_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT d.department_id, d.name AS department_name\nFROM departments d\nWHERE EXISTS (SELECT 1 FROM employees e WHERE e.department_id = d.department_id AND e.hire_date < '2022-01-01')\n  AND NOT EXISTS (SELECT 1 FROM employees e WHERE e.department_id = d.department_id AND e.hire_date >= '2022-01-01')\nORDER BY d.department_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A department needs evidence of a legacy roster before it can qualify.",
+    "Look separately for an older hire and for a newer hire in the same department.",
+    "An unassigned newer hire must not disqualify an otherwise eligible department."
+  ],
+  "solutionExplanation": "Use one membership check for the older roster and one absence check for newer hires. Both checks are tied to the current department. A list of newer-hire department IDs can contain NULL, which makes a simple negated list comparison unknown for otherwise eligible departments.",
+  "tags": [
+    "challenge-tier-1",
+    "recruiting"
+  ]
+}

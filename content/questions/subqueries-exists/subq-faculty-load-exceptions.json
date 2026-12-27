@@ -1,0 +1,27 @@
+{
+  "slug": "subq-faculty-load-exceptions",
+  "title": "Faculty Load Exceptions",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 36,
+  "descriptionMarkdown": "The timetabling office flags courses whose assigned professor carries at least as many credits across their other courses as the flagged course itself carries. Consider only courses with an assigned professor and at least one other course assigned to the same professor. For each qualifying course show its credits and the combined credits of its professor's other courses. Return `course_id`, `professor_id`, `credits`, and `other_course_credits`, in that column order. Sort by `other_course_credits` descending, then `course_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT candidate.course_id, candidate.professor_id, candidate.credits,\n       (SELECT SUM(peer.credits) FROM courses peer\n        WHERE peer.professor_id = candidate.professor_id AND peer.course_id <> candidate.course_id) AS other_course_credits\nFROM courses candidate\nWHERE candidate.professor_id IS NOT NULL\nHAVING other_course_credits >= credits\nORDER BY other_course_credits DESC, course_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The comparison is against the other assignments of the same professor.",
+    "Include every other assigned course when totaling the remaining credits.",
+    "The current course contributes nothing to its own benchmark, and a missing peer total does not qualify."
+  ],
+  "solutionExplanation": "For each course, build a scalar total that excludes that course. The total is unknown for a professor with no other assignment, so that row fails the comparison naturally. Including the current course would let singleton assignments qualify and inflate every other total.",
+  "tags": [
+    "challenge-tier-2",
+    "timetabling"
+  ]
+}

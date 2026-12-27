@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "subq-department-vacancy-list",
+    "mistake": "uses a negated list that includes the unknown departments",
+    "sql": "SELECT d.department_id, d.name AS department_name\nFROM departments d\nWHERE EXISTS (SELECT 1 FROM employees e WHERE e.department_id = d.department_id AND e.hire_date < '2022-01-01')\n  AND d.department_id NOT IN (SELECT e.department_id FROM employees e WHERE e.hire_date >= '2022-01-01')\nORDER BY d.department_id ASC;"
+  },
+  {
+    "slug": "subq-department-vacancy-list",
+    "mistake": "checks for older hires without excluding later hires",
+    "sql": "SELECT d.department_id, d.name AS department_name\nFROM departments d\nWHERE EXISTS (SELECT 1 FROM employees e WHERE e.department_id = d.department_id AND e.hire_date < '2022-01-01')\nORDER BY d.department_id ASC;"
+  },
+  {
+    "slug": "subq-city-price-benchmark",
+    "mistake": "lets pending lines influence the city benchmark",
+    "sql": "SELECT o.order_id, i.product_id, c.city, i.quantity * i.unit_price AS line_value,\n       ROUND(b.average_line_value, 2) AS city_average\nFROM order_items i\nJOIN orders o ON o.order_id = i.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN (\n    SELECT peer.city, AVG(li.quantity * li.unit_price) AS average_line_value\n    FROM order_items li\n    JOIN orders po ON po.order_id = li.order_id\n    JOIN customers peer ON peer.customer_id = po.customer_id\n    GROUP BY peer.city\n) b ON b.city = c.city\nWHERE o.status = 'completed' AND i.quantity * i.unit_price >= b.average_line_value\nORDER BY o.order_id ASC, i.product_id ASC;"
+  },
+  {
+    "slug": "subq-city-price-benchmark",
+    "mistake": "excludes lines exactly at their city benchmark",
+    "sql": "SELECT o.order_id, i.product_id, c.city, i.quantity * i.unit_price AS line_value,\n       ROUND(b.average_line_value, 2) AS city_average\nFROM order_items i\nJOIN orders o ON o.order_id = i.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN (\n    SELECT peer.city, AVG(li.quantity * li.unit_price) AS average_line_value\n    FROM order_items li\n    JOIN orders po ON po.order_id = li.order_id\n    JOIN customers peer ON peer.customer_id = po.customer_id\n    WHERE po.status = 'completed'\n    GROUP BY peer.city\n) b ON b.city = c.city\nWHERE o.status = 'completed' AND i.quantity * i.unit_price > b.average_line_value\nORDER BY o.order_id ASC, i.product_id ASC;"
+  },
+  {
+    "slug": "subq-salary-band-checkpoint",
+    "mistake": "counts salary records instead of different higher bands",
+    "sql": "SELECT s.employee_id, s.from_date, s.salary, FLOOR(s.salary / 10000) * 10000 AS salary_band\nFROM salaries s\nWHERE 2 = (\n    SELECT COUNT(*)\n    FROM salaries peer\n    WHERE FLOOR(peer.salary / 10000) > FLOOR(s.salary / 10000)\n)\nORDER BY s.employee_id ASC, s.from_date ASC;"
+  },
+  {
+    "slug": "subq-salary-band-checkpoint",
+    "mistake": "rounds salaries to the closest band instead of down",
+    "sql": "SELECT s.employee_id, s.from_date, s.salary, ROUND(s.salary / 10000) * 10000 AS salary_band\nFROM salaries s\nWHERE 2 = (\n    SELECT COUNT(DISTINCT ROUND(peer.salary / 10000))\n    FROM salaries peer\n    WHERE ROUND(peer.salary / 10000) > ROUND(s.salary / 10000)\n)\nORDER BY s.employee_id ASC, s.from_date ASC;"
+  },
+  {
+    "slug": "subq-faculty-load-exceptions",
+    "mistake": "includes the current course in its own benchmark",
+    "sql": "SELECT candidate.course_id, candidate.professor_id, candidate.credits,\n       (SELECT SUM(peer.credits) FROM courses peer\n        WHERE peer.professor_id = candidate.professor_id) AS other_course_credits\nFROM courses candidate\nWHERE candidate.professor_id IS NOT NULL\nHAVING other_course_credits >= credits\nORDER BY other_course_credits DESC, course_id ASC;"
+  },
+  {
+    "slug": "subq-faculty-load-exceptions",
+    "mistake": "excludes courses whose load exactly matches the remaining credits",
+    "sql": "SELECT candidate.course_id, candidate.professor_id, candidate.credits,\n       (SELECT SUM(peer.credits) FROM courses peer\n        WHERE peer.professor_id = candidate.professor_id AND peer.course_id <> candidate.course_id) AS other_course_credits\nFROM courses candidate\nWHERE candidate.professor_id IS NOT NULL\nHAVING other_course_credits > credits\nORDER BY other_course_credits DESC, course_id ASC;"
+  },
+  {
+    "slug": "subq-payment-follow-through",
+    "mistake": "accepts a buyer with just one timely eligible order",
+    "sql": "SELECT c.customer_id, c.name AS customer_name\nFROM customers c\nWHERE EXISTS (\n    SELECT 1 FROM orders o\n    WHERE o.customer_id = c.customer_id AND o.status IN ('completed', 'pending')\n      AND EXISTS (SELECT 1 FROM payments p WHERE p.order_id = o.order_id AND p.payment_date <= o.order_date)\n)\nORDER BY c.customer_id ASC;"
+  },
+  {
+    "slug": "subq-payment-follow-through",
+    "mistake": "includes buyers with no eligible order to review",
+    "sql": "SELECT c.customer_id, c.name AS customer_name\nFROM customers c\nWHERE NOT EXISTS (\n      SELECT 1 FROM orders o\n      WHERE o.customer_id = c.customer_id AND o.status IN ('completed', 'pending')\n        AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.order_id = o.order_id AND p.payment_date <= o.order_date)\n  )\nORDER BY c.customer_id ASC;"
+  },
+  {
+    "slug": "subq-course-catalog-coverage",
+    "mistake": "treats an empty checklist as complete for every student",
+    "sql": "SELECT s.student_id, s.name AS student_name\nFROM students s\nWHERE NOT EXISTS (\n      SELECT 1 FROM courses c\n      WHERE c.professor_id = 11 AND c.credits = 4\n        AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id = s.student_id AND e.course_id = c.course_id AND e.grade IS NOT NULL)\n  )\nORDER BY s.student_id ASC;"
+  },
+  {
+    "slug": "subq-course-catalog-coverage",
+    "mistake": "accepts a recorded grade in just one required course",
+    "sql": "SELECT s.student_id, s.name AS student_name\nFROM students s\nWHERE EXISTS (\n    SELECT 1 FROM courses c\n    JOIN enrollments e ON e.course_id = c.course_id\n    WHERE c.professor_id = 11 AND c.credits = 4 AND e.student_id = s.student_id AND e.grade IS NOT NULL\n)\nORDER BY s.student_id ASC;"
+  },
+  {
+    "slug": "subq-order-kit-substitution",
+    "mistake": "uses the number of products to decide whether a kit covers another",
+    "sql": "SELECT base.order_id AS base_order_id, replacement.order_id AS replacement_order_id\nFROM orders base\nCROSS JOIN orders replacement\nWHERE EXISTS (SELECT 1 FROM order_items bi WHERE bi.order_id = base.order_id)\n  AND (SELECT COUNT(*) FROM order_items ri WHERE ri.order_id = replacement.order_id)\n      > (SELECT COUNT(*) FROM order_items bi WHERE bi.order_id = base.order_id)\nORDER BY base_order_id ASC, replacement_order_id ASC;"
+  },
+  {
+    "slug": "subq-order-kit-substitution",
+    "mistake": "accepts identical kits without an additional product",
+    "sql": "SELECT base.order_id AS base_order_id, replacement.order_id AS replacement_order_id\nFROM orders base\nCROSS JOIN orders replacement\nWHERE EXISTS (SELECT 1 FROM order_items bi WHERE bi.order_id = base.order_id)\n  AND NOT EXISTS (\n      SELECT 1 FROM order_items bi\n      WHERE bi.order_id = base.order_id\n        AND NOT EXISTS (SELECT 1 FROM order_items ri WHERE ri.order_id = replacement.order_id AND ri.product_id = bi.product_id)\n  )\nORDER BY base_order_id ASC, replacement_order_id ASC;"
+  },
+  {
+    "slug": "subq-department-credential-parity",
+    "mistake": "compares department counts rather than department identities",
+    "sql": "SELECT a.student_id AS first_student_id, b.student_id AS second_student_id\nFROM students a\nJOIN students b ON a.student_id < b.student_id\nWHERE EXISTS (\n    SELECT 1 FROM enrollments e\n    JOIN courses c ON c.course_id = e.course_id\n    JOIN professors p ON p.professor_id = c.professor_id\n    WHERE e.student_id = a.student_id AND e.grade IS NOT NULL AND p.department_id IS NOT NULL\n)\nAND (\n    SELECT COUNT(DISTINCT p.department_id)\n    FROM enrollments e\n    JOIN courses c ON c.course_id = e.course_id\n    JOIN professors p ON p.professor_id = c.professor_id\n    WHERE e.student_id = a.student_id AND e.grade IS NOT NULL\n) = (\n    SELECT COUNT(DISTINCT p.department_id)\n    FROM enrollments e\n    JOIN courses c ON c.course_id = e.course_id\n    JOIN professors p ON p.professor_id = c.professor_id\n    WHERE e.student_id = b.student_id AND e.grade IS NOT NULL\n)\nORDER BY first_student_id ASC, second_student_id ASC;"
+  },
+  {
+    "slug": "subq-department-credential-parity",
+    "mistake": "compares individual course coverage instead of department coverage",
+    "sql": "SELECT a.student_id AS first_student_id, b.student_id AS second_student_id\nFROM students a\nJOIN students b ON a.student_id < b.student_id\nWHERE EXISTS (\n    SELECT 1 FROM enrollments e\n    JOIN courses c ON c.course_id = e.course_id\n    JOIN professors p ON p.professor_id = c.professor_id\n    WHERE e.student_id = a.student_id AND e.grade IS NOT NULL AND p.department_id IS NOT NULL\n)\nAND NOT EXISTS (\n    SELECT 1 FROM courses course\n    WHERE EXISTS (\n        SELECT 1 FROM enrollments e\n        WHERE e.student_id = a.student_id AND e.course_id = course.course_id AND e.grade IS NOT NULL\n    ) <> EXISTS (\n        SELECT 1 FROM enrollments e\n        WHERE e.student_id = b.student_id AND e.course_id = course.course_id AND e.grade IS NOT NULL\n    )\n)\nORDER BY first_student_id ASC, second_student_id ASC;"
+  }
+]

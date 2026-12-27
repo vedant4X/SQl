@@ -1,0 +1,27 @@
+{
+  "slug": "subq-city-price-benchmark",
+  "title": "City Price Benchmark",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 34,
+  "descriptionMarkdown": "Merchandising wants completed order lines whose billed merchandise value is at least the average completed line value for the customer's city. A line's merchandise value is its quantity times its billed unit price. Every completed line contributes once to its city's benchmark, including the line being compared. Pending and other statuses do not enter the benchmark. Compare before rounding, and display the city benchmark rounded to two decimal places. Return `order_id`, `product_id`, `city`, `line_value`, and `city_average`, in that column order. Sort by `order_id` ascending, then `product_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT o.order_id, i.product_id, c.city, i.quantity * i.unit_price AS line_value,\n       ROUND(b.average_line_value, 2) AS city_average\nFROM order_items i\nJOIN orders o ON o.order_id = i.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN (\n    SELECT peer.city, AVG(li.quantity * li.unit_price) AS average_line_value\n    FROM order_items li\n    JOIN orders po ON po.order_id = li.order_id\n    JOIN customers peer ON peer.customer_id = po.customer_id\n    WHERE po.status = 'completed'\n    GROUP BY peer.city\n) b ON b.city = c.city\nWHERE o.status = 'completed' AND i.quantity * i.unit_price >= b.average_line_value\nORDER BY o.order_id ASC, i.product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "First determine which orders supply eligible lines and which city owns each line.",
+    "Build one line-value benchmark per city, then bring it to the candidate lines.",
+    "Filtering only the candidates still leaves ineligible lines in the benchmark."
+  ],
+  "solutionExplanation": "Build the benchmark at city grain using one value per completed line. Join that benchmark back to each candidate by city. A company-wide average changes the peer group, and including pending lines changes which candidates qualify even though those pending lines are absent from the result.",
+  "tags": [
+    "challenge-tier-1",
+    "pricing"
+  ]
+}

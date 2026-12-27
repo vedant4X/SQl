@@ -1,0 +1,27 @@
+{
+  "slug": "subq-order-kit-substitution",
+  "title": "Order Kit Substitution",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 39,
+  "descriptionMarkdown": "The warehouse wants to know when one order's kit can replace another. Consider orders across all buyers and statuses. A replacement qualifies when it contains every product on the base order and at least one additional product. Ignore quantities and prices. A base order must contain at least one product. Report each qualifying direction once. Return `base_order_id` and `replacement_order_id`, in that column order. Sort by `base_order_id` ascending, then `replacement_order_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT base.order_id AS base_order_id, replacement.order_id AS replacement_order_id\nFROM orders base\nCROSS JOIN orders replacement\nWHERE EXISTS (SELECT 1 FROM order_items bi WHERE bi.order_id = base.order_id)\n  AND NOT EXISTS (\n      SELECT 1 FROM order_items bi\n      WHERE bi.order_id = base.order_id\n        AND NOT EXISTS (SELECT 1 FROM order_items ri WHERE ri.order_id = replacement.order_id AND ri.product_id = bi.product_id)\n  )\n  AND EXISTS (\n      SELECT 1 FROM order_items ri\n      WHERE ri.order_id = replacement.order_id\n        AND NOT EXISTS (SELECT 1 FROM order_items bi WHERE bi.order_id = base.order_id AND bi.product_id = ri.product_id)\n  )\nORDER BY base_order_id ASC, replacement_order_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Treat each order as a set of product IDs.",
+    "Check for a missing base product, then separately look for something extra in the replacement.",
+    "A bigger product count alone cannot prove that a replacement covers the base kit."
+  ],
+  "solutionExplanation": "Strict containment needs checks in both directions with different purposes. No base product may be missing, and some replacement product must be absent from the base. Equal sets fail the latter check, and orders with disjoint products can have different sizes without being substitutes.",
+  "tags": [
+    "challenge-tier-4",
+    "warehouse-kits"
+  ]
+}

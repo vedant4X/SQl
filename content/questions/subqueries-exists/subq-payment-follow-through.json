@@ -1,0 +1,27 @@
+{
+  "slug": "subq-payment-follow-through",
+  "title": "Payment Follow-Through",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 37,
+  "descriptionMarkdown": "Finance is looking for buyers whose order register is fully backed by timely payment postings. Review only orders whose status is completed or pending. Include a buyer if they have at least one such order and every such order has a payment dated on or before its order date. Other order statuses do not affect the result. Return `customer_id` and `customer_name`, in that column order. Sort by `customer_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT c.customer_id, c.name AS customer_name\nFROM customers c\nWHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id AND o.status IN ('completed', 'pending'))\n  AND NOT EXISTS (\n      SELECT 1 FROM orders o\n      WHERE o.customer_id = c.customer_id AND o.status IN ('completed', 'pending')\n        AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.order_id = o.order_id AND p.payment_date <= o.order_date)\n  )\nORDER BY c.customer_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A qualifying buyer must have something to review and no unresolved orders in that review.",
+    "An unresolved order is an eligible order with no payment meeting its own date rule.",
+    "One timely order does not excuse a second eligible order with no timely payment."
+  ],
+  "solutionExplanation": "Translate the universal condition into the absence of a counterexample. Find eligible orders with no timely payment, then exclude buyers for whom any such order exists. Separately require at least one eligible order so an empty register does not count as successful follow-through.",
+  "tags": [
+    "challenge-tier-3",
+    "finance-review"
+  ]
+}

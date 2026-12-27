@@ -1,0 +1,27 @@
+{
+  "slug": "subq-course-catalog-coverage",
+  "title": "Course Catalog Coverage",
+  "topic": "subqueries-exists",
+  "level": 5,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 38,
+  "descriptionMarkdown": "The registrar is preparing a completion list for the four-credit courses assigned to professor ID 11. Include students with a recorded grade in every course on that list. Any non-NULL grade counts, and a course with an enrollment but no recorded grade does not count. If professor 11 has no four-credit courses, return no students. Return `student_id` and `student_name`, in that column order. Sort by `student_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT s.student_id, s.name AS student_name\nFROM students s\nWHERE EXISTS (SELECT 1 FROM courses c WHERE c.professor_id = 11 AND c.credits = 4)\n  AND NOT EXISTS (\n      SELECT 1 FROM courses c\n      WHERE c.professor_id = 11 AND c.credits = 4\n        AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id = s.student_id AND e.course_id = c.course_id AND e.grade IS NOT NULL)\n  )\nORDER BY s.student_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Build the instructor's four-credit checklist before testing any student.",
+    "A missing recorded grade in any listed course disqualifies the student.",
+    "The empty checklist is a special case. It should produce no names."
+  ],
+  "solutionExplanation": "Look for a required course that lacks a graded enrollment for the current student. If no such course exists, the student covers the list. Without a separate nonempty-list check, an empty checklist would let every student through.",
+  "tags": [
+    "challenge-tier-3",
+    "registrar"
+  ]
+}
