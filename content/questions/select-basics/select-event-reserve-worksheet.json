@@ -1,0 +1,27 @@
+{
+  "slug": "select-event-reserve-worksheet",
+  "title": "Event Reserve Worksheet",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "finance",
+  "order": 37,
+  "descriptionMarkdown": "For each ledger record, calculate a processing fee of 2.75% of its amount plus 2.35. Set aside 35% of the amount left after the processing fee. The release amount is what remains after the fee and reserve. Do the calculations with unrounded intermediate values and round each reported amount to cents, with half cents rounded away from zero. Return `record_id`, `processing_fee`, `reserve_amount`, and `release_amount`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT record_id, ROUND(amount * 0.0275 + 2.35, 2) AS processing_fee,\n       ROUND((amount - (amount * 0.0275 + 2.35)) * 0.35, 2) AS reserve_amount,\n       ROUND((amount - (amount * 0.0275 + 2.35)) * 0.65, 2) AS release_amount\nFROM finance_records;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Work through the fee, the reserve, and the release for one event.",
+    "The reserve and release are two shares of the same after-fee amount.",
+    "Round when displaying a result. Calculations that feed another result keep their precision."
+  ],
+  "solutionExplanation": "Use the post-fee balance as the base for both reserve and release. Reserving a percentage of the gross balance ignores the fee, and subtracting the displayed fee and reserve from gross can change the release by a cent. Keep the common base exact through all three displayed calculations.",
+  "tags": [
+    "challenge-tier-3",
+    "reserves"
+  ]
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "select-carton-price-sheet",
+    "mistake": "charges the fixed packing fee for each unit",
+    "sql": "SELECT order_id, product_id, quantity * unit_price AS merchandise_total, (1.75 + 0.25) * quantity AS packing_charge, quantity * unit_price + (1.75 + 0.25) * quantity AS packed_total\nFROM order_items;"
+  },
+  {
+    "slug": "select-carton-price-sheet",
+    "mistake": "charges the per-unit packing fee only once",
+    "sql": "SELECT order_id, product_id, quantity * unit_price AS merchandise_total, 1.75 + 0.25 AS packing_charge, quantity * unit_price + 1.75 + 0.25 AS packed_total\nFROM order_items;"
+  },
+  {
+    "slug": "select-teaching-time-budget",
+    "mistake": "charges the setup every week",
+    "sql": "SELECT course_id, credits * 45 * 13 AS term_contact_minutes, credits * 45 * 13 / 2 + 70 * 13 AS term_prep_minutes, credits * 45 * 13 * 1.5 + 70 * 13 AS term_total_minutes\nFROM courses;"
+  },
+  {
+    "slug": "select-teaching-time-budget",
+    "mistake": "drops fractional preparation minutes",
+    "sql": "SELECT course_id, credits * 45 * 13 AS term_contact_minutes, (credits * 45 * 13) DIV 2 + 70 AS term_prep_minutes, credits * 45 * 13 + ((credits * 45 * 13) DIV 2) + 70 AS term_total_minutes\nFROM courses;"
+  },
+  {
+    "slug": "select-unassigned-cost-centers",
+    "mistake": "uses a zero department for unknown assignments",
+    "sql": "SELECT employee_id, department_id, COALESCE(department_id, 0) * 10000 + employee_id AS main_code,\n       (COALESCE(department_id, 0) + 20) * 10000 + employee_id AS escalation_code\nFROM employees;"
+  },
+  {
+    "slug": "select-unassigned-cost-centers",
+    "mistake": "adds the escalation offset to the finished code",
+    "sql": "SELECT employee_id, department_id, department_id * 10000 + employee_id AS main_code,\n       department_id * 10000 + employee_id + 20 AS escalation_code\nFROM employees;"
+  },
+  {
+    "slug": "select-partial-case-pricing",
+    "mistake": "adds one unscaled handling fee to the case quote",
+    "sql": "SELECT order_id, product_id, ROUND(quantity / 6, 3) AS case_equivalent,\n       ROUND(6 * unit_price + 1.50, 2) AS full_case_quote\nFROM order_items;"
+  },
+  {
+    "slug": "select-partial-case-pricing",
+    "mistake": "scales the quote using the rounded case equivalent",
+    "sql": "SELECT order_id, product_id, ROUND(quantity / 6, 3) AS case_equivalent,\n       ROUND((quantity * unit_price + 1.50) / NULLIF(ROUND(quantity / 6, 3), 0), 2) AS full_case_quote\nFROM order_items;"
+  },
+  {
+    "slug": "select-event-reserve-worksheet",
+    "mistake": "reserves against the gross amount",
+    "sql": "SELECT record_id, ROUND(amount * 0.0275 + 2.35, 2) AS processing_fee,\n       ROUND(amount * 0.35, 2) AS reserve_amount,\n       ROUND(amount * 0.65 - (amount * 0.0275 + 2.35), 2) AS release_amount\nFROM finance_records;"
+  },
+  {
+    "slug": "select-event-reserve-worksheet",
+    "mistake": "subtracts the displayed fee and reserve from the release",
+    "sql": "SELECT record_id, ROUND(amount * 0.0275 + 2.35, 2) AS processing_fee,\n       ROUND((amount - (amount * 0.0275 + 2.35)) * 0.35, 2) AS reserve_amount,\n       ROUND(amount - ROUND(amount * 0.0275 + 2.35, 2) - ROUND((amount - (amount * 0.0275 + 2.35)) * 0.35, 2), 2) AS release_amount\nFROM finance_records;"
+  },
+  {
+    "slug": "select-split-settlement-quotes",
+    "mistake": "rounds the recipients' shares independently",
+    "sql": "SELECT payment_id, amount - 1.00 AS net_amount,\n       ROUND((amount - 1.00) * 0.125, 2) AS first_share,\n       ROUND((amount - 1.00) * 0.875, 2) AS second_share\nFROM payments;"
+  },
+  {
+    "slug": "select-split-settlement-quotes",
+    "mistake": "sets the first share before charging the fee",
+    "sql": "SELECT payment_id, amount - 1.00 AS net_amount,\n       ROUND(amount * 0.125, 2) AS first_share,\n       amount - 1.00 - ROUND(amount * 0.125, 2) AS second_share\nFROM payments;"
+  },
+  {
+    "slug": "select-shelf-reset-budget",
+    "mistake": "charges for a partial carton as a full one",
+    "sql": "SELECT product_id, CEIL(stock_quantity / 12) AS full_cartons, MOD(stock_quantity, 12) AS loose_units,\n       (CEIL(stock_quantity / 12)) * 1.20 + MOD(stock_quantity, 12) * 0.18 AS handling_cost\nFROM products;"
+  },
+  {
+    "slug": "select-shelf-reset-budget",
+    "mistake": "charges loose handling for every stocked unit",
+    "sql": "SELECT product_id, stock_quantity DIV 12 AS full_cartons, MOD(stock_quantity, 12) AS loose_units,\n       (stock_quantity DIV 12) * 1.20 + stock_quantity * 0.18 AS handling_cost\nFROM products;"
+  },
+  {
+    "slug": "select-marketplace-payout-sheet",
+    "mistake": "extends the discounted price before rounding it",
+    "sql": "SELECT order_id, product_id, ROUND(unit_price * 0.875, 2) AS discounted_unit_price,\n       ROUND(unit_price * 0.875 * quantity, 2) AS discounted_line_total,\n       ROUND(ROUND(unit_price * 0.875 * quantity, 2) * 0.075, 2) AS commission,\n       ROUND(unit_price * 0.875 * quantity, 2) - ROUND(ROUND(unit_price * 0.875 * quantity, 2) * 0.075, 2) AS seller_payout\nFROM order_items;"
+  },
+  {
+    "slug": "select-marketplace-payout-sheet",
+    "mistake": "rounds the payout independently of the rounded commission",
+    "sql": "SELECT order_id, product_id, ROUND(unit_price * 0.875, 2) AS discounted_unit_price,\n       ROUND(unit_price * 0.875, 2) * quantity AS discounted_line_total,\n       ROUND(ROUND(unit_price * 0.875, 2) * quantity * 0.075, 2) AS commission,\n       ROUND(ROUND(unit_price * 0.875, 2) * quantity * 0.925, 2) AS seller_payout\nFROM order_items;"
+  }
+]

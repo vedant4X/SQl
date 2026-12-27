@@ -1,0 +1,27 @@
+{
+  "slug": "select-split-settlement-quotes",
+  "title": "Split Settlement Quotes",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 38,
+  "descriptionMarkdown": "For every payment, subtract a flat 1.00 processing fee to get the amount available for settlement. The first recipient is allotted one eighth of the available amount, rounded to cents with half cents rounded away from zero. The second recipient gets exactly what remains after paying that first rounded amount. Return `payment_id`, `net_amount`, `first_share`, and `second_share`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT payment_id, amount - 1.00 AS net_amount,\n       ROUND((amount - 1.00) * 0.125, 2) AS first_share,\n       amount - 1.00 - ROUND((amount - 1.00) * 0.125, 2) AS second_share\nFROM payments;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The two payouts have to add up to the amount available after fees.",
+    "Only the first share is determined as a fraction of the total.",
+    "The second share absorbs any cent gained or lost when rounding the first."
+  ],
+  "solutionExplanation": "When parts must reconcile to a fixed amount, assign one recipient the rounding remainder. Rounding both computed shares separately can create a cent. Start with the amount after the fee, round the first allotment, and subtract that actual payout from the amount available.",
+  "tags": [
+    "challenge-tier-3",
+    "settlement"
+  ]
+}

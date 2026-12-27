@@ -1,0 +1,27 @@
+{
+  "slug": "select-shelf-reset-budget",
+  "title": "Shelf Reset Budget",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 39,
+  "descriptionMarkdown": "The shelf reset team can pack up to 12 units into a carton. For every product, make as many completely full cartons as possible and leave the remaining units loose. Stock quantities are nonnegative. Handling costs 1.20 per full carton and 0.18 per loose unit. Return `product_id`, `full_cartons`, `loose_units`, and `handling_cost`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT product_id, stock_quantity DIV 12 AS full_cartons, MOD(stock_quantity, 12) AS loose_units,\n       (stock_quantity DIV 12) * 1.20 + MOD(stock_quantity, 12) * 0.18 AS handling_cost\nFROM products;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Each stock unit belongs either to a full carton or to the loose remainder.",
+    "Think about the whole number of times 12 fits and the amount left over.",
+    "Apply each handling rate to its own portion of the stock."
+  ],
+  "solutionExplanation": "Translate a whole-container rule into a quotient and remainder. The quotient counts full cartons and the remainder counts unpacked units. Rounding the quotient up includes a partial carton, while using all stock as the loose count charges the packed units a second time.",
+  "tags": [
+    "challenge-tier-4",
+    "inventory"
+  ]
+}

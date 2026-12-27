@@ -1,0 +1,27 @@
+{
+  "slug": "select-unassigned-cost-centers",
+  "title": "Unassigned Cost Centers",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 35,
+  "descriptionMarkdown": "Payroll needs two numeric routing codes for every employee. The main code is the department ID times 10,000, plus the employee ID. The escalation code uses the same rule after increasing the department ID by 20. If the employee has no department assignment, both codes are unknown and should display NULL. Return `employee_id`, `department_id`, `main_code`, and `escalation_code`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT employee_id, department_id, department_id * 10000 + employee_id AS main_code,\n       (department_id + 20) * 10000 + employee_id AS escalation_code\nFROM employees;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The two codes share the same structure, and both depend on the department.",
+    "Apply the escalation adjustment to the department part before encoding the combined number.",
+    "An unassigned employee stays on the report with two unknown codes."
+  ],
+  "solutionExplanation": "A missing component can make a whole calculation unknown. Normal SQL arithmetic propagates NULL here, so keeping the row and leaving the department value alone preserves the required result. Replacing NULL with zero invents a routing code. Group the escalation adjustment before multiplying.",
+  "tags": [
+    "challenge-tier-2",
+    "payroll"
+  ]
+}

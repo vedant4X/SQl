@@ -1,0 +1,27 @@
+{
+  "slug": "select-partial-case-pricing",
+  "title": "Partial Case Pricing",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 36,
+  "descriptionMarkdown": "The warehouse prices a standard case of six units. For every order line, report its quantity as a fractional number of cases and the equivalent charge for one full case. The charge for the actual line is quantity times billed unit price, plus a one-time 1.50 handling fee. The equivalent full-case charge scales that entire line charge to six units at the line's effective rate. For a zero-quantity line the equivalent charge is undefined, so report NULL. Round case equivalents to three decimal places and the equivalent charge to cents, with ties rounded away from zero. Keep full precision until each result is rounded. Return `order_id`, `product_id`, `case_equivalent`, and `full_case_quote`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT order_id, product_id, ROUND(quantity / 6, 3) AS case_equivalent,\n       ROUND((quantity * unit_price + 1.50) * 6 / NULLIF(quantity, 0), 2) AS full_case_quote\nFROM order_items;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A line of fewer than six units is still a fraction of a case.",
+    "Calculate what the whole line costs before scaling it to the standard case size.",
+    "The displayed case equivalent is rounded. Use the actual quantity to scale the quote."
+  ],
+  "solutionExplanation": "The line charge combines a variable price and a fixed fee. Divide the combined cost by actual units and scale to six, multiplying before the final division to preserve precision. Integer division removes partial cases, and spreading the handling charge over a standard case makes it too small for short lines.",
+  "tags": [
+    "challenge-tier-2",
+    "case-pricing"
+  ]
+}

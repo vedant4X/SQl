@@ -1,0 +1,27 @@
+{
+  "slug": "select-teaching-time-budget",
+  "title": "Teaching Time Budget",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 34,
+  "descriptionMarkdown": "A term is 13 teaching weeks. For every course, budget 45 contact minutes per credit each week. Preparation takes half as many minutes as contact time, plus a one-time 70-minute setup for the term. The total budget includes contact and preparation. Return `course_id`, `term_contact_minutes`, `term_prep_minutes`, and `term_total_minutes`, in that column order. Keep fractional minutes if any. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT course_id, credits * 45 * 13 AS term_contact_minutes, credits * 45 * 13 / 2 + 70 AS term_prep_minutes, credits * 45 * 13 * 1.5 + 70 AS term_total_minutes\nFROM courses;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Put all the times on the same term basis.",
+    "Calculate contact time first and use it as the basis for preparation.",
+    "The setup happens once, and half a minute still belongs in the budget."
+  ],
+  "solutionExplanation": "Convert weekly contact time to term contact time before combining it with a term allowance. Derive preparation from contact time and add the one-time setup. Putting setup inside the weekly multiplier or using whole-number division changes the budget.",
+  "tags": [
+    "challenge-tier-1",
+    "scheduling"
+  ]
+}

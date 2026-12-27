@@ -1,0 +1,27 @@
+{
+  "slug": "select-carton-price-sheet",
+  "title": "Carton Price Sheet",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 33,
+  "descriptionMarkdown": "The packing desk needs a quote for every order line. Merchandise costs the billed unit price times the requested quantity. Packing costs 1.75 per line plus 0.25 per unit. The packed total includes both merchandise and packing. Return `order_id`, `product_id`, `merchandise_total`, `packing_charge`, and `packed_total`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT order_id, product_id, quantity * unit_price AS merchandise_total, 1.75 + 0.25 * quantity AS packing_charge, quantity * unit_price + 1.75 + 0.25 * quantity AS packed_total\nFROM order_items;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Each row already describes one line.",
+    "Separate the charge for preparing the line from the charge for each unit.",
+    "Only the per-unit charges grow with quantity."
+  ],
+  "solutionExplanation": "Look for the unit attached to each price. Merchandise and the per-unit packing charge scale with the line quantity. The base charge applies once. Multiplying both packing components by quantity overcharges larger lines.",
+  "tags": [
+    "challenge-tier-1",
+    "packing"
+  ]
+}

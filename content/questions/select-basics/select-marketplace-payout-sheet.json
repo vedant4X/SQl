@@ -1,0 +1,27 @@
+{
+  "slug": "select-marketplace-payout-sheet",
+  "title": "Marketplace Payout Sheet",
+  "topic": "select-basics",
+  "level": 1,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 40,
+  "descriptionMarkdown": "For every order line, reduce its billed unit price by 12.5% and round that discounted unit price to cents. Multiply the rounded unit price by quantity to get the discounted line total. The marketplace keeps 7.5% of that line total, rounded to cents. The seller receives the line total minus the rounded commission. Round half cents away from zero. Return `order_id`, `product_id`, `discounted_unit_price`, `discounted_line_total`, `commission`, and `seller_payout`, in that column order. Row order does not matter.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT order_id, product_id, ROUND(unit_price * 0.875, 2) AS discounted_unit_price,\n       ROUND(unit_price * 0.875, 2) * quantity AS discounted_line_total,\n       ROUND(ROUND(unit_price * 0.875, 2) * quantity * 0.075, 2) AS commission,\n       ROUND(unit_price * 0.875, 2) * quantity - ROUND(ROUND(unit_price * 0.875, 2) * quantity * 0.075, 2) AS seller_payout\nFROM order_items;",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Mark which numbers are per unit and which are for the entire line.",
+    "The line total uses the rounded discounted unit price. The commission uses that resulting line total.",
+    "Subtract the rounded commission. Rounding only the final payout can change what the seller receives."
+  ],
+  "solutionExplanation": "This payout has two explicit rounding events at different grains. Apply the discount and first rounding per unit, then extend to the line and compute the rounded commission. Applying the discount after extending the price can change a multi-unit line, and using the original line price as the commission base overcharges the seller.",
+  "tags": [
+    "challenge-tier-4",
+    "marketplace"
+  ]
+}
