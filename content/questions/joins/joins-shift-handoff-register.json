@@ -1,0 +1,20 @@
+{
+  "slug": "joins-shift-handoff-register",
+  "title": "Shift Handoff Register",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "hard",
+  "dataset": "sales",
+  "order": 37,
+  "descriptionMarkdown": "Prepare one handoff row per sales unit. `ready_count` counts completed records with at least one audit on the record's own date. `follow_up_count` counts active records with no audit on any date. `follow_up_amount` is the total amount of those same active records. Count a record once regardless of how many audits it has. Include every unit and show zero for each missing count or amount.\n\nReturn `primary_id`, `unit_name`, `ready_count`, `follow_up_count`, and `follow_up_amount`, in that column order. Sort by `follow_up_amount` descending, then `primary_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT u.id AS primary_id, u.name AS unit_name, COUNT(DISTINCT CASE WHEN r.status = 'completed' AND a.audit_id IS NOT NULL THEN r.record_id END) AS ready_count, COUNT(CASE WHEN r.status = 'active' AND a.audit_id IS NULL THEN r.record_id END) AS follow_up_count, COALESCE(SUM(CASE WHEN r.status = 'active' AND a.audit_id IS NULL THEN r.amount END), 0.00) AS follow_up_amount\nFROM sales_primary u\nLEFT JOIN sales_records r ON r.primary_id = u.id\nLEFT JOIN sales_audit a ON a.record_id = r.record_id AND (r.status = 'active' OR (r.status = 'completed' AND a.action_date = r.record_date))\nGROUP BY u.id, u.name\nORDER BY follow_up_amount DESC, u.id;",
+  "compare": { "columns": "names", "rows": "ordered", "duplicates": "multiset" },
+  "hints": [
+    "The two queues use different definitions of audit evidence.",
+    "Determine each record's queue eligibility before adding up the unit's results.",
+    "Repeated audit rows must not repeat record amounts, and an empty queue must not hide the unit."
+  ],
+  "solutionExplanation": "Audit activity and sales records have different grains. A ready record needs evidence on its own date, while an active record qualifies for follow-up only if it has no audit at all. Match audits under the appropriate rule for each status. Count distinct completed record IDs because multiple matching audits can repeat a ready record. An unaudited record has one preserved row, so its amount contributes once. Starting from units preserves units with empty queues.",
+  "tags": ["challenge-tier-3", "sales-operations"]
+}

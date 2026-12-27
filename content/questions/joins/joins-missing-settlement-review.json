@@ -1,0 +1,20 @@
+{
+  "slug": "joins-missing-settlement-review",
+  "title": "Missing Settlement Review",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 35,
+  "descriptionMarkdown": "Finance is reconciling the order register against the large-payment snapshot for the end of 2023-10-05. List one review item for each order that has merchandise lines and lacks a single payment of at least 250.00 dated on or before 2023-10-05. Check every order in the register regardless of its date or status. For each review item, count its merchandise lines and total the units across those lines.\n\nReturn `order_id`, `customer_name`, `line_count`, and `total_units`, in that column order. Sort by `order_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT o.order_id, c.name AS customer_name, COUNT(*) AS line_count, SUM(i.quantity) AS total_units\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN order_items i ON i.order_id = o.order_id\nLEFT JOIN payments p ON p.order_id = o.order_id AND p.payment_date <= '2023-10-05' AND p.amount >= 250.00\nWHERE p.payment_id IS NULL\nGROUP BY o.order_id, c.name\nORDER BY o.order_id;",
+  "compare": { "columns": "names", "rows": "ordered", "duplicates": "multiset" },
+  "hints": [
+    "A payment after the snapshot does not resolve the discrepancy.",
+    "Work out which payments qualify as evidence before looking for orders missing that evidence.",
+    "Use a field that is required on a real payment to detect absence. Then count lines and sum quantities separately."
+  ],
+  "solutionExplanation": "When a report asks for absence under a condition, test for absence of a qualifying match. Match on order, snapshot date, and minimum payment amount. Treating an on-time but smaller payment as sufficient drops legitimate review items. After unmatched orders are isolated, each surviving order line appears once and contributes its quantity to the order total.",
+  "tags": ["challenge-tier-2", "settlement"]
+}

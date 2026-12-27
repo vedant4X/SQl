@@ -1,0 +1,20 @@
+{
+  "slug": "joins-cross-department-study-map",
+  "title": "Cross-Department Study Map",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 38,
+  "descriptionMarkdown": "Advisers want a coverage row for every student in every department, even where the department offers no courses or the student has no enrollments there. A course belongs to its professor's department. Use the entire catalog. For each student and department, report the number of courses offered there, the number the student enrolled in there, and the number of those enrollments with a recorded grade. A missing grade still counts as an enrollment. Show zero for empty counts.\n\nReturn `student_id`, `department_id`, `offered_courses`, `courses_taken`, and `graded_courses`, in that column order. Sort by `student_id` ascending, then `department_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT s.student_id, d.department_id, COUNT(c.course_id) AS offered_courses, COUNT(e.course_id) AS courses_taken, COUNT(e.grade) AS graded_courses\nFROM students s\nCROSS JOIN departments d\nLEFT JOIN professors p ON p.department_id = d.department_id\nLEFT JOIN courses c ON c.professor_id = p.professor_id\nLEFT JOIN enrollments e ON e.course_id = c.course_id AND e.student_id = s.student_id\nGROUP BY s.student_id, d.department_id\nORDER BY s.student_id, d.department_id;",
+  "compare": { "columns": "names", "rows": "ordered", "duplicates": "multiset" },
+  "hints": [
+    "Imagine the report as a grid with one axis for students and one for departments.",
+    "Find the offered courses from the department, then look for the particular student's enrollment in each course.",
+    "An offering, a student's enrollment, and that enrollment's grade are three different things to count."
+  ],
+  "solutionExplanation": "A report that requires empty combinations should start from the complete set of student and department pairs. Attach the department's courses through its professors. Restrict enrollment matches to the current student, or another student's registration will inflate that cell. Counting populated fields at each stage distinguishes offerings, enrollments, and recorded grades and gives zero for missing evidence.",
+  "tags": ["challenge-tier-3", "academic-planning"]
+}

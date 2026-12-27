@@ -1,0 +1,20 @@
+{
+  "slug": "joins-warehouse-pick-tickets",
+  "title": "Warehouse Pick Tickets",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 33,
+  "descriptionMarkdown": "The warehouse wants a pick ticket for each line requesting at least two units on a completed order. Include only lines the current catalog stock can fill. Evaluate each line independently against that stock snapshot. `units_left_after_pick` is catalog stock minus the units requested on that line.\n\nReturn `order_id`, `product_id`, `customer_name`, `product_title`, `pick_quantity`, and `units_left_after_pick`, in that column order. Sort by `order_id` ascending, then `product_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT o.order_id, i.product_id, c.name AS customer_name, p.title AS product_title, i.quantity AS pick_quantity, p.stock_quantity - i.quantity AS units_left_after_pick\nFROM order_items i\nJOIN orders o ON o.order_id = i.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN products p ON p.product_id = i.product_id\nWHERE o.status = 'completed' AND i.quantity >= 2 AND p.stock_quantity >= i.quantity\nORDER BY o.order_id, i.product_id;",
+  "compare": { "columns": "names", "rows": "ordered", "duplicates": "multiset" },
+  "hints": [
+    "A ticket describes one product on one order.",
+    "Find the customer from the order and the available units from the product.",
+    "Test and subtract the requested line quantity. The available inventory is a separate number."
+  ],
+  "solutionExplanation": "When the result describes a line, begin at order_items and follow its foreign keys. Attaching products alone cannot identify the customer or tell whether the order is completed. Joining through orders adds both facts, and comparing the line quantity with catalog stock gives a per-ticket stock remainder.",
+  "tags": ["challenge-tier-1", "warehouse"]
+}

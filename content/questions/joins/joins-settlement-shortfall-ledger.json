@@ -1,0 +1,20 @@
+{
+  "slug": "joins-settlement-shortfall-ledger",
+  "title": "Settlement Shortfall Ledger",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 39,
+  "descriptionMarkdown": "Finance wants one reconciliation row for every order, regardless of status. The merchandise total is the sum of each line's quantity times its billed unit price, or zero when there are no lines. Compare it with the largest single payment for the order dated on or before 2023-10-05. If eligible payments tie for largest amount, use the lower payment ID. Report a NULL payment ID and a zero payment amount when there is no eligible payment. The signed balance is merchandise total minus the selected payment amount. Include zero and negative balances.\n\nReturn `order_id`, `merchandise_total`, `payment_id`, `payment_amount`, and `balance`, in that column order. Sort by `balance` descending, then `order_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT o.order_id, COALESCE(SUM(i.quantity * i.unit_price), 0.00) AS merchandise_total, p.payment_id, COALESCE(p.amount, 0.00) AS payment_amount, COALESCE(SUM(i.quantity * i.unit_price), 0.00) - COALESCE(p.amount, 0.00) AS balance\nFROM orders o\nLEFT JOIN payments p ON p.order_id = o.order_id AND p.payment_date <= '2023-10-05'\nLEFT JOIN payments better ON better.order_id = p.order_id AND better.payment_date <= '2023-10-05' AND (better.amount > p.amount OR (better.amount = p.amount AND better.payment_id < p.payment_id))\nLEFT JOIN order_items i ON i.order_id = o.order_id\nWHERE better.payment_id IS NULL\nGROUP BY o.order_id, p.payment_id, p.amount\nORDER BY balance DESC, o.order_id;",
+  "compare": { "columns": "names", "rows": "ordered", "duplicates": "multiset" },
+  "hints": [
+    "The balance combines a total across merchandise lines with one identifiable payment.",
+    "For each eligible payment, ask whether any other eligible payment would take precedence.",
+    "Multiple lines can repeat the same payment in the intermediate rows. The date restriction also applies to any challenger."
+  ],
+  "solutionExplanation": "Reconciliation can mix a many-row total with a single record selected from a different table. Compare each eligible payment with any better-ranked candidate and keep the one without a challenger. Using both amount and ID leaves at most one payment per order. Summing payments after adding line items repeats a payment for each line. Aggregate only merchandise and subtract the selected payment once, preserving orders with no qualifying payment.",
+  "tags": ["challenge-tier-4", "reconciliation"]
+}

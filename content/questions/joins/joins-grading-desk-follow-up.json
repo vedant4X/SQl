@@ -1,0 +1,20 @@
+{
+  "slug": "joins-grading-desk-follow-up",
+  "title": "Grading Desk Follow-Up",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 34,
+  "descriptionMarkdown": "The grading desk is preparing congratulatory notes. For every course, list each student who earned an A in that course. A course with no A recipients should still appear once, with both student fields NULL. The instructor is the professor assigned to the course. Keep the course if no instructor is assigned, with `instructor_name` NULL.\n\nReturn `course_id`, `course_title`, `instructor_name`, `student_id`, and `student_name`, in that column order. Sort by `course_id` ascending, then `student_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT c.course_id, c.title AS course_title, p.name AS instructor_name, s.student_id, s.name AS student_name\nFROM courses c\nLEFT JOIN professors p ON p.professor_id = c.professor_id\nLEFT JOIN enrollments e ON e.course_id = c.course_id AND e.grade = 'A'\nLEFT JOIN students s ON s.student_id = e.student_id\nORDER BY c.course_id, s.student_id;",
+  "compare": { "columns": "names", "rows": "ordered", "duplicates": "multiset" },
+  "hints": [
+    "The course list is complete even when the mailing list is empty.",
+    "Treat the instructor assignment and the recipient list as optional information attached to each course.",
+    "Decide whether an enrollment qualifies while matching recipients. Removing rows afterward can erase a course."
+  ],
+  "solutionExplanation": "A complete course roster calls for preserving the course as you attach optional information. Match only A-grade enrollment rows, then look up their students. Filtering grades after the outer join removes courses with no A, including courses that have other graded enrollments. An optional instructor lookup keeps courses whose professor is absent.",
+  "tags": ["challenge-tier-1", "registrar"]
+}

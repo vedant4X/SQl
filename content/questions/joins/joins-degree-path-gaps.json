@@ -1,0 +1,20 @@
+{
+  "slug": "joins-degree-path-gaps",
+  "title": "Degree Path Gaps",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 40,
+  "descriptionMarkdown": "The registrar is piloting an honors checklist by entry cohort. A qualifying course carries at least three credits and belongs to its professor's department. A department enters a cohort's checklist when at least one student from that enrollment year has a non-NULL grade in a qualifying course there. For every student in the cohort, list each qualifying course on that checklist unless the student's own stored grade equals `A` under the database's default text comparison. A missing grade, a grade such as `A+`, or no enrollment leaves the course on the checklist. Show the student's own stored grade as `current_grade`, using NULL if there is none. Return each needed course only once per student.\n\nReturn `student_id`, `department_id`, `course_id`, `course_title`, and `current_grade`, in that column order. Sort by `student_id`, then `department_id`, then `course_id`, all ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT DISTINCT s.student_id, a.department_id, target.course_id, target.title AS course_title, actual.grade AS current_grade\nFROM students s\nJOIN students peer ON peer.enrollment_year = s.enrollment_year\nJOIN enrollments seed ON seed.student_id = peer.student_id AND seed.grade IS NOT NULL\nJOIN courses taken ON taken.course_id = seed.course_id AND taken.credits >= 3\nJOIN professors a ON a.professor_id = taken.professor_id\nJOIN professors b ON b.department_id = a.department_id\nJOIN courses target ON target.professor_id = b.professor_id AND target.credits >= 3\nLEFT JOIN enrollments actual ON actual.student_id = s.student_id AND actual.course_id = target.course_id\nWHERE actual.grade IS NULL OR actual.grade <> 'A'\nORDER BY s.student_id, a.department_id, target.course_id;",
+  "compare": { "columns": "names", "rows": "ordered", "duplicates": "multiset" },
+  "hints": [
+    "A classmate's grade can open a checklist for everyone in the entry cohort. Only the student's own A clears an item.",
+    "First identify the eligible departments from each cohort's recorded grades, then build the checklist from those departments' offerings.",
+    "A student can reach the same checklist through several enrollments. Also retain an item when there is no enrollment row to supply a grade."
+  ],
+  "solutionExplanation": "Coverage problems often have separate rules for entering the population and satisfying a requirement. A peer's graded enrollment establishes a cohort and department. Expand that cohort and department to its students and qualifying courses, then look up each student's own grade. Requiring a match on that last lookup loses courses never taken. Multiple peers or graded courses can establish the same checklist, so remove repeated output tuples.",
+  "tags": ["challenge-tier-4", "registrar"]
+}

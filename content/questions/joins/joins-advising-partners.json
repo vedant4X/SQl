@@ -1,0 +1,20 @@
+{
+  "slug": "joins-advising-partners",
+  "title": "Advising Partners",
+  "topic": "joins",
+  "level": 4,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 36,
+  "descriptionMarkdown": "Advisers want to pair students who entered in the same enrollment year, took the same course, and received different recorded grades in it. A pair is eligible only when both grades are recorded. List each pair once per qualifying course. Use the lower student ID for `first_student_id` and the higher student ID for `second_student_id`. The named grade fields belong to the corresponding student.\n\nReturn `course_id`, `first_student_id`, `second_student_id`, `first_grade`, and `second_grade`, in that column order. Sort by `course_id`, then `first_student_id`, then `second_student_id`, all ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT a.course_id, a.student_id AS first_student_id, b.student_id AS second_student_id, a.grade AS first_grade, b.grade AS second_grade\nFROM enrollments a\nJOIN enrollments b ON b.course_id = a.course_id AND a.student_id < b.student_id\nJOIN students sa ON sa.student_id = a.student_id\nJOIN students sb ON sb.student_id = b.student_id AND sb.enrollment_year = sa.enrollment_year\nWHERE a.grade <> b.grade\nORDER BY a.course_id, a.student_id, b.student_id;",
+  "compare": { "columns": "names", "rows": "ordered", "duplicates": "multiset" },
+  "hints": [
+    "Both sides of a pair need evidence from the same course and the same entry cohort.",
+    "Use the two student IDs to decide which student occupies each side of the pair.",
+    "Eligibility depends on two known, unequal grades. Missing grades do not make a pair eligible."
+  ],
+  "solutionExplanation": "Pairing records of the same kind calls for two roles from enrollments. Match the course and require increasing student IDs so that every unordered pair has exactly one representation. Read cohort information for both students and compare their grades. Comparing student IDs only for inequality keeps mirror pairs, and matching students before checking courses can pair grades from unrelated courses.",
+  "tags": ["challenge-tier-2", "advising"]
+}

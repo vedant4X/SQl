@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "joins-warehouse-pick-tickets",
+    "mistake": "includes single-unit lines",
+    "sql": "SELECT o.order_id, i.product_id, c.name AS customer_name, p.title AS product_title, i.quantity AS pick_quantity, p.stock_quantity - i.quantity AS units_left_after_pick\nFROM order_items i\nJOIN orders o ON o.order_id = i.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN products p ON p.product_id = i.product_id\nWHERE o.status = 'completed' AND i.quantity >= 1 AND p.stock_quantity >= i.quantity\nORDER BY o.order_id, i.product_id;"
+  },
+  {
+    "slug": "joins-warehouse-pick-tickets",
+    "mistake": "subtracts all recorded demand from each ticket",
+    "sql": "SELECT o.order_id, i.product_id, c.name AS customer_name, p.title AS product_title, i.quantity AS pick_quantity, p.stock_quantity - (SELECT SUM(other.quantity) FROM order_items other WHERE other.product_id = i.product_id) AS units_left_after_pick\nFROM order_items i\nJOIN orders o ON o.order_id = i.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN products p ON p.product_id = i.product_id\nWHERE o.status = 'completed' AND i.quantity >= 2 AND p.stock_quantity >= i.quantity\nORDER BY o.order_id, i.product_id;"
+  },
+  {
+    "slug": "joins-grading-desk-follow-up",
+    "mistake": "includes non-A recipients",
+    "sql": "SELECT c.course_id, c.title AS course_title, p.name AS instructor_name, s.student_id, s.name AS student_name\nFROM courses c\nLEFT JOIN professors p ON p.professor_id = c.professor_id\nLEFT JOIN enrollments e ON e.course_id = c.course_id\nLEFT JOIN students s ON s.student_id = e.student_id\nORDER BY c.course_id, s.student_id;"
+  },
+  {
+    "slug": "joins-grading-desk-follow-up",
+    "mistake": "drops courses without an A recipient",
+    "sql": "SELECT c.course_id, c.title AS course_title, p.name AS instructor_name, s.student_id, s.name AS student_name\nFROM courses c\nLEFT JOIN professors p ON p.professor_id = c.professor_id\nJOIN enrollments e ON e.course_id = c.course_id AND e.grade = 'A'\nLEFT JOIN students s ON s.student_id = e.student_id\nORDER BY c.course_id, s.student_id;"
+  },
+  {
+    "slug": "joins-missing-settlement-review",
+    "mistake": "credits payments below the minimum",
+    "sql": "SELECT o.order_id, c.name AS customer_name, COUNT(*) AS line_count, SUM(i.quantity) AS total_units\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN order_items i ON i.order_id = o.order_id\nLEFT JOIN payments p ON p.order_id = o.order_id AND p.payment_date <= '2023-10-05'\nWHERE p.payment_id IS NULL\nGROUP BY o.order_id, c.name\nORDER BY o.order_id;"
+  },
+  {
+    "slug": "joins-missing-settlement-review",
+    "mistake": "excludes a payment on the snapshot date",
+    "sql": "SELECT o.order_id, c.name AS customer_name, COUNT(*) AS line_count, SUM(i.quantity) AS total_units\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN order_items i ON i.order_id = o.order_id\nLEFT JOIN payments p ON p.order_id = o.order_id AND p.payment_date < '2023-10-05' AND p.amount >= 250.00\nWHERE p.payment_id IS NULL\nGROUP BY o.order_id, c.name\nORDER BY o.order_id;"
+  },
+  {
+    "slug": "joins-advising-partners",
+    "mistake": "matches grades from different courses",
+    "sql": "SELECT a.course_id, a.student_id AS first_student_id, b.student_id AS second_student_id, a.grade AS first_grade, b.grade AS second_grade\nFROM enrollments a\nJOIN enrollments b ON a.student_id < b.student_id\nJOIN students sa ON sa.student_id = a.student_id\nJOIN students sb ON sb.student_id = b.student_id AND sb.enrollment_year = sa.enrollment_year\nWHERE a.grade <> b.grade\nORDER BY a.course_id, a.student_id, b.student_id;"
+  },
+  {
+    "slug": "joins-advising-partners",
+    "mistake": "emits mirror pairs",
+    "sql": "SELECT a.course_id, a.student_id AS first_student_id, b.student_id AS second_student_id, a.grade AS first_grade, b.grade AS second_grade\nFROM enrollments a\nJOIN enrollments b ON b.course_id = a.course_id AND a.student_id <> b.student_id\nJOIN students sa ON sa.student_id = a.student_id\nJOIN students sb ON sb.student_id = b.student_id AND sb.enrollment_year = sa.enrollment_year\nWHERE a.grade <> b.grade\nORDER BY a.course_id, a.student_id, b.student_id;"
+  },
+  {
+    "slug": "joins-shift-handoff-register",
+    "mistake": "counts an audited active record as ready",
+    "sql": "SELECT u.id AS primary_id, u.name AS unit_name, COUNT(DISTINCT CASE WHEN a.audit_id IS NOT NULL THEN r.record_id END) AS ready_count, COUNT(CASE WHEN r.status = 'active' AND a.audit_id IS NULL THEN r.record_id END) AS follow_up_count, COALESCE(SUM(CASE WHEN r.status = 'active' AND a.audit_id IS NULL THEN r.amount END), 0.00) AS follow_up_amount\nFROM sales_primary u\nLEFT JOIN sales_records r ON r.primary_id = u.id\nLEFT JOIN sales_audit a ON a.record_id = r.record_id AND (r.status = 'active' OR (r.status = 'completed' AND a.action_date = r.record_date))\nGROUP BY u.id, u.name\nORDER BY follow_up_amount DESC, u.id;"
+  },
+  {
+    "slug": "joins-shift-handoff-register",
+    "mistake": "includes audited active amounts in the follow-up total",
+    "sql": "SELECT u.id AS primary_id, u.name AS unit_name, COUNT(DISTINCT CASE WHEN r.status = 'completed' AND a.audit_id IS NOT NULL THEN r.record_id END) AS ready_count, COUNT(CASE WHEN r.status = 'active' AND a.audit_id IS NULL THEN r.record_id END) AS follow_up_count, COALESCE(SUM(CASE WHEN r.status = 'active' THEN r.amount END), 0.00) AS follow_up_amount\nFROM sales_primary u\nLEFT JOIN sales_records r ON r.primary_id = u.id\nLEFT JOIN sales_audit a ON a.record_id = r.record_id AND (r.status = 'active' OR (r.status = 'completed' AND a.action_date = r.record_date))\nGROUP BY u.id, u.name\nORDER BY follow_up_amount DESC, u.id;"
+  },
+  {
+    "slug": "joins-cross-department-study-map",
+    "mistake": "omits blank student-department cells",
+    "sql": "SELECT s.student_id, d.department_id, COUNT(c.course_id) AS offered_courses, COUNT(e.course_id) AS courses_taken, COUNT(e.grade) AS graded_courses\nFROM students s\nCROSS JOIN departments d\nLEFT JOIN professors p ON p.department_id = d.department_id\nLEFT JOIN courses c ON c.professor_id = p.professor_id\nLEFT JOIN enrollments e ON e.course_id = c.course_id AND e.student_id = s.student_id\nGROUP BY s.student_id, d.department_id\nHAVING COUNT(e.course_id) > 0\nORDER BY s.student_id, d.department_id;"
+  },
+  {
+    "slug": "joins-cross-department-study-map",
+    "mistake": "counts enrollments belonging to other students",
+    "sql": "SELECT s.student_id, d.department_id, COUNT(c.course_id) AS offered_courses, COUNT(e.course_id) AS courses_taken, COUNT(e.grade) AS graded_courses\nFROM students s\nCROSS JOIN departments d\nLEFT JOIN professors p ON p.department_id = d.department_id\nLEFT JOIN courses c ON c.professor_id = p.professor_id\nLEFT JOIN enrollments e ON e.course_id = c.course_id\nGROUP BY s.student_id, d.department_id\nORDER BY s.student_id, d.department_id;"
+  },
+  {
+    "slug": "joins-settlement-shortfall-ledger",
+    "mistake": "repeats the payment for each merchandise line",
+    "sql": "SELECT o.order_id, COALESCE(SUM(i.quantity * i.unit_price), 0.00) AS merchandise_total, p.payment_id, COALESCE(SUM(p.amount), 0.00) AS payment_amount, COALESCE(SUM(i.quantity * i.unit_price), 0.00) - COALESCE(SUM(p.amount), 0.00) AS balance\nFROM orders o\nLEFT JOIN payments p ON p.order_id = o.order_id AND p.payment_date <= '2023-10-05'\nLEFT JOIN payments better ON better.order_id = p.order_id AND better.payment_date <= '2023-10-05' AND (better.amount > p.amount OR (better.amount = p.amount AND better.payment_id < p.payment_id))\nLEFT JOIN order_items i ON i.order_id = o.order_id\nWHERE better.payment_id IS NULL\nGROUP BY o.order_id, p.payment_id, p.amount\nORDER BY balance DESC, o.order_id;"
+  },
+  {
+    "slug": "joins-settlement-shortfall-ledger",
+    "mistake": "totals unit prices without quantities",
+    "sql": "SELECT o.order_id, COALESCE(SUM(i.unit_price), 0.00) AS merchandise_total, p.payment_id, COALESCE(p.amount, 0.00) AS payment_amount, COALESCE(SUM(i.unit_price), 0.00) - COALESCE(p.amount, 0.00) AS balance\nFROM orders o\nLEFT JOIN payments p ON p.order_id = o.order_id AND p.payment_date <= '2023-10-05'\nLEFT JOIN payments better ON better.order_id = p.order_id AND better.payment_date <= '2023-10-05' AND (better.amount > p.amount OR (better.amount = p.amount AND better.payment_id < p.payment_id))\nLEFT JOIN order_items i ON i.order_id = o.order_id\nWHERE better.payment_id IS NULL\nGROUP BY o.order_id, p.payment_id, p.amount\nORDER BY balance DESC, o.order_id;"
+  },
+  {
+    "slug": "joins-degree-path-gaps",
+    "mistake": "drops courses the student never took",
+    "sql": "SELECT DISTINCT s.student_id, a.department_id, target.course_id, target.title AS course_title, actual.grade AS current_grade\nFROM students s\nJOIN students peer ON peer.enrollment_year = s.enrollment_year\nJOIN enrollments seed ON seed.student_id = peer.student_id AND seed.grade IS NOT NULL\nJOIN courses taken ON taken.course_id = seed.course_id AND taken.credits >= 3\nJOIN professors a ON a.professor_id = taken.professor_id\nJOIN professors b ON b.department_id = a.department_id\nJOIN courses target ON target.professor_id = b.professor_id AND target.credits >= 3\nLEFT JOIN enrollments actual ON actual.student_id = s.student_id AND actual.course_id = target.course_id\nWHERE actual.grade <> 'A'\nORDER BY s.student_id, a.department_id, target.course_id;"
+  },
+  {
+    "slug": "joins-degree-path-gaps",
+    "mistake": "repeats checklist items for every qualifying cohort enrollment",
+    "sql": "SELECT s.student_id, a.department_id, target.course_id, target.title AS course_title, actual.grade AS current_grade\nFROM students s\nJOIN students peer ON peer.enrollment_year = s.enrollment_year\nJOIN enrollments seed ON seed.student_id = peer.student_id AND seed.grade IS NOT NULL\nJOIN courses taken ON taken.course_id = seed.course_id AND taken.credits >= 3\nJOIN professors a ON a.professor_id = taken.professor_id\nJOIN professors b ON b.department_id = a.department_id\nJOIN courses target ON target.professor_id = b.professor_id AND target.credits >= 3\nLEFT JOIN enrollments actual ON actual.student_id = s.student_id AND actual.course_id = target.course_id\nWHERE actual.grade IS NULL OR actual.grade <> 'A'\nORDER BY s.student_id, a.department_id, target.course_id;"
+  }
+]
