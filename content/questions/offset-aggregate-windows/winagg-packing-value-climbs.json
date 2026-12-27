@@ -1,0 +1,26 @@
+{
+  "slug": "winagg-packing-value-climbs",
+  "title": "Packing Value Climbs",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 39,
+  "descriptionMarkdown": "Packing supervisors want to see the two longest stretches of strictly increasing merchandise line values across the site. Include every order status. Sequence lines by their order date, order ID, and product ID, all ascending. A line's value is its quantity times billed unit price. A stretch is maximal and ends before the first equal or lower line value, or at the end of the sequence. Ignore one-line stretches. If fewer than two qualify, return all that qualify. Prefer the earlier starting line when lengths tie. Return `start_order_id`, `start_product_id`, `end_order_id`, `end_product_id`, `line_count`, and `value_gain` in that order. Value gain is the ending value minus the starting value. Sort by line count descending and then the starting line's position ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH ordered_items AS (\n    SELECT i.order_id, i.product_id,\n           ROW_NUMBER() OVER (ORDER BY o.order_date, i.order_id, i.product_id) AS line_position,\n           i.quantity * i.unit_price AS line_value\n    FROM order_items i JOIN orders o ON o.order_id = i.order_id\n), compared AS (\n    SELECT *, LAG(line_value) OVER (ORDER BY line_position) AS previous_value\n    FROM ordered_items\n), marked AS (\n    SELECT *,\n           SUM(CASE WHEN previous_value IS NULL OR line_value <= previous_value THEN 1 ELSE 0 END)\n               OVER (ORDER BY line_position ROWS UNBOUNDED PRECEDING) AS stretch\n    FROM compared\n), boundaries AS (\n    SELECT MIN(line_position) AS first_position, MAX(line_position) AS last_position, COUNT(*) AS line_count\n    FROM marked\n    GROUP BY stretch HAVING COUNT(*) >= 2\n)\nSELECT a.order_id AS start_order_id, a.product_id AS start_product_id,\n       b.order_id AS end_order_id, b.product_id AS end_product_id,\n       r.line_count, b.line_value - a.line_value AS value_gain\nFROM boundaries r JOIN ordered_items a ON a.line_position = r.first_position\nJOIN ordered_items b ON b.line_position = r.last_position\nORDER BY r.line_count DESC, r.first_position ASC\nLIMIT 2;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A qualifying stretch starts right after a break in the strict increase, or at the first line.",
+    "Label stretches before selecting the longest ones, and keep the positions of both ends.",
+    "The positions, rather than the smallest and largest IDs, determine the endpoints."
+  ],
+  "solutionExplanation": "Compare adjacent values and start a new group on equality or a drop. Accumulate the starts, then recover start and end lines using their sequence positions. This keeps stretches maximal and retains each endpoint's actual line identity.",
+  "tags": [
+    "challenge-tier-4"
+  ]
+}

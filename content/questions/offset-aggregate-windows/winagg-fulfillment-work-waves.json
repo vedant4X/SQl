@@ -1,0 +1,26 @@
+{
+  "slug": "winagg-fulfillment-work-waves",
+  "title": "Fulfillment Work Waves",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 38,
+  "descriptionMarkdown": "Operations groups site-wide order intake into waves. Include orders of every status, and sequence by order date ascending, then order ID ascending. The first order begins wave 1. Start a new wave only when an order arrives more than four calendar days after the immediately preceding order. Orders without merchandise lines still count and contribute zero billed value. Show one row per wave with its opening and closing dates, order count, and billed value (sum of quantity times billed unit price across its orders). Return `wave_number`, `opened_on`, `closed_on`, `order_count`, and `billed_value` in that order. Sort by wave number ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH billed AS (\n    SELECT order_id, SUM(quantity * unit_price) AS order_value FROM order_items GROUP BY order_id\n), neighbors AS (\n    SELECT order_id, order_date, LAG(order_date) OVER (ORDER BY order_date, order_id) AS previous_date\n    FROM orders\n), waves AS (\n    SELECT order_id, order_date,\n           SUM(CASE WHEN previous_date IS NULL OR DATEDIFF(order_date, previous_date) > 4 THEN 1 ELSE 0 END)\n               OVER (ORDER BY order_date, order_id ROWS UNBOUNDED PRECEDING) AS wave_number\n    FROM neighbors\n)\nSELECT w.wave_number, MIN(w.order_date) AS opened_on, MAX(w.order_date) AS closed_on,\n       COUNT(*) AS order_count, COALESCE(SUM(b.order_value), 0.00) AS billed_value\nFROM waves w LEFT JOIN billed b ON b.order_id = w.order_id\nGROUP BY w.wave_number\nORDER BY w.wave_number;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Waves depend on adjacent orders across the entire site.",
+    "Identify the start of each wave and carry its number forward.",
+    "Compute each order's billed value before attaching it to the wave so multiple lines do not multiply order counts."
+  ],
+  "solutionExplanation": "Compare each order with its predecessor and accumulate start flags to assign wave numbers. Summarize line values at order grain before the final aggregation. An exact four-day gap stays inside the current wave.",
+  "tags": [
+    "challenge-tier-3"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "slug": "winagg-sales-april-june-bridge",
+  "title": "Sales Quarter Bridge",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "hard",
+  "dataset": "sales",
+  "order": 37,
+  "descriptionMarkdown": "Finance needs April through June 2023 sales totals across all units, using all statuses. Report one row for each of those calendar months, including months with no records as zero. Also report the immediately preceding calendar month's total, using March for April, and the current total minus the preceding total. Return `month_start`, `month_total`, `prior_month_total`, and `monthly_change` in that order. Sort by month start ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH RECURSIVE months (month_start) AS (\n    SELECT DATE '2023-03-01'\n    UNION ALL\n    SELECT month_start + INTERVAL 1 MONTH FROM months WHERE month_start < '2023-06-01'\n), totals AS (\n    SELECT m.month_start, COALESCE(SUM(r.amount), 0.00) AS month_total\n    FROM months m LEFT JOIN sales_records r\n        ON r.record_date >= m.month_start AND r.record_date < m.month_start + INTERVAL 1 MONTH\n    GROUP BY m.month_start\n), compared AS (\n    SELECT month_start, month_total, LAG(month_total) OVER (ORDER BY month_start) AS prior_month_total\n    FROM totals\n)\nSELECT month_start, month_total, prior_month_total, month_total - prior_month_total AS monthly_change\nFROM compared WHERE month_start >= '2023-04-01'\nORDER BY month_start;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The comparison series includes one month before the reported quarter.",
+    "Build a complete calendar with totals before looking backward.",
+    "A month with no records still changes what the next month's baseline is."
+  ],
+  "solutionExplanation": "Generate March through June, attach zero-filled totals, and compare neighboring months on that complete calendar. Keep March through the calculation so April has its baseline. Skipping empty months would compare the wrong periods.",
+  "tags": [
+    "challenge-tier-3"
+  ]
+}

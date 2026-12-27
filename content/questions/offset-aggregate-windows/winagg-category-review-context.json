@@ -1,0 +1,26 @@
+{
+  "slug": "winagg-category-review-context",
+  "title": "Category Review Context",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "medium",
+  "dataset": "sales",
+  "order": 33,
+  "descriptionMarkdown": "For sales records dated March 1, 2023 or later, report each record with its previous sales record in the same category, looking across all dates and statuses. Earlier record date comes first, then smaller record ID. If there is no previous record, its ID and the change are NULL. The change is the current amount minus the previous amount. Return `category_id`, `record_id`, `previous_record_id`, and `amount_change` in that order. Sort by category ID, record date, and record ID, all ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH history AS (\n    SELECT category_id, record_id, record_date, amount,\n           LAG(record_id) OVER chronology AS previous_record_id,\n           LAG(amount) OVER chronology AS previous_amount\n    FROM sales_records\n    WINDOW chronology AS (PARTITION BY category_id ORDER BY record_date, record_id)\n)\nSELECT category_id, record_id, previous_record_id, amount - previous_amount AS amount_change\nFROM history WHERE record_date >= '2023-03-01'\nORDER BY category_id, record_date, record_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The reporting dates govern which rows appear.",
+    "Compare records within their categories before narrowing the display dates.",
+    "The first displayed row can have a predecessor outside the report."
+  ],
+  "solutionExplanation": "Take both predecessor values from the full category history, then apply the report cutoff. An early date filter erases the predecessor of a row at the report boundary.",
+  "tags": [
+    "challenge-tier-1"
+  ]
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "winagg-category-review-context",
+    "mistake": "filters the report dates before looking backward",
+    "sql": "WITH history AS (\n    SELECT category_id, record_id, record_date, amount,\n           LAG(record_id) OVER chronology AS previous_record_id,\n           LAG(amount) OVER chronology AS previous_amount\n    FROM sales_records WHERE record_date >= '2023-03-01'\n    WINDOW chronology AS (PARTITION BY category_id ORDER BY record_date, record_id)\n)\nSELECT category_id, record_id, previous_record_id, amount - previous_amount AS amount_change\nFROM history WHERE record_date >= '2023-03-01'\nORDER BY category_id, record_date, record_id;"
+  },
+  {
+    "slug": "winagg-category-review-context",
+    "mistake": "defines the prior record within both category and unit",
+    "sql": "WITH history AS (\n    SELECT category_id, record_id, record_date, amount,\n           LAG(record_id) OVER chronology AS previous_record_id,\n           LAG(amount) OVER chronology AS previous_amount\n    FROM sales_records\n    WINDOW chronology AS (PARTITION BY category_id, primary_id ORDER BY record_date, record_id)\n)\nSELECT category_id, record_id, previous_record_id, amount - previous_amount AS amount_change\nFROM history WHERE record_date >= '2023-03-01'\nORDER BY category_id, record_date, record_id;"
+  },
+  {
+    "slug": "winagg-payment-pulse",
+    "mistake": "uses a three-day lookback",
+    "sql": "SELECT payment_id, payment_date, amount,\n       ROUND(AVG(CAST(amount AS DECIMAL(30, 10))) OVER (\n           ORDER BY payment_date RANGE BETWEEN INTERVAL 3 DAY PRECEDING AND CURRENT ROW\n       ), 2) AS recent_average\nFROM payments\nORDER BY payment_date, payment_id;"
+  },
+  {
+    "slug": "winagg-payment-pulse",
+    "mistake": "includes future payments in the trailing average",
+    "sql": "SELECT payment_id, payment_date, amount,\n       ROUND(AVG(CAST(amount AS DECIMAL(30, 10))) OVER (\n           ORDER BY payment_date RANGE BETWEEN INTERVAL 4 DAY PRECEDING AND INTERVAL 4 DAY FOLLOWING\n       ), 2) AS recent_average\nFROM payments\nORDER BY payment_date, payment_id;"
+  },
+  {
+    "slug": "winagg-hiring-day-pay-exposure",
+    "mistake": "resets company totals by department",
+    "sql": "SELECT e.employee_id, e.hire_date, s.salary AS starting_salary,\n       SUM(s.salary) OVER (\n           PARTITION BY e.department_id ORDER BY e.hire_date RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n       ) AS end_of_day_total,\n       SUM(s.salary) OVER (\n           PARTITION BY e.department_id ORDER BY e.hire_date, e.employee_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n       ) AS through_employee_total\nFROM employees e JOIN salaries s\n    ON s.employee_id = e.employee_id AND s.from_date = e.hire_date\nORDER BY e.hire_date, e.employee_id;"
+  },
+  {
+    "slug": "winagg-hiring-day-pay-exposure",
+    "mistake": "ends the daily total at the current employee",
+    "sql": "SELECT e.employee_id, e.hire_date, s.salary AS starting_salary,\n       SUM(s.salary) OVER (\n           ORDER BY e.hire_date, e.employee_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n       ) AS end_of_day_total,\n       SUM(s.salary) OVER (\n           ORDER BY e.hire_date, e.employee_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n       ) AS through_employee_total\nFROM employees e JOIN salaries s\n    ON s.employee_id = e.employee_id AND s.from_date = e.hire_date\nORDER BY e.hire_date, e.employee_id;"
+  },
+  {
+    "slug": "winagg-advising-credit-outlook",
+    "mistake": "finds the next enrollment across all students",
+    "sql": "SELECT e.student_id, e.course_id, c.credits,\n       LEAD(c.credits) OVER ( ORDER BY e.course_id) AS next_credits,\n       COALESCE(SUM(CASE WHEN e.grade IS NOT NULL THEN c.credits ELSE 0 END) OVER (\n           PARTITION BY e.student_id ORDER BY e.course_id\n           ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING\n       ), 0) AS later_graded_credits\nFROM enrollments e JOIN courses c ON c.course_id = e.course_id\nORDER BY e.student_id, e.course_id;"
+  },
+  {
+    "slug": "winagg-advising-credit-outlook",
+    "mistake": "includes the current course in the later total",
+    "sql": "SELECT e.student_id, e.course_id, c.credits,\n       LEAD(c.credits) OVER (PARTITION BY e.student_id ORDER BY e.course_id) AS next_credits,\n       COALESCE(SUM(CASE WHEN e.grade IS NOT NULL THEN c.credits ELSE 0 END) OVER (\n           PARTITION BY e.student_id ORDER BY e.course_id\n           ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING\n       ), 0) AS later_graded_credits\nFROM enrollments e JOIN courses c ON c.course_id = e.course_id\nORDER BY e.student_id, e.course_id;"
+  },
+  {
+    "slug": "winagg-sales-april-june-bridge",
+    "mistake": "omits months without records",
+    "sql": "WITH RECURSIVE months (month_start) AS (\n    SELECT DATE '2023-03-01'\n    UNION ALL\n    SELECT month_start + INTERVAL 1 MONTH FROM months WHERE month_start < '2023-06-01'\n), totals AS (\n    SELECT m.month_start, COALESCE(SUM(r.amount), 0.00) AS month_total\n    FROM months m JOIN sales_records r\n        ON r.record_date >= m.month_start AND r.record_date < m.month_start + INTERVAL 1 MONTH\n    GROUP BY m.month_start\n), compared AS (\n    SELECT month_start, month_total, LAG(month_total) OVER (ORDER BY month_start) AS prior_month_total\n    FROM totals\n)\nSELECT month_start, month_total, prior_month_total, month_total - prior_month_total AS monthly_change\nFROM compared WHERE month_start >= '2023-04-01'\nORDER BY month_start;"
+  },
+  {
+    "slug": "winagg-sales-april-june-bridge",
+    "mistake": "drops March before comparing months",
+    "sql": "WITH RECURSIVE months (month_start) AS (\n    SELECT DATE '2023-03-01'\n    UNION ALL\n    SELECT month_start + INTERVAL 1 MONTH FROM months WHERE month_start < '2023-06-01'\n), totals AS (\n    SELECT m.month_start, COALESCE(SUM(r.amount), 0.00) AS month_total\n    FROM months m LEFT JOIN sales_records r\n        ON r.record_date >= m.month_start AND r.record_date < m.month_start + INTERVAL 1 MONTH\n    GROUP BY m.month_start\n), compared AS (\n    SELECT month_start, month_total, LAG(month_total) OVER (ORDER BY month_start) AS prior_month_total\n    FROM totals WHERE month_start >= '2023-04-01'\n)\nSELECT month_start, month_total, prior_month_total, month_total - prior_month_total AS monthly_change\nFROM compared WHERE month_start >= '2023-04-01'\nORDER BY month_start;"
+  },
+  {
+    "slug": "winagg-fulfillment-work-waves",
+    "mistake": "starts a wave at exactly four days",
+    "sql": "WITH billed AS (\n    SELECT order_id, SUM(quantity * unit_price) AS order_value FROM order_items GROUP BY order_id\n), neighbors AS (\n    SELECT order_id, order_date, LAG(order_date) OVER (ORDER BY order_date, order_id) AS previous_date\n    FROM orders\n), waves AS (\n    SELECT order_id, order_date,\n           SUM(CASE WHEN previous_date IS NULL OR DATEDIFF(order_date, previous_date) >= 4 THEN 1 ELSE 0 END)\n               OVER (ORDER BY order_date, order_id ROWS UNBOUNDED PRECEDING) AS wave_number\n    FROM neighbors\n)\nSELECT w.wave_number, MIN(w.order_date) AS opened_on, MAX(w.order_date) AS closed_on,\n       COUNT(*) AS order_count, COALESCE(SUM(b.order_value), 0.00) AS billed_value\nFROM waves w LEFT JOIN billed b ON b.order_id = w.order_id\nGROUP BY w.wave_number\nORDER BY w.wave_number;"
+  },
+  {
+    "slug": "winagg-fulfillment-work-waves",
+    "mistake": "counts physical item lines as orders",
+    "sql": "WITH billed AS (\n    SELECT order_id, quantity * unit_price AS order_value FROM order_items\n), neighbors AS (\n    SELECT order_id, order_date, LAG(order_date) OVER (ORDER BY order_date, order_id) AS previous_date\n    FROM orders\n), waves AS (\n    SELECT order_id, order_date,\n           SUM(CASE WHEN previous_date IS NULL OR DATEDIFF(order_date, previous_date) > 4 THEN 1 ELSE 0 END)\n               OVER (ORDER BY order_date, order_id ROWS UNBOUNDED PRECEDING) AS wave_number\n    FROM neighbors\n)\nSELECT w.wave_number, MIN(w.order_date) AS opened_on, MAX(w.order_date) AS closed_on,\n       COUNT(*) AS order_count, COALESCE(SUM(b.order_value), 0.00) AS billed_value\nFROM waves w LEFT JOIN billed b ON b.order_id = w.order_id\nGROUP BY w.wave_number\nORDER BY w.wave_number;"
+  },
+  {
+    "slug": "winagg-packing-value-climbs",
+    "mistake": "compares individual unit prices instead of line values",
+    "sql": "WITH ordered_items AS (\n    SELECT i.order_id, i.product_id,\n           ROW_NUMBER() OVER (ORDER BY o.order_date, i.order_id, i.product_id) AS line_position,\n           i.unit_price AS line_value\n    FROM order_items i JOIN orders o ON o.order_id = i.order_id\n), compared AS (\n    SELECT *, LAG(line_value) OVER (ORDER BY line_position) AS previous_value\n    FROM ordered_items\n), marked AS (\n    SELECT *,\n           SUM(CASE WHEN previous_value IS NULL OR line_value <= previous_value THEN 1 ELSE 0 END)\n               OVER (ORDER BY line_position ROWS UNBOUNDED PRECEDING) AS stretch\n    FROM compared\n), boundaries AS (\n    SELECT MIN(line_position) AS first_position, MAX(line_position) AS last_position, COUNT(*) AS line_count\n    FROM marked\n    GROUP BY stretch HAVING COUNT(*) >= 2\n)\nSELECT a.order_id AS start_order_id, a.product_id AS start_product_id,\n       b.order_id AS end_order_id, b.product_id AS end_product_id,\n       r.line_count, b.line_value - a.line_value AS value_gain\nFROM boundaries r JOIN ordered_items a ON a.line_position = r.first_position\nJOIN ordered_items b ON b.line_position = r.last_position\nORDER BY r.line_count DESC, r.first_position ASC\nLIMIT 2;"
+  },
+  {
+    "slug": "winagg-packing-value-climbs",
+    "mistake": "discards all but the first merchandise line per order",
+    "sql": "WITH ordered_items AS (\n    SELECT i.order_id, i.product_id,\n           ROW_NUMBER() OVER (ORDER BY o.order_date, i.order_id, i.product_id) AS line_position,\n           i.quantity * i.unit_price AS line_value\n    FROM order_items i JOIN orders o ON o.order_id = i.order_id\n    WHERE i.product_id = (SELECT MIN(j.product_id) FROM order_items j WHERE j.order_id = i.order_id)\n), compared AS (\n    SELECT *, LAG(line_value) OVER (ORDER BY line_position) AS previous_value\n    FROM ordered_items\n), marked AS (\n    SELECT *,\n           SUM(CASE WHEN previous_value IS NULL OR line_value <= previous_value THEN 1 ELSE 0 END)\n               OVER (ORDER BY line_position ROWS UNBOUNDED PRECEDING) AS stretch\n    FROM compared\n), boundaries AS (\n    SELECT MIN(line_position) AS first_position, MAX(line_position) AS last_position, COUNT(*) AS line_count\n    FROM marked\n    GROUP BY stretch HAVING COUNT(*) >= 2\n)\nSELECT a.order_id AS start_order_id, a.product_id AS start_product_id,\n       b.order_id AS end_order_id, b.product_id AS end_product_id,\n       r.line_count, b.line_value - a.line_value AS value_gain\nFROM boundaries r JOIN ordered_items a ON a.line_position = r.first_position\nJOIN ordered_items b ON b.line_position = r.last_position\nORDER BY r.line_count DESC, r.first_position ASC\nLIMIT 2;"
+  },
+  {
+    "slug": "winagg-receivables-peak-trace",
+    "mistake": "uses balances that already combine every event on the date",
+    "sql": "WITH events AS (\n    SELECT o.customer_id, o.order_date AS event_date, 0 AS event_kind, o.order_id AS event_id,\n           SUM(i.quantity * i.unit_price) AS change_amount\n    FROM orders o JOIN order_items i ON i.order_id = o.order_id\n    GROUP BY o.customer_id, o.order_date, o.order_id\n    UNION ALL\n    SELECT o.customer_id, p.payment_date, 1, p.payment_id, -p.amount\n    FROM payments p JOIN orders o ON o.order_id = p.order_id\n), balances AS (\n    SELECT *,\n           SUM(change_amount) OVER (\n               PARTITION BY customer_id ORDER BY event_date RANGE UNBOUNDED PRECEDING\n           ) AS exposure,\n           SUM(change_amount) OVER (PARTITION BY customer_id) AS closing_exposure\n    FROM events\n), selected AS (\n    SELECT *,\n           ROW_NUMBER() OVER (\n               PARTITION BY customer_id ORDER BY exposure DESC, event_date, event_kind, event_id\n           ) AS peak_position\n    FROM balances\n)\nSELECT c.customer_id, s.event_date AS peak_date,\n       CASE s.event_kind WHEN 0 THEN 'charge' WHEN 1 THEN 'payment' END AS peak_event_type,\n       s.event_id AS peak_event_id, s.exposure AS peak_exposure,\n       COALESCE(s.closing_exposure, 0.00) AS closing_exposure\nFROM customers c LEFT JOIN selected s ON s.customer_id = c.customer_id AND s.peak_position = 1\nORDER BY c.customer_id;"
+  },
+  {
+    "slug": "winagg-receivables-peak-trace",
+    "mistake": "drops customers without events",
+    "sql": "WITH events AS (\n    SELECT o.customer_id, o.order_date AS event_date, 0 AS event_kind, o.order_id AS event_id,\n           SUM(i.quantity * i.unit_price) AS change_amount\n    FROM orders o JOIN order_items i ON i.order_id = o.order_id\n    GROUP BY o.customer_id, o.order_date, o.order_id\n    UNION ALL\n    SELECT o.customer_id, p.payment_date, 1, p.payment_id, -p.amount\n    FROM payments p JOIN orders o ON o.order_id = p.order_id\n), balances AS (\n    SELECT *,\n           SUM(change_amount) OVER (\n               PARTITION BY customer_id ORDER BY event_date, event_kind, event_id ROWS UNBOUNDED PRECEDING\n           ) AS exposure,\n           SUM(change_amount) OVER (PARTITION BY customer_id) AS closing_exposure\n    FROM events\n), selected AS (\n    SELECT *,\n           ROW_NUMBER() OVER (\n               PARTITION BY customer_id ORDER BY exposure DESC, event_date, event_kind, event_id\n           ) AS peak_position\n    FROM balances\n)\nSELECT c.customer_id, s.event_date AS peak_date,\n       CASE s.event_kind WHEN 0 THEN 'charge' WHEN 1 THEN 'payment' END AS peak_event_type,\n       s.event_id AS peak_event_id, s.exposure AS peak_exposure,\n       COALESCE(s.closing_exposure, 0.00) AS closing_exposure\nFROM customers c JOIN selected s ON s.customer_id = c.customer_id AND s.peak_position = 1\nORDER BY c.customer_id;"
+  }
+]

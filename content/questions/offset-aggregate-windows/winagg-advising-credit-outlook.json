@@ -1,0 +1,26 @@
+{
+  "slug": "winagg-advising-credit-outlook",
+  "title": "Advising Credit Outlook",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 36,
+  "descriptionMarkdown": "Create a report for each student's enrollment, including rows without a recorded grade. Order each student's enrollments by ascending course ID. Report the credits for that course, the next enrollment's credits (NULL when there is no next enrollment), and the total credits for all later enrollments with a recorded grade. Report zero for that last total when no later graded enrollment exists. Return `student_id`, `course_id`, `credits`, `next_credits`, and `later_graded_credits` in that order. Sort by student ID ascending, then course ID ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT e.student_id, e.course_id, c.credits,\n       LEAD(c.credits) OVER (PARTITION BY e.student_id ORDER BY e.course_id) AS next_credits,\n       COALESCE(SUM(CASE WHEN e.grade IS NOT NULL THEN c.credits ELSE 0 END) OVER (\n           PARTITION BY e.student_id ORDER BY e.course_id\n           ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING\n       ), 0) AS later_graded_credits\nFROM enrollments e JOIN courses c ON c.course_id = e.course_id\nORDER BY e.student_id, e.course_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "An ungraded enrollment still occupies a place in the student's sequence.",
+    "The next credits and the total later graded credits use the same order but different eligibility.",
+    "The current course contributes to neither look-ahead value."
+  ],
+  "solutionExplanation": "Keep all enrollments before calculating the two look-aheads. Use the immediate next row for next credits and a strictly forward frame with conditional credit contributions for the later total. An empty forward frame needs an explicit zero.",
+  "tags": [
+    "challenge-tier-2"
+  ]
+}

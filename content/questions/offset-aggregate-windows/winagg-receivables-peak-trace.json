@@ -1,0 +1,26 @@
+{
+  "slug": "winagg-receivables-peak-trace",
+  "title": "Receivables Peak Trace",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 40,
+  "descriptionMarkdown": "Treasury wants to know when each customer's running exposure reaches its highest point. Each order with at least one line creates one charge event on its order date for the sum of its line values (quantity times billed unit price). Each payment creates its own event on its payment date, even if the order has no lines. Use all statuses. Within a customer, order events by date ascending, charges before payments on a shared date, then by order ID for charges or payment ID for payments, ascending. Start exposure at zero, add charges, subtract payments, and allow negative balances. Among the balances immediately after events, pick the largest, breaking ties in favor of the earliest event in this sequence. Include all customers. For customers with no events, the peak fields are NULL and closing exposure is zero. Return `customer_id`, `peak_date`, `peak_event_type` (either 'charge' or 'payment' when present), `peak_event_id`, `peak_exposure`, and `closing_exposure` in that order. Sort by customer ID ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH events AS (\n    SELECT o.customer_id, o.order_date AS event_date, 0 AS event_kind, o.order_id AS event_id,\n           SUM(i.quantity * i.unit_price) AS change_amount\n    FROM orders o JOIN order_items i ON i.order_id = o.order_id\n    GROUP BY o.customer_id, o.order_date, o.order_id\n    UNION ALL\n    SELECT o.customer_id, p.payment_date, 1, p.payment_id, -p.amount\n    FROM payments p JOIN orders o ON o.order_id = p.order_id\n), balances AS (\n    SELECT *,\n           SUM(change_amount) OVER (\n               PARTITION BY customer_id ORDER BY event_date, event_kind, event_id ROWS UNBOUNDED PRECEDING\n           ) AS exposure,\n           SUM(change_amount) OVER (PARTITION BY customer_id) AS closing_exposure\n    FROM events\n), selected AS (\n    SELECT *,\n           ROW_NUMBER() OVER (\n               PARTITION BY customer_id ORDER BY exposure DESC, event_date, event_kind, event_id\n           ) AS peak_position\n    FROM balances\n)\nSELECT c.customer_id, s.event_date AS peak_date,\n       CASE s.event_kind WHEN 0 THEN 'charge' WHEN 1 THEN 'payment' END AS peak_event_type,\n       s.event_id AS peak_event_id, s.exposure AS peak_exposure,\n       COALESCE(s.closing_exposure, 0.00) AS closing_exposure\nFROM customers c LEFT JOIN selected s ON s.customer_id = c.customer_id AND s.peak_position = 1\nORDER BY c.customer_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Charges and payments are events at different grains.",
+    "Create one dated event stream, calculate its balances, then choose the event that owns the peak.",
+    "Combining a same-day charge and payment before calculating exposure can hide the peak."
+  ],
+  "solutionExplanation": "Collapse order lines to one charge and append individual payment events with opposite signs. Compute customer balances with a deterministic event order and select the maximum balance only after the running calculation. Preserve customers without events in the final join.",
+  "tags": [
+    "challenge-tier-4"
+  ]
+}

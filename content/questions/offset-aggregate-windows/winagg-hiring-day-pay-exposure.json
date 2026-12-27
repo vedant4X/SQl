@@ -1,0 +1,26 @@
+{
+  "slug": "winagg-hiring-day-pay-exposure",
+  "title": "Hiring Day Pay Exposure",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 35,
+  "descriptionMarkdown": "Payroll is reconciling starting salaries. An employee contributes their salary row beginning exactly on their hire date. Omit employees who lack that row and include employees without a department. For every contributing employee report their starting salary, total starting salary across the company through the end of their hire date, and the total through the employee's own position on that day. Within a day process employees in ascending employee ID order. Return `employee_id`, `hire_date`, `starting_salary`, `end_of_day_total`, and `through_employee_total` in that order. Sort by hire date ascending, then employee ID ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT e.employee_id, e.hire_date, s.salary AS starting_salary,\n       SUM(s.salary) OVER (\n           ORDER BY e.hire_date RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n       ) AS end_of_day_total,\n       SUM(s.salary) OVER (\n           ORDER BY e.hire_date, e.employee_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n       ) AS through_employee_total\nFROM employees e JOIN salaries s\n    ON s.employee_id = e.employee_id AND s.from_date = e.hire_date\nORDER BY e.hire_date, e.employee_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The two totals answer different questions when multiple people start together.",
+    "Use the date alone to define which employees share the end-of-day total.",
+    "The employee ID breaks ties only for the sequential total."
+  ],
+  "solutionExplanation": "Join only the starting salary row for each hire. The date-based cumulative frame groups same-day peers, while the employee-by-employee cumulative frame has a deterministic tie-break and can stop mid-day.",
+  "tags": [
+    "challenge-tier-2"
+  ]
+}

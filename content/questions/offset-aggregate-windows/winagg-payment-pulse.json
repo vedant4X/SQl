@@ -1,0 +1,26 @@
+{
+  "slug": "winagg-payment-pulse",
+  "title": "Payment Pulse",
+  "topic": "offset-aggregate-windows",
+  "level": 8,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 34,
+  "descriptionMarkdown": "For each payment, report the average payment amount across the site on its payment date and the four calendar days before it, inclusive. All payments on a shared date use the same average. Round the average to two decimals. Return `payment_id`, `payment_date`, `amount`, and `recent_average` in that order. Sort by payment date ascending, then payment ID ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT payment_id, payment_date, amount,\n       ROUND(AVG(CAST(amount AS DECIMAL(30, 10))) OVER (\n           ORDER BY payment_date RANGE BETWEEN INTERVAL 4 DAY PRECEDING AND CURRENT ROW\n       ), 2) AS recent_average\nFROM payments\nORDER BY payment_date, payment_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The interval describes dates, even when a day has zero or multiple payments.",
+    "Set both bounds relative to each payment's date.",
+    "Every payment on the earliest included day or current day contributes to the average."
+  ],
+  "solutionExplanation": "A date-based frame includes every payment in the four-day lookback plus the current date. Counting a fixed number of earlier rows would change the calendar span when payments are sparse or clustered.",
+  "tags": [
+    "challenge-tier-1"
+  ]
+}
