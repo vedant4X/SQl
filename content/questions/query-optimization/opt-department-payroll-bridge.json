@@ -1,0 +1,26 @@
+{
+  "slug": "opt-department-payroll-bridge",
+  "title": "Department Payroll Bridge",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 40,
+  "descriptionMarkdown": "Finance compares annual payroll rates as of June 1, 2022 and June 1, 2024. At each snapshot, an employee contributes if their hire date is on or before it and they have a salary row whose start date is on or before it and whose end date is after it. If rows overlap, take the most recent start date among the valid rows. Use the employee's department from the employee table for both snapshots. Report every department plus one group with NULL department ID for unassigned employees, even if a group has no payroll. Count employees appearing only in the second snapshot as entries, only in the first as exits, and in both as retained. Report the change in total annual payroll rate and the part of that change attributable to retained employees. Missing groups have zeros. Return `department_id`, `entries`, `exits`, `retained`, `payroll_change`, and `retained_change` in that order. Sort by department ID ascending with the NULL group last. Resolve the active salary once per employee and snapshot and reuse those results for headcounts and money.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH snapshots AS (\n    SELECT DATE '2022-06-01' AS snapshot_date, 1 AS period_number\n    UNION ALL SELECT DATE '2024-06-01', 2\n), candidates AS (\n    SELECT e.employee_id, e.department_id, d.period_number, s.salary,\n           ROW_NUMBER() OVER (\n               PARTITION BY e.employee_id, d.period_number ORDER BY s.from_date DESC\n           ) AS position\n    FROM snapshots d JOIN employees e ON e.hire_date <= d.snapshot_date\n    JOIN salaries s ON s.employee_id = e.employee_id\n        AND s.from_date <= d.snapshot_date AND s.to_date > d.snapshot_date\n), employee_pay AS (\n    SELECT employee_id, department_id,\n           MAX(CASE WHEN period_number = 1 THEN salary END) AS old_rate,\n           MAX(CASE WHEN period_number = 2 THEN salary END) AS new_rate\n    FROM candidates WHERE position = 1 GROUP BY employee_id, department_id\n), totals AS (\n    SELECT department_id,\n           COUNT(CASE WHEN old_rate IS NULL THEN 1 END) AS entries,\n           COUNT(CASE WHEN new_rate IS NULL THEN 1 END) AS exits,\n           COUNT(CASE WHEN old_rate IS NOT NULL AND new_rate IS NOT NULL THEN 1 END) AS retained,\n           SUM(COALESCE(new_rate, 0.00) - COALESCE(old_rate, 0.00)) AS payroll_change,\n           SUM(CASE WHEN old_rate IS NOT NULL AND new_rate IS NOT NULL THEN new_rate - old_rate ELSE 0.00 END) AS retained_change\n    FROM employee_pay GROUP BY department_id\n), roster AS (\n    SELECT department_id FROM departments UNION ALL SELECT NULL\n)\nSELECT r.department_id, COALESCE(t.entries, 0) AS entries, COALESCE(t.exits, 0) AS exits,\n       COALESCE(t.retained, 0) AS retained, COALESCE(t.payroll_change, 0.00) AS payroll_change,\n       COALESCE(t.retained_change, 0.00) AS retained_change\nFROM roster r LEFT JOIN totals t ON r.department_id <=> t.department_id\nORDER BY r.department_id IS NULL, r.department_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "One employee can contribute to either snapshot or both.",
+    "Select the effective salary within each snapshot before putting its two values side by side.",
+    "An employee with one missing snapshot still affects the overall change, while the retained change uses only employees in both."
+  ],
+  "solutionExplanation": "Choose one valid salary per employee and snapshot, then pivot the two dated rates to employee grain. Aggregate the presence flags and pay deltas from that same comparison. The department roster and null-safe match preserve empty departments and unassigned payroll.",
+  "tags": [
+    "challenge-tier-4"
+  ]
+}

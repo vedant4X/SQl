@@ -1,0 +1,26 @@
+{
+  "slug": "opt-merchandise-affinity-brief",
+  "title": "Merchandise Affinity Brief",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 39,
+  "descriptionMarkdown": "Merchandising wants a report of product pairs that appeared together in at least one completed or pending order. Each unordered pair appears once with the smaller product ID first. Count orders containing both products and orders containing either product, counting a shared order once in each metric. Only completed and pending orders contribute to either count. Report the percentage of the either-product orders that contain both products, rounded to two decimals. Return `product_id_low`, `product_id_high`, `together_orders`, `either_orders`, and `affinity_pct` in that order. Sort by lower product ID ascending, then higher product ID ascending. Avoid rebuilding each pair's full order set to compute the denominator.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH membership AS (\n    SELECT i.order_id, i.product_id\n    FROM orders o JOIN order_items i ON i.order_id = o.order_id\n    WHERE o.status IN ('completed', 'pending')\n), per_product AS (\n    SELECT product_id, COUNT(*) AS order_count FROM membership GROUP BY product_id\n), together AS (\n    SELECT a.product_id AS product_id_low, b.product_id AS product_id_high, COUNT(*) AS together_orders\n    FROM membership a JOIN membership b ON b.order_id = a.order_id AND a.product_id < b.product_id\n    GROUP BY a.product_id, b.product_id\n), metrics AS (\n    SELECT t.*, a.order_count + b.order_count - t.together_orders AS either_orders\n    FROM together t JOIN per_product a ON a.product_id = t.product_id_low\n    JOIN per_product b ON b.product_id = t.product_id_high\n)\nSELECT product_id_low, product_id_high, together_orders, either_orders,\n       ROUND(CAST(together_orders * 100 AS DECIMAL(40, 18)) / either_orders, 2) AS affinity_pct\nFROM metrics ORDER BY product_id_low, product_id_high;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Count each product's eligible orders independently of the product pairs.",
+    "A shared order contributes to both individual product counts.",
+    "Use the same eligible-order population for the pair counts and for the separate product counts."
+  ],
+  "solutionExplanation": "Compute product counts and pair intersections from the same membership data. The two product counts already include each shared order twice, so subtract the intersection once to obtain the union. This avoids repeating the population scan for each pair.",
+  "tags": [
+    "challenge-tier-4"
+  ]
+}

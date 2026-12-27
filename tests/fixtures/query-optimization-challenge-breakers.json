@@ -1,0 +1,101 @@
+{
+  "result": [
+    {
+      "slug": "opt-salary-window-export",
+      "mistake": "includes the first excluded June salary start",
+      "sql": "SELECT employee_id, from_date, salary\nFROM salaries FORCE INDEX (PRIMARY)\nWHERE employee_id BETWEEN 101 AND 103\n  AND from_date >= '2020-01-10' AND from_date <= '2022-06-01'\nORDER BY employee_id, from_date;"
+    },
+    {
+      "slug": "opt-salary-window-export",
+      "mistake": "drops the first day of the requested date window",
+      "sql": "SELECT employee_id, from_date, salary\nFROM salaries FORCE INDEX (PRIMARY)\nWHERE employee_id BETWEEN 101 AND 103\n  AND from_date > '2020-01-10' AND from_date < '2022-06-01'\nORDER BY employee_id, from_date;"
+    },
+    {
+      "slug": "opt-item-pick-footprint",
+      "mistake": "excludes product IDs equal to the minimum",
+      "sql": "SELECT product_id, COUNT(*) AS order_count,\n       MIN(order_id) AS first_order_id, MAX(order_id) AS last_order_id\nFROM order_items FORCE INDEX (fk_item_prod)\nWHERE product_id > 20\nGROUP BY product_id\nORDER BY product_id;"
+    },
+    {
+      "slug": "opt-item-pick-footprint",
+      "mistake": "reports the earliest order as the last order too",
+      "sql": "SELECT product_id, COUNT(*) AS order_count,\n       MIN(order_id) AS first_order_id, MIN(order_id) AS last_order_id\nFROM order_items FORCE INDEX (fk_item_prod)\nWHERE product_id >= 20\nGROUP BY product_id\nORDER BY product_id;"
+    },
+    {
+      "slug": "opt-eligible-honors-roster",
+      "mistake": "lets a lower-credit course satisfy qualification",
+      "sql": "SELECT s.student_id, s.name, s.enrollment_year\nFROM students s\nWHERE EXISTS (\n    SELECT 1 FROM enrollments e JOIN courses c ON c.course_id = e.course_id\n    WHERE e.student_id = s.student_id AND c.credits >= 3 AND e.grade IS NOT NULL\n)\nAND NOT EXISTS (\n    SELECT 1 FROM enrollments e JOIN courses c ON c.course_id = e.course_id\n    WHERE e.student_id = s.student_id AND c.credits >= 4 AND e.grade <> 'A'\n)\nORDER BY s.student_id;"
+    },
+    {
+      "slug": "opt-eligible-honors-roster",
+      "mistake": "skips checking for disqualifying grades",
+      "sql": "SELECT s.student_id, s.name, s.enrollment_year\nFROM students s\nWHERE EXISTS (\n    SELECT 1 FROM enrollments e JOIN courses c ON c.course_id = e.course_id\n    WHERE e.student_id = s.student_id AND c.credits >= 4 AND e.grade IS NOT NULL\n)\nORDER BY s.student_id;"
+    },
+    {
+      "slug": "opt-sales-escalation-inbox",
+      "mistake": "requires both escalation rules before showing a record",
+      "sql": "SELECT record_id, status, amount,\n       (CASE WHEN status = 'active' THEN 1 ELSE 0 END)\n       + (CASE WHEN amount >= 450 THEN 1 ELSE 0 END) AS reason_count\nFROM sales_records\nWHERE status = 'active' AND amount >= 450\nORDER BY record_id;"
+    },
+    {
+      "slug": "opt-sales-escalation-inbox",
+      "mistake": "assigns at most one reason using precedence",
+      "sql": "SELECT record_id, status, amount,\n       CASE WHEN status = 'active' THEN 1 WHEN amount >= 450 THEN 1 ELSE 0 END AS reason_count\nFROM sales_records\nWHERE status = 'active' OR amount >= 450\nORDER BY record_id;"
+    },
+    {
+      "slug": "opt-unit-assurance-scorecard",
+      "mistake": "adds unreviewed records to the reviewed amount",
+      "sql": "WITH classified AS (\n    SELECT r.primary_id, r.record_date, r.amount,\n           EXISTS (\n               SELECT 1 FROM sales_audit a WHERE a.record_id = r.record_id\n                 AND a.action_date >= r.record_date AND a.action_date <= r.record_date + INTERVAL 7 DAY\n           ) AS reviewed\n    FROM sales_records r\n    WHERE r.record_date < '2023-04-01' AND r.amount >= 300 AND r.status IN ('active', 'completed')\n), totals AS (\n    SELECT primary_id, COUNT(*) AS scoped_records,\n           SUM(amount) AS reviewed_amount,\n           MAX(CASE WHEN NOT reviewed THEN record_date END) AS latest_unreviewed_date\n    FROM classified GROUP BY primary_id\n)\nSELECT p.id AS primary_id, COALESCE(t.scoped_records, 0) AS scoped_records,\n       COALESCE(t.reviewed_amount, 0.00) AS reviewed_amount, t.latest_unreviewed_date\nFROM sales_primary p LEFT JOIN totals t ON p.id = t.primary_id\nORDER BY p.id;"
+    },
+    {
+      "slug": "opt-unit-assurance-scorecard",
+      "mistake": "includes records created after the scope deadline",
+      "sql": "WITH classified AS (\n    SELECT r.primary_id, r.record_date, r.amount,\n           EXISTS (\n               SELECT 1 FROM sales_audit a WHERE a.record_id = r.record_id\n                 AND a.action_date >= r.record_date AND a.action_date <= r.record_date + INTERVAL 7 DAY\n           ) AS reviewed\n    FROM sales_records r\n    WHERE r.amount >= 300 AND r.status IN ('active', 'completed')\n), totals AS (\n    SELECT primary_id, COUNT(*) AS scoped_records,\n           SUM(CASE WHEN reviewed THEN amount ELSE 0.00 END) AS reviewed_amount,\n           MAX(CASE WHEN NOT reviewed THEN record_date END) AS latest_unreviewed_date\n    FROM classified GROUP BY primary_id\n)\nSELECT p.id AS primary_id, COALESCE(t.scoped_records, 0) AS scoped_records,\n       COALESCE(t.reviewed_amount, 0.00) AS reviewed_amount, t.latest_unreviewed_date\nFROM sales_primary p LEFT JOIN totals t ON p.id = t.primary_id\nORDER BY p.id;"
+    },
+    {
+      "slug": "opt-faculty-student-load",
+      "mistake": "reports enrollments instead of distinct students",
+      "sql": "WITH student_load AS (\n    SELECT c.professor_id, e.student_id, COUNT(*) AS courses_taken,\n           COUNT(e.grade) AS recorded_grades\n    FROM courses c JOIN enrollments e ON e.course_id = c.course_id\n    WHERE c.professor_id IS NOT NULL\n    GROUP BY c.professor_id, e.student_id\n), faculty_load AS (\n    SELECT professor_id, SUM(courses_taken) AS student_count,\n           COUNT(CASE WHEN courses_taken >= 2 THEN 1 END) AS multi_course_students,\n           COUNT(CASE WHEN courses_taken = recorded_grades THEN 1 END) AS fully_graded_students,\n           MAX(courses_taken) AS max_courses_per_student\n    FROM student_load GROUP BY professor_id\n)\nSELECT p.professor_id, COALESCE(f.student_count, 0) AS student_count,\n       COALESCE(f.multi_course_students, 0) AS multi_course_students,\n       COALESCE(f.fully_graded_students, 0) AS fully_graded_students,\n       COALESCE(f.max_courses_per_student, 0) AS max_courses_per_student\nFROM professors p LEFT JOIN faculty_load f ON p.professor_id = f.professor_id\nORDER BY p.professor_id;"
+    },
+    {
+      "slug": "opt-faculty-student-load",
+      "mistake": "drops professors without enrolled students",
+      "sql": "WITH student_load AS (\n    SELECT c.professor_id, e.student_id, COUNT(*) AS courses_taken,\n           COUNT(e.grade) AS recorded_grades\n    FROM courses c JOIN enrollments e ON e.course_id = c.course_id\n    WHERE c.professor_id IS NOT NULL\n    GROUP BY c.professor_id, e.student_id\n), faculty_load AS (\n    SELECT professor_id, COUNT(*) AS student_count,\n           COUNT(CASE WHEN courses_taken >= 2 THEN 1 END) AS multi_course_students,\n           COUNT(CASE WHEN courses_taken = recorded_grades THEN 1 END) AS fully_graded_students,\n           MAX(courses_taken) AS max_courses_per_student\n    FROM student_load GROUP BY professor_id\n)\nSELECT p.professor_id, COALESCE(f.student_count, 0) AS student_count,\n       COALESCE(f.multi_course_students, 0) AS multi_course_students,\n       COALESCE(f.fully_graded_students, 0) AS fully_graded_students,\n       COALESCE(f.max_courses_per_student, 0) AS max_courses_per_student\nFROM professors p JOIN faculty_load f ON p.professor_id = f.professor_id\nORDER BY p.professor_id;"
+    },
+    {
+      "slug": "opt-merchandise-affinity-brief",
+      "mistake": "counts shared orders twice in the either-product denominator",
+      "sql": "WITH membership AS (\n    SELECT i.order_id, i.product_id\n    FROM orders o JOIN order_items i ON i.order_id = o.order_id\n    WHERE o.status IN ('completed', 'pending')\n), per_product AS (\n    SELECT product_id, COUNT(*) AS order_count FROM membership GROUP BY product_id\n), together AS (\n    SELECT a.product_id AS product_id_low, b.product_id AS product_id_high, COUNT(*) AS together_orders\n    FROM membership a JOIN membership b ON b.order_id = a.order_id AND a.product_id < b.product_id\n    GROUP BY a.product_id, b.product_id\n), metrics AS (\n    SELECT t.*, a.order_count + b.order_count AS either_orders\n    FROM together t JOIN per_product a ON a.product_id = t.product_id_low\n    JOIN per_product b ON b.product_id = t.product_id_high\n)\nSELECT product_id_low, product_id_high, together_orders, either_orders,\n       ROUND(CAST(together_orders * 100 AS DECIMAL(40, 18)) / either_orders, 2) AS affinity_pct\nFROM metrics ORDER BY product_id_low, product_id_high;"
+    },
+    {
+      "slug": "opt-merchandise-affinity-brief",
+      "mistake": "skips pending orders in the product membership",
+      "sql": "WITH membership AS (\n    SELECT i.order_id, i.product_id\n    FROM orders o JOIN order_items i ON i.order_id = o.order_id\n    WHERE o.status = 'completed'\n), per_product AS (\n    SELECT product_id, COUNT(*) AS order_count FROM membership GROUP BY product_id\n), together AS (\n    SELECT a.product_id AS product_id_low, b.product_id AS product_id_high, COUNT(*) AS together_orders\n    FROM membership a JOIN membership b ON b.order_id = a.order_id AND a.product_id < b.product_id\n    GROUP BY a.product_id, b.product_id\n), metrics AS (\n    SELECT t.*, a.order_count + b.order_count - t.together_orders AS either_orders\n    FROM together t JOIN per_product a ON a.product_id = t.product_id_low\n    JOIN per_product b ON b.product_id = t.product_id_high\n)\nSELECT product_id_low, product_id_high, together_orders, either_orders,\n       ROUND(CAST(together_orders * 100 AS DECIMAL(40, 18)) / either_orders, 2) AS affinity_pct\nFROM metrics ORDER BY product_id_low, product_id_high;"
+    },
+    {
+      "slug": "opt-department-payroll-bridge",
+      "mistake": "counts and compares only employees present at both snapshots",
+      "sql": "WITH snapshots AS (\n    SELECT DATE '2022-06-01' AS snapshot_date, 1 AS period_number\n    UNION ALL SELECT DATE '2024-06-01', 2\n), candidates AS (\n    SELECT e.employee_id, e.department_id, d.period_number, s.salary,\n           ROW_NUMBER() OVER (\n               PARTITION BY e.employee_id, d.period_number ORDER BY s.from_date DESC\n           ) AS position\n    FROM snapshots d JOIN employees e ON e.hire_date <= d.snapshot_date\n    JOIN salaries s ON s.employee_id = e.employee_id\n        AND s.from_date <= d.snapshot_date AND s.to_date > d.snapshot_date\n), employee_pay AS (\n    SELECT employee_id, department_id,\n           MAX(CASE WHEN period_number = 1 THEN salary END) AS old_rate,\n           MAX(CASE WHEN period_number = 2 THEN salary END) AS new_rate\n    FROM candidates WHERE position = 1 GROUP BY employee_id, department_id\n), totals AS (\n    SELECT department_id,\n           COUNT(CASE WHEN old_rate IS NULL THEN 1 END) AS entries,\n           COUNT(CASE WHEN new_rate IS NULL THEN 1 END) AS exits,\n           COUNT(CASE WHEN old_rate IS NOT NULL AND new_rate IS NOT NULL THEN 1 END) AS retained,\n           SUM(COALESCE(new_rate, 0.00) - COALESCE(old_rate, 0.00)) AS payroll_change,\n           SUM(CASE WHEN old_rate IS NOT NULL AND new_rate IS NOT NULL THEN new_rate - old_rate ELSE 0.00 END) AS retained_change\n    FROM employee_pay WHERE old_rate IS NOT NULL AND new_rate IS NOT NULL GROUP BY department_id\n), roster AS (\n    SELECT department_id FROM departments UNION ALL SELECT NULL\n)\nSELECT r.department_id, COALESCE(t.entries, 0) AS entries, COALESCE(t.exits, 0) AS exits,\n       COALESCE(t.retained, 0) AS retained, COALESCE(t.payroll_change, 0.00) AS payroll_change,\n       COALESCE(t.retained_change, 0.00) AS retained_change\nFROM roster r LEFT JOIN totals t ON r.department_id <=> t.department_id\nORDER BY r.department_id IS NULL, r.department_id;"
+    },
+    {
+      "slug": "opt-department-payroll-bridge",
+      "mistake": "drops empty departments and unmatched unassigned payroll",
+      "sql": "WITH snapshots AS (\n    SELECT DATE '2022-06-01' AS snapshot_date, 1 AS period_number\n    UNION ALL SELECT DATE '2024-06-01', 2\n), candidates AS (\n    SELECT e.employee_id, e.department_id, d.period_number, s.salary,\n           ROW_NUMBER() OVER (\n               PARTITION BY e.employee_id, d.period_number ORDER BY s.from_date DESC\n           ) AS position\n    FROM snapshots d JOIN employees e ON e.hire_date <= d.snapshot_date\n    JOIN salaries s ON s.employee_id = e.employee_id\n        AND s.from_date <= d.snapshot_date AND s.to_date > d.snapshot_date\n), employee_pay AS (\n    SELECT employee_id, department_id,\n           MAX(CASE WHEN period_number = 1 THEN salary END) AS old_rate,\n           MAX(CASE WHEN period_number = 2 THEN salary END) AS new_rate\n    FROM candidates WHERE position = 1 GROUP BY employee_id, department_id\n), totals AS (\n    SELECT department_id,\n           COUNT(CASE WHEN old_rate IS NULL THEN 1 END) AS entries,\n           COUNT(CASE WHEN new_rate IS NULL THEN 1 END) AS exits,\n           COUNT(CASE WHEN old_rate IS NOT NULL AND new_rate IS NOT NULL THEN 1 END) AS retained,\n           SUM(COALESCE(new_rate, 0.00) - COALESCE(old_rate, 0.00)) AS payroll_change,\n           SUM(CASE WHEN old_rate IS NOT NULL AND new_rate IS NOT NULL THEN new_rate - old_rate ELSE 0.00 END) AS retained_change\n    FROM employee_pay GROUP BY department_id\n), roster AS (\n    SELECT department_id FROM departments UNION ALL SELECT NULL\n)\nSELECT r.department_id, COALESCE(t.entries, 0) AS entries, COALESCE(t.exits, 0) AS exits,\n       COALESCE(t.retained, 0) AS retained, COALESCE(t.payroll_change, 0.00) AS payroll_change,\n       COALESCE(t.retained_change, 0.00) AS retained_change\nFROM roster r JOIN totals t ON r.department_id = t.department_id\nORDER BY r.department_id IS NULL, r.department_id;"
+    }
+  ],
+  "plan": [
+    {
+      "slug": "opt-salary-window-export",
+      "mistake": "wraps the leading salary key in arithmetic",
+      "sql": "SELECT employee_id, from_date, salary\nFROM salaries FORCE INDEX (PRIMARY)\nWHERE employee_id + 0 BETWEEN 101 AND 103\n  AND from_date >= '2020-01-10' AND from_date < '2022-06-01'\nORDER BY employee_id, from_date;"
+    },
+    {
+      "slug": "opt-item-pick-footprint",
+      "mistake": "orders by an expression instead of the indexed product key",
+      "sql": "SELECT product_id, COUNT(*) AS order_count,\n       MIN(order_id) AS first_order_id, MAX(order_id) AS last_order_id\nFROM order_items FORCE INDEX (fk_item_prod)\nWHERE product_id >= 20\nGROUP BY product_id\nORDER BY product_id + 0;"
+    },
+    {
+      "slug": "opt-sales-escalation-inbox",
+      "mistake": "reads both overlapping escalation branches separately",
+      "sql": "SELECT record_id, status, amount, 1 + (CASE WHEN amount >= 450 THEN 1 ELSE 0 END) AS reason_count\nFROM sales_records WHERE status = 'active'\nUNION\nSELECT record_id, status, amount, 1 + (CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS reason_count\nFROM sales_records WHERE amount >= 450\nORDER BY record_id;"
+    }
+  ]
+}

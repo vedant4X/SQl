@@ -1,0 +1,26 @@
+{
+  "slug": "opt-unit-assurance-scorecard",
+  "title": "Unit Assurance Scorecard",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "hard",
+  "dataset": "sales",
+  "order": 37,
+  "descriptionMarkdown": "Assurance needs a scorecard for every sales unit. A record is in scope when its date is before April 1, 2023, its amount is at least 300, and its status is active or completed. A scoped record is reviewed if it has at least one audit dated from the record date through seven calendar days later, inclusive. Count each scoped record once. Return the unit ID, number of scoped records, amount of reviewed scoped records, and date of the latest unreviewed scoped record. Use zero where counts or sums have no contributions and NULL where no unreviewed record exists. Return `primary_id`, `scoped_records`, `reviewed_amount`, and `latest_unreviewed_date` in that order. Sort by unit ID ascending. Reuse one reviewed flag per record across the scorecard.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH classified AS (\n    SELECT r.primary_id, r.record_date, r.amount,\n           EXISTS (\n               SELECT 1 FROM sales_audit a WHERE a.record_id = r.record_id\n                 AND a.action_date >= r.record_date AND a.action_date <= r.record_date + INTERVAL 7 DAY\n           ) AS reviewed\n    FROM sales_records r\n    WHERE r.record_date < '2023-04-01' AND r.amount >= 300 AND r.status IN ('active', 'completed')\n), totals AS (\n    SELECT primary_id, COUNT(*) AS scoped_records,\n           SUM(CASE WHEN reviewed THEN amount ELSE 0.00 END) AS reviewed_amount,\n           MAX(CASE WHEN NOT reviewed THEN record_date END) AS latest_unreviewed_date\n    FROM classified GROUP BY primary_id\n)\nSELECT p.id AS primary_id, COALESCE(t.scoped_records, 0) AS scoped_records,\n       COALESCE(t.reviewed_amount, 0.00) AS reviewed_amount, t.latest_unreviewed_date\nFROM sales_primary p LEFT JOIN totals t ON p.id = t.primary_id\nORDER BY p.id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Scope is decided for each record before any review counts are built.",
+    "A record needs only one timely audit to earn a reviewed flag.",
+    "The latest unreviewed date uses a different set of rows from the reviewed amount."
+  ],
+  "solutionExplanation": "Apply scope once and use a yes-or-no audit lookup at record grain. Aggregate all three metrics together per unit, then attach them to the complete unit roster. A raw audit join can repeat a record's amount.",
+  "tags": [
+    "challenge-tier-3"
+  ]
+}

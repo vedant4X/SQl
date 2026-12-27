@@ -1,0 +1,30 @@
+{
+  "slug": "opt-sales-escalation-inbox",
+  "title": "Sales Escalation Inbox",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "hard",
+  "dataset": "sales",
+  "order": 36,
+  "descriptionMarkdown": "Sales records qualify for escalation when they are active or their amount is at least 450. Return each qualifying record once, with a reason count of 1 when exactly one rule matches or 2 when both rules match. Use the exact columns `record_id`, `status`, `amount`, and `reason_count`, in that order. Sort by record ID ascending. On the sample database the report must avoid a temporary result table and read the records in a single pass with an estimate of at most three rows examined per scan in total.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT record_id, status, amount,\n       (CASE WHEN status = 'active' THEN 1 ELSE 0 END)\n       + (CASE WHEN amount >= 450 THEN 1 ELSE 0 END) AS reason_count\nFROM sales_records\nWHERE status = 'active' OR amount >= 450\nORDER BY record_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "planCheck": {
+    "forbidTemporaryTable": true,
+    "maxRowsExamined": 3
+  },
+  "hints": [
+    "The rules overlap, and a row needs to keep both reasons.",
+    "Compute eligibility and the number of reasons on the same record.",
+    "Removing duplicates after creating one row per reason can lose the reason count."
+  ],
+  "solutionExplanation": "Use one inclusion condition based on either rule and evaluate both flags on the same row. This preserves overlap while avoiding the intermediate rows or deduplication associated with separate branches.",
+  "tags": [
+    "challenge-tier-2"
+  ]
+}

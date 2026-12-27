@@ -1,0 +1,42 @@
+{
+  "slug": "opt-salary-window-export",
+  "title": "Salary Window Export",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 33,
+  "descriptionMarkdown": "Payroll needs salary rows for employee IDs 101 through 103 inclusive, with start dates from January 10, 2020 through May 31, 2022 inclusive. Return `employee_id`, `from_date`, and `salary` in that order. Sort by employee ID ascending, then start date ascending. On the sample database the plan must use a bounded salary-key lookup, estimate at most three rows examined per scan in total, and return the rows without an extra sort.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT employee_id, from_date, salary\nFROM salaries FORCE INDEX (PRIMARY)\nWHERE employee_id BETWEEN 101 AND 103\n  AND from_date >= '2020-01-10' AND from_date < '2022-06-01'\nORDER BY employee_id, from_date;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "planCheck": {
+    "forbidFullTableScan": true,
+    "allowedAccessTypes": {
+      "salaries": [
+        "range",
+        "ref",
+        "eq_ref",
+        "const"
+      ]
+    },
+    "requireIndexOn": {
+      "salaries": "PRIMARY"
+    },
+    "forbidFilesort": true,
+    "maxRowsExamined": 3
+  },
+  "hints": [
+    "The employee range and the effective-date range apply independently.",
+    "The salary key begins with employee ID and then start date.",
+    "A calculation on a key column can turn a bounded lookup into a full scan."
+  ],
+  "solutionExplanation": "Use direct bounds on the composite key columns and request the same ordering as the primary key. The employee bound narrows key access and the start-date bound preserves the exact export window.",
+  "tags": [
+    "challenge-tier-1"
+  ]
+}

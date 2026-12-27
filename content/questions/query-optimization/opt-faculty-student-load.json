@@ -1,0 +1,26 @@
+{
+  "slug": "opt-faculty-student-load",
+  "title": "Faculty Student Load",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 38,
+  "descriptionMarkdown": "Academic operations needs one workload row for every professor. A student belongs to a professor's workload if enrolled in any course assigned to that professor. Count unique students, count those enrolled in two or more of the professor's courses, and count those whose grades are all recorded for the professor's courses they take (every grade in those enrollments is non-NULL). Also report the highest number of the professor's courses taken by a single student. Return zeros for all metrics when the professor has no students. Use `professor_id`, `student_count`, `multi_course_students`, `fully_graded_students`, and `max_courses_per_student` in that order, sorted by professor ID ascending. Build the enrollment counts once at a grain from which all four metrics can be calculated.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH student_load AS (\n    SELECT c.professor_id, e.student_id, COUNT(*) AS courses_taken,\n           COUNT(e.grade) AS recorded_grades\n    FROM courses c JOIN enrollments e ON e.course_id = c.course_id\n    WHERE c.professor_id IS NOT NULL\n    GROUP BY c.professor_id, e.student_id\n), faculty_load AS (\n    SELECT professor_id, COUNT(*) AS student_count,\n           COUNT(CASE WHEN courses_taken >= 2 THEN 1 END) AS multi_course_students,\n           COUNT(CASE WHEN courses_taken = recorded_grades THEN 1 END) AS fully_graded_students,\n           MAX(courses_taken) AS max_courses_per_student\n    FROM student_load GROUP BY professor_id\n)\nSELECT p.professor_id, COALESCE(f.student_count, 0) AS student_count,\n       COALESCE(f.multi_course_students, 0) AS multi_course_students,\n       COALESCE(f.fully_graded_students, 0) AS fully_graded_students,\n       COALESCE(f.max_courses_per_student, 0) AS max_courses_per_student\nFROM professors p LEFT JOIN faculty_load f ON p.professor_id = f.professor_id\nORDER BY p.professor_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "An enrollment count and a student count both appear in the report.",
+    "A professor–student row can track course count and recorded-grade count together.",
+    "Professors without enrollments still need a row, with a zero maximum."
+  ],
+  "solutionExplanation": "Collapse the joined course and enrollment facts to professor–student grain once. That intermediate lets each student contribute one row while retaining their course count. Join the totals back to professors after the second aggregation.",
+  "tags": [
+    "challenge-tier-3"
+  ]
+}

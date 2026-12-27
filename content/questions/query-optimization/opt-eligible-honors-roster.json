@@ -1,0 +1,26 @@
+{
+  "slug": "opt-eligible-honors-roster",
+  "title": "Eligible Honors Roster",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 35,
+  "descriptionMarkdown": "The registrar needs a roster of students with at least one recorded grade in a course worth four or more credits. Exclude students who have any grade recorded other than 'A' in a course worth four or more credits. Compare grade codes using the column's collation. NULL grades are unrecorded and do not disqualify anyone. A student's lower-credit courses neither qualify nor disqualify them. Return `student_id`, `name`, and `enrollment_year` in that order, one row per eligible student. Sort by student ID ascending. Check eligibility before adding a student to the roster, so a qualifying course never adds an extra roster row.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT s.student_id, s.name, s.enrollment_year\nFROM students s\nWHERE EXISTS (\n    SELECT 1 FROM enrollments e JOIN courses c ON c.course_id = e.course_id\n    WHERE e.student_id = s.student_id AND c.credits >= 4 AND e.grade IS NOT NULL\n)\nAND NOT EXISTS (\n    SELECT 1 FROM enrollments e JOIN courses c ON c.course_id = e.course_id\n    WHERE e.student_id = s.student_id AND c.credits >= 4 AND e.grade <> 'A'\n)\nORDER BY s.student_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Eligibility requires positive evidence as well as the absence of a disqualifier.",
+    "Check each condition at the student level using the same credit threshold.",
+    "An unrecorded grade is different from a recorded grade other than A."
+  ],
+  "solutionExplanation": "Test qualification and disqualification as existence checks against the student roster. Neither test adds enrollment rows to the output. A separate positive check prevents students with no qualifying courses from passing a negative condition by default.",
+  "tags": [
+    "challenge-tier-2"
+  ]
+}

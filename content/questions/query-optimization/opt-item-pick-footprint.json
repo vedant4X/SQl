@@ -1,0 +1,37 @@
+{
+  "slug": "opt-item-pick-footprint",
+  "title": "Item Pick Footprint",
+  "topic": "query-optimization",
+  "level": 10,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 34,
+  "descriptionMarkdown": "Warehouse planners need a footprint for products present on order lines with product IDs 20 or higher. For each represented product, count the orders containing it and report the smallest and largest order IDs in which it appears. Use all order statuses. Return `product_id`, `order_count`, `first_order_id`, and `last_order_id` in that order. Sort by product ID ascending. On the sample database the plan must retrieve the report columns from an index and avoid an extra sort or temporary result table.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "SELECT product_id, COUNT(*) AS order_count,\n       MIN(order_id) AS first_order_id, MAX(order_id) AS last_order_id\nFROM order_items FORCE INDEX (fk_item_prod)\nWHERE product_id >= 20\nGROUP BY product_id\nORDER BY product_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "planCheck": {
+    "requireIndexOn": {
+      "order_items": "fk_item_prod"
+    },
+    "requireCoveringIndexOn": [
+      "order_items"
+    ],
+    "forbidFullTableScan": true,
+    "forbidFilesort": true,
+    "forbidTemporaryTable": true
+  },
+  "hints": [
+    "The item key guarantees at most one line per product and order.",
+    "The product lookup can supply product IDs and order IDs without fetching quantities or prices.",
+    "An unnecessary join or extra grouping column can prevent grouping in index order."
+  ],
+  "solutionExplanation": "Group by the leading product key and read order IDs from the secondary index's primary-key suffix. The line key already enforces the distinct product–order grain, so a product count needs neither a parent join nor duplicate removal.",
+  "tags": [
+    "challenge-tier-1"
+  ]
+}
