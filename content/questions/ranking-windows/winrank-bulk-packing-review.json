@@ -1,0 +1,26 @@
+{
+  "slug": "winrank-bulk-packing-review",
+  "title": "Packing Line Review",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 36,
+  "descriptionMarkdown": "The packing team wants completed-order lines with quantities at the lower end of the site's order mix. For each merchandise line, its quantity share is the number of lines across all orders whose quantity is less than or equal to that line's quantity, divided by the total number of lines across all orders. Treat each line as one observation. Keep completed-order lines whose exact share is at most three quarters. Return `order_id`, `product_id`, `quantity`, and `quantity_share`, in that order. Round the displayed share to four decimals. Sort by `quantity` ascending, then `order_id` ascending, then `product_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH placed AS (\n    SELECT order_id, product_id, quantity,\n           RANK() OVER (ORDER BY quantity DESC) AS quantity_place\n    FROM order_items\n), population AS (\n    SELECT COUNT(*) AS line_count FROM order_items\n), shares AS (\n    SELECT p.order_id, p.product_id, p.quantity, n.line_count,\n           n.line_count - (p.quantity_place - 1) AS at_or_below\n    FROM placed p CROSS JOIN population n\n)\nSELECT s.order_id, s.product_id, s.quantity,\n       ROUND(CAST(s.at_or_below AS DECIMAL(45, 25)) / s.line_count, 4) AS quantity_share\nFROM shares s JOIN orders o ON o.order_id = s.order_id\nWHERE o.status = 'completed' AND s.at_or_below <= s.line_count * 0.75\nORDER BY s.quantity ASC, s.order_id ASC, s.product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "All lines with the same quantity have the same share.",
+    "The numerator includes the entire tied group and the denominator includes every order status.",
+    "Filter the displayed rows after computing the distribution across all lines."
+  ],
+  "solutionExplanation": "Descending competition place counts the lines with strictly larger quantities, plus one. Subtract the count of larger lines from the full population to keep the entire tied group. Compare the counts before dividing so the cutoff uses the exact share, even when the displayed share rounds to the threshold.",
+  "tags": [
+    "challenge-tier-2"
+  ]
+}

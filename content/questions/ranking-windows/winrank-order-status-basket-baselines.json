@@ -1,0 +1,26 @@
+{
+  "slug": "winrank-order-status-basket-baselines",
+  "title": "Basket Baselines by Order Status",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 37,
+  "descriptionMarkdown": "Revenue operations wants to compare baskets with a typical basket of the same order status. Include only orders with at least one merchandise line. A basket value is the sum of billed unit price times quantity across the order's lines. For each status, the typical value is the middle basket value after sorting all its baskets from lowest to highest, or the mean of the two middle values for an even count. Equal amounts from different orders each occupy a position. Return every eligible order as `status`, `order_id`, `basket_value`, `status_median`, and `difference_from_median` in that order. The difference is basket value minus the unrounded median. Round the displayed median and difference to two decimals. Sort by `status` ascending, then `order_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH baskets AS (\n    SELECT o.status, o.order_id, SUM(i.unit_price * i.quantity) AS basket_value\n    FROM orders o JOIN order_items i ON i.order_id = o.order_id\n    GROUP BY o.status, o.order_id\n), numbered AS (\n    SELECT status, order_id, basket_value,\n           ROW_NUMBER() OVER (PARTITION BY status ORDER BY basket_value ASC, order_id ASC) AS pos\n    FROM baskets\n), sizes AS (\n    SELECT status, COUNT(*) AS basket_count FROM baskets GROUP BY status\n), medians AS (\n    SELECT n.status, AVG(CAST(n.basket_value AS DECIMAL(40, 3))) AS median_value\n    FROM numbered n JOIN sizes s ON s.status = n.status\n    WHERE n.pos IN ((s.basket_count + 1) DIV 2, (s.basket_count + 2) DIV 2)\n    GROUP BY n.status\n)\nSELECT b.status, b.order_id, b.basket_value, ROUND(m.median_value, 2) AS status_median,\n       ROUND(b.basket_value - m.median_value, 2) AS difference_from_median\nFROM baskets b JOIN medians m ON m.status = b.status\nORDER BY b.status ASC, b.order_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "For median purposes, one observation is an entire basket.",
+    "Find both middle positions using the number of baskets in that status.",
+    "Average the selected basket values before rounding or subtracting."
+  ],
+  "solutionExplanation": "Collapse merchandise lines to order totals before numbering baskets in each status. Select the one or two middle positions using the status size. Joining the benchmark to basket detail keeps all orders in the result.",
+  "tags": [
+    "challenge-tier-3"
+  ]
+}

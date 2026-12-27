@@ -1,0 +1,26 @@
+{
+  "slug": "winrank-catalog-number-blocks",
+  "title": "Graded Catalog Number Blocks",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 39,
+  "descriptionMarkdown": "The registrar allocates publication space by course number. Across the campus, a course number qualifies if the course has at least one enrollment with a non-NULL grade. A block is a maximal set of qualifying course IDs with no missing integer between its first and last IDs. A course with several recorded grades still contributes one ID. Return the two longest blocks, or fewer if fewer exist, using the larger first ID first when lengths tie. Return `first_course_id`, `last_course_id`, and `course_count`, in that order. Sort by `course_count` descending, then `first_course_id` descending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH qualifying AS (\n    SELECT c.course_id FROM courses c\n    WHERE EXISTS (\n        SELECT 1 FROM enrollments e WHERE e.course_id = c.course_id AND e.grade IS NOT NULL\n    )\n), marked AS (\n    SELECT course_id,\n           CAST(course_id AS SIGNED) - CAST(ROW_NUMBER() OVER (ORDER BY course_id ASC) AS SIGNED) AS block_key\n    FROM qualifying\n)\nSELECT MIN(course_id) AS first_course_id, MAX(course_id) AS last_course_id,\n       COUNT(*) AS course_count\nFROM marked GROUP BY block_key\nORDER BY course_count DESC, first_course_id DESC\nLIMIT 2;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A repeated enrollment cannot make a block longer.",
+    "Compare each distinct qualifying course number with its position in numeric order.",
+    "A missing qualifying number breaks a block, even if the next course is the next row you see."
+  ],
+  "solutionExplanation": "Number the distinct qualifying courses in order. Course IDs and positions increase at the same rate inside a consecutive block. Their difference changes after a gap, so it can identify blocks before they are measured and sorted.",
+  "tags": [
+    "challenge-tier-4"
+  ]
+}

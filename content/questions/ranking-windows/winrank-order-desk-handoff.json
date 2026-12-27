@@ -1,0 +1,26 @@
+{
+  "slug": "winrank-order-desk-handoff",
+  "title": "Order Desk Handoff",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 35,
+  "descriptionMarkdown": "Customer support needs a handoff for every customer. Report the ID and status of their most recent order of any status, plus the ID of their most recent completed order. For both selections, a later order date comes first, and a larger order ID comes first when dates tie. Use NULL for any missing order or status. Return `customer_id`, `latest_order_id`, `latest_status`, and `latest_completed_id`, in that order. Sort by `customer_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH latest AS (\n    SELECT customer_id, order_id, status,\n           ROW_NUMBER() OVER (\n               PARTITION BY customer_id ORDER BY order_date DESC, order_id DESC\n           ) AS position\n    FROM orders\n), completed AS (\n    SELECT customer_id, order_id,\n           ROW_NUMBER() OVER (\n               PARTITION BY customer_id ORDER BY order_date DESC, order_id DESC\n           ) AS position\n    FROM orders WHERE status = 'completed'\n)\nSELECT c.customer_id, l.order_id AS latest_order_id, l.status AS latest_status,\n       x.order_id AS latest_completed_id\nFROM customers c\nLEFT JOIN latest l ON l.customer_id = c.customer_id AND l.position = 1\nLEFT JOIN completed x ON x.customer_id = c.customer_id AND x.position = 1\nORDER BY c.customer_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A customer can have zero, one, or two distinct orders in the two report roles.",
+    "Work out which rows compete for each of the two slots separately.",
+    "Checking whether the newest order is completed can miss an earlier completed order."
+  ],
+  "solutionExplanation": "Choose the most recent order separately in each eligible set using a stable date and ID order. Start the final joins from customers so a missing candidate leaves NULLs. A single latest row cannot stand in for both selections.",
+  "tags": [
+    "challenge-tier-2"
+  ]
+}

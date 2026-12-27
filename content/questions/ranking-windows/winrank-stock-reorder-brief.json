@@ -1,0 +1,26 @@
+{
+  "slug": "winrank-stock-reorder-brief",
+  "title": "Stock Reorder Brief",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 34,
+  "descriptionMarkdown": "Purchasing needs a price-placement brief for products with at most 100 units in stock, including out-of-stock products. First assign each product a unique place in the full catalog from lowest price to highest, placing the smaller product ID first when prices match. Show only the products eligible for the brief, with their original catalog places. Return `product_id`, `price`, `stock_quantity`, and `catalog_place`, in that order. Sort by `catalog_place` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH catalog AS (\n    SELECT product_id, price, stock_quantity,\n           ROW_NUMBER() OVER (ORDER BY price ASC, product_id ASC) AS catalog_place\n    FROM products\n)\nSELECT product_id, price, stock_quantity, catalog_place\nFROM catalog WHERE stock_quantity <= 100\nORDER BY catalog_place ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The comparison group is the full catalog.",
+    "Work out everyone's place before choosing which products the brief displays.",
+    "A product above the stock threshold can still occupy a place and leave a gap in the brief."
+  ],
+  "solutionExplanation": "Assign deterministic price positions to the full catalog and filter afterward. Early filtering changes the population for the positions. Sorting by stock would answer a different question.",
+  "tags": [
+    "challenge-tier-1"
+  ]
+}

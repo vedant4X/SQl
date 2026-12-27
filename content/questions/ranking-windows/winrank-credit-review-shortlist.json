@@ -1,0 +1,26 @@
+{
+  "slug": "winrank-credit-review-shortlist",
+  "title": "Credit Review Shortlist",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 33,
+  "descriptionMarkdown": "The curriculum committee has two review places for assigned courses across campus. Place courses by credits from highest to lowest. Equal-credit courses share the earliest place in their tied group, and the next place counts every course already ahead. Keep every course whose place is 1 or 2, even if a tie makes the shortlist longer than two courses. A course with no professor is ineligible. Return `course_id`, `professor_id`, `credits`, and `review_place`, in that order. Sort by `review_place` ascending, then `course_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH placed AS (\n    SELECT course_id, professor_id, credits,\n           RANK() OVER (ORDER BY credits DESC) AS review_place\n    FROM courses\n    WHERE professor_id IS NOT NULL\n)\nSELECT course_id, professor_id, credits, review_place\nFROM placed WHERE review_place <= 2\nORDER BY review_place ASC, course_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The places belong to eligible courses across the whole campus.",
+    "Count the courses with strictly more credits when deciding a course's place.",
+    "A tie takes up positions even though the tied courses display the same place."
+  ],
+  "solutionExplanation": "Number the courses with competition ranking before applying the cutoff. Equal credit loads share a place, and the next place skips positions consumed by tied courses. Counting distinct loads instead would let an extra lower-credit group onto the shortlist.",
+  "tags": [
+    "challenge-tier-1"
+  ]
+}

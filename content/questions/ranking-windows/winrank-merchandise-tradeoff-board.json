@@ -1,0 +1,26 @@
+{
+  "slug": "winrank-merchandise-tradeoff-board",
+  "title": "Merchandise Trade-off Board",
+  "topic": "ranking-windows",
+  "level": 7,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 40,
+  "descriptionMarkdown": "Merchandising needs a shortlist that balances units ordered and billed revenue. Include products with at least one merchandise line on a completed or pending order. For each eligible product, sum the quantities and sum quantity times billed unit price over those lines. Another product outranks a product for this shortlist if it has at least as many units and at least as much revenue, with a strictly higher total on at least one measure. Keep products that no other eligible product outranks under this rule. For each survivor, also report how many other eligible products it outranks. Its units place and revenue place are computed separately across the full eligible catalog: place is one plus the number of products strictly ahead on that measure. Return `product_id`, `units_ordered`, `billed_revenue`, `units_place`, `revenue_place`, and `outperformed_products`, in that order. Sort by `units_place` ascending, then `revenue_place` ascending, then `product_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH totals AS (\n    SELECT i.product_id, SUM(i.quantity) AS units_ordered,\n           SUM(i.quantity * i.unit_price) AS billed_revenue\n    FROM order_items i JOIN orders o ON o.order_id = i.order_id\n    WHERE o.status IN ('completed', 'pending')\n    GROUP BY i.product_id\n), standings AS (\n    SELECT product_id, units_ordered, billed_revenue,\n           RANK() OVER (ORDER BY units_ordered DESC) AS units_place,\n           RANK() OVER (ORDER BY billed_revenue DESC) AS revenue_place\n    FROM totals\n), comparisons AS (\n    SELECT a.product_id, b.product_id AS outperformed_id\n    FROM totals a JOIN totals b\n      ON a.units_ordered >= b.units_ordered AND a.billed_revenue >= b.billed_revenue\n     AND (a.units_ordered > b.units_ordered OR a.billed_revenue > b.billed_revenue)\n), wins AS (\n    SELECT product_id, COUNT(*) AS outperformed_products\n    FROM comparisons GROUP BY product_id\n)\nSELECT s.product_id, s.units_ordered, s.billed_revenue, s.units_place, s.revenue_place,\n       COALESCE(w.outperformed_products, 0) AS outperformed_products\nFROM standings s LEFT JOIN wins w ON w.product_id = s.product_id\nWHERE NOT EXISTS (SELECT 1 FROM comparisons c WHERE c.outperformed_id = s.product_id)\nORDER BY s.units_place ASC, s.revenue_place ASC, s.product_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A product can lead on one measure and trail on the other and still make the shortlist.",
+    "Work with one row per product, then compare each product with its peers in both directions.",
+    "A product can outrank a peer that ties it on one measure. Identical pairs of totals do not beat each other."
+  ],
+  "solutionExplanation": "Create product totals and calculate each ranking on the full eligible catalog. A directional comparison identifies when one product matches or exceeds both measures and exceeds at least one. Products with no incoming comparison survive, and their outgoing comparisons give the count they outperform.",
+  "tags": [
+    "challenge-tier-4"
+  ]
+}
