@@ -1,13 +1,13 @@
 {
   "slug": "order-salaries-keyset-pagination",
-  "title": "Keyset Pagination After Salary Cursor",
+  "title": "Salary Page After a Fixed Position",
   "topic": "ordering-pagination",
   "level": 2,
   "difficulty": "hard",
   "dataset": "employeedb",
   "order": 25,
-  "descriptionMarkdown": "Implement cursor (keyset) pagination on `salaries` sorted by `salary` descending and `employee_id` ascending. Return `employee_id` and `salary` (in that column order) for up to 2 rows that appear strictly after the cursor `(salary = 120000.00, employee_id = 100)` in that sort order.",
-  "starterQuery": "SELECT employee_id, salary\nFROM salaries\nWHERE ...\nORDER BY salary DESC, employee_id ASC\nLIMIT 2;",
+  "descriptionMarkdown": "List salary rows in descending salary order, using ascending employee ID to break ties. Starting strictly after the position for a salary of 120000.00 and employee ID 100, return up to the next two rows. The starting position applies even if no row has that exact combination. Return `employee_id` and `salary`, in that order.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT employee_id, salary FROM salaries WHERE salary < 120000.00 OR (salary = 120000.00 AND employee_id > 100) ORDER BY salary DESC, employee_id ASC LIMIT 2;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Keep `ORDER BY salary DESC, employee_id ASC LIMIT 2`."
   ],
   "solutionExplanation": "Keyset pagination compares the sort tuple with mixed directions using an explicit OR predicate instead of OFFSET.",
-  "tags": ["keyset-pagination", "cursor", "employeedb"]
+  "tags": ["employeedb"]
 }

@@ -1,13 +1,13 @@
 {
   "slug": "joins-sales-primary-completed-on-filter",
-  "title": "Sales Units with Completed-Only Join Totals",
+  "title": "Completed Sales by Unit",
   "topic": "joins",
   "level": 4,
   "difficulty": "hard",
   "dataset": "sales",
   "order": 27,
-  "descriptionMarkdown": "Include all units in `sales_primary` and join only `'completed'` rows from `sales_records` (using a `LEFT JOIN` with the status condition inside `ON`). Return `id AS primary_id`, `sales_primary.name AS unit_name`, `COUNT(sales_records.record_id) AS completed_count`, and `COALESCE(SUM(sales_records.amount), 0.00) AS completed_total` (exact column order and aliases), ordered by `completed_total` descending and `primary_id` ascending.",
-  "starterQuery": "SELECT p.id AS primary_id, p.name AS unit_name,\n  COUNT(r.record_id) AS completed_count,\n  COALESCE(SUM(r.amount), 0.00) AS completed_total\nFROM sales_primary p\nLEFT JOIN sales_records r ON p.id = r.primary_id AND ...\nGROUP BY ...\nORDER BY ...;",
+  "descriptionMarkdown": "List every sales unit. For each unit, count completed records and sum their amounts. Include units with no completed records with a count of zero and a total of 0.00. Return `primary_id`, `unit_name`, `completed_count`, and `completed_total`, in that order. Sort by completed total descending, then primary ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT p.id AS primary_id, p.name AS unit_name, COUNT(r.record_id) AS completed_count, COALESCE(SUM(r.amount), 0.00) AS completed_total FROM sales_primary p LEFT JOIN sales_records r ON p.id = r.primary_id AND r.status = 'completed' GROUP BY p.id, p.name ORDER BY completed_total DESC, p.id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Sort by `completed_total DESC, p.id ASC`."
   ],
   "solutionExplanation": "Filtering inside ON preserves every parent primary row while aggregating only matching completed child records.",
-  "tags": ["left-join", "on-vs-where", "sales"]
+  "tags": ["sales"]
 }

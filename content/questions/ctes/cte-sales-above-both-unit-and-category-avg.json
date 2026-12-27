@@ -6,8 +6,8 @@
   "difficulty": "hard",
   "dataset": "sales",
   "order": 31,
-  "descriptionMarkdown": "Define two CTEs on `sales_records`: `unit_avgs` (`primary_id`, `AVG(amount) AS unit_avg`) and `cat_avgs` (`category_id`, `AVG(amount) AS cat_avg`). Join both back to `sales_records` to keep rows whose `amount` is greater than or equal to BOTH `unit_avg` AND `cat_avg`. Return `record_id`, `primary_id`, `category_id`, and `amount` (exact column order), ordered by `record_id` ascending.",
-  "starterQuery": "WITH unit_avgs AS (...),\ncat_avgs AS (...)\nSELECT r.record_id, r.primary_id, r.category_id, r.amount\nFROM sales_records r\nINNER JOIN unit_avgs ua ON ...\nINNER JOIN cat_avgs ca ON ...\nWHERE ...;",
+  "descriptionMarkdown": "Report each sales record whose amount is at least both the average for its unit and the average for its category. Both averages include the record under review. Return `record_id`, `primary_id`, `category_id`, and `amount`, in that order. Sort by record ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "WITH unit_avgs AS (SELECT primary_id, AVG(amount) AS unit_avg FROM sales_records GROUP BY primary_id), cat_avgs AS (SELECT category_id, AVG(amount) AS cat_avg FROM sales_records GROUP BY category_id) SELECT r.record_id, r.primary_id, r.category_id, r.amount FROM sales_records r INNER JOIN unit_avgs ua ON r.primary_id = ua.primary_id INNER JOIN cat_avgs ca ON r.category_id = ca.category_id WHERE r.amount >= ua.unit_avg AND r.amount >= ca.cat_avg ORDER BY r.record_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Require `r.amount >= ua.unit_avg AND r.amount >= ca.cat_avg`, ordered by `r.record_id ASC`."
   ],
   "solutionExplanation": "Multiple dimensional baseline CTEs can be joined simultaneously onto a single fact row for multi-axis benchmarking.",
-  "tags": ["multi-cte", "avg", "sales"]
+  "tags": ["sales"]
 }

@@ -6,8 +6,8 @@
   "difficulty": "hard",
   "dataset": "hr",
   "order": 27,
-  "descriptionMarkdown": "From `hr_records`, compute `half_year` as `CONCAT(YEAR(record_date), '-H', CASE WHEN MONTH(record_date) <= 6 THEN 1 ELSE 2 END)` and group by `half_year`. For each period, return `half_year`, `COUNT(*) AS record_count`, `SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed_count`, and `COALESCE(MAX(NULLIF(amount, 0.00)), 0.00) AS max_non_zero_amount` (exact column order and aliases), ordered by `half_year` ascending.",
-  "starterQuery": "WITH tagged AS (\n  SELECT ... AS half_year, status, amount\n  FROM hr_records\n)\nSELECT half_year,\n  COUNT(*) AS record_count,\n  SUM(CASE WHEN ... THEN 1 ELSE 0 END) AS completed_count,\n  COALESCE(MAX(NULLIF(..., 0.00)), 0.00) AS max_non_zero_amount\nFROM tagged\nGROUP BY half_year\nORDER BY half_year ASC;",
+  "descriptionMarkdown": "For each half-year represented in HR records, count all records and completed records and find the largest nonzero amount. Return 0.00 for the largest nonzero amount if the period has none. Use `YYYY-H1` for January through June and `YYYY-H2` for July through December. Return `half_year`, `record_count`, `completed_count`, and `max_non_zero_amount`, in that order. Sort by half-year label ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "WITH tagged AS (SELECT CONCAT(YEAR(record_date), '-H', CASE WHEN MONTH(record_date) <= 6 THEN 1 ELSE 2 END) AS half_year, status, amount FROM hr_records) SELECT half_year, COUNT(*) AS record_count, SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed_count, COALESCE(MAX(NULLIF(amount, 0.00)), 0.00) AS max_non_zero_amount FROM tagged GROUP BY half_year ORDER BY half_year ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Order by `half_year ASC`."
   ],
   "solutionExplanation": "Custom fiscal/half-year period labels paired with NULLIF-filtered aggregates summarize multi-dimensional activity cleanly.",
-  "tags": ["dates", "case", "nullif", "hr"]
+  "tags": ["hr"]
 }

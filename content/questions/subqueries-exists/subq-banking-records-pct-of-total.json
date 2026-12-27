@@ -1,13 +1,13 @@
 {
   "slug": "subq-banking-records-pct-of-total",
-  "title": "Transaction Share of Total Volume via Scalar Subquery",
+  "title": "Transaction Share of Total Volume",
   "topic": "subqueries-exists",
   "level": 5,
   "difficulty": "hard",
   "dataset": "banking",
   "order": 28,
-  "descriptionMarkdown": "For every row in `banking_records`, compute its percentage share of the grand total `amount` across all rows in `banking_records` using a scalar subquery. Return `record_id`, `amount`, and `ROUND(100.0 * amount / total_sum, 2) AS pct_of_total` (exact column order and alias), ordered by `pct_of_total` descending and `record_id` ascending.",
-  "starterQuery": "SELECT r.record_id, r.amount,\n  ROUND(100.0 * r.amount / (SELECT SUM(r2.amount) FROM banking_records r2), 2) AS pct_of_total\nFROM banking_records r\nORDER BY ...;",
+  "descriptionMarkdown": "Report each banking record's amount and its percentage of the grand total across all banking records. Round the percentage to two decimals and return NULL if the grand total is zero. Return `record_id`, `amount`, and `pct_of_total`, in that order. Sort by percentage descending, then record ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT r.record_id, r.amount, ROUND(100.0 * r.amount / (SELECT SUM(r2.amount) FROM banking_records r2), 2) AS pct_of_total FROM banking_records r ORDER BY pct_of_total DESC, r.record_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Order by `pct_of_total DESC, r.record_id ASC`."
   ],
   "solutionExplanation": "Using an uncorrelated scalar SUM() subquery in SELECT calculates grand-total proportions cleanly prior to window functions.",
-  "tags": ["scalar-subquery", "percentage", "banking"]
+  "tags": ["percentage", "banking"]
 }

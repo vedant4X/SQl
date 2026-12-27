@@ -6,8 +6,8 @@
   "difficulty": "hard",
   "dataset": "ecommercedb",
   "order": 26,
-  "descriptionMarkdown": "From `order_items`, group by `product_id` and compute `product_id`, `SUM(quantity) AS units_sold`, and `ROUND(SUM(quantity * unit_price) / SUM(quantity), 2) AS weighted_avg_price` (exact column order and aliases), ordered by `product_id` ascending.",
-  "starterQuery": "SELECT product_id, SUM(quantity) AS units_sold, ROUND(..., 2) AS weighted_avg_price\nFROM order_items\nGROUP BY product_id\nORDER BY product_id ASC;",
+  "descriptionMarkdown": "For each product represented in the order lines, report units sold and the average billed price per unit. Use the total of quantity times billed unit price divided by the total quantity. Give a NULL average if total quantity is zero and round the displayed average to two decimals. Return `product_id`, `units_sold`, and `weighted_avg_price`, in that order. Sort by product ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT product_id, SUM(quantity) AS units_sold, ROUND(SUM(quantity * unit_price) / SUM(quantity), 2) AS weighted_avg_price FROM order_items GROUP BY product_id ORDER BY product_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Wrap the ratio in `ROUND(..., 2)` and order by `product_id ASC`."
   ],
   "solutionExplanation": "Weighted averages require dividing summed weighted values by the summed weights rather than averaging unit prices directly.",
-  "tags": ["weighted-average", "group-by", "ecommercedb"]
+  "tags": ["weighted-average", "ecommercedb"]
 }

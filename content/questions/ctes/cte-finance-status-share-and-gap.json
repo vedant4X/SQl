@@ -1,13 +1,13 @@
 {
   "slug": "cte-finance-status-share-and-gap",
-  "title": "Finance Status Volume Share and Gap to Leader CTEs",
+  "title": "Finance Status Volume Share and Gap to Leader",
   "topic": "ctes",
   "level": 6,
   "difficulty": "hard",
   "dataset": "finance",
   "order": 27,
-  "descriptionMarkdown": "Use two chained CTEs: `status_stats` grouping `finance_records` by `status` (`COUNT(*) AS record_count`, `SUM(amount) AS total_amount`), and `grand` computing `SUM(total_amount) AS grand_total` and `MAX(total_amount) AS peak_amount`. Combine them to return `status`, `record_count`, `total_amount`, `ROUND(100.0 * total_amount / grand_total, 2) AS share_pct`, and `peak_amount - total_amount AS gap_to_top_status` (exact column order and aliases), ordered by `total_amount` descending and `status` ascending.",
-  "starterQuery": "WITH status_stats AS (...),\ngrand AS (...)\nSELECT ss.status, ss.record_count, ss.total_amount,\n  ROUND(100.0 * ss.total_amount / g.grand_total, 2) AS share_pct,\n  g.peak_amount - ss.total_amount AS gap_to_top_status\nFROM status_stats ss\nCROSS JOIN grand g\nORDER BY ...;",
+  "descriptionMarkdown": "For each status represented in finance records, report the record count, total amount, percentage of the grand total, and the difference between the largest status total and this status total. Round only the percentage to two decimals and use NULL for it if the grand total is zero. Return `status`, `record_count`, `total_amount`, `share_pct`, and `gap_to_top_status`, in that order. Sort by total amount descending, then status ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "WITH status_stats AS (SELECT status, COUNT(*) AS record_count, SUM(amount) AS total_amount FROM finance_records GROUP BY status), grand AS (SELECT SUM(total_amount) AS grand_total, MAX(total_amount) AS peak_amount FROM status_stats) SELECT ss.status, ss.record_count, ss.total_amount, ROUND(100.0 * ss.total_amount / g.grand_total, 2) AS share_pct, g.peak_amount - ss.total_amount AS gap_to_top_status FROM status_stats ss CROSS JOIN grand g ORDER BY ss.total_amount DESC, ss.status ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Cross-join `status_stats` and `grand`, ordering by `ss.total_amount DESC, ss.status ASC`."
   ],
   "solutionExplanation": "A chained summary CTE exposes both grand totals and peak benchmarks in one row for clean outer projections.",
-  "tags": ["chained-cte", "percentage", "finance"]
+  "tags": ["percentage", "finance"]
 }

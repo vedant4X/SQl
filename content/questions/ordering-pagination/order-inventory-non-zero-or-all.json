@@ -6,8 +6,8 @@
   "difficulty": "hard",
   "dataset": "inventory",
   "order": 29,
-  "descriptionMarkdown": "Retrieve `record_id`, `amount`, and `record_date` (in that column order) from `inventory_records`. Place rows with strictly positive `amount` (`amount > 0`) ahead of zero or negative rows, then sort within each group by `amount` descending, `record_date` descending, and `record_id` ascending.",
-  "starterQuery": "SELECT record_id, amount, record_date\nFROM inventory_records\nORDER BY ...;",
+  "descriptionMarkdown": "Report `record_id`, `amount`, and `record_date`, in that order, for all inventory records. Put strictly positive amounts before zero or negative amounts. Within each group, sort by amount descending, record date descending, then record ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT record_id, amount, record_date FROM inventory_records ORDER BY CASE WHEN amount > 0 THEN 0 ELSE 1 END ASC, amount DESC, record_date DESC, record_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Add `record_id ASC` as the final tiebreaker."
   ],
   "solutionExplanation": "Using a boolean/CASE prefix in ORDER BY enforces hard tier separation before secondary numeric and date sorting.",
-  "tags": ["case", "multi-column", "inventory"]
+  "tags": ["inventory"]
 }

@@ -6,8 +6,8 @@
   "difficulty": "hard",
   "dataset": "ecommercedb",
   "order": 26,
-  "descriptionMarkdown": "Using `EXISTS` and correlated scalar subqueries in `SELECT` (no `JOIN` or `GROUP BY` on the outer query), list active buyers from `customers` who have at least one row in `orders`. Return `customer_id`, `name AS customer_name`, `latest_order_date` (`MAX(order_date)`), and `order_count` (count of orders), in that exact column order and aliases, ordered by `customer_id` ascending.",
-  "starterQuery": "SELECT c.customer_id, c.name AS customer_name,\n  (SELECT MAX(o.order_date) FROM orders o WHERE o.customer_id = c.customer_id) AS latest_order_date,\n  (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.customer_id) AS order_count\nFROM customers c\nWHERE EXISTS (...)\nORDER BY c.customer_id ASC;",
+  "descriptionMarkdown": "List customers with at least one order of any status. For each, report the date of their latest order and the number of their orders. Return `customer_id`, `customer_name`, `latest_order_date`, and `order_count`, in that order. Sort by customer ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT c.customer_id, c.name AS customer_name, (SELECT MAX(o.order_date) FROM orders o WHERE o.customer_id = c.customer_id) AS latest_order_date, (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.customer_id) AS order_count FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id) ORDER BY c.customer_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Order by `c.customer_id ASC`."
   ],
   "solutionExplanation": "Pairing EXISTS with correlated SELECT subqueries retrieves buyer summaries cleanly per active customer.",
-  "tags": ["exists", "scalar-subquery", "ecommercedb"]
+  "tags": ["ecommercedb"]
 }

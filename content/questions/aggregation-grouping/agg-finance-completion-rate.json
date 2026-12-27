@@ -6,8 +6,8 @@
   "difficulty": "hard",
   "dataset": "finance",
   "order": 29,
-  "descriptionMarkdown": "For each `primary_id` in `finance_records`, compute `primary_id`, `ROUND(100.0 * SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) / COUNT(*), 2) AS completed_pct`, and `ROUND(SUM(CASE WHEN status = 'completed' THEN amount ELSE 0 END), 2) AS completed_amount` (exact column order and aliases), ordered by `completed_pct` descending and `primary_id` ascending.",
-  "starterQuery": "SELECT primary_id,\n  ROUND(100.0 * SUM(...) / COUNT(*), 2) AS completed_pct,\n  ROUND(SUM(...), 2) AS completed_amount\nFROM finance_records\nGROUP BY primary_id\nORDER BY ...;",
+  "descriptionMarkdown": "For each primary unit represented in `finance_records`, report the percentage of its records whose status is completed and the total amount of those completed records. Round both to two decimals. Use zero for the completed amount when there are no completed records. Return `primary_id`, `completed_pct`, and `completed_amount`, in that order. Sort by completed percentage descending, then primary ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT primary_id, ROUND(100.0 * SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) / COUNT(*), 2) AS completed_pct, ROUND(SUM(CASE WHEN status = 'completed' THEN amount ELSE 0 END), 2) AS completed_amount FROM finance_records GROUP BY primary_id ORDER BY completed_pct DESC, primary_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Use `ELSE 0` in the `amount` `CASE` expression so units with 0 completed rows report `0.00` instead of `NULL`."
   ],
   "solutionExplanation": "Conditional sums divided by COUNT(*) yield accurate percentages while keeping zero-completion groups intact.",
-  "tags": ["conditional-aggregation", "percentage", "finance"]
+  "tags": ["percentage", "finance"]
 }

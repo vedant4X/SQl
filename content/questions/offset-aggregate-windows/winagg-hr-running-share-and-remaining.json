@@ -6,8 +6,8 @@
   "difficulty": "hard",
   "dataset": "hr",
   "order": 27,
-  "descriptionMarkdown": "From `hr_records`, ordered by `record_date` ascending and `record_id` ascending, compute `running_total` (`SUM(amount) OVER (ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`) and `remaining_after_row` equal to `overall_total - running_total` where `overall_total` is `SUM(amount) OVER ()`. Return `record_id`, `record_date`, `amount`, `running_total`, and `remaining_after_row` (exact column order and aliases), ordered by `record_date` ascending and `record_id` ascending.",
-  "starterQuery": "SELECT record_id, record_date, amount,\n  ... AS running_total,\n  ... AS remaining_after_row\nFROM hr_records\nORDER BY record_date ASC, record_id ASC;",
+  "descriptionMarkdown": "Put HR records in record-date order, using ascending record IDs on shared dates. For every record, report the sum of amounts through that record inclusive and the sum of amounts that come after it in the same sequence. Use zero for the sum after the last row. Return `record_id`, `record_date`, `amount`, `running_total`, and `remaining_after_row`, in that order. Keep the same chronological order.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "WITH totals AS (SELECT record_id, record_date, amount, SUM(amount) OVER (ORDER BY record_date ASC, record_id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total, SUM(amount) OVER () AS overall_total FROM hr_records) SELECT record_id, record_date, amount, running_total, overall_total - running_total AS remaining_after_row FROM totals ORDER BY record_date ASC, record_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Order by `record_date ASC, record_id ASC`."
   ],
   "solutionExplanation": "Pairing a cumulative frame with an unpartitioned OVER() total tracks burn-down balances row by row.",
-  "tags": ["running-total", "window-frame", "hr"]
+  "tags": ["hr"]
 }

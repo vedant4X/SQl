@@ -1,13 +1,13 @@
 {
   "slug": "opt-hotel-single-pass-above-avg-cte",
-  "title": "Eliminate Repeated Scalar AVG Subqueries with Window CTE",
+  "title": "Hotel Records Above the Overall Benchmark",
   "topic": "query-optimization",
   "level": 10,
   "difficulty": "hard",
   "dataset": "hotel",
   "order": 25,
-  "descriptionMarkdown": "This query evaluates the scalar `(SELECT AVG(amount) FROM hotel_records)` three times in `SELECT` and `WHERE`. Rewrite it using a single-pass CTE with `AVG(amount) OVER ()`:\n\n```sql\nSELECT record_id, amount,\n  ROUND((SELECT AVG(amount) FROM hotel_records), 2) AS overall_avg,\n  ROUND(amount - (SELECT AVG(amount) FROM hotel_records), 2) AS diff_from_avg\nFROM hotel_records\nWHERE amount >= (SELECT AVG(amount) FROM hotel_records)\nORDER BY record_id ASC;\n```\n\nReturn `record_id`, `amount`, `overall_avg`, and `diff_from_avg` (exact column order and aliases), ordered by `record_id` ascending.",
-  "starterQuery": "WITH stats AS (\n  SELECT record_id, amount, AVG(amount) OVER () AS raw_avg\n  FROM hotel_records\n)\nSELECT record_id, amount,\n  ROUND(raw_avg, 2) AS overall_avg,\n  ...\nFROM stats\nWHERE ...\nORDER BY record_id ASC;",
+  "descriptionMarkdown": "For hotel records at or above the overall mean amount, show the record amount, the overall mean, and the record amount minus that mean. Calculate the benchmark once and reuse it for eligibility and display. Compare against the unrounded mean. Round the displayed mean and difference separately to two decimals. Return `record_id`, `amount`, `overall_avg`, and `diff_from_avg`, in that order. Sort by record ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "WITH stats AS (SELECT record_id, amount, AVG(amount) OVER () AS raw_avg FROM hotel_records) SELECT record_id, amount, ROUND(raw_avg, 2) AS overall_avg, ROUND(amount - raw_avg, 2) AS diff_from_avg FROM stats WHERE amount >= raw_avg ORDER BY record_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Order by `record_id ASC`."
   ],
   "solutionExplanation": "Computing AVG() OVER () once in a CTE removes redundant full-table scalar scans while preserving exact filtering before rounding.",
-  "tags": ["cte", "window-rewrite", "hotel"]
+  "tags": ["hotel"]
 }

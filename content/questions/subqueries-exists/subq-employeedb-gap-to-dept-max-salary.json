@@ -1,13 +1,13 @@
 {
   "slug": "subq-employeedb-gap-to-dept-max-salary",
-  "title": "Salary Gap to Department Maximum via Derived Table",
+  "title": "Salary Gap to Department Maximum",
   "topic": "subqueries-exists",
   "level": 5,
   "difficulty": "hard",
   "dataset": "employeedb",
   "order": 31,
-  "descriptionMarkdown": "Using a derived table computing `MAX(salary) AS dept_max` per non-NULL `department_id`, return `employee_id`, `department_id`, `salary`, and `dept_max - salary AS gap_to_dept_max` (in that exact column order and alias) for all assigned employees (`department_id IS NOT NULL`), ordered by `employee_id` ascending.",
-  "starterQuery": "SELECT e.employee_id, e.department_id, s.salary, ds.dept_max - s.salary AS gap_to_dept_max\nFROM employees e\nINNER JOIN salaries s ON e.employee_id = s.employee_id\nINNER JOIN (\n  SELECT e2.department_id, MAX(s2.salary) AS dept_max\n  FROM employees e2\n  INNER JOIN salaries s2 ON e2.employee_id = s2.employee_id\n  WHERE e2.department_id IS NOT NULL\n  GROUP BY e2.department_id\n) ds ON ...\nORDER BY e.employee_id ASC;",
+  "descriptionMarkdown": "For each salary row belonging to an employee with an assigned department, report the gap between that row's salary and the highest salary row in the department. Calculate the gap as the department maximum minus the row's salary. Return `employee_id`, `department_id`, `salary`, and `gap_to_dept_max`, in that order. Sort by employee ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT e.employee_id, e.department_id, s.salary, ds.dept_max - s.salary AS gap_to_dept_max FROM employees e INNER JOIN salaries s ON e.employee_id = s.employee_id INNER JOIN (SELECT e2.department_id, MAX(s2.salary) AS dept_max FROM employees e2 INNER JOIN salaries s2 ON e2.employee_id = s2.employee_id WHERE e2.department_id IS NOT NULL GROUP BY e2.department_id) ds ON e.department_id = ds.department_id ORDER BY e.employee_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Compute `ds.dept_max - s.salary AS gap_to_dept_max` and sort by `e.employee_id ASC`."
   ],
   "solutionExplanation": "Joining against a pre-aggregated derived table attaches group maximums to every employee row in one pass.",
-  "tags": ["derived-table", "employeedb"]
+  "tags": ["employeedb"]
 }

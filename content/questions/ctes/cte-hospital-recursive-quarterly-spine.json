@@ -1,13 +1,13 @@
 {
   "slug": "cte-hospital-recursive-quarterly-spine",
-  "title": "2023 Quarterly Hospital Totals via Recursive CTE",
+  "title": "2023 Quarterly Hospital Totals",
   "topic": "ctes",
   "level": 6,
   "difficulty": "hard",
   "dataset": "hospital",
   "order": 29,
-  "descriptionMarkdown": "Generate quarters `1` through `4` using `WITH RECURSIVE` (`quarter_num`), then `LEFT JOIN` `hospital_records` for year `2023` matching `YEAR(record_date) = 2023 AND QUARTER(record_date) = quarter_num` inside the `ON` clause. Return `quarter_num`, `COUNT(record_id) AS record_count`, and `COALESCE(SUM(amount), 0.00) AS total_amount` (exact column order and aliases), ordered by `quarter_num` ascending.",
-  "starterQuery": "WITH RECURSIVE quarters AS (\n  SELECT 1 AS quarter_num\n  UNION ALL\n  SELECT quarter_num + 1 FROM quarters WHERE quarter_num < 4\n)\nSELECT q.quarter_num, COUNT(r.record_id) AS record_count, COALESCE(SUM(r.amount), 0.00) AS total_amount\nFROM quarters q\nLEFT JOIN hospital_records r ON ...\nGROUP BY q.quarter_num\nORDER BY q.quarter_num ASC;",
+  "descriptionMarkdown": "Show the four calendar quarters of 2023, numbered 1 through 4. For each, count hospital records dated in that quarter and sum their amounts. Include empty quarters with a count of zero and a total of 0.00. Return `quarter_num`, `record_count`, and `total_amount`, in that order. Sort by quarter number ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "WITH RECURSIVE quarters AS (SELECT 1 AS quarter_num UNION ALL SELECT quarter_num + 1 FROM quarters WHERE quarter_num < 4) SELECT q.quarter_num, COUNT(r.record_id) AS record_count, COALESCE(SUM(r.amount), 0.00) AS total_amount FROM quarters q LEFT JOIN hospital_records r ON YEAR(r.record_date) = 2023 AND QUARTER(r.record_date) = q.quarter_num GROUP BY q.quarter_num ORDER BY q.quarter_num ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Sort by `q.quarter_num ASC`."
   ],
   "solutionExplanation": "A 4-quarter recursive dimension paired with ON-clause filtering handles zero-activity quarters cleanly.",
-  "tags": ["recursive-cte", "quarter", "hospital"]
+  "tags": ["quarter", "hospital"]
 }

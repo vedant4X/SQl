@@ -1,13 +1,13 @@
 {
   "slug": "winrank-hr-ranked-category-rollup",
-  "title": "Dual-Axis Ranking Over Aggregated HR Categories",
+  "title": "HR Category Revenue and Volume Standings",
   "topic": "ranking-windows",
   "level": 7,
   "difficulty": "hard",
   "dataset": "hr",
   "order": 30,
-  "descriptionMarkdown": "Aggregate `hr_records` joined with `hr_categories` by `(category_id, category_name)` to compute `total_amount = SUM(amount)`. Simultaneously apply two window functions over those grouped results: `DENSE_RANK() OVER (ORDER BY SUM(amount) DESC) AS revenue_tier` and `ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC, category_id ASC) AS volume_pos`. Return `category_id`, `category_name`, `total_amount`, `revenue_tier`, and `volume_pos` (exact column order and aliases), ordered by `revenue_tier` ascending and `category_id` ascending.",
-  "starterQuery": "SELECT c.category_id, c.category_name, SUM(r.amount) AS total_amount,\n  DENSE_RANK() OVER (ORDER BY SUM(r.amount) DESC) AS revenue_tier,\n  ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC, c.category_id ASC) AS volume_pos\nFROM hr_records r\nINNER JOIN hr_categories c ON r.category_id = c.category_id\nGROUP BY c.category_id, c.category_name\nORDER BY ...;",
+  "descriptionMarkdown": "For HR categories represented in the records, report their total amounts and two standings. `revenue_tier` is 1 for the largest total, and the number increases by one for each distinct smaller total. For `volume_pos`, give every category a distinct position starting at 1, with the largest record counts first and smaller category IDs first when counts tie. Return `category_id`, `category_name`, `total_amount`, `revenue_tier`, and `volume_pos`, in that order. Sort by revenue tier ascending, then category ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT c.category_id, c.category_name, SUM(r.amount) AS total_amount, DENSE_RANK() OVER (ORDER BY SUM(r.amount) DESC) AS revenue_tier, ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC, c.category_id ASC) AS volume_pos FROM hr_records r INNER JOIN hr_categories c ON r.category_id = c.category_id GROUP BY c.category_id, c.category_name ORDER BY revenue_tier ASC, c.category_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Order by `revenue_tier ASC, c.category_id ASC`."
   ],
   "solutionExplanation": "Multiple independent window orderings let you rank aggregated categories on competing dimensions simultaneously.",
-  "tags": ["group-by", "dense-rank", "row-number", "hr"]
+  "tags": ["hr"]
 }

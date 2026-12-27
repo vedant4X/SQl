@@ -6,8 +6,8 @@
   "difficulty": "hard",
   "dataset": "airline",
   "order": 27,
-  "descriptionMarkdown": "Join `airline_records` with `airline_primary` (`primary_id = id`) and rank within each `status` using `DENSE_RANK() OVER (PARTITION BY status ORDER BY amount DESC)`. Return `status`, `record_id`, `airline_primary.name AS unit_name`, and `amount` (exact column order and alias) for row(s) with rank `1` in each status, ordered by `status` ascending and `record_id` ascending.",
-  "starterQuery": "WITH ranked AS (\n  SELECT r.status, r.record_id, p.name AS unit_name, r.amount,\n    ... AS rnk\n  FROM airline_records r\n  INNER JOIN airline_primary p ON r.primary_id = p.id\n)\nSELECT status, record_id, unit_name, amount\nFROM ranked\nWHERE ...\nORDER BY status ASC, record_id ASC;",
+  "descriptionMarkdown": "For each status represented in airline records, show every record tied for that status's highest amount, along with its unit's name. Return `status`, `record_id`, `unit_name`, and `amount`, in that order. Sort by status ascending, then record ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "WITH ranked AS (SELECT r.status, r.record_id, p.name AS unit_name, r.amount, DENSE_RANK() OVER (PARTITION BY r.status ORDER BY r.amount DESC) AS rnk FROM airline_records r INNER JOIN airline_primary p ON r.primary_id = p.id) SELECT status, record_id, unit_name, amount FROM ranked WHERE rnk = 1 ORDER BY status ASC, record_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,9 +20,5 @@
     "Order by `status ASC, record_id ASC`."
   ],
   "solutionExplanation": "Filtering DENSE_RANK() = 1 returns every tied top record per status partition alongside unit details.",
-  "tags": [
-    "top-n-per-group",
-    "dense-rank",
-    "airline"
-  ]
+  "tags": ["airline"]
 }

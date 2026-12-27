@@ -6,8 +6,8 @@
   "difficulty": "hard",
   "dataset": "ecommercedb",
   "order": 32,
-  "descriptionMarkdown": "Aggregate `order_items` by `order_id` and keep only orders whose gross total `SUM(quantity * unit_price)` is at least `100.00`. Return `order_id`, `COUNT(*) AS line_count`, `SUM(quantity) AS total_quantity`, and `SUM(quantity * unit_price) AS gross_total` (exact column order and aliases), ordered by `gross_total` descending and `order_id` ascending.",
-  "starterQuery": "SELECT order_id, COUNT(*) AS line_count, SUM(quantity) AS total_quantity, SUM(quantity * unit_price) AS gross_total\nFROM order_items\nGROUP BY order_id\nHAVING ...;",
+  "descriptionMarkdown": "Report orders whose merchandise line totals add up to at least 100.00. Count lines, sum their quantities, and compute each line total as its quantity times its billed unit price. Return `order_id`, `line_count`, `total_quantity`, and `gross_total`, in that order. Sort by gross total descending, then order ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT order_id, COUNT(*) AS line_count, SUM(quantity) AS total_quantity, SUM(quantity * unit_price) AS gross_total FROM order_items GROUP BY order_id HAVING SUM(quantity * unit_price) >= 100.00 ORDER BY gross_total DESC, order_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Order by `gross_total DESC, order_id ASC`."
   ],
   "solutionExplanation": "HAVING evaluates summed order revenue across all line items of each order, excluding low-value orders.",
-  "tags": ["having", "sum", "ecommercedb"]
+  "tags": ["ecommercedb"]
 }

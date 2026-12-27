@@ -6,8 +6,8 @@
   "difficulty": "hard",
   "dataset": "airline",
   "order": 27,
-  "descriptionMarkdown": "Group `airline_records` by `status` and return `status`, `COUNT(*) AS record_count`, `MAX(amount) - MIN(amount) AS amount_range`, and `SUM(amount) AS total_amount` (exact column order and aliases), ordered by `total_amount` descending and `status` ascending.",
-  "starterQuery": "SELECT status, COUNT(*) AS record_count, ... AS amount_range, SUM(amount) AS total_amount\nFROM airline_records\nGROUP BY status\nORDER BY ...;",
+  "descriptionMarkdown": "For each status represented in `airline_records`, count the records, calculate the difference between the largest and smallest amount, and total the amounts. Return `status`, `record_count`, `amount_range`, and `total_amount`, in that order. Sort by total amount descending, then status ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT status, COUNT(*) AS record_count, MAX(amount) - MIN(amount) AS amount_range, SUM(amount) AS total_amount FROM airline_records GROUP BY status ORDER BY total_amount DESC, status ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Order by `total_amount DESC, status ASC`."
   ],
   "solutionExplanation": "Arithmetic expressions combining two aggregates such as MAX(amount) - MIN(amount) calculate per-group spread cleanly.",
-  "tags": ["group-by", "min-max", "airline"]
+  "tags": ["airline"]
 }

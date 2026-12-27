@@ -6,8 +6,8 @@
   "difficulty": "hard",
   "dataset": "ecommercedb",
   "order": 30,
-  "descriptionMarkdown": "Return `product_id`, `title`, `stock_quantity`, and `price` (in that column order) from `products`, prioritizing restock urgency: tier 0 for `stock_quantity = 0`, tier 1 for `stock_quantity < 50`, and tier 2 otherwise. Within the same tier, sort by `stock_quantity` ascending, then `price` descending, and `product_id` ascending.",
-  "starterQuery": "SELECT product_id, title, stock_quantity, price\nFROM products\nORDER BY ...;",
+  "descriptionMarkdown": "Report `product_id`, `title`, `stock_quantity`, and `price`, in that order. Put zero stock first, other stock quantities below 50 second, and all remaining products third. Within each tier, sort by stock quantity ascending, price descending, then product ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT product_id, title, stock_quantity, price FROM products ORDER BY CASE WHEN stock_quantity = 0 THEN 0 WHEN stock_quantity < 50 THEN 1 ELSE 2 END ASC, stock_quantity ASC, price DESC, product_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Finish with `product_id ASC`."
   ],
   "solutionExplanation": "Evaluated top-to-bottom, the CASE expression buckets out-of-stock, low-stock, and healthy-stock products before numeric sorting.",
-  "tags": ["case", "order-by", "ecommercedb"]
+  "tags": ["ecommercedb"]
 }

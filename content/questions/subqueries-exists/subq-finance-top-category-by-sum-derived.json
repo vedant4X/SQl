@@ -1,13 +1,13 @@
 {
   "slug": "subq-finance-top-category-by-sum-derived",
-  "title": "Highest-Volume Finance Category via Nested Subqueries",
+  "title": "Highest-Volume Finance Categories",
   "topic": "subqueries-exists",
   "level": 5,
   "difficulty": "hard",
   "dataset": "finance",
   "order": 29,
-  "descriptionMarkdown": "Retrieve `category_id` and `category_name` (exact column order) from `finance_categories` for the category (or tied categories) having the highest total `SUM(amount)` in `finance_records`, using nested `GROUP BY` and derived-table subqueries (without `LIMIT`). Order by `category_id` ascending.",
-  "starterQuery": "SELECT category_id, category_name\nFROM finance_categories\nWHERE category_id IN (\n  SELECT category_id\n  FROM finance_records\n  GROUP BY category_id\n  HAVING SUM(amount) = (...)\n)\nORDER BY category_id ASC;",
+  "descriptionMarkdown": "Among finance categories represented in the records, list every category tied for the highest total amount. Return `category_id` and `category_name`, in that order. Sort by category ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT category_id, category_name FROM finance_categories WHERE category_id IN (SELECT category_id FROM finance_records GROUP BY category_id HAVING SUM(amount) = (SELECT MAX(t.cat_sum) FROM (SELECT SUM(amount) AS cat_sum FROM finance_records GROUP BY category_id) t)) ORDER BY category_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Order by `category_id ASC`."
   ],
   "solutionExplanation": "Nesting a derived table inside HAVING inside IN resolves tied groupwise maximums accurately without LIMIT.",
-  "tags": ["derived-table", "having", "in-subquery", "finance"]
+  "tags": ["finance"]
 }

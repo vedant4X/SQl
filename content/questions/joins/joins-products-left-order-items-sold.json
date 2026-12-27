@@ -6,8 +6,8 @@
   "difficulty": "hard",
   "dataset": "ecommercedb",
   "order": 32,
-  "descriptionMarkdown": "Left-join `products` to `order_items` on `product_id` so products with zero sales are included (`0` units, `0.00` revenue). Return `product_id`, `title`, `COALESCE(SUM(order_items.quantity), 0) AS units_sold`, and `COALESCE(SUM(order_items.quantity * order_items.unit_price), 0.00) AS total_revenue` (exact column order and aliases), ordered by `total_revenue` descending and `product_id` ascending.",
-  "starterQuery": "SELECT p.product_id, p.title,\n  COALESCE(SUM(oi.quantity), 0) AS units_sold,\n  COALESCE(SUM(oi.quantity * oi.unit_price), 0.00) AS total_revenue\nFROM products p\nLEFT JOIN order_items oi ON ...\nGROUP BY ...\nORDER BY ...;",
+  "descriptionMarkdown": "Report every product's units sold and billed merchandise revenue across all order lines. Revenue is quantity times billed unit price summed across lines. Products with no lines have zero units sold and 0.00 in revenue. Return `product_id`, `title`, `units_sold`, and `total_revenue`, in that order. Sort by revenue descending, then product ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT p.product_id, p.title, COALESCE(SUM(oi.quantity), 0) AS units_sold, COALESCE(SUM(oi.quantity * oi.unit_price), 0.00) AS total_revenue FROM products p LEFT JOIN order_items oi ON p.product_id = oi.product_id GROUP BY p.product_id, p.title ORDER BY total_revenue DESC, p.product_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Group by `p.product_id, p.title` and sort by `total_revenue DESC, p.product_id ASC`."
   ],
   "solutionExplanation": "LEFT JOIN with COALESCE ensures unsold catalog items remain in revenue reports with zero totals.",
-  "tags": ["left-join", "coalesce", "ecommercedb"]
+  "tags": ["ecommercedb"]
 }

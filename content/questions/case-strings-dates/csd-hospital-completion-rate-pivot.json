@@ -1,13 +1,13 @@
 {
   "slug": "csd-hospital-completion-rate-pivot",
-  "title": "Unit Completion Rate with Zero-Safe CASE Division",
+  "title": "Hospital Unit Completion Rate",
   "topic": "case-strings-dates",
   "level": 9,
   "difficulty": "hard",
   "dataset": "hospital",
   "order": 25,
-  "descriptionMarkdown": "Left join `hospital_primary` (`p`) with `hospital_records` (`r`) on `p.id = r.primary_id` and group by `p.id`, `p.name`. Compute `COUNT(r.record_id) AS total_records`, `SUM(CASE WHEN r.status = 'completed' THEN 1 ELSE 0 END) AS completed_records`, and `completion_pct` as `COALESCE(ROUND((completed_records * 100.0) / NULLIF(total_records, 0), 2), 0.00)`. Return `p.id AS primary_id`, `p.name AS unit_name`, `total_records`, `completed_records`, and `completion_pct` (exact column order and aliases), ordered by `completion_pct` descending and `p.id` ascending.",
-  "starterQuery": "SELECT p.id AS primary_id, p.name AS unit_name,\n  COUNT(r.record_id) AS total_records,\n  SUM(CASE WHEN ... THEN 1 ELSE 0 END) AS completed_records,\n  COALESCE(ROUND((... * 100.0) / NULLIF(..., 0), 2), 0.00) AS completion_pct\nFROM hospital_primary p\nLEFT JOIN hospital_records r ON p.id = r.primary_id\nGROUP BY p.id, p.name\nORDER BY completion_pct DESC, p.id ASC;",
+  "descriptionMarkdown": "For every hospital unit, count all records and completed records. Show the percentage completed rounded to two decimals, with a rate of 0.00 and zero counts for units without records. Return `primary_id`, `unit_name`, `total_records`, `completed_records`, and `completion_pct`, in that order. Sort by completion percentage descending, then primary ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT p.id AS primary_id, p.name AS unit_name, COUNT(r.record_id) AS total_records, SUM(CASE WHEN r.status = 'completed' THEN 1 ELSE 0 END) AS completed_records, COALESCE(ROUND((SUM(CASE WHEN r.status = 'completed' THEN 1 ELSE 0 END) * 100.0) / NULLIF(COUNT(r.record_id), 0), 2), 0.00) AS completion_pct FROM hospital_primary p LEFT JOIN hospital_records r ON p.id = r.primary_id GROUP BY p.id, p.name ORDER BY completion_pct DESC, p.id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Order by `completion_pct DESC, p.id ASC`."
   ],
   "solutionExplanation": "Combining conditional SUM, NULLIF, and COALESCE produces safe percentage KPIs even for entities with zero child rows.",
-  "tags": ["case", "nullif", "coalesce", "hospital"]
+  "tags": ["hospital"]
 }

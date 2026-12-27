@@ -6,8 +6,8 @@
   "difficulty": "hard",
   "dataset": "employeedb",
   "order": 31,
-  "descriptionMarkdown": "Group `salaries` by the start year (`YEAR(from_date) AS start_year`). Return `start_year`, `COUNT(*) AS salary_records`, `ROUND(AVG(salary), 2) AS avg_salary`, and `MAX(salary) - MIN(salary) AS salary_spread` (exact column order and aliases), ordered by `start_year` ascending.",
-  "starterQuery": "SELECT YEAR(from_date) AS start_year, COUNT(*) AS salary_records, ROUND(AVG(salary), 2) AS avg_salary, ... AS salary_spread\nFROM salaries\nGROUP BY ...\nORDER BY ...;",
+  "descriptionMarkdown": "For each calendar year represented among salary start dates, report the count of salary rows, the average salary rounded to two decimals, and the highest salary minus the lowest salary. Return `start_year`, `salary_records`, `avg_salary`, and `salary_spread`, in that order. Sort by start year ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT YEAR(from_date) AS start_year, COUNT(*) AS salary_records, ROUND(AVG(salary), 2) AS avg_salary, MAX(salary) - MIN(salary) AS salary_spread FROM salaries GROUP BY YEAR(from_date) ORDER BY start_year ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Order chronologically by `start_year ASC`."
   ],
   "solutionExplanation": "Combining COUNT, ROUND(AVG()), and MIN/MAX range summarizes cohort compensation dispersion in one query.",
-  "tags": ["group-by", "avg", "year", "employeedb"]
+  "tags": ["employeedb"]
 }

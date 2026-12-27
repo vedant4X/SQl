@@ -6,8 +6,8 @@
   "difficulty": "hard",
   "dataset": "hospital",
   "order": 25,
-  "descriptionMarkdown": "Join `hospital_records` (`r`) with `hospital_primary` (`p`) on `r.primary_id = p.id`. Across all rows ordered by `r.record_date` ascending and `r.record_id` ascending, use `LAG(r.amount, 1)` for `prev_amount` and `LEAD(r.amount, 1)` for `next_amount`, then compute `neighbor_midpoint` as `ROUND((prev_amount + next_amount) / 2.0, 2)` when both neighbors exist (`NULL` if either neighbor is `NULL`). Return `r.record_id`, `p.name AS unit_name`, `r.record_date`, `r.amount`, `prev_amount`, `next_amount`, and `neighbor_midpoint` (exact column order and aliases), ordered by `r.record_date` ascending and `r.record_id` ascending.",
-  "starterQuery": "SELECT r.record_id, p.name AS unit_name, r.record_date, r.amount,\n  ... AS prev_amount,\n  ... AS next_amount,\n  ... AS neighbor_midpoint\nFROM hospital_records r\nINNER JOIN hospital_primary p ON r.primary_id = p.id\nORDER BY r.record_date ASC, r.record_id ASC;",
+  "descriptionMarkdown": "Order all hospital records across units by record date ascending, then record ID ascending. For each record, report the amounts immediately before and after it, using NULL for a missing neighbor. Report their mean rounded to two decimals, or NULL when either neighbor is missing. Return `record_id`, `unit_name`, `record_date`, `amount`, `prev_amount`, `next_amount`, and `neighbor_midpoint`, in that order. Keep the same chronological order.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "WITH neighbors AS (SELECT r.record_id, p.name AS unit_name, r.record_date, r.amount, LAG(r.amount, 1) OVER (ORDER BY r.record_date ASC, r.record_id ASC) AS prev_amount, LEAD(r.amount, 1) OVER (ORDER BY r.record_date ASC, r.record_id ASC) AS next_amount FROM hospital_records r INNER JOIN hospital_primary p ON r.primary_id = p.id) SELECT record_id, unit_name, record_date, amount, prev_amount, next_amount, CASE WHEN prev_amount IS NULL OR next_amount IS NULL THEN NULL ELSE ROUND((prev_amount + next_amount) / 2.0, 2) END AS neighbor_midpoint FROM neighbors ORDER BY record_date ASC, record_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Order both the window specification and final output by `r.record_date ASC, r.record_id ASC`."
   ],
   "solutionExplanation": "A CTE computing LAG and LEAD side-by-side makes boundary checking and neighbor midpoint calculations clear and dry.",
-  "tags": ["lag", "lead", "cte", "hospital"]
+  "tags": ["hospital"]
 }

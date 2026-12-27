@@ -1,13 +1,13 @@
 {
   "slug": "joins-departments-left-filter-in-on",
-  "title": "Departments with Recent Hire Count (ON vs WHERE Filter)",
+  "title": "Department Recent Hire Count",
   "topic": "joins",
   "level": 4,
   "difficulty": "hard",
   "dataset": "employeedb",
   "order": 25,
-  "descriptionMarkdown": "List every department from `departments` along with the count of its employees hired on or after `'2021-01-01'` (returning `0` if a department has no recent hires). Return `department_id`, `departments.name AS department_name`, and `COUNT(employees.employee_id) AS recent_hires` (exact column order and aliases), ordered by `department_id` ascending.",
-  "starterQuery": "SELECT d.department_id, d.name AS department_name, COUNT(e.employee_id) AS recent_hires\nFROM departments d\nLEFT JOIN employees e ON d.department_id = e.department_id AND ...\nGROUP BY ...\nORDER BY d.department_id ASC;",
+  "descriptionMarkdown": "List every department and count its employees hired on or after January 1, 2021. Include departments with zero recent hires. Return `department_id`, `department_name`, and `recent_hires`, in that order. Sort by department ID ascending.",
+  "starterQuery": "-- Write your query here",
   "referenceQuery": "SELECT d.department_id, d.name AS department_name, COUNT(e.employee_id) AS recent_hires FROM departments d LEFT JOIN employees e ON d.department_id = e.department_id AND e.hire_date >= '2021-01-01' GROUP BY d.department_id, d.name ORDER BY d.department_id ASC;",
   "compare": {
     "columns": "names",
@@ -20,5 +20,5 @@
     "Group by `d.department_id, d.name` and count `e.employee_id`, ordered by `d.department_id ASC`."
   ],
   "solutionExplanation": "Filtering the nullable table inside the ON clause preserves unmatched left-table rows before grouping.",
-  "tags": ["left-join", "on-vs-where", "employeedb"]
+  "tags": ["employeedb"]
 }
