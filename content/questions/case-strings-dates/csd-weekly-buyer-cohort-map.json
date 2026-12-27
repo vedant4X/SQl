@@ -1,0 +1,26 @@
+{
+  "slug": "csd-weekly-buyer-cohort-map",
+  "title": "Weekly Buyer Cohort Map",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 39,
+  "descriptionMarkdown": "Growth wants the first three calendar weeks of activity for every new-buyer cohort. Each customer enters the cohort for the Monday of their earliest completed order. Customers with no completed order never enter a cohort. For each represented cohort return week ages 0, 1, and 2, even when there is no activity. Activity is a completed or pending order dated on or after the customer's first completed order date. The reporting week runs Monday through Sunday. Count a customer at most once per week as active, but count all of their qualifying orders in that week. Return `cohort_monday`, `week_age`, `activity_monday`, `cohort_customers`, `active_customers`, and `active_orders` in that order. Sort by cohort Monday ascending, then week age ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH first_purchase AS (\n    SELECT customer_id, MIN(order_date) AS first_completed\n    FROM orders WHERE status = 'completed' GROUP BY customer_id\n), members AS (\n    SELECT customer_id, first_completed,\n           first_completed - INTERVAL WEEKDAY(first_completed) DAY AS cohort_monday\n    FROM first_purchase\n), ages AS (\n    SELECT 0 AS week_age UNION ALL SELECT 1 UNION ALL SELECT 2\n), weeks AS (\n    SELECT m.customer_id, m.first_completed, m.cohort_monday, a.week_age,\n           m.cohort_monday + INTERVAL a.week_age WEEK AS activity_monday\n    FROM members m CROSS JOIN ages a\n)\nSELECT w.cohort_monday, w.week_age, w.activity_monday,\n       COUNT(DISTINCT w.customer_id) AS cohort_customers,\n       COUNT(DISTINCT o.customer_id) AS active_customers,\n       COUNT(o.order_id) AS active_orders\nFROM weeks w LEFT JOIN orders o ON o.customer_id = w.customer_id\n    AND o.order_date >= w.first_completed AND o.status IN ('completed', 'pending')\n    AND o.order_date >= w.activity_monday AND o.order_date < w.activity_monday + INTERVAL 1 WEEK\nGROUP BY w.cohort_monday, w.week_age, w.activity_monday\nORDER BY w.cohort_monday, w.week_age;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The first completed order decides membership, while a broader set of orders counts as activity.",
+    "Use Monday boundaries to build three weeks for every cohort member.",
+    "Count active people separately from their orders, and keep weeks with no matches."
+  ],
+  "solutionExplanation": "Anchor cohort membership to the first completed order and align that date to its Monday. Expand cohort members into three calendar weeks before attaching qualifying orders. The report needs separate customer and order counts because a customer can order more than once.",
+  "tags": [
+    "challenge-tier-4"
+  ]
+}

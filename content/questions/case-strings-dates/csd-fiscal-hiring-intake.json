@@ -1,0 +1,26 @@
+{
+  "slug": "csd-fiscal-hiring-intake",
+  "title": "Fiscal Hiring Intake",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 36,
+  "descriptionMarkdown": "Payroll needs one row per fiscal year with at least one hire. The fiscal year begins April 1 and is labeled by the calendar year in which it ends. April through September is the first half, and October through March is the second. Count all employees, including those without a department or starting salary. Starting salary is the salary row whose start date equals the hire date, and missing starting salaries contribute zero. Return `fiscal_year`, `first_half_hires`, `second_half_hires`, and `starting_pay_total` in that order. Sort by fiscal year ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH intake AS (\n    SELECT YEAR(e.hire_date - INTERVAL 3 MONTH) + 1 AS fiscal_year,\n           MONTH(e.hire_date) AS hire_month, s.salary\n    FROM employees e LEFT JOIN salaries s\n      ON s.employee_id = e.employee_id AND s.from_date = e.hire_date\n)\nSELECT fiscal_year,\n       COUNT(CASE WHEN hire_month BETWEEN 4 AND 9 THEN 1 END) AS first_half_hires,\n       COUNT(CASE WHEN hire_month NOT BETWEEN 4 AND 9 THEN 1 END) AS second_half_hires,\n       COALESCE(SUM(salary), 0.00) AS starting_pay_total\nFROM intake GROUP BY fiscal_year ORDER BY fiscal_year;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "April and the following March belong to the same fiscal year.",
+    "Decide the fiscal-year label and half for each hire before totaling.",
+    "The salary lookup should not remove a hire from either count."
+  ],
+  "solutionExplanation": "Shift hire dates three months backward to align the fiscal year with a calendar grouping, then label each group by its ending year. Count the fiscal halves independently. Match the starting salary at its exact date so later salary rows cannot multiply a hire.",
+  "tags": [
+    "challenge-tier-2"
+  ]
+}

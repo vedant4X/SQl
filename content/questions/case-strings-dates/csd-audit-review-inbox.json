@@ -1,0 +1,26 @@
+{
+  "slug": "csd-audit-review-inbox",
+  "title": "Audit Review Inbox",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "hard",
+  "dataset": "sales",
+  "order": 35,
+  "descriptionMarkdown": "Prepare one inbox row per sales record. Use only its latest audit, ordering by action date descending, then audit ID descending. Break the trimmed audit note into words separated by ordinary spaces and compare the first and last words ignoring letter case and preserving accents. Assign the queue in this precedence: 'settlement' if the first word is settlement, 'cleared' if the last word is verified or passed, 'review' for any other nonempty note, and 'missing' when there is no audit or the trimmed note is empty. Punctuation is part of a word. Keep the selected audit ID even if the note is empty. Return `record_id`, `audit_id`, and `review_queue` in that order. Sort by record ID ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH ranked AS (\n    SELECT audit_id, record_id, TRIM(notes) AS note_text,\n           ROW_NUMBER() OVER (PARTITION BY record_id ORDER BY action_date DESC, audit_id DESC) AS position\n    FROM sales_audit\n)\nSELECT r.record_id, a.audit_id,\n       CASE WHEN a.note_text IS NULL OR CHAR_LENGTH(a.note_text) = 0 THEN 'missing'\n            WHEN CAST(LOWER(SUBSTRING_INDEX(a.note_text, ' ', 1)) AS BINARY) = 'settlement' THEN 'settlement'\n            WHEN CAST(LOWER(SUBSTRING_INDEX(a.note_text, ' ', -1)) AS BINARY) IN ('verified', 'passed') THEN 'cleared'\n            ELSE 'review' END AS review_queue\nFROM sales_records r LEFT JOIN ranked a ON a.record_id = r.record_id AND a.position = 1\nORDER BY r.record_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Select an audit row before interpreting its note.",
+    "The first word and last word have different meanings.",
+    "Keep sales records with no audit, and give the settlement rule priority when both word rules match."
+  ],
+  "solutionExplanation": "Rank audits per record with a stable tie-break, then keep the latest one on an outer join. Classify its note from the boundaries of the trimmed text. Filtering the selected audit in the final report would drop unaudited records.",
+  "tags": [
+    "challenge-tier-2"
+  ]
+}

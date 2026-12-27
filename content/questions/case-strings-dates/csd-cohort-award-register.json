@@ -1,0 +1,26 @@
+{
+  "slug": "csd-cohort-award-register",
+  "title": "Cohort Award Register",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 37,
+  "descriptionMarkdown": "Build an academic awards summary with one row per enrollment year represented in the student roster. Classify students by their full course enrollment history. A student with no enrollments is 'inactive'. A student with at least one NULL or space-only grade is 'awaiting', even if they already have other grades. For everyone else, 'honors' requires every grade to begin with the letter A or a after trimming spaces. All other students are 'standard'. Count students in each group. Also sum all enrolled course credits earned by students classified as honors, counting each course once per honors student. Return `enrollment_year`, `inactive_students`, `awaiting_students`, `honors_students`, `standard_students`, and `honors_credits` in that order. Sort by enrollment year ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH student_totals AS (\n    SELECT s.student_id, s.enrollment_year, COUNT(e.course_id) AS enrollment_count,\n           COUNT(CASE WHEN e.course_id IS NOT NULL AND (e.grade IS NULL OR CHAR_LENGTH(TRIM(e.grade)) = 0) THEN 1 END) AS missing_count,\n           COUNT(CASE WHEN CAST(LOWER(LEFT(TRIM(e.grade), 1)) AS BINARY) = 'a' THEN 1 END) AS a_count,\n           COALESCE(SUM(c.credits), 0) AS credits\n    FROM students s LEFT JOIN enrollments e ON e.student_id = s.student_id\n    LEFT JOIN courses c ON c.course_id = e.course_id\n    GROUP BY s.student_id, s.enrollment_year\n), classified AS (\n    SELECT enrollment_year, credits,\n           CASE WHEN enrollment_count = 0 THEN 'inactive'\n                WHEN missing_count > 0 THEN 'awaiting'\n                WHEN a_count = enrollment_count THEN 'honors'\n                ELSE 'standard' END AS award_group\n    FROM student_totals\n)\nSELECT enrollment_year,\n       COUNT(CASE WHEN award_group = 'inactive' THEN 1 END) AS inactive_students,\n       COUNT(CASE WHEN award_group = 'awaiting' THEN 1 END) AS awaiting_students,\n       COUNT(CASE WHEN award_group = 'honors' THEN 1 END) AS honors_students,\n       COUNT(CASE WHEN award_group = 'standard' THEN 1 END) AS standard_students,\n       SUM(CASE WHEN award_group = 'honors' THEN credits ELSE 0 END) AS honors_credits\nFROM classified GROUP BY enrollment_year ORDER BY enrollment_year;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Decide one award group per student before summarizing the cohort.",
+    "A missing grade on a real enrollment is different from an empty enrollment history.",
+    "The cohort's honors credits count only courses belonging to students who qualify as honors overall."
+  ],
+  "solutionExplanation": "Summarize enrollments at student grain to distinguish no enrollment, missing grades, and all-A eligibility. Classify once per student, then pivot the cohort counts and total credits from the honors population.",
+  "tags": [
+    "challenge-tier-3"
+  ]
+}

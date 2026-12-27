@@ -1,0 +1,26 @@
+{
+  "slug": "csd-dispatch-date-board",
+  "title": "Dispatch Date Board",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 34,
+  "descriptionMarkdown": "Create a dispatch board for every order, regardless of status. Start with a tentative dispatch date two calendar days after the order date. If that tentative date is Saturday or Sunday, move it to the following Monday. There are no holiday exceptions. Report the dispatch date, its calendar month formatted as `YYYY-MM`, and the number of calendar days from order date to final dispatch. Return `order_id`, `dispatch_date`, `dispatch_month`, and `elapsed_days` in that order. Sort by dispatch date ascending, then order ID ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH tentative AS (\n    SELECT order_id, order_date, order_date + INTERVAL 2 DAY AS proposed_date\n    FROM orders\n), scheduled AS (\n    SELECT order_id, order_date,\n           proposed_date + INTERVAL CASE WEEKDAY(proposed_date)\n               WHEN 5 THEN 2 WHEN 6 THEN 1 ELSE 0 END DAY AS dispatch_date\n    FROM tentative\n)\nSELECT order_id, dispatch_date, DATE_FORMAT(dispatch_date, '%Y-%m') AS dispatch_month,\n       DATEDIFF(dispatch_date, order_date) AS elapsed_days\nFROM scheduled ORDER BY dispatch_date, order_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Check the weekday after adding the first two days.",
+    "Saturday and Sunday need different adjustments.",
+    "Use the final dispatch date for both the month and the elapsed days."
+  ],
+  "solutionExplanation": "Compute the tentative date before applying the weekend correction. Derive the month and the elapsed time only after the correction, which can cross a month boundary.",
+  "tags": [
+    "challenge-tier-1"
+  ]
+}

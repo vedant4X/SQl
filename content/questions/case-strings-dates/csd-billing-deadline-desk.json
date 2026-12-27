@@ -1,0 +1,26 @@
+{
+  "slug": "csd-billing-deadline-desk",
+  "title": "Billing Deadline Desk",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 38,
+  "descriptionMarkdown": "As of November 1, 2023, review every order placed on or before that date regardless of status. Use billed unit price times quantity for each merchandise line, and use zero when the order has no lines. An order's deadline is the earlier of five calendar days after order date and the last day of the order's calendar month. Sum payments made by the review date, including payments on the review date. Of those payments, separately sum the ones dated on or before the deadline. Use zero for missing payments. Assign 'no bill' when the bill is zero or negative, 'on time' when the deadline payment total covers a positive bill, 'late' when only the review-date payment total covers it, 'partial' when that review-date total is positive but short, and 'unpaid' otherwise. Return `order_id`, `due_date`, `billed_amount`, `paid_by_due`, `paid_as_of`, and `billing_status` in that order. Sort by due date ascending, then order ID ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH scoped AS (\n    SELECT order_id, LEAST(order_date + INTERVAL 5 DAY, LAST_DAY(order_date)) AS due_date\n    FROM orders WHERE order_date <= '2023-11-01'\n), billed AS (\n    SELECT order_id, SUM(unit_price * quantity) AS billed_amount\n    FROM order_items GROUP BY order_id\n), received AS (\n    SELECT s.order_id, SUM(p.amount) AS paid_as_of,\n           SUM(CASE WHEN p.payment_date <= s.due_date THEN p.amount ELSE 0.00 END) AS paid_by_due\n    FROM scoped s JOIN payments p ON p.order_id = s.order_id AND p.payment_date <= '2023-11-01'\n    GROUP BY s.order_id\n), metrics AS (\n    SELECT s.order_id, s.due_date, COALESCE(b.billed_amount, 0.00) AS billed_amount,\n           COALESCE(r.paid_by_due, 0.00) AS paid_by_due, COALESCE(r.paid_as_of, 0.00) AS paid_as_of\n    FROM scoped s LEFT JOIN billed b ON b.order_id = s.order_id\n    LEFT JOIN received r ON r.order_id = s.order_id\n)\nSELECT order_id, due_date, billed_amount, paid_by_due, paid_as_of,\n       CASE WHEN billed_amount <= 0 THEN 'no bill'\n            WHEN paid_by_due >= billed_amount THEN 'on time'\n            WHEN paid_as_of >= billed_amount THEN 'late'\n            WHEN paid_as_of > 0 THEN 'partial'\n            ELSE 'unpaid' END AS billing_status\nFROM metrics ORDER BY due_date, order_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The order has one deadline but two payment cutoffs.",
+    "Build the amount due and the amounts received independently at order grain.",
+    "A missing payment does not remove the order. Keep the review-date bound even if the deadline is later."
+  ],
+  "solutionExplanation": "Compute deadlines first and summarize merchandise and payments separately. Eligible payments feed two comparisons with the billed total, and the order still appears when either fact is absent. Joining raw payment and merchandise rows can inflate both amounts.",
+  "tags": [
+    "challenge-tier-3"
+  ]
+}

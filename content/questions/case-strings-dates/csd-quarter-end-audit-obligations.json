@@ -1,0 +1,26 @@
+{
+  "slug": "csd-quarter-end-audit-obligations",
+  "title": "Quarter-End Audit Obligations",
+  "topic": "case-strings-dates",
+  "level": 9,
+  "difficulty": "hard",
+  "dataset": "sales",
+  "order": 40,
+  "descriptionMarkdown": "Compliance needs a month-end snapshot for every sales unit for January, February, and March 2023. A sales record enters the queue on its record date. Its due date is the last day of the month containing the date 20 calendar days after entry. An audit closes the record only if the first word of its trimmed note is settlement or the last word is passed, ignoring letter case and preserving accents. Words are separated by ordinary spaces, and punctuation is part of a word. Use the earliest qualifying audit on or after the record date as the closing date. Include all record statuses. At each month end, a record is open if it has entered by that date and has no closing date on or before it. Of open records, count those whose due date is on or before the snapshot date and sum their amounts. Return a row even for units with no open records. Return `primary_id`, `snapshot_date`, `open_records`, `due_open_records`, and `due_open_amount` in that order. Sort by unit ID ascending, then snapshot date ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH RECURSIVE months (month_start) AS (\n    SELECT DATE '2023-01-01'\n    UNION ALL\n    SELECT month_start + INTERVAL 1 MONTH FROM months WHERE month_start < '2023-03-01'\n), first_closing AS (\n    SELECT a.record_id, MIN(a.action_date) AS closing_date\n    FROM sales_audit a JOIN sales_records r ON r.record_id = a.record_id AND a.action_date >= r.record_date\n    WHERE CAST(LOWER(SUBSTRING_INDEX(TRIM(a.notes), ' ', 1)) AS BINARY) = 'settlement'\n       OR CAST(LOWER(SUBSTRING_INDEX(TRIM(a.notes), ' ', -1)) AS BINARY) = 'passed'\n    GROUP BY a.record_id\n), obligations AS (\n    SELECT r.record_id, r.primary_id, r.record_date, r.amount,\n           LAST_DAY(r.record_date + INTERVAL 20 DAY) AS due_date, c.closing_date\n    FROM sales_records r LEFT JOIN first_closing c ON c.record_id = r.record_id\n), snapshots AS (\n    SELECT p.id AS primary_id, LAST_DAY(m.month_start) AS snapshot_date\n    FROM sales_primary p CROSS JOIN months m\n)\nSELECT s.primary_id, s.snapshot_date, COUNT(o.record_id) AS open_records,\n       COUNT(CASE WHEN o.due_date <= s.snapshot_date THEN 1 END) AS due_open_records,\n       SUM(CASE WHEN o.due_date <= s.snapshot_date THEN o.amount ELSE 0.00 END) AS due_open_amount\nFROM snapshots s LEFT JOIN obligations o ON o.primary_id = s.primary_id\n    AND o.record_date <= s.snapshot_date AND (o.closing_date IS NULL OR o.closing_date > s.snapshot_date)\nGROUP BY s.primary_id, s.snapshot_date ORDER BY s.primary_id, s.snapshot_date;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A record's entry, deadline, and closing date play separate roles.",
+    "Find qualifying closing notes before choosing a single closing date per record.",
+    "An open item due on the reporting date counts as due. An audit closing on that date already removes the item."
+  ],
+  "solutionExplanation": "Translate qualifying audit notes into one dated closing fact per record. Combine the complete unit-month grid with the record's active interval, then bucket the open records by deadline. Counting audit rows or using a current status would give the wrong historical snapshots.",
+  "tags": [
+    "challenge-tier-4"
+  ]
+}
