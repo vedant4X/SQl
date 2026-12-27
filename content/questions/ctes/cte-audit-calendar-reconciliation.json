@@ -1,0 +1,27 @@
+{
+  "slug": "cte-audit-calendar-reconciliation",
+  "title": "Audit Calendar Reconciliation",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "hard",
+  "dataset": "sales",
+  "order": 40,
+  "descriptionMarkdown": "Build an audit filing ledger for every sales unit for January through April 2023, with one row per unit and month. Count records by record date. Count each audit row separately for the unit of its underlying record, using a publication date exactly 15 calendar days after its action date. Every unit starts January at a balance of zero. The closing balance is the previous closing balance plus records opened this month minus audits published this month. Carry the balance through months with no activity and allow a negative balance. Count only openings and publications in the reporting period. Return `primary_id`, `month_start`, `opened_count`, `published_count`, and `closing_balance`, in that column order. Sort by `primary_id` ascending, then `month_start` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH RECURSIVE months (month_start) AS (\n    SELECT DATE '2023-01-01'\n    UNION ALL\n    SELECT month_start + INTERVAL 1 MONTH FROM months WHERE month_start < '2023-04-01'\n), opened AS (\n    SELECT r.primary_id, m.month_start, COUNT(*) AS opened_count\n    FROM months m JOIN sales_records r ON r.record_date >= m.month_start\n        AND r.record_date < m.month_start + INTERVAL 1 MONTH\n    GROUP BY r.primary_id, m.month_start\n), published AS (\n    SELECT r.primary_id, m.month_start, COUNT(*) AS published_count\n    FROM sales_audit a JOIN sales_records r ON r.record_id = a.record_id\n    JOIN months m ON a.action_date + INTERVAL 15 DAY >= m.month_start\n        AND a.action_date + INTERVAL 15 DAY < m.month_start + INTERVAL 1 MONTH\n    GROUP BY r.primary_id, m.month_start\n), activity AS (\n    SELECT u.id AS primary_id, m.month_start,\n           CAST(COALESCE(o.opened_count, 0) AS SIGNED) AS opened_count,\n           CAST(COALESCE(p.published_count, 0) AS SIGNED) AS published_count\n    FROM sales_primary u CROSS JOIN months m\n    LEFT JOIN opened o ON o.primary_id = u.id AND o.month_start = m.month_start\n    LEFT JOIN published p ON p.primary_id = u.id AND p.month_start = m.month_start\n), balances AS (\n    SELECT primary_id, month_start, opened_count, published_count,\n           opened_count - published_count AS closing_balance\n    FROM activity WHERE month_start = '2023-01-01'\n    UNION ALL\n    SELECT a.primary_id, a.month_start, a.opened_count, a.published_count,\n           b.closing_balance + a.opened_count - a.published_count\n    FROM balances b JOIN activity a ON a.primary_id = b.primary_id\n        AND a.month_start = b.month_start + INTERVAL 1 MONTH\n)\nSELECT primary_id, month_start, opened_count, published_count, closing_balance\nFROM balances ORDER BY primary_id ASC, month_start ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Openings and publications use different event dates. Build their counts independently.",
+    "Fill in the complete unit and month grid, then work forward from January's zero opening balance.",
+    "A publication can land in another month, and a quiet month must take the previous balance forward."
+  ],
+  "solutionExplanation": "Create the shared calendar and aggregate openings and audit publications separately, using each event's own date rule. Zero-fill all unit and month combinations before advancing balances. Each recursive step reads the previous month for the same unit and applies its signed net activity. Using the raw audit date shifts publications, and reporting monthly net alone loses the carried balance.",
+  "tags": [
+    "challenge-tier-4",
+    "audit-ledger"
+  ]
+}

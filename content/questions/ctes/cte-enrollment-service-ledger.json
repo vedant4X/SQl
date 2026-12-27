@@ -1,0 +1,27 @@
+{
+  "slug": "cte-enrollment-service-ledger",
+  "title": "Enrollment Service Ledger",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 35,
+  "descriptionMarkdown": "The registrar wants a workload row for every professor, including professors with no courses. Report the sum of credits of the professor's assigned courses, the total number of enrollments on those courses, and how many different students have at least one non-NULL grade on those courses. A missing grade still counts as an enrollment. Courses count toward credit load even when nobody enrolls. Use zero for any measure with no matching rows. Return `professor_id`, `offered_credits`, `enrollment_count`, and `graded_student_count`, in that column order. Sort by `professor_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH course_load AS (\n    SELECT professor_id, SUM(credits) AS offered_credits\n    FROM courses GROUP BY professor_id\n), roster AS (\n    SELECT c.professor_id, COUNT(*) AS enrollment_count,\n           COUNT(DISTINCT CASE WHEN e.grade IS NOT NULL THEN e.student_id END) AS graded_student_count\n    FROM courses c JOIN enrollments e ON e.course_id = c.course_id\n    GROUP BY c.professor_id\n)\nSELECT p.professor_id, COALESCE(l.offered_credits, 0) AS offered_credits,\n       COALESCE(r.enrollment_count, 0) AS enrollment_count,\n       COALESCE(r.graded_student_count, 0) AS graded_student_count\nFROM professors p\nLEFT JOIN course_load l ON l.professor_id = p.professor_id\nLEFT JOIN roster r ON r.professor_id = p.professor_id\nORDER BY p.professor_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A course earns its credit contribution once, regardless of how many students enroll.",
+    "Build separate work summaries for courses and enrollment rows, then attach them to the full professor list.",
+    "A student with grades in two of the same professor's courses is still one graded student."
+  ],
+  "solutionExplanation": "Credits and enrollments have different grains. Summarize course credits before attaching enrollment-related facts, or credits repeat for large classes. The enrollment summary uses all enrollment rows for one measure and distinct students with a grade for the other. Left joins preserve professors with zero activity.",
+  "tags": [
+    "challenge-tier-2",
+    "registrar"
+  ]
+}

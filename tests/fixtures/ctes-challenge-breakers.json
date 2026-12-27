@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "cte-buyer-basket-benchmarks",
+    "mistake": "includes the current basket in the benchmark",
+    "sql": "WITH baskets AS (\n    SELECT o.customer_id, o.order_id, SUM(i.quantity * i.unit_price) AS basket_value\n    FROM orders o JOIN order_items i ON i.order_id = o.order_id\n    GROUP BY o.customer_id, o.order_id\n), customer_totals AS (\n    SELECT customer_id, COUNT(*) AS basket_count, SUM(basket_value) AS basket_sum\n    FROM baskets GROUP BY customer_id\n)\nSELECT b.customer_id, b.order_id, b.basket_value,\n       ROUND(c.basket_sum / c.basket_count, 2) AS other_basket_avg,\n       ROUND(b.basket_value - c.basket_sum / c.basket_count, 2) AS difference_from_others\nFROM baskets b JOIN customer_totals c ON c.customer_id = b.customer_id\nWHERE c.basket_count >= 2\nORDER BY b.customer_id ASC, b.order_id ASC;"
+  },
+  {
+    "slug": "cte-buyer-basket-benchmarks",
+    "mistake": "removes the basket value but divides by the full basket count",
+    "sql": "WITH baskets AS (\n    SELECT o.customer_id, o.order_id, SUM(i.quantity * i.unit_price) AS basket_value\n    FROM orders o JOIN order_items i ON i.order_id = o.order_id\n    GROUP BY o.customer_id, o.order_id\n), customer_totals AS (\n    SELECT customer_id, COUNT(*) AS basket_count, SUM(basket_value) AS basket_sum\n    FROM baskets GROUP BY customer_id\n)\nSELECT b.customer_id, b.order_id, b.basket_value,\n       ROUND(CAST(c.basket_sum - b.basket_value AS DECIMAL(60, 20)) / c.basket_count, 2) AS other_basket_avg,\n       ROUND(b.basket_value - CAST(c.basket_sum - b.basket_value AS DECIMAL(60, 20)) / c.basket_count, 2) AS difference_from_others\nFROM baskets b JOIN customer_totals c ON c.customer_id = b.customer_id\nWHERE c.basket_count >= 2\nORDER BY b.customer_id ASC, b.order_id ASC;"
+  },
+  {
+    "slug": "cte-credit-capacity-brief",
+    "mistake": "averages credits per course",
+    "sql": "WITH faculty_load AS (\n    SELECT professor_id, SUM(credits) AS course_credits\n    FROM courses WHERE professor_id IS NOT NULL\n    GROUP BY professor_id\n), campus AS (\n    SELECT AVG(credits) AS average_credits FROM courses WHERE professor_id IS NOT NULL\n)\nSELECT f.professor_id, f.course_credits, 6 - f.course_credits AS capacity_remaining,\n       ROUND(c.average_credits, 2) AS campus_avg_credits\nFROM faculty_load f CROSS JOIN campus c\nORDER BY f.professor_id ASC;"
+  },
+  {
+    "slug": "cte-credit-capacity-brief",
+    "mistake": "clamps negative capacity to zero",
+    "sql": "WITH faculty_load AS (\n    SELECT professor_id, SUM(credits) AS course_credits\n    FROM courses WHERE professor_id IS NOT NULL\n    GROUP BY professor_id\n), campus AS (\n    SELECT AVG(CAST(course_credits AS DECIMAL(40, 20))) AS average_credits FROM faculty_load\n)\nSELECT f.professor_id, f.course_credits, GREATEST(6 - f.course_credits, 0) AS capacity_remaining,\n       ROUND(c.average_credits, 2) AS campus_avg_credits\nFROM faculty_load f CROSS JOIN campus c\nORDER BY f.professor_id ASC;"
+  },
+  {
+    "slug": "cte-enrollment-service-ledger",
+    "mistake": "sums offered credits after joining to enrollments",
+    "sql": "WITH course_load AS (\n    SELECT professor_id, SUM(credits) AS offered_credits\n    FROM courses c LEFT JOIN enrollments e ON e.course_id = c.course_id GROUP BY professor_id\n), roster AS (\n    SELECT c.professor_id, COUNT(*) AS enrollment_count,\n           COUNT(DISTINCT CASE WHEN e.grade IS NOT NULL THEN e.student_id END) AS graded_student_count\n    FROM courses c JOIN enrollments e ON e.course_id = c.course_id\n    GROUP BY c.professor_id\n)\nSELECT p.professor_id, COALESCE(l.offered_credits, 0) AS offered_credits,\n       COALESCE(r.enrollment_count, 0) AS enrollment_count,\n       COALESCE(r.graded_student_count, 0) AS graded_student_count\nFROM professors p\nLEFT JOIN course_load l ON l.professor_id = p.professor_id\nLEFT JOIN roster r ON r.professor_id = p.professor_id\nORDER BY p.professor_id ASC;"
+  },
+  {
+    "slug": "cte-enrollment-service-ledger",
+    "mistake": "counts graded enrollments instead of distinct students",
+    "sql": "WITH course_load AS (\n    SELECT professor_id, SUM(credits) AS offered_credits\n    FROM courses GROUP BY professor_id\n), roster AS (\n    SELECT c.professor_id, COUNT(*) AS enrollment_count,\n           COUNT(CASE WHEN e.grade IS NOT NULL THEN e.student_id END) AS graded_student_count\n    FROM courses c JOIN enrollments e ON e.course_id = c.course_id\n    GROUP BY c.professor_id\n)\nSELECT p.professor_id, COALESCE(l.offered_credits, 0) AS offered_credits,\n       COALESCE(r.enrollment_count, 0) AS enrollment_count,\n       COALESCE(r.graded_student_count, 0) AS graded_student_count\nFROM professors p\nLEFT JOIN course_load l ON l.professor_id = p.professor_id\nLEFT JOIN roster r ON r.professor_id = p.professor_id\nORDER BY p.professor_id ASC;"
+  },
+  {
+    "slug": "cte-inventory-review-slots",
+    "mistake": "rounds partial slots down",
+    "sql": "WITH RECURSIVE quotas AS (\n    SELECT primary_id,\n           LEAST(5, GREATEST(0, FLOOR(SUM(amount) / 300.00))) AS slot_count\n    FROM inventory_records WHERE status = 'active'\n    GROUP BY primary_id\n), slots (primary_id, slot_number, slot_count) AS (\n    SELECT primary_id, 1, slot_count FROM quotas WHERE slot_count > 0\n    UNION ALL\n    SELECT primary_id, slot_number + 1, slot_count FROM slots WHERE slot_number < slot_count\n)\nSELECT primary_id, slot_number FROM slots\nORDER BY primary_id ASC, slot_number ASC;"
+  },
+  {
+    "slug": "cte-inventory-review-slots",
+    "mistake": "counts amounts from every status",
+    "sql": "WITH RECURSIVE quotas AS (\n    SELECT primary_id,\n           LEAST(5, GREATEST(0, CEILING(SUM(amount) / 300.00))) AS slot_count\n    FROM inventory_records\n    GROUP BY primary_id\n), slots (primary_id, slot_number, slot_count) AS (\n    SELECT primary_id, 1, slot_count FROM quotas WHERE slot_count > 0\n    UNION ALL\n    SELECT primary_id, slot_number + 1, slot_count FROM slots WHERE slot_number < slot_count\n)\nSELECT primary_id, slot_number FROM slots\nORDER BY primary_id ASC, slot_number ASC;"
+  },
+  {
+    "slug": "cte-account-launch-calendar",
+    "mistake": "counts only completed records in each month",
+    "sql": "WITH RECURSIVE unit_months (primary_id, month_start, month_number) AS (\n    SELECT id, CAST(DATE_FORMAT(created_at, '%Y-%m-01') AS DATE) + INTERVAL 1 YEAR, 1\n    FROM banking_primary\n    UNION ALL\n    SELECT primary_id, month_start + INTERVAL 1 MONTH, month_number + 1\n    FROM unit_months WHERE month_number < 3\n)\nSELECT m.primary_id, m.month_start, COUNT(r.record_id) AS record_count,\n       COALESCE(SUM(CASE WHEN r.status = 'completed' THEN r.amount ELSE 0 END), 0.00) AS settled_amount\nFROM unit_months m\nLEFT JOIN banking_records r ON r.primary_id = m.primary_id AND r.status = 'completed'\n    AND r.record_date >= m.month_start AND r.record_date < m.month_start + INTERVAL 1 MONTH\nGROUP BY m.primary_id, m.month_start\nORDER BY m.primary_id ASC, m.month_start ASC;"
+  },
+  {
+    "slug": "cte-account-launch-calendar",
+    "mistake": "drops calendar months with no records",
+    "sql": "WITH RECURSIVE unit_months (primary_id, month_start, month_number) AS (\n    SELECT id, CAST(DATE_FORMAT(created_at, '%Y-%m-01') AS DATE) + INTERVAL 1 YEAR, 1\n    FROM banking_primary\n    UNION ALL\n    SELECT primary_id, month_start + INTERVAL 1 MONTH, month_number + 1\n    FROM unit_months WHERE month_number < 3\n)\nSELECT m.primary_id, m.month_start, COUNT(r.record_id) AS record_count,\n       COALESCE(SUM(CASE WHEN r.status = 'completed' THEN r.amount ELSE 0 END), 0.00) AS settled_amount\nFROM unit_months m\nJOIN banking_records r ON r.primary_id = m.primary_id\n    AND r.record_date >= m.month_start AND r.record_date < m.month_start + INTERVAL 1 MONTH\nGROUP BY m.primary_id, m.month_start\nORDER BY m.primary_id ASC, m.month_start ASC;"
+  },
+  {
+    "slug": "cte-milestone-payment-coverage",
+    "mistake": "duplicates payments across order lines",
+    "sql": "WITH billed AS (\n    SELECT order_id, SUM(quantity * unit_price) AS billed_amount\n    FROM order_items GROUP BY order_id\n), paid AS (\n    SELECT p.order_id, SUM(p.amount) AS paid_amount\n    FROM payments p LEFT JOIN order_items i ON i.order_id = p.order_id\n    WHERE p.payment_date <= '2023-10-05'\n    GROUP BY p.order_id\n), order_balances AS (\n    SELECT o.order_id, o.customer_id, COALESCE(p.paid_amount, 0.00) AS paid_amount,\n           GREATEST(COALESCE(b.billed_amount, 0.00) - COALESCE(p.paid_amount, 0.00), 0.00) AS shortfall\n    FROM orders o\n    LEFT JOIN billed b ON b.order_id = o.order_id\n    LEFT JOIN paid p ON p.order_id = o.order_id\n    WHERE o.order_date <= '2023-10-10'\n)\nSELECT c.customer_id, COUNT(b.order_id) AS order_count,\n       COUNT(CASE WHEN b.shortfall > 0 THEN 1 END) AS uncovered_order_count,\n       COALESCE(SUM(b.paid_amount), 0.00) AS snapshot_paid,\n       COALESCE(SUM(b.shortfall), 0.00) AS outstanding_amount\nFROM customers c LEFT JOIN order_balances b ON b.customer_id = c.customer_id\nGROUP BY c.customer_id\nORDER BY c.customer_id ASC;"
+  },
+  {
+    "slug": "cte-milestone-payment-coverage",
+    "mistake": "omits orders with no qualifying payment",
+    "sql": "WITH billed AS (\n    SELECT order_id, SUM(quantity * unit_price) AS billed_amount\n    FROM order_items GROUP BY order_id\n), paid AS (\n    SELECT order_id, SUM(amount) AS paid_amount\n    FROM payments WHERE payment_date <= '2023-10-05'\n    GROUP BY order_id\n), order_balances AS (\n    SELECT o.order_id, o.customer_id, COALESCE(p.paid_amount, 0.00) AS paid_amount,\n           GREATEST(COALESCE(b.billed_amount, 0.00) - COALESCE(p.paid_amount, 0.00), 0.00) AS shortfall\n    FROM orders o\n    LEFT JOIN billed b ON b.order_id = o.order_id\n    JOIN paid p ON p.order_id = o.order_id\n    WHERE o.order_date <= '2023-10-10'\n)\nSELECT c.customer_id, COUNT(b.order_id) AS order_count,\n       COUNT(CASE WHEN b.shortfall > 0 THEN 1 END) AS uncovered_order_count,\n       COALESCE(SUM(b.paid_amount), 0.00) AS snapshot_paid,\n       COALESCE(SUM(b.shortfall), 0.00) AS outstanding_amount\nFROM customers c LEFT JOIN order_balances b ON b.customer_id = c.customer_id\nGROUP BY c.customer_id\nORDER BY c.customer_id ASC;"
+  },
+  {
+    "slug": "cte-quarterly-service-recovery",
+    "mistake": "drops empty months by filtering status after the join",
+    "sql": "WITH RECURSIVE months (month_start) AS (\n    SELECT DATE '2023-01-01'\n    UNION ALL\n    SELECT month_start + INTERVAL 1 MONTH FROM months WHERE month_start < '2023-03-01'\n), monthly AS (\n    SELECT m.month_start, COALESCE(SUM(r.amount), 0.00) AS active_amount\n    FROM months m\n    LEFT JOIN hospital_records r ON r.record_date >= m.month_start AND r.record_date < m.month_start + INTERVAL 1 MONTH\n    WHERE r.status = 'active'\n    GROUP BY m.month_start\n)\nSELECT curr.month_start, curr.active_amount,\n       curr.active_amount - prev.active_amount AS change_from_previous\nFROM monthly curr\nLEFT JOIN monthly prev ON prev.month_start = curr.month_start - INTERVAL 1 MONTH\nORDER BY curr.month_start ASC;"
+  },
+  {
+    "slug": "cte-quarterly-service-recovery",
+    "mistake": "uses the last month with active amounts as the baseline",
+    "sql": "WITH RECURSIVE months (month_start) AS (\n    SELECT DATE '2023-01-01'\n    UNION ALL\n    SELECT month_start + INTERVAL 1 MONTH FROM months WHERE month_start < '2023-03-01'\n), monthly AS (\n    SELECT m.month_start, COALESCE(SUM(r.amount), 0.00) AS active_amount\n    FROM months m\n    LEFT JOIN hospital_records r ON r.status = 'active'\n        AND r.record_date >= m.month_start AND r.record_date < m.month_start + INTERVAL 1 MONTH\n    GROUP BY m.month_start\n)\nSELECT curr.month_start, curr.active_amount,\n       curr.active_amount - prev.active_amount AS change_from_previous\nFROM monthly curr\nLEFT JOIN monthly prev ON prev.month_start = (\n    SELECT MAX(earlier.month_start) FROM monthly earlier\n    WHERE earlier.month_start < curr.month_start AND earlier.active_amount <> 0\n)\nORDER BY curr.month_start ASC;"
+  },
+  {
+    "slug": "cte-audit-calendar-reconciliation",
+    "mistake": "counts audits in their action month",
+    "sql": "WITH RECURSIVE months (month_start) AS (\n    SELECT DATE '2023-01-01'\n    UNION ALL\n    SELECT month_start + INTERVAL 1 MONTH FROM months WHERE month_start < '2023-04-01'\n), opened AS (\n    SELECT r.primary_id, m.month_start, COUNT(*) AS opened_count\n    FROM months m JOIN sales_records r ON r.record_date >= m.month_start\n        AND r.record_date < m.month_start + INTERVAL 1 MONTH\n    GROUP BY r.primary_id, m.month_start\n), published AS (\n    SELECT r.primary_id, m.month_start, COUNT(*) AS published_count\n    FROM sales_audit a JOIN sales_records r ON r.record_id = a.record_id\n    JOIN months m ON a.action_date >= m.month_start\n        AND a.action_date < m.month_start + INTERVAL 1 MONTH\n    GROUP BY r.primary_id, m.month_start\n), activity AS (\n    SELECT u.id AS primary_id, m.month_start,\n           CAST(COALESCE(o.opened_count, 0) AS SIGNED) AS opened_count,\n           CAST(COALESCE(p.published_count, 0) AS SIGNED) AS published_count\n    FROM sales_primary u CROSS JOIN months m\n    LEFT JOIN opened o ON o.primary_id = u.id AND o.month_start = m.month_start\n    LEFT JOIN published p ON p.primary_id = u.id AND p.month_start = m.month_start\n), balances AS (\n    SELECT primary_id, month_start, opened_count, published_count,\n           opened_count - published_count AS closing_balance\n    FROM activity WHERE month_start = '2023-01-01'\n    UNION ALL\n    SELECT a.primary_id, a.month_start, a.opened_count, a.published_count,\n           b.closing_balance + a.opened_count - a.published_count\n    FROM balances b JOIN activity a ON a.primary_id = b.primary_id\n        AND a.month_start = b.month_start + INTERVAL 1 MONTH\n)\nSELECT primary_id, month_start, opened_count, published_count, closing_balance\nFROM balances ORDER BY primary_id ASC, month_start ASC;"
+  },
+  {
+    "slug": "cte-audit-calendar-reconciliation",
+    "mistake": "replaces the cumulative balance with the monthly change",
+    "sql": "WITH RECURSIVE months (month_start) AS (\n    SELECT DATE '2023-01-01'\n    UNION ALL\n    SELECT month_start + INTERVAL 1 MONTH FROM months WHERE month_start < '2023-04-01'\n), opened AS (\n    SELECT r.primary_id, m.month_start, COUNT(*) AS opened_count\n    FROM months m JOIN sales_records r ON r.record_date >= m.month_start\n        AND r.record_date < m.month_start + INTERVAL 1 MONTH\n    GROUP BY r.primary_id, m.month_start\n), published AS (\n    SELECT r.primary_id, m.month_start, COUNT(*) AS published_count\n    FROM sales_audit a JOIN sales_records r ON r.record_id = a.record_id\n    JOIN months m ON a.action_date + INTERVAL 15 DAY >= m.month_start\n        AND a.action_date + INTERVAL 15 DAY < m.month_start + INTERVAL 1 MONTH\n    GROUP BY r.primary_id, m.month_start\n), activity AS (\n    SELECT u.id AS primary_id, m.month_start,\n           CAST(COALESCE(o.opened_count, 0) AS SIGNED) AS opened_count,\n           CAST(COALESCE(p.published_count, 0) AS SIGNED) AS published_count\n    FROM sales_primary u CROSS JOIN months m\n    LEFT JOIN opened o ON o.primary_id = u.id AND o.month_start = m.month_start\n    LEFT JOIN published p ON p.primary_id = u.id AND p.month_start = m.month_start\n), balances AS (\n    SELECT primary_id, month_start, opened_count, published_count,\n           opened_count - published_count AS closing_balance\n    FROM activity WHERE month_start = '2023-01-01'\n    UNION ALL\n    SELECT a.primary_id, a.month_start, a.opened_count, a.published_count,\n           a.opened_count - a.published_count\n    FROM balances b JOIN activity a ON a.primary_id = b.primary_id\n        AND a.month_start = b.month_start + INTERVAL 1 MONTH\n)\nSELECT primary_id, month_start, opened_count, published_count, closing_balance\nFROM balances ORDER BY primary_id ASC, month_start ASC;"
+  }
+]

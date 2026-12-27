@@ -1,0 +1,27 @@
+{
+  "slug": "cte-credit-capacity-brief",
+  "title": "Credit Capacity Brief",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 34,
+  "descriptionMarkdown": "Scheduling wants a capacity brief for professors with at least one assigned course. An individual load is the sum of credits across that professor's courses. Report the individual load, remaining capacity against a six-credit target, and the campus average of the individual loads, giving each teaching professor equal weight. Remaining capacity is six minus the individual load and may be negative. Round only the displayed campus average to two decimals. Return `professor_id`, `course_credits`, `capacity_remaining`, and `campus_avg_credits`, in that column order. Sort by `professor_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH faculty_load AS (\n    SELECT professor_id, SUM(credits) AS course_credits\n    FROM courses WHERE professor_id IS NOT NULL\n    GROUP BY professor_id\n), campus AS (\n    SELECT AVG(CAST(course_credits AS DECIMAL(40, 20))) AS average_credits FROM faculty_load\n)\nSELECT f.professor_id, f.course_credits, 6 - f.course_credits AS capacity_remaining,\n       ROUND(c.average_credits, 2) AS campus_avg_credits\nFROM faculty_load f CROSS JOIN campus c\nORDER BY f.professor_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A load describes a professor's full set of assigned courses.",
+    "Use the same professor-level loads for the brief and the campus benchmark.",
+    "The target can be exceeded. A negative capacity is meaningful."
+  ],
+  "solutionExplanation": "Build the professor-level loads before computing the campus average. Reusing the professor-level data gives everyone equal weight. An average of course credits would answer a different question, and clamping capacity to zero hides overload.",
+  "tags": [
+    "challenge-tier-1",
+    "scheduling"
+  ]
+}

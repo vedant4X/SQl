@@ -1,0 +1,27 @@
+{
+  "slug": "cte-milestone-payment-coverage",
+  "title": "Milestone Payment Coverage",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 38,
+  "descriptionMarkdown": "Finance is reviewing all customers at a cash milestone. Include orders dated on or before 2023-10-10, regardless of status. For each included order, billed value is the sum of quantity times billed unit price, and payments count only when posted on or before 2023-10-05. An order's shortfall is billed value minus counted payments, floored at zero. An excess payment on one order does not offset another order's shortfall. A missing line total or payment total is zero. For every customer, including customers with no included orders, report the number of included orders, the number with a positive shortfall, the total counted payments for included orders, and the sum of order shortfalls. Return `customer_id`, `order_count`, `uncovered_order_count`, `snapshot_paid`, and `outstanding_amount`, in that column order. Sort by `customer_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH billed AS (\n    SELECT order_id, SUM(quantity * unit_price) AS billed_amount\n    FROM order_items GROUP BY order_id\n), paid AS (\n    SELECT order_id, SUM(amount) AS paid_amount\n    FROM payments WHERE payment_date <= '2023-10-05'\n    GROUP BY order_id\n), order_balances AS (\n    SELECT o.order_id, o.customer_id, COALESCE(p.paid_amount, 0.00) AS paid_amount,\n           GREATEST(COALESCE(b.billed_amount, 0.00) - COALESCE(p.paid_amount, 0.00), 0.00) AS shortfall\n    FROM orders o\n    LEFT JOIN billed b ON b.order_id = o.order_id\n    LEFT JOIN paid p ON p.order_id = o.order_id\n    WHERE o.order_date <= '2023-10-10'\n)\nSELECT c.customer_id, COUNT(b.order_id) AS order_count,\n       COUNT(CASE WHEN b.shortfall > 0 THEN 1 END) AS uncovered_order_count,\n       COALESCE(SUM(b.paid_amount), 0.00) AS snapshot_paid,\n       COALESCE(SUM(b.shortfall), 0.00) AS outstanding_amount\nFROM customers c LEFT JOIN order_balances b ON b.customer_id = c.customer_id\nGROUP BY c.customer_id\nORDER BY c.customer_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Build billed and paid amounts independently before combining them.",
+    "Determine shortfall one order at a time, then summarize the order balances for each customer.",
+    "A payment can repeat if you attach it to multiple lines before totaling it."
+  ],
+  "solutionExplanation": "Billing and payments each need a single row per order before they can be reconciled. Compute nonnegative shortfall at order grain to prevent overpayments on one order from covering another. Then aggregate those reconciled rows from the complete customer list so idle customers and unpaid orders are retained.",
+  "tags": [
+    "challenge-tier-3",
+    "finance-coverage"
+  ]
+}

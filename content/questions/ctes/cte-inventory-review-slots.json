@@ -1,0 +1,27 @@
+{
+  "slug": "cte-inventory-review-slots",
+  "title": "Inventory Review Slots",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "hard",
+  "dataset": "inventory",
+  "order": 36,
+  "descriptionMarkdown": "Operations reserves review slots for each inventory unit. Sum amounts from that unit's active records only. A positive total needs one slot per 300.00 of active amount, including a slot for a partial 300.00, with a maximum of five slots. A unit with a zero or negative total gets no slots. List one row per allocated slot, numbering each unit's slots from 1. Return `primary_id` and `slot_number`, in that column order. Sort by `primary_id` ascending, then `slot_number` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH RECURSIVE quotas AS (\n    SELECT primary_id,\n           LEAST(5, GREATEST(0, CEILING(SUM(amount) / 300.00))) AS slot_count\n    FROM inventory_records WHERE status = 'active'\n    GROUP BY primary_id\n), slots (primary_id, slot_number, slot_count) AS (\n    SELECT primary_id, 1, slot_count FROM quotas WHERE slot_count > 0\n    UNION ALL\n    SELECT primary_id, slot_number + 1, slot_count FROM slots WHERE slot_number < slot_count\n)\nSELECT primary_id, slot_number FROM slots\nORDER BY primary_id ASC, slot_number ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "First decide how many slots each unit actually earns.",
+    "Each unit needs its own sequence and its own stopping point.",
+    "Only units with a positive quota can contribute a first slot."
+  ],
+  "solutionExplanation": "Aggregate the active amounts before allocating slots. Round up the final unit total to keep a partial slot and cap the quota. Generate the first row only for positive quotas, then expand each sequence while its current number is below that unit's limit. Counting completed records or truncating partial amounts changes the allocated rows.",
+  "tags": [
+    "challenge-tier-2",
+    "inventory-review"
+  ]
+}

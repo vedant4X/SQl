@@ -1,0 +1,27 @@
+{
+  "slug": "cte-quarterly-service-recovery",
+  "title": "Quarterly Service Recovery",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "hard",
+  "dataset": "hospital",
+  "order": 39,
+  "descriptionMarkdown": "Operations wants a month-by-month review for January through March 2023. Show the total amount of active hospital records by their record date, using 0.00 for a month with no active records. Also report the signed change from the immediately preceding calendar month within this report. January has no preceding month in the report, so its change is NULL. For later months, use the previous month's total even if it is zero. Return `month_start`, `active_amount`, and `change_from_previous`, in that column order. Sort by `month_start` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH RECURSIVE months (month_start) AS (\n    SELECT DATE '2023-01-01'\n    UNION ALL\n    SELECT month_start + INTERVAL 1 MONTH FROM months WHERE month_start < '2023-03-01'\n), monthly AS (\n    SELECT m.month_start, COALESCE(SUM(r.amount), 0.00) AS active_amount\n    FROM months m\n    LEFT JOIN hospital_records r ON r.status = 'active'\n        AND r.record_date >= m.month_start AND r.record_date < m.month_start + INTERVAL 1 MONTH\n    GROUP BY m.month_start\n)\nSELECT curr.month_start, curr.active_amount,\n       curr.active_amount - prev.active_amount AS change_from_previous\nFROM monthly curr\nLEFT JOIN monthly prev ON prev.month_start = curr.month_start - INTERVAL 1 MONTH\nORDER BY curr.month_start ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Build the quarter as a complete calendar before comparing any two months.",
+    "A month with no matching active records still contributes a zero total.",
+    "Look exactly one calendar month back. January has no matching predecessor."
+  ],
+  "solutionExplanation": "First generate the complete reporting months and attach only active activity. Then reuse the zero-filled monthly summary in two roles, matching each month to its immediate predecessor. Comparing only observed months can skip a silent month and change both the missing month's result and the next month's comparison.",
+  "tags": [
+    "challenge-tier-4",
+    "hospital-operations"
+  ]
+}

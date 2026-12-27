@@ -1,0 +1,27 @@
+{
+  "slug": "cte-account-launch-calendar",
+  "title": "Account Launch Calendar",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "hard",
+  "dataset": "banking",
+  "order": 37,
+  "descriptionMarkdown": "For every banking unit, report the three calendar months beginning with the month that contains the first anniversary of its creation date. Each month starts on the first day of that month. Include all three months for every unit, even months with no records. For each unit and month report the number of records by record date and the combined amount of its completed records only. Use zeros when nothing contributes to a measure. Return `primary_id`, `month_start`, `record_count`, and `settled_amount`, in that column order. Sort by `primary_id` ascending, then `month_start` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH RECURSIVE unit_months (primary_id, month_start, month_number) AS (\n    SELECT id, CAST(DATE_FORMAT(created_at, '%Y-%m-01') AS DATE) + INTERVAL 1 YEAR, 1\n    FROM banking_primary\n    UNION ALL\n    SELECT primary_id, month_start + INTERVAL 1 MONTH, month_number + 1\n    FROM unit_months WHERE month_number < 3\n)\nSELECT m.primary_id, m.month_start, COUNT(r.record_id) AS record_count,\n       COALESCE(SUM(CASE WHEN r.status = 'completed' THEN r.amount ELSE 0 END), 0.00) AS settled_amount\nFROM unit_months m\nLEFT JOIN banking_records r ON r.primary_id = m.primary_id\n    AND r.record_date >= m.month_start AND r.record_date < m.month_start + INTERVAL 1 MONTH\nGROUP BY m.primary_id, m.month_start\nORDER BY m.primary_id ASC, m.month_start ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The first reporting month can differ across units.",
+    "Build the three month positions for each unit before looking at activity.",
+    "Count every matching record, but include amounts only from completed records."
+  ],
+  "solutionExplanation": "Start from each unit's anniversary month and generate its calendar independently. Match movements by unit and half-open month bounds. Keeping the calendar on the preserved side includes quiet months, while conditional aggregation separates all activity from completed value.",
+  "tags": [
+    "challenge-tier-3",
+    "banking-calendar"
+  ]
+}

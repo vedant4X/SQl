@@ -1,0 +1,27 @@
+{
+  "slug": "cte-buyer-basket-benchmarks",
+  "title": "Buyer Basket Benchmarks",
+  "topic": "ctes",
+  "level": 6,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 33,
+  "descriptionMarkdown": "Merchandising wants to compare each basket with that buyer's other baskets. A basket is an order with at least one merchandise line, and its value is the sum of billed unit price times quantity on its lines. Use all order statuses. For buyers with two or more baskets, report every basket, its value, the average value of the buyer's other baskets, and the signed difference between its value and that average. Round the displayed average and difference to two decimals, using the unrounded average to calculate the difference. Return `customer_id`, `order_id`, `basket_value`, `other_basket_avg`, and `difference_from_others`, in that column order. Sort by `customer_id` ascending, then `order_id` ascending.",
+  "starterQuery": "-- Write your query here",
+  "referenceQuery": "WITH baskets AS (\n    SELECT o.customer_id, o.order_id, SUM(i.quantity * i.unit_price) AS basket_value\n    FROM orders o JOIN order_items i ON i.order_id = o.order_id\n    GROUP BY o.customer_id, o.order_id\n), customer_totals AS (\n    SELECT customer_id, COUNT(*) AS basket_count, SUM(basket_value) AS basket_sum\n    FROM baskets GROUP BY customer_id\n)\nSELECT b.customer_id, b.order_id, b.basket_value,\n       ROUND(CAST(c.basket_sum - b.basket_value AS DECIMAL(60, 20)) / NULLIF(c.basket_count - 1, 0), 2) AS other_basket_avg,\n       ROUND(b.basket_value - CAST(c.basket_sum - b.basket_value AS DECIMAL(60, 20)) / NULLIF(c.basket_count - 1, 0), 2) AS difference_from_others\nFROM baskets b JOIN customer_totals c ON c.customer_id = b.customer_id\nWHERE c.basket_count >= 2\nORDER BY b.customer_id ASC, b.order_id ASC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A $90 line and a $120 line can belong to the same basket.",
+    "Build one value per order before comparing a buyer's baskets.",
+    "The current basket is removed from both the total and the count used for its benchmark."
+  ],
+  "solutionExplanation": "Build the order-grain facts once and reuse them for the buyer summary and the detail report. Removing the current basket from the buyer total and count gives its peer average. Averaging line rows instead weights baskets by their line count, and including the current basket dampens its difference.",
+  "tags": [
+    "challenge-tier-1",
+    "merchandising"
+  ]
+}
