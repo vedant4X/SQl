@@ -176,7 +176,7 @@ export default async function DashboardPage() {
                 <Link
                   key={q.slug}
                   href={`/practice/${q.slug}`}
-                  className={`${idx === 0 ? "dd-trace " : ""}group rounded-xl bg-bg border border-border hover:border-accent p-4 flex items-center justify-between gap-3 transition-colors focus-ring`}
+                  className={`${idx === 0 ? "dd-trace " : ""}group rounded-xl bg-bg border border-border hover:border-accent p-4 flex items-center justify-between gap-3 transition-[border-color] focus-ring`}
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1">
@@ -188,7 +188,7 @@ export default async function DashboardPage() {
                         {q.topicTitle}
                       </span>
                     </div>
-                    <h3 className="text-sm font-semibold text-text group-hover:text-accent-ink transition-colors truncate">
+                    <h3 className="text-sm font-semibold text-text group-hover:text-accent-ink truncate">
                       <span className="font-mono text-text-muted mr-1.5">#{q.problemNumber}</span>{" "}
                       {q.title}
                     </h3>
@@ -197,7 +197,7 @@ export default async function DashboardPage() {
                     </span>
                   </div>
                   <ArrowRight
-                    className="w-4 h-4 text-text-muted group-hover:text-accent-ink shrink-0 transition-colors"
+                    className="w-4 h-4 text-text-muted group-hover:text-accent-ink shrink-0"
                     aria-hidden="true"
                   />
                 </Link>
