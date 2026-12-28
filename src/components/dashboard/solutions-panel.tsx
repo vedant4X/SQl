@@ -226,7 +226,7 @@ export function SolutionsPanel({ timezone }: SolutionsPanelProps) {
                         type="button"
                         data-testid={`view-solution-${s.questionId}`}
                         onClick={() => handleViewSolution(s.questionId)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-bg hover:border-accent text-text hover:text-accent-ink text-xs font-medium transition-colors focus-ring whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-bg hover:border-accent text-text hover:text-accent-ink text-xs font-medium transition-[border-color] focus-ring whitespace-nowrap"
                       >
                         <Code2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>View SQL</span>
