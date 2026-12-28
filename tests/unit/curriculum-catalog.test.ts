@@ -22,25 +22,25 @@ describe("Curriculum Catalog Unit Tests", () => {
     });
   });
 
-  it("Level 1 has 96 questions across 3 topics", () => {
+  it("Level 1 has 120 questions across 3 topics", () => {
     const levels = getCurriculumLevels();
     const l1 = levels.find((l) => l.level === 1);
     expect(l1).toBeDefined();
-    expect(l1?.questionCount).toBe(96);
+    expect(l1?.questionCount).toBe(120);
     expect(l1?.topicCount).toBe(3);
   });
 
-  it("Levels 2-10 each have 32 questions across 1 topic", () => {
+  it("Levels 2-10 each have 40 questions across 1 topic", () => {
     const levels = getCurriculumLevels();
     for (let lvl = 2; lvl <= 10; lvl++) {
       const entry = levels.find((l) => l.level === lvl);
       expect(entry).toBeDefined();
-      expect(entry?.questionCount).toBe(32);
+      expect(entry?.questionCount).toBe(40);
       expect(entry?.topicCount).toBe(1);
     }
   });
 
-  it("getAllTopics returns all 12 topics (384 total questions) in correct order", () => {
+  it("getAllTopics returns all 12 topics (480 total questions) in correct order", () => {
     const topics = getAllTopics();
     expect(topics).toHaveLength(12);
     const slugs = topics.map((t) => t.slug);
@@ -60,7 +60,7 @@ describe("Curriculum Catalog Unit Tests", () => {
     ]);
 
     topics.forEach((t, idx) => {
-      expect(t.questionCount).toBe(32);
+      expect(t.questionCount).toBe(40);
       expect(t.level).toBe(idx < 3 ? 1 : idx - 1);
     });
   });
@@ -69,8 +69,8 @@ describe("Curriculum Catalog Unit Tests", () => {
     const data = getTopic("select-basics");
     expect(data).not.toBeNull();
     expect(data?.topic.slug).toBe("select-basics");
-    expect(data?.topic.questionCount).toBe(32);
-    expect(data?.questions).toHaveLength(32);
+    expect(data?.topic.questionCount).toBe(40);
+    expect(data?.questions).toHaveLength(40);
 
     // Verify ordering
     data?.questions.forEach((q, idx) => {
@@ -112,7 +112,7 @@ describe("Curriculum Catalog Unit Tests", () => {
     expect(sanitized?.descriptionMarkdown).toBeDefined();
   });
 
-  it("getQuestionNumber assigns unique sequential numbers 1..384 across all topics", () => {
+  it("getQuestionNumber assigns unique sequential numbers 1..480 across all topics", () => {
     const topics = getAllTopics();
     let expected = 1;
     const seen = new Set<number>();
@@ -129,7 +129,7 @@ describe("Curriculum Catalog Unit Tests", () => {
       }
     }
 
-    expect(expected - 1).toBe(384);
+    expect(expected - 1).toBe(480);
     expect(getQuestionNumber("non-existent-question")).toBeNull();
   });
 
@@ -158,7 +158,7 @@ describe("Curriculum Catalog Unit Tests", () => {
     expect(crossTopic).toEqual({
       slug: firstOfTopic2.slug,
       title: firstOfTopic2.title,
-      problemNumber: 33,
+      problemNumber: 41,
       topicSlug: "where-filtering",
       topicTitle: topic2!.topic.title,
     });

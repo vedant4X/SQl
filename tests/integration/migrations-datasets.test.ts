@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import mysql from "mysql2/promise";
+import { getCliSslConfig } from "../../scripts/lib/mysql-cli.mjs";
 import { env } from "@/server/env";
 import { execSync } from "node:child_process";
 
@@ -11,6 +12,7 @@ describe("Migrations & Datasets Idempotency (Section 4 & 5)", () => {
 
     // Verify record in schema_migrations table
     const conn = await mysql.createConnection({
+      ssl: getCliSslConfig(),
       host: env.MYSQL_HOST,
       port: env.MYSQL_PORT,
       user: env.MYSQL_APP_USER,
@@ -39,6 +41,7 @@ describe("Migrations & Datasets Idempotency (Section 4 & 5)", () => {
 
       // Verify a sample table exists and has rows
       const roConn = await mysql.createConnection({
+        ssl: getCliSslConfig(),
         host: env.MYSQL_HOST,
         port: env.MYSQL_PORT,
         user: env.MYSQL_RO_USER,

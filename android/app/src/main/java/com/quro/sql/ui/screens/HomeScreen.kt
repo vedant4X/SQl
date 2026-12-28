@@ -104,7 +104,7 @@ fun HomeScreen(
                     )
 
                     Text(
-                        text = "384 problems across 10 progressive mastery levels, graded deterministically on hidden MySQL 8.4 test suites.",
+                        text = "480 problems across 10 progressive mastery levels, graded deterministically on hidden MySQL 8.4 test suites.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -147,7 +147,7 @@ fun HomeScreen(
             ) {
                 HighlightStatCard(
                     title = "10 Levels",
-                    subtitle = "384 Problems",
+                    subtitle = "480 Problems",
                     icon = Icons.Default.Code,
                     modifier = Modifier.weight(1f),
                 )

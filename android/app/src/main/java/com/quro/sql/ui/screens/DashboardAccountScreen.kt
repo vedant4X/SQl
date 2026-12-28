@@ -288,7 +288,7 @@ fun DashboardAccountScreen(
                             Text("Sign In to Track Progress", style = MaterialTheme.typography.titleMedium)
                         }
                         Text(
-                            text = "Guest mode lets you browse all 384 problems, run queries on sample datasets, and use the SQL Playground. Sign in to submit for hidden grading, earn XP, save bookmarks, and track streaks.",
+                            text = "Guest mode lets you browse all 480 problems, run queries on sample datasets, and use the SQL Playground. Sign in to submit for hidden grading, earn XP, save bookmarks, and track streaks.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import mysql from "mysql2/promise";
+import { getCliSslConfig } from "../../scripts/lib/mysql-cli.mjs";
 
 function loadLocalEnv() {
   for (const file of [".env.local", ".env"]) {
@@ -29,6 +30,7 @@ function formatUtcDateTime(date: Date): string {
 
 async function getAppConnection() {
   return mysql.createConnection({
+    ssl: getCliSslConfig(),
     host: process.env.MYSQL_HOST || "localhost",
     port: parseInt(process.env.MYSQL_PORT || "3306", 10),
     user: process.env.MYSQL_APP_USER || "quro_app_user",
@@ -146,7 +148,7 @@ test.describe("Next Problem Button Gating E2E", () => {
       // 6. Revisiting the topic page puts the fresh problem (#2) at the top and solved problem (#1) at the bottom without changing problem numbers
       await page.goto("/curriculum/select-basics");
       const trackLinks = page.locator('.problem-tracks a[href^="/practice/"]');
-      await expect(trackLinks).toHaveCount(32);
+      await expect(trackLinks).toHaveCount(40);
       await expect(trackLinks.first()).toHaveAttribute("href", "/practice/select-employee-names");
       await expect(trackLinks.first()).toContainText("#2");
       await expect(trackLinks.last()).toHaveAttribute("href", "/practice/select-all-departments");

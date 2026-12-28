@@ -1,4 +1,8 @@
-# Quro Curriculum Content Progress (Levels 2–10)
+# Quro Curriculum Content Progress
+
+The challenge ladder brings the curriculum to **480 questions** across **12 topics**, with **40 per topic** and **120 in Level 1**.
+
+## Original Curriculum Rollout
 
 Target: 9 topics (1 per level for Levels 2–10), 32 questions each = 288 new questions (384 total).
 Per-level mix: 12 easy, 12 medium, 8 hard.
@@ -15,7 +19,7 @@ Per-level mix: 12 easy, 12 medium, 8 hard.
 | 9 | `case-strings-dates` | CASE, Strings and Dates | done (1-8) | done (9-16) | done (17-24) | done (25-32) | PASS (sample/hidden1/hidden2) | PASS (32/32) | done |
 | 10 | `query-optimization` | Query Optimization | done (1-8) | done (9-16) | done (17-24) | done (25-32) | PASS (sample/hidden1/hidden2) | PASS (32/32) | done |
 
-## Verification & Subagent Notes
+## Original Verification & Subagent Notes
 - Total curriculum content: **384 questions** across **12 topics** (`96` in Level 1 + `288` new across Levels 2–10, `32` per level: `12 easy`, `12 medium`, `8 hard` across all 15 datasets).
 - All 384 reference queries validated against MySQL (`sample`, `hidden1`, `hidden2`) via `npm run content:validate` and `verify-level.mjs`.
 - Redacted 29 full-solution `starterQuery` entries across Levels 3, 5, 7, and 8 into scaffold templates so no solution code is sent outside gated endpoints.

@@ -191,10 +191,13 @@ export function useCollectionIntro(
 
     // Coming back from a topic page must land at the spread scroll position before returnDisc() measures.
     if (!motion.matches && pendingReturn()) {
-      travel = measure();
-      if (window.scrollY < spreadTopRef.current) {
-        window.scrollTo({ top: spreadTopRef.current, behavior: "instant" });
-      }
+      const restoreSpreadScroll = () => {
+        travel = measure();
+        if (window.scrollY < spreadTopRef.current) {
+          window.scrollTo({ top: spreadTopRef.current, behavior: "instant" });
+        }
+      };
+      restoreSpreadScroll();
       target = 1;
       displayed = 1;
       stage.dataset.restoring = "";
@@ -202,6 +205,8 @@ export function useCollectionIntro(
       void stage.offsetWidth;
       cancelAnimationFrame(restoreFrame);
       restoreFrame = requestAnimationFrame(() => {
+        // Browser Back can restore the previous scroll position after the layout effect.
+        restoreSpreadScroll();
         delete stage.dataset.restoring;
       });
     } else {

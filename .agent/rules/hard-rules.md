@@ -3,7 +3,7 @@
 1. Follow `AGENTS.md`, `DEPLOY.md`, and `CONTENT_PROGRESS.md` on every task.
 2. **Never print, log, commit, or ask the user to paste secrets.** Secrets belong only in untracked `.env.*` files and Vercel Environment Variables.
 3. **Never weaken, bypass, or loosen `src/server/env.ts`** or any security check (CSRF, rate limits, sandbox restrictions, SSL requirement, auth guards) to make an error disappear. Fix configuration, not validation.
-4. **No deleting** files, questions (384 validated), datasets (15 datasets = 45 schemas), migrations, tests, or features without explicit user approval.
+4. **No deleting** files, questions (480 validated), datasets (15 datasets = 45 schemas), migrations, tests, or features without explicit user approval.
 5. **Migrations are additive and checksum-immutable**: never edit an already-applied `.sql` file; add a new numbered migration.
 6. **No destructive SQL** (`DROP`, `TRUNCATE`, data-losing `ALTER`) against any real database.
 7. **No** `ts-ignore`, `eslint-disable`, `ignoreBuildErrors`, `ignoreDuringBuilds`, or skipped/deleted tests.

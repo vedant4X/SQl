@@ -7,18 +7,18 @@ package com.quro.sql.data.model
  */
 object StaticCatalogFallback {
     val topics: List<TopicMeta> = listOf(
-        TopicMeta("select-basics", "SQL & SELECT Basics", "Projections & Basic Queries", "Master column projections, table retrieval, arithmetic expressions, and column aliases.", 1, 1, "Database", 32),
-        TopicMeta("where-filtering", "WHERE & Logical Operators", "Row Filtering & Predicates", "Filter relational rows using comparison operators, compound boolean logic, pattern matching, and null checks.", 1, 2, "SlidersHorizontal", 32),
-        TopicMeta("distinct", "DISTINCT Deduplication", "Unique Value Projections", "Eliminate duplicate rows, evaluate multi-column uniqueness, and extract distinct categorical dimensions.", 1, 3, "Filter", 32),
-        TopicMeta("ordering-pagination", "Ordering and Pagination", "ORDER BY, Ties & LIMIT / OFFSET", "Sort ascending and descending result sets, enforce multi-column deterministic tiebreakers, and slice pages with LIMIT and OFFSET.", 2, 4, "ArrowUpDown", 32),
-        TopicMeta("aggregation-grouping", "Aggregation and Grouping", "GROUP BY, HAVING & Summary Aggregates", "Summarize datasets with COUNT, SUM, AVG, MIN, and MAX, segment groups accurately, and filter post-aggregation results with HAVING.", 3, 5, "BarChart3", 32),
-        TopicMeta("joins", "Relational Joins", "INNER, LEFT, RIGHT, Self & Cross Joins", "Combine normalized tables across foreign keys, preserve unmatched entities with outer joins, and compare rows via self-joins.", 4, 6, "GitMerge", 32),
-        TopicMeta("subqueries-exists", "Subqueries and EXISTS", "Scalar, Correlated, IN & Semi-Joins", "Write scalar, multi-row, derived-table, and correlated subqueries with EXISTS / NOT EXISTS while handling NULL semantics safely.", 5, 7, "Layers", 32),
-        TopicMeta("ctes", "Common Table Expressions", "WITH Clauses, Chained & Recursive CTEs", "Break down multi-step relational problems using readable single, chained, and bounded recursive CTE pipelines.", 6, 8, "Workflow", 32),
-        TopicMeta("ranking-windows", "Ranking Window Functions", "ROW_NUMBER, RANK, DENSE_RANK & NTILE", "Assign row numbers, handle dense vs sparse ranking ties, partition top-N-per-group leaderboards, and bucket records into quartiles.", 7, 9, "Trophy", 32),
-        TopicMeta("offset-aggregate-windows", "Offset and Aggregate Windows", "LAG, LEAD, Running Totals & Frames", "Compare consecutive events with LAG/LEAD, compute cumulative totals, moving averages, and custom ROWS/RANGE window frames.", 8, 10, "TrendingUp", 32),
-        TopicMeta("case-strings-dates", "CASE, Strings and Dates", "Conditional Buckets, Text & Calendar Math", "Build conditional pivoting with CASE WHEN, normalize text values, and calculate date intervals cleanly across datasets.", 9, 11, "Calendar", 32),
-        TopicMeta("query-optimization", "Query Optimization", "SARGable Predicates & Anti-Pattern Rewrites", "Refactor non-SARGable filters, redundant sorts, nullable NOT IN pitfalls, and correlated subqueries into clean, equivalent SQL.", 10, 12, "Zap", 32),
+        TopicMeta("select-basics", "SQL & SELECT Basics", "Projections & Basic Queries", "Master column projections, table retrieval, arithmetic expressions, and column aliases.", 1, 1, "Database", 40),
+        TopicMeta("where-filtering", "WHERE & Logical Operators", "Row Filtering & Predicates", "Filter relational rows using comparison operators, compound boolean logic, pattern matching, and null checks.", 1, 2, "SlidersHorizontal", 40),
+        TopicMeta("distinct", "DISTINCT Deduplication", "Unique Value Projections", "Eliminate duplicate rows, evaluate multi-column uniqueness, and extract distinct categorical dimensions.", 1, 3, "Filter", 40),
+        TopicMeta("ordering-pagination", "Ordering and Pagination", "ORDER BY, Ties & LIMIT / OFFSET", "Sort ascending and descending result sets, enforce multi-column deterministic tiebreakers, and slice pages with LIMIT and OFFSET.", 2, 4, "ArrowUpDown", 40),
+        TopicMeta("aggregation-grouping", "Aggregation and Grouping", "GROUP BY, HAVING & Summary Aggregates", "Summarize datasets with COUNT, SUM, AVG, MIN, and MAX, segment groups accurately, and filter post-aggregation results with HAVING.", 3, 5, "BarChart3", 40),
+        TopicMeta("joins", "Relational Joins", "INNER, LEFT, RIGHT, Self & Cross Joins", "Combine normalized tables across foreign keys, preserve unmatched entities with outer joins, and compare rows via self-joins.", 4, 6, "GitMerge", 40),
+        TopicMeta("subqueries-exists", "Subqueries and EXISTS", "Scalar, Correlated, IN & Semi-Joins", "Write scalar, multi-row, derived-table, and correlated subqueries with EXISTS / NOT EXISTS while handling NULL semantics safely.", 5, 7, "Layers", 40),
+        TopicMeta("ctes", "Common Table Expressions", "WITH Clauses, Chained & Recursive CTEs", "Break down multi-step relational problems using readable single, chained, and bounded recursive CTE pipelines.", 6, 8, "Workflow", 40),
+        TopicMeta("ranking-windows", "Ranking Window Functions", "ROW_NUMBER, RANK, DENSE_RANK & NTILE", "Assign row numbers, handle dense vs sparse ranking ties, partition top-N-per-group leaderboards, and bucket records into quartiles.", 7, 9, "Trophy", 40),
+        TopicMeta("offset-aggregate-windows", "Offset and Aggregate Windows", "LAG, LEAD, Running Totals & Frames", "Compare consecutive events with LAG/LEAD, compute cumulative totals, moving averages, and custom ROWS/RANGE window frames.", 8, 10, "TrendingUp", 40),
+        TopicMeta("case-strings-dates", "CASE, Strings and Dates", "Conditional Buckets, Text & Calendar Math", "Build conditional pivoting with CASE WHEN, normalize text values, and calculate date intervals cleanly across datasets.", 9, 11, "Calendar", 40),
+        TopicMeta("query-optimization", "Query Optimization", "SARGable Predicates & Anti-Pattern Rewrites", "Refactor non-SARGable filters, redundant sorts, nullable NOT IN pitfalls, and correlated subqueries into clean, equivalent SQL.", 10, 12, "Zap", 40),
     )
 
     val datasets: List<DatasetMeta> = listOf(

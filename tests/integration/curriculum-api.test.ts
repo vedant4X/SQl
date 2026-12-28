@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import mysql from "mysql2/promise";
+import { getCliSslConfig } from "../../scripts/lib/mysql-cli.mjs";
 import crypto from "node:crypto";
 import type { NextRequest } from "next/server";
 import { env } from "@/server/env";
@@ -47,6 +48,7 @@ describe("Curriculum API Integration Tests (Section 7A)", () => {
 
   beforeAll(async () => {
     appConn = await mysql.createConnection({
+      ssl: getCliSslConfig(),
       host: env.MYSQL_HOST,
       port: env.MYSQL_PORT,
       user: env.MYSQL_APP_USER,
@@ -71,8 +73,10 @@ describe("Curriculum API Integration Tests (Section 7A)", () => {
     await appConn.query(
       `INSERT INTO question_progress 
          (user_id, question_id, status, attempts, hints_used, solution_viewed, first_solved_at, best_runtime_ms, last_solved_at)
-       VALUES (?, 'select-all-departments', 'solved', 1, 0, 0, UTC_TIMESTAMP(3), 12, UTC_TIMESTAMP(3))`,
-      [testUserId]
+       VALUES
+         (?, 'select-all-departments', 'solved', 1, 0, 0, UTC_TIMESTAMP(3), 12, UTC_TIMESTAMP(3)),
+         (?, 'filter-engineering-department', 'solved', 1, 0, 0, UTC_TIMESTAMP(3), 21, UTC_TIMESTAMP(3))`,
+      [testUserId, testUserId]
     );
   });
 
@@ -91,12 +95,12 @@ describe("Curriculum API Integration Tests (Section 7A)", () => {
       expect(json.data).toHaveLength(10);
 
       const l1 = (json.data as CurriculumLevelMeta[]).find((l) => l.level === 1);
-      expect(l1?.questionCount).toBe(96);
+      expect(l1?.questionCount).toBe(120);
       expect(l1?.topicCount).toBe(3);
 
       for (let lvl = 2; lvl <= 10; lvl++) {
         const meta = (json.data as CurriculumLevelMeta[]).find((l) => l.level === lvl);
-        expect(meta?.questionCount).toBe(32);
+        expect(meta?.questionCount).toBe(40);
         expect(meta?.topicCount).toBe(1);
       }
     });
@@ -104,14 +108,14 @@ describe("Curriculum API Integration Tests (Section 7A)", () => {
 
   // 2. GET /api/topics/[slug]
   describe("GET /api/topics/[slug]", () => {
-    it("returns 32 questions for guest with status = null", async () => {
+    it("returns 40 questions for guest with status = null", async () => {
       const req = new Request(`${env.APP_BASE_URL}/api/topics/select-basics`);
       const res = await topicHandler(asNextRequest(req), { params: Promise.resolve({ slug: "select-basics" }) });
       expect(res.status).toBe(200);
       const json = await res.json();
       expect(json.ok).toBe(true);
       expect(json.data.topic.slug).toBe("select-basics");
-      expect(json.data.questions).toHaveLength(32);
+      expect(json.data.questions).toHaveLength(40);
 
       // Guest: all question statuses should be null
       (json.data.questions as QuestionSummary[]).forEach((q) => {
@@ -152,13 +156,13 @@ describe("Curriculum API Integration Tests (Section 7A)", () => {
       const res1 = await topicHandler(asNextRequest(req1), { params: Promise.resolve({ slug: "where-filtering" }) });
       expect(res1.status).toBe(200);
       const json1 = await res1.json();
-      expect(json1.data.questions).toHaveLength(32);
+      expect(json1.data.questions).toHaveLength(40);
 
       const req2 = new Request(`${env.APP_BASE_URL}/api/topics/distinct`);
       const res2 = await topicHandler(asNextRequest(req2), { params: Promise.resolve({ slug: "distinct" }) });
       expect(res2.status).toBe(200);
       const json2 = await res2.json();
-      expect(json2.data.questions).toHaveLength(32);
+      expect(json2.data.questions).toHaveLength(40);
     });
 
     it("returns 404 for nonexistent topic", async () => {
@@ -214,6 +218,24 @@ describe("Curriculum API Integration Tests (Section 7A)", () => {
       expect(q.userProgress).not.toBeNull();
       expect(q.userProgress?.status).toBe("solved");
       expect(q.userProgress?.bestRuntimeMs).toBe(12);
+    });
+
+    it("keeps saved progress on the same slug when its problem number moves from 33 to 41", async () => {
+      const req = new Request(`${env.APP_BASE_URL}/api/topics/where-filtering`, {
+        headers: { cookie: `${SESSION_COOKIE_NAME}=${sessionToken}` },
+      });
+      const res = await topicHandler(asNextRequest(req), {
+        params: Promise.resolve({ slug: "where-filtering" }),
+      });
+      expect(res.status).toBe(200);
+      const { data } = await res.json();
+      const questions = data.questions as QuestionSummary[];
+      expect(questions).toHaveLength(40);
+      expect(questions.at(-1)).toMatchObject({
+        slug: "filter-engineering-department",
+        problemNumber: 41,
+        status: "solved",
+      });
     });
 
     it("returns 404 for nonexistent question slug", async () => {

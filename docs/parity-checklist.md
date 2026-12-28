@@ -13,7 +13,7 @@ Every existing route, button, form, and flow verified before and after the upgra
 
 ## Public Pages
 - [x] `/` Landing: HeroSlider (3 slides, Prev/Next, `Start practicing` -> `/curriculum`, `Try a sample question`), HeroBlobs (`prefers-reduced-motion` safe), Lenis smooth scroll, 3 grading cards, 15 dataset cards (`#datasets`), 10 curriculum level cards — verified in Playwright (`phase1.spec.ts`)
-- [x] `/curriculum`: Level 1 active modules (3 topics, 96 questions) + all 10 mastery tiers with `GlassSurface` cards — verified via `next build` & `curriculum-api.test.ts`
+- [x] `/curriculum`: Level 1 active modules (3 topics, 120 questions) + all 10 mastery tiers with `GlassSurface` cards — verified via `next build` & `curriculum-api.test.ts`
 - [x] `/curriculum/[topic]`: Topic header, authenticated progress counter, ordered question list with `GlassSurface` rows — verified via `next build` & `curriculum-api.test.ts`
 - [x] `/privacy` and `/terms`: Accessible static legal pages + cross-links — verified in Playwright (`phase1.spec.ts`)
 

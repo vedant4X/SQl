@@ -26,7 +26,7 @@ test("browse, inspect and open a practice topic", async ({ page }) => {
   await expect(page).toHaveURL(/curriculum\/where-filtering$/);
   await expect(page.locator(".topic-disc strong")).toHaveText("WHERE & Logical Operators");
   await expect(page.locator("h1")).toContainText("WHERE");
-  await expect(page.locator('a[href^="/practice/"]')).toHaveCount(32);
+  await expect(page.locator('a[href^="/practice/"]')).toHaveCount(40);
 });
 
 test("the cover opens and releases its disc before the problems appear", async ({ page }) => {
@@ -68,12 +68,24 @@ test("browser Back puts the CD back in its original slot and closes the lid", as
   await expect(selected).toHaveAttribute("href", "/curriculum/where-filtering");
   await selected.click();
   await expect(page.locator(".topic-disc")).toBeVisible();
+  await page.evaluate(() => {
+    const flags = document.documentElement.dataset;
+    const observer = new MutationObserver(() => {
+      const scene = document.querySelector(".disc-flight[data-reverse]");
+      if (!scene) return;
+      const title = scene.querySelector(":scope > .record strong")?.textContent;
+      if (title) flags.returnedDisc = title;
+      if (scene.querySelector(".tray .record")) flags.returnedDiscSeated = "true";
+      if (scene.querySelector(".lid")?.getAnimations().length) flags.returnedLidClosing = "true";
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
   if (!reduced) {
-    const flight = page.locator(".disc-flight[data-reverse]");
-    await expect(flight.locator(":scope > .record strong")).toHaveText("WHERE & Logical Operators");
-    await expect(flight.locator(".tray .record")).toBeAttached();
+    await expect(page.locator("html")).toHaveAttribute("data-returned-disc", "WHERE & Logical Operators");
+    await expect(page.locator("html")).toHaveAttribute("data-returned-disc-seated", "true");
+    await expect(page.locator("html")).toHaveAttribute("data-returned-lid-closing", "true");
   }
   await expect(page.locator(".disc-flight")).toHaveCount(0);
   await expect(selected).toBeVisible();

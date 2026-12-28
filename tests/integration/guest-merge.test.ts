@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import mysql from "mysql2/promise";
+import { getCliSslConfig } from "../../scripts/lib/mysql-cli.mjs";
 import crypto from "node:crypto";
 import { env } from "@/server/env";
 import { POST as mergeGuestHandler } from "@/app/api/auth/merge-guest/route";
@@ -13,6 +14,7 @@ describe("Guest Progress & Playground Merge Tests (Section 11B & 18)", () => {
 
   beforeAll(async () => {
     appConn = await mysql.createConnection({
+      ssl: getCliSslConfig(),
       host: env.MYSQL_HOST,
       port: env.MYSQL_PORT,
       user: env.MYSQL_APP_USER,

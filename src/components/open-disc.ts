@@ -98,7 +98,9 @@ function fly(source: HTMLElement, stage: HTMLElement, headerDisc?: DOMRect) {
   const close = () => controller.abort();
   window.addEventListener("click", close, { signal, capture: true });
   window.addEventListener("touchstart", close, { signal, passive: true, capture: true });
-  const timeout = window.setTimeout(close, 1350);
+  // The return waits for each phase before moving the disc or closing the lid.
+  // Give those animation callbacks time to run on slow frames before cleaning up.
+  const timeout = window.setTimeout(close, headerDisc ? 5000 : 1350);
   signal.addEventListener("abort", () => {
     clearTimeout(timeout);
     scene.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());

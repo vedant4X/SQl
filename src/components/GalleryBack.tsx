@@ -18,6 +18,7 @@ export function GalleryBack({ slug }: { slug: string }) {
       className="mr-6 text-xs font-mono text-text-muted hover:text-accent-ink inline-flex items-center gap-1.5 focus-ring rounded mb-4"
       data-disc-link
       href="/"
+      scroll={false}
       onNavigate={() => prepareReturn(slug)}
     >
       <ArrowLeft size={14} /> Back to gallery

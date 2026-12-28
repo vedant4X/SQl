@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import mysql from "mysql2/promise";
+import { getCliSslConfig } from "../../scripts/lib/mysql-cli.mjs";
 import crypto from "node:crypto";
 import { env } from "@/server/env";
 import { POST as registerHandler } from "@/app/api/auth/register/route";
@@ -36,6 +37,7 @@ describe("Auth Lifecycle & Session Integration Tests (Section 6 & 7A)", () => {
 
   beforeAll(async () => {
     appConn = await mysql.createConnection({
+      ssl: getCliSslConfig(),
       host: env.MYSQL_HOST,
       port: env.MYSQL_PORT,
       user: env.MYSQL_APP_USER,

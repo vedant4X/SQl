@@ -7,7 +7,7 @@ test.describe("Curriculum & Topic Pages (Phase 4 E2E)", () => {
     // Check headings
     await expect(page.locator("h1")).toContainText("SQL Learning Path");
     await expect(page.getByText("OPEN CURRICULUM", { exact: true })).toBeVisible();
-    await expect(page.getByText("96 Interactive Problems")).toBeVisible();
+    await expect(page.getByText("120 Interactive Problems")).toBeVisible();
 
     // Check active topic titles
     await expect(page.locator("h3:has-text('SQL & SELECT Basics')")).toBeVisible();
@@ -32,9 +32,9 @@ test.describe("Curriculum & Topic Pages (Phase 4 E2E)", () => {
 
     await expect(page.locator("h1")).toContainText("SQL & SELECT Basics");
 
-    // Verify 32 problems are present
+    // Verify 40 problems are present
     const problemLinks = page.locator('a[href^="/practice/"]');
-    await expect(problemLinks).toHaveCount(32);
+    await expect(problemLinks).toHaveCount(40);
 
     // Verify first question
     await expect(page.getByText("Browse All Corporate Departments")).toBeVisible();
@@ -48,23 +48,23 @@ test.describe("Curriculum & Topic Pages (Phase 4 E2E)", () => {
     await expect(page.locator("h1")).toContainText("SQL Learning Path");
   });
 
-  test("renders /curriculum/where-filtering with 32 questions", async ({ page }) => {
+  test("renders /curriculum/where-filtering with 40 questions", async ({ page }) => {
     await page.goto("/curriculum/where-filtering");
     await expect(page.locator("h1")).toContainText("WHERE & Logical Operators");
 
     const problemLinks = page.locator('a[href^="/practice/"]');
-    await expect(problemLinks).toHaveCount(32);
+    await expect(problemLinks).toHaveCount(40);
 
-    await expect(page.getByText("#33")).toBeVisible();
+    await expect(page.getByText("#41", { exact: true })).toBeVisible();
     await expect(page.getByText("Filter Employees by Department ID")).toBeVisible();
   });
 
-  test("renders /curriculum/distinct with 32 questions", async ({ page }) => {
+  test("renders /curriculum/distinct with 40 questions", async ({ page }) => {
     await page.goto("/curriculum/distinct");
     await expect(page.locator("h1")).toContainText("DISTINCT Deduplication");
 
     const problemLinks = page.locator('a[href^="/practice/"]');
-    await expect(problemLinks).toHaveCount(32);
+    await expect(problemLinks).toHaveCount(40);
 
     await expect(page.getByText("Unique Customer Cities")).toBeVisible();
   });

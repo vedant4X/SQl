@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import mysql from "mysql2/promise";
+import { getCliSslConfig } from "../../scripts/lib/mysql-cli.mjs";
 import crypto from "node:crypto";
 import { env } from "@/server/env";
 import { HOSTILE_STRINGS } from "../fixtures/hostile-strings";
@@ -14,6 +15,7 @@ describe("Auth Hostile Input & Boundary Suite (Section 6A & 18)", () => {
 
   beforeAll(async () => {
     appConn = await mysql.createConnection({
+      ssl: getCliSslConfig(),
       host: env.MYSQL_HOST,
       port: env.MYSQL_PORT,
       user: env.MYSQL_APP_USER,

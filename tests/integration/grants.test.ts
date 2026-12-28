@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import mysql from "mysql2/promise";
+import { getCliSslConfig } from "../../scripts/lib/mysql-cli.mjs";
 import { env } from "@/server/env";
 
 describe("Database Privilege Isolation (Section 4 Grants)", () => {
@@ -7,6 +8,7 @@ describe("Database Privilege Isolation (Section 4 Grants)", () => {
 
   beforeAll(async () => {
     adminConnection = await mysql.createConnection({
+      ssl: getCliSslConfig(),
       host: env.MYSQL_HOST,
       port: env.MYSQL_PORT,
       user: env.MYSQL_ADMIN_USER,
@@ -16,6 +18,7 @@ describe("Database Privilege Isolation (Section 4 Grants)", () => {
 
   it("MYSQL_RO_USER: can SELECT from ds_% datasets", async () => {
     const roConn = await mysql.createConnection({
+      ssl: getCliSslConfig(),
       host: env.MYSQL_HOST,
       port: env.MYSQL_PORT,
       user: env.MYSQL_RO_USER,
@@ -34,6 +37,7 @@ describe("Database Privilege Isolation (Section 4 Grants)", () => {
 
   it("MYSQL_RO_USER: SELECT from quro_app.users MUST FAIL with Access Denied", async () => {
     const roConn = await mysql.createConnection({
+      ssl: getCliSslConfig(),
       host: env.MYSQL_HOST,
       port: env.MYSQL_PORT,
       user: env.MYSQL_RO_USER,
@@ -51,6 +55,7 @@ describe("Database Privilege Isolation (Section 4 Grants)", () => {
 
   it("MYSQL_RO_USER: CANNOT read ds_*_hidden1/hidden2 or discover hidden schemas via information_schema", async () => {
     const roConn = await mysql.createConnection({
+      ssl: getCliSslConfig(),
       host: env.MYSQL_HOST,
       port: env.MYSQL_PORT,
       user: env.MYSQL_RO_USER,
@@ -85,6 +90,7 @@ describe("Database Privilege Isolation (Section 4 Grants)", () => {
     if (!env.MYSQL_JUDGE_USER || !env.MYSQL_JUDGE_PASSWORD) return;
 
     const judgeConn = await mysql.createConnection({
+      ssl: getCliSslConfig(),
       host: env.MYSQL_HOST,
       port: env.MYSQL_PORT,
       user: env.MYSQL_JUDGE_USER,
@@ -105,6 +111,7 @@ describe("Database Privilege Isolation (Section 4 Grants)", () => {
 
   it("MYSQL_RO_USER: INSERT into ds_% table MUST FAIL with Access Denied", async () => {
     const roConn = await mysql.createConnection({
+      ssl: getCliSslConfig(),
       host: env.MYSQL_HOST,
       port: env.MYSQL_PORT,
       user: env.MYSQL_RO_USER,
@@ -123,6 +130,7 @@ describe("Database Privilege Isolation (Section 4 Grants)", () => {
 
   it("MYSQL_RW_USER: SELECT from ds_% MUST FAIL with Access Denied", async () => {
     const rwConn = await mysql.createConnection({
+      ssl: getCliSslConfig(),
       host: env.MYSQL_HOST,
       port: env.MYSQL_PORT,
       user: env.MYSQL_RW_USER,
@@ -140,6 +148,7 @@ describe("Database Privilege Isolation (Section 4 Grants)", () => {
 
   it("MYSQL_RW_USER: SELECT from quro_app MUST FAIL with Access Denied", async () => {
     const rwConn = await mysql.createConnection({
+      ssl: getCliSslConfig(),
       host: env.MYSQL_HOST,
       port: env.MYSQL_PORT,
       user: env.MYSQL_RW_USER,
@@ -162,6 +171,7 @@ describe("Database Privilege Isolation (Section 4 Grants)", () => {
     await adminConnection.query(`CREATE DATABASE IF NOT EXISTS \`${testPlaySchema}\`;`);
 
     const rwConn = await mysql.createConnection({
+      ssl: getCliSslConfig(),
       host: env.MYSQL_HOST,
       port: env.MYSQL_PORT,
       user: env.MYSQL_RW_USER,

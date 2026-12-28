@@ -101,7 +101,7 @@ describe("Mobile API endpoints & Google PKCE handoff", () => {
     expect(authRes.status).toBe(200);
     const json = await authRes.json();
     expect(json.ok).toBe(true);
-    expect(json.data.totalQuestions).toBe(384);
+    expect(json.data.totalQuestions).toBe(480);
     expect(Array.isArray(json.data.recommendedQuestions)).toBe(true);
   });
 

@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import mysql from "mysql2/promise";
+import { getCliSslConfig } from "../../scripts/lib/mysql-cli.mjs";
 import bcrypt from "bcryptjs";
 
 function loadLocalEnv() {
@@ -37,6 +38,7 @@ async function switchToPlainEditorIfNeeded(page: import("@playwright/test").Page
 
 async function openDbConn() {
   return mysql.createConnection({
+    ssl: getCliSslConfig(),
     host: process.env.MYSQL_HOST || "localhost",
     port: parseInt(process.env.MYSQL_PORT || "3306", 10),
     user: process.env.MYSQL_ADMIN_USER || "root",

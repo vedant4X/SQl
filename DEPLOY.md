@@ -25,6 +25,8 @@ With both credentials set, Google handles new accounts and sign-in. If existing 
 
 ## 2. Readiness & Verification Matrix
 
+The current curriculum contains 480 questions, with 40 per topic and 120 in Level 1. The verification counts in the matrix record the original preview and readiness runs.
+
 | Check Area | Status | Evidence |
 | --- | --- | --- |
 | Full local verification & production build (`npm run verify`) | **PASS** | `npm run verify`: `tsc --noEmit`, `eslint --max-warnings 0`, `16` unit files (`137` tests), `19` integration files (`108` tests), `384` questions validated via `content:validate`, `check:grep`, `check:scripts`, and `next build` (`50` routes / `36` static) all exited `0`. |

@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import mysql from "mysql2/promise";
+import { getCliSslConfig } from "../../scripts/lib/mysql-cli.mjs";
 
 function loadLocalEnv() {
   for (const file of [".env.local", ".env"]) {
@@ -26,6 +27,7 @@ loadLocalEnv();
 
 async function getAppConnection() {
   return mysql.createConnection({
+    ssl: getCliSslConfig(),
     host: process.env.MYSQL_HOST || "localhost",
     port: parseInt(process.env.MYSQL_PORT || "3306", 10),
     user: process.env.MYSQL_APP_USER || "quro_app_user",
