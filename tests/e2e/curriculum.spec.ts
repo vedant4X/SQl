@@ -5,7 +5,7 @@ test.describe("Curriculum & Topic Pages (Phase 4 E2E)", () => {
     await page.goto("/curriculum");
 
     // Check headings
-    await expect(page.locator("h1")).toContainText("SQL Learning Path");
+    await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText("SQL Learning Path");
     await expect(page.getByText("OPEN CURRICULUM", { exact: true })).toBeVisible();
     await expect(page.getByText("120 Interactive Problems")).toBeVisible();
 
@@ -30,7 +30,7 @@ test.describe("Curriculum & Topic Pages (Phase 4 E2E)", () => {
       page.locator('a[href="/curriculum/select-basics"]').first().click(),
     ]);
 
-    await expect(page.locator("h1")).toContainText("SQL & SELECT Basics");
+    await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText("SQL & SELECT Basics");
 
     // Verify 40 problems are present
     const problemLinks = page.locator('a[href^="/practice/"]');
@@ -45,12 +45,12 @@ test.describe("Curriculum & Topic Pages (Phase 4 E2E)", () => {
       page.getByRole("link", { name: /Back to Curriculum/i }).click(),
     ]);
 
-    await expect(page.locator("h1")).toContainText("SQL Learning Path");
+    await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText("SQL Learning Path");
   });
 
   test("renders /curriculum/where-filtering with 40 questions", async ({ page }) => {
     await page.goto("/curriculum/where-filtering");
-    await expect(page.locator("h1")).toContainText("WHERE & Logical Operators");
+    await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText("WHERE & Logical Operators");
 
     const problemLinks = page.locator('a[href^="/practice/"]');
     await expect(problemLinks).toHaveCount(40);
@@ -61,7 +61,7 @@ test.describe("Curriculum & Topic Pages (Phase 4 E2E)", () => {
 
   test("renders /curriculum/distinct with 40 questions", async ({ page }) => {
     await page.goto("/curriculum/distinct");
-    await expect(page.locator("h1")).toContainText("DISTINCT Deduplication");
+    await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText("DISTINCT Deduplication");
 
     const problemLinks = page.locator('a[href^="/practice/"]');
     await expect(problemLinks).toHaveCount(40);
