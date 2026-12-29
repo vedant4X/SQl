@@ -1,0 +1,83 @@
+{
+  "before": {
+    "columns": [
+      "customer_id"
+    ],
+    "rows": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ]
+    ]
+  },
+  "pattern": "iv-anti-join",
+  "oneLine": "EXCEPT keeps rows from the first result absent from the second.",
+  "explanation": [
+    "A difference has direction.",
+    "Starting from the directory and removing purchase IDs finds inactivity while reversing those roles tests for unknown buyers."
+  ],
+  "picture": "Trace this sample through the first query. Only the inactive shopper remains.",
+  "syntax": "SELECT k FROM a EXCEPT SELECT k FROM b",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id FROM customers EXCEPT SELECT customer_id FROM orders ORDER BY customer_id",
+      "why": "Only the inactive shopper remains.",
+      "output": {
+        "columns": [
+          "customer_id"
+        ],
+        "rows": [
+          [
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id FROM orders EXCEPT ALL SELECT customer_id FROM orders WHERE status='completed' ORDER BY customer_id",
+      "why": "Subtract one occurrence for each completed purchase, leaving the pending occurrence.",
+      "output": {
+        "columns": [
+          "customer_id"
+        ],
+        "rows": [
+          [
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "ALL floors negative counts at zero.",
+    "NULLs can cancel across branches."
+  ],
+  "mistake": {
+    "wrong": "Use plain EXCEPT for inventory quantities and a single match removes every copy.",
+    "fix": "Use EXCEPT ALL to subtract occurrence counts."
+  },
+  "mysql": "MySQL 8.0.31 introduced EXCEPT including its ALL variant.",
+  "interview": {
+    "question": "Why might EXCEPT differ from NOT EXISTS?",
+    "answer": "Distinct output and NULL matching can both change the answer."
+  },
+  "recall": [
+    "EXCEPT keeps rows from the first result absent from the second.",
+    "Use EXCEPT ALL to subtract occurrence counts.",
+    "ALL floors negative counts at zero."
+  ],
+  "prerequisites": [
+    "intersect"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT customer_id FROM customers ORDER BY customer_id"
+}

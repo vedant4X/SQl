@@ -74,8 +74,8 @@
   },
   "mysql": "MySQL accepts != alongside standard <> for inequality.",
   "interview": {
-    "question": "How would you keep exactly the threshold?",
-    "answer": "Include equality with >=."
+    "question": "How do you include the minimum allowed price?",
+    "answer": "Use >= to keep the minimum itself and every price above it."
   },
   "recall": [
     "A comparison asks how two values relate.",

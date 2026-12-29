@@ -25,13 +25,13 @@
     "An operator connects values in a formula.",
     "Multiplication binds more tightly than addition, so a flat fee added after a product is charged once."
   ],
-  "picture": "Trace this sample through the first query. The parentheses move the fee inside each unit.",
+  "picture": "Compare adding a single fee to charging it on each of three units.",
   "syntax": "(a + b) * c",
   "examples": [
     {
       "dataset": "ecommercedb",
-      "query": "SELECT price,price+2*3 AS flat, (price+2)*3 AS per_unit FROM products ORDER BY product_id",
-      "why": "The parentheses move the fee inside each unit.",
+      "query": "SELECT price,price*3+2 AS flat, (price+2)*3 AS per_unit FROM products ORDER BY product_id",
+      "why": "The flat fee applies once to three units. Inside parentheses it applies to each unit.",
       "output": {
         "columns": [
           "price",
@@ -41,17 +41,17 @@
         "rows": [
           [
             "120.00",
-            "126.00",
+            "362.00",
             "366.00"
           ],
           [
             "45.00",
-            "51.00",
+            "137.00",
             "141.00"
           ],
           [
             "300.00",
-            "306.00",
+            "902.00",
             "906.00"
           ]
         ]

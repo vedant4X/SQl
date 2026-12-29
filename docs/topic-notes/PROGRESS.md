@@ -92,9 +92,9 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 ### 8. Set operations
 
 - Combining
-  - [ ] UNION vs UNION ALL
-  - [ ] INTERSECT
-  - [ ] EXCEPT
+  - [x] UNION vs UNION ALL
+  - [x] INTERSECT
+  - [x] EXCEPT
 
 ### 9. Subqueries
 
@@ -220,6 +220,8 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated joins/basic schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated joins/patterns schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated joins/pitfalls schema and read sample inputs and both outputs per new lesson from MySQL.
+- M2 CodeRabbit reported four minor issues. Clarified minimum price, self references and scalar NULL semantics. Corrected fee arithmetic and checked its values on MySQL. The first input exists, interview links are separate from diagrams and the cursor uses a required date.
+- Validated set-operations/combining schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

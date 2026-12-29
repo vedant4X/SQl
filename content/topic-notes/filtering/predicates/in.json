@@ -72,7 +72,7 @@
     }
   ],
   "edges": [
-    "An unmatched list containing NULL gives unknown.",
+    "For a scalar value, an unmatched list containing NULL yields unknown. For tuples a definite mismatch in one field makes that pair unequal.",
     "An empty literal list is invalid."
   ],
   "mistake": {
@@ -87,7 +87,7 @@
   "recall": [
     "IN checks whether a value matches any candidate.",
     "Compare tuples together.",
-    "An unmatched list containing NULL gives unknown."
+    "Check nullable candidates before excluding matches."
   ],
   "prerequisites": [
     "between"

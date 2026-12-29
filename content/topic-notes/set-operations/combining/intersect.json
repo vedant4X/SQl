@@ -1,0 +1,86 @@
+{
+  "before": {
+    "columns": [
+      "customer_id"
+    ],
+    "rows": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-cohort",
+  "oneLine": "INTERSECT keeps values present in both results.",
+  "explanation": [
+    "An intersection records shared membership.",
+    "Both inputs describe the same attribute and the result includes each common combination once by default."
+  ],
+  "picture": "Trace this sample through the first query. Only customers with receipts overlap.",
+  "syntax": "SELECT k FROM a INTERSECT SELECT k FROM b",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id FROM orders INTERSECT SELECT customer_id FROM customers ORDER BY customer_id",
+      "why": "Only customers with receipts overlap.",
+      "output": {
+        "columns": [
+          "customer_id"
+        ],
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id FROM order_items WHERE order_id=1001 INTERSECT ALL SELECT product_id FROM order_items WHERE order_id=1003 ORDER BY product_id",
+      "why": "The mouse appears in both baskets and survives once.",
+      "output": {
+        "columns": [
+          "product_id"
+        ],
+        "rows": [
+          [
+            20
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Disjoint inputs return nothing.",
+    "ALL keeps the smaller frequency for each shared tuple."
+  ],
+  "mistake": {
+    "wrong": "Include the order ID too and two separate baskets share no entire row.",
+    "fix": "Compare product IDs alone for overlap."
+  },
+  "mysql": "MySQL supports INTERSECT from 8.0.31 and gives it higher precedence than UNION and EXCEPT.",
+  "interview": {
+    "question": "How would you emulate distinct intersection?",
+    "answer": "Select distinct left keys with a null-safe existence test."
+  },
+  "recall": [
+    "INTERSECT keeps values present in both results.",
+    "Compare product IDs alone for overlap.",
+    "Disjoint inputs return nothing."
+  ],
+  "prerequisites": [
+    "union"
+  ],
+  "related": [
+    "except"
+  ],
+  "input": "SELECT customer_id FROM orders ORDER BY order_id"
+}

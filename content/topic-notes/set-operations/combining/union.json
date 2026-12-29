@@ -1,0 +1,99 @@
+{
+  "before": {
+    "columns": [
+      "customer_id"
+    ],
+    "rows": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "UNION ALL stacks results and UNION eliminates repeated rows across the stack.",
+  "explanation": [
+    "A branch is one contributing query.",
+    "Columns align by position and every branch must return the same number of fields."
+  ],
+  "picture": "Trace this sample through the first query. The directory extends the buyer list by one new ID.",
+  "syntax": "SELECT k FROM a UNION ALL SELECT k FROM b",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id FROM orders UNION SELECT customer_id FROM customers ORDER BY customer_id",
+      "why": "The directory extends the buyer list by one new ID.",
+      "output": {
+        "columns": [
+          "customer_id"
+        ],
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT id,COUNT(*) AS appearances FROM (SELECT customer_id AS id FROM customers UNION ALL SELECT customer_id FROM orders) x GROUP BY id ORDER BY id",
+      "why": "Buyer 1 appears once in the directory and twice in the receipts.",
+      "output": {
+        "columns": [
+          "id",
+          "appearances"
+        ],
+        "rows": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A repeated NULL collapses with UNION.",
+    "Only the last ORDER BY sorts the combined result."
+  ],
+  "mistake": {
+    "wrong": "Use UNION for event logs and identical events disappear.",
+    "fix": "Stack events with UNION ALL and keep source identifiers."
+  },
+  "mysql": "MySQL takes output names from the first branch and reconciles types across branches.",
+  "interview": {
+    "question": "Which usually requires less work?",
+    "answer": "UNION ALL skips duplicate elimination."
+  },
+  "recall": [
+    "UNION ALL stacks results and UNION eliminates repeated rows across the stack.",
+    "Stack events with UNION ALL and keep source identifiers.",
+    "A repeated NULL collapses with UNION."
+  ],
+  "prerequisites": [
+    "comparisons"
+  ],
+  "related": [
+    "intersect"
+  ],
+  "input": "SELECT customer_id FROM orders ORDER BY order_id"
+}

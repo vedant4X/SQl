@@ -20,7 +20,7 @@
     ]
   },
   "pattern": "iv-duplicates",
-  "oneLine": "A primary key identifies one row and a foreign key points to a row in another table.",
+  "oneLine": "A primary key identifies one row. A foreign key references a key in the same or another table.",
   "explanation": [
     "A key is a column or combination of columns used for identification.",
     "A primary key must be unique and present, while a foreign key can repeat as several orders refer to one customer."
@@ -86,7 +86,7 @@
     "answer": "An enforced foreign key rejects a non-NULL reference without a parent."
   },
   "recall": [
-    "A primary key identifies one row and a foreign key points to a row in another table.",
+    "A primary key identifies one row and a foreign key points to a row in the same or another table.",
     "Keep order_id unique and allow repeated customer IDs.",
     "An optional reference can be NULL."
   ],

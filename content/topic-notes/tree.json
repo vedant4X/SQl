@@ -366,5 +366,33 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "set-operations",
+    "title": "Set operations",
+    "summary": "Combine result sets and decide what to do with repeated rows.",
+    "curriculum": [
+      "distinct"
+    ],
+    "subtopics": [
+      {
+        "slug": "combining",
+        "title": "Combining",
+        "concepts": [
+          {
+            "slug": "union",
+            "title": "UNION vs UNION ALL"
+          },
+          {
+            "slug": "intersect",
+            "title": "INTERSECT"
+          },
+          {
+            "slug": "except",
+            "title": "EXCEPT"
+          }
+        ]
+      }
+    ]
   }
 ]
