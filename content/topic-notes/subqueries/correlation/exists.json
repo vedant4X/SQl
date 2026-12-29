@@ -1,55 +1,37 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "name"
-    ],
-    "rows": [
-      [
-        1,
-        "Alice Johnson"
-      ],
-      [
-        2,
-        "Bob Williams"
-      ],
-      [
-        3,
-        "Charlie Brown"
-      ]
-    ]
-  },
-  "pattern": "iv-anti-join",
   "oneLine": "EXISTS tests for a returned row and NOT EXISTS tests for none.",
   "explanation": [
     "A witness is any row satisfying the inner restrictions.",
     "The outer row passes a positive existence test as soon as a witness is available."
   ],
-  "picture": "Trace this sample through the first query. Even a projected NULL provides a witness.",
   "syntax": "WHERE EXISTS (SELECT 1 FROM b WHERE b.id=a.id)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT c.name FROM customers c WHERE EXISTS (SELECT NULL FROM orders o WHERE o.customer_id=c.customer_id) ORDER BY c.customer_id",
-      "why": "Even a projected NULL provides a witness.",
+      "dataset": "collegedb",
+      "sources": [
+        "students",
+        "enrollments"
+      ],
+      "question": "Who has at least one A and no B?",
+      "query": "SELECT s.name\nFROM students s\nWHERE EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id=s.student_id AND grade='A') AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id=s.student_id AND grade='B')\nORDER BY s.student_id",
+      "why": "Ada's two A grades satisfy the first test and neither breaks the second. Claude qualifies with a single A. Grace has a B.",
       "output": {
         "columns": [
           "name"
         ],
         "rows": [
           [
-            "Alice Johnson"
+            "Ada Lovelace"
           ],
           [
-            "Bob Williams"
+            "Claude Shannon"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT c.name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id) AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id AND o.status='pending') ORDER BY c.customer_id",
-      "why": "Require purchase history and exclude buyers with a pending receipt.",
+      "query": "SELECT c.name\nFROM customers c\nWHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id) AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id AND o.status='pending')\nORDER BY c.customer_id",
       "output": {
         "columns": [
           "name"
@@ -59,7 +41,13 @@
             "Bob Williams"
           ]
         ]
-      }
+      },
+      "why": "Require purchase history and exclude buyers with a pending receipt.",
+      "question": "Which buyers have purchase history without a pending receipt?",
+      "sources": [
+        "customers",
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -86,5 +74,5 @@
   "related": [
     "not-in-null"
   ],
-  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+  "pattern": "iv-anti-join"
 }

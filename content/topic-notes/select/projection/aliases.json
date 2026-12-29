@@ -1,70 +1,43 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "quantity"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1001,
-        2
-      ],
-      [
-        1002,
-        1
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-conditional-agg",
   "oneLine": "An alias gives a result or table a local name.",
   "explanation": [
     "A column alias labels a calculated value.",
     "A table alias shortens references within the query block that defines it."
   ],
-  "picture": "Trace this sample through the first query. The same quantities now carry a report label.",
   "syntax": "SELECT t.x AS label FROM source AS t",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id AS receipt,quantity AS units FROM order_items ORDER BY order_id,product_id",
-      "why": "The same quantities now carry a report label.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses"
+      ],
+      "question": "Can the catalog use friendlier headings for a student report?",
+      "query": "SELECT title AS course_name, credits AS credit_hours\nFROM courses\nORDER BY course_id",
+      "why": "The headings change from title and credits to course_name and credit_hours. The titles and numbers come straight from the same rows.",
       "output": {
         "columns": [
-          "receipt",
-          "units"
+          "course_name",
+          "credit_hours"
         ],
         "rows": [
           [
-            1001,
-            1
+            "Databases & SQL",
+            4
           ],
           [
-            1001,
-            2
+            "Algorithms",
+            4
           ],
           [
-            1002,
-            1
-          ],
-          [
-            1003,
-            1
+            "Linear Algebra",
+            3
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT i.order_id AS receipt,SUM(i.quantity*i.unit_price) AS total FROM order_items i GROUP BY i.order_id ORDER BY total DESC,receipt",
-      "why": "The sort can use both labels after grouping.",
+      "query": "SELECT i.order_id AS receipt, SUM(i.quantity*i.unit_price) AS total\nFROM order_items i\nGROUP BY i.order_id\nORDER BY total DESC, receipt",
       "output": {
         "columns": [
           "receipt",
@@ -84,7 +57,12 @@
             "45.00"
           ]
         ]
-      }
+      },
+      "why": "The sort can use both labels after grouping.",
+      "question": "How can you sort a basket report by its calculated total?",
+      "sources": [
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -111,5 +89,5 @@
   "related": [
     "expressions"
   ],
-  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-conditional-agg"
 }

@@ -3,49 +3,6 @@
   "title": "Median and percentiles by sorted position",
   "pattern": "Median, percentile, nearest rank",
   "oneLine": "A percentile is a position in sorted data. The median uses the middle value, or the average of both middle values.",
-  "picture": {
-    "text": "Lay the four measurements on a number line. The center is between the second and third points, even when no row lands at that center.",
-    "before": {
-      "columns": [
-        "Position",
-        "Value"
-      ],
-      "rows": [
-        [
-          1,
-          4
-        ],
-        [
-          2,
-          6
-        ],
-        [
-          3,
-          10
-        ],
-        [
-          4,
-          20
-        ]
-      ]
-    },
-    "after": {
-      "columns": [
-        "Measure",
-        "Value"
-      ],
-      "rows": [
-        [
-          "Median",
-          8
-        ],
-        [
-          "75th nearest rank",
-          10
-        ]
-      ]
-    }
-  },
   "signals": [
     "“Find the middle value”",
     "“Use the nearest-rank 75th percentile”"
@@ -81,7 +38,12 @@
           "3"
         ]
       ]
-    }
+    },
+    "question": "Where do the median and the 75th percentile fall in the sorted prices?",
+    "why": "Sort 45, 120 and 300. The middle is 120 at position two. Compare that with the separate 75th-percentile target at position three.",
+    "sources": [
+      "products"
+    ]
   },
   "steps": [
     "Sort observations and keep their original count, including repeated values.",

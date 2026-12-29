@@ -1,33 +1,20 @@
 {
-  "before": {
-    "columns": [
-      "payment_id",
-      "amount"
-    ],
-    "rows": [
-      [
-        501,
-        "210.00"
-      ],
-      [
-        502,
-        "300.00"
-      ]
-    ]
-  },
-  "pattern": "iv-null-traps",
   "oneLine": "NULL marks missing information and differs from zero or empty text.",
   "explanation": [
     "A missing payment can mean that a shopper has yet to pay.",
     "A left join keeps each order and fills unavailable payment columns with NULL."
   ],
-  "picture": "Trace this sample through the first query. The pending receipt survives without a payment amount.",
   "syntax": "value IS NULL",
   "examples": [
     {
       "dataset": "ecommercedb",
-      "query": "SELECT o.order_id,p.amount FROM orders o LEFT JOIN payments p ON p.order_id=o.order_id ORDER BY o.order_id",
-      "why": "The pending receipt survives without a payment amount.",
+      "sources": [
+        "orders",
+        "payments"
+      ],
+      "question": "Which orders still need a payment record?",
+      "query": "SELECT o.order_id, p.amount\nFROM orders o\nLEFT JOIN payments p ON o.order_id = p.order_id\nORDER BY o.order_id",
+      "why": "The payment table has no match for 1003. The amount is NULL because the amount is missing. A recorded payment of zero would have a known amount.",
       "output": {
         "columns": [
           "order_id",
@@ -51,8 +38,7 @@
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT COUNT(*) AS receipts,COUNT(p.amount) AS paid,COUNT(*)-COUNT(p.amount) AS absent FROM orders o LEFT JOIN payments p ON p.order_id=o.order_id",
-      "why": "Only populated amounts contribute to the second count. This assumes at most one payment per receipt in this sample.",
+      "query": "SELECT COUNT(*) AS receipts, COUNT(p.amount) AS paid, COUNT(*)-COUNT(p.amount) AS absent\nFROM orders o\nLEFT JOIN payments p ON p.order_id=o.order_id",
       "output": {
         "columns": [
           "receipts",
@@ -66,7 +52,13 @@
             1
           ]
         ]
-      }
+      },
+      "why": "Only populated amounts contribute to the second count. This assumes at most one payment per receipt in this sample.",
+      "question": "How many receipts have a known payment and how many are missing one?",
+      "sources": [
+        "orders",
+        "payments"
+      ]
     }
   ],
   "edges": [
@@ -93,5 +85,5 @@
   "related": [
     "statement-categories"
   ],
-  "input": "SELECT payment_id, amount FROM payments ORDER BY payment_id"
+  "pattern": "iv-null-traps"
 }

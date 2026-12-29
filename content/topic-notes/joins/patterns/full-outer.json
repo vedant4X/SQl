@@ -1,57 +1,35 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "name"
-    ],
-    "rows": [
-      [
-        1,
-        "Alice Johnson"
-      ],
-      [
-        2,
-        "Bob Williams"
-      ],
-      [
-        3,
-        "Charlie Brown"
-      ]
-    ]
-  },
-  "pattern": "iv-anti-join",
   "oneLine": "A full outer result retains matches and unpaired records from either source.",
   "explanation": [
     "A left join already contains all pairs and unmatched left rows.",
     "Append just the unmatched right rows to avoid repeating any successful pair."
   ],
-  "picture": "Trace this sample through the first query. The first half preserves even the inactive buyer.",
   "syntax": "a LEFT JOIN b ON predicate UNION ALL b LEFT JOIN a ON predicate WHERE a.id IS NULL",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,o.order_id FROM customers c LEFT JOIN orders o USING(customer_id) ORDER BY c.customer_id,o.order_id",
-      "why": "The first half preserves even the inactive buyer.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "Who took Databases or earned an A in any course?",
+      "query": "WITH database_class AS (\n  SELECT student_id FROM enrollments WHERE course_id = 101\n), a_students AS (\n  SELECT DISTINCT student_id FROM enrollments WHERE grade = 'A'\n)\nSELECT d.student_id AS took_databases, a.student_id AS earned_a\nFROM database_class d\nLEFT JOIN a_students a USING (student_id)\nUNION ALL\nSELECT d.student_id, a.student_id\nFROM a_students a\nLEFT JOIN database_class d USING (student_id)\nWHERE d.student_id IS NULL\nORDER BY took_databases, earned_a",
+      "why": "Student 1001 appears in both lists. Student 1002 only took Databases and student 1003 only earned an A elsewhere. The second join adds just the student missing from the first list.",
       "output": {
         "columns": [
-          "customer_id",
-          "order_id"
+          "took_databases",
+          "earned_a"
         ],
         "rows": [
           [
-            1,
-            1001
-          ],
-          [
-            1,
+            null,
             1003
           ],
           [
-            2,
-            1002
+            1001,
+            1001
           ],
           [
-            3,
+            1002,
             null
           ]
         ]
@@ -59,8 +37,7 @@
     },
     {
       "dataset": "ecommercedb",
-      "query": "WITH buyers AS (SELECT customer_id FROM customers WHERE customer_id<>2) SELECT b.customer_id,o.order_id FROM buyers b LEFT JOIN orders o USING(customer_id) UNION ALL SELECT b.customer_id,o.order_id FROM orders o LEFT JOIN buyers b USING(customer_id) WHERE b.customer_id IS NULL ORDER BY customer_id,order_id",
-      "why": "Exclude buyer 2 from the directory. The second branch recovers that receipt without duplicating buyer 1.",
+      "query": "WITH buyers AS (SELECT customer_id FROM customers WHERE customer_id<>2)\nSELECT b.customer_id, o.order_id\nFROM buyers b\nLEFT JOIN orders o USING(customer_id)\nUNION ALL SELECT b.customer_id, o.order_id\nFROM orders o\nLEFT JOIN buyers b USING(customer_id)\nWHERE b.customer_id IS NULL\nORDER BY customer_id, order_id",
       "output": {
         "columns": [
           "customer_id",
@@ -84,7 +61,13 @@
             null
           ]
         ]
-      }
+      },
+      "why": "Exclude buyer 2 from the directory. The second branch recovers that receipt without duplicating buyer 1.",
+      "question": "What does the combined list look like when buyer 2 is missing from the directory?",
+      "sources": [
+        "customers",
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -111,5 +94,5 @@
   "related": [
     "on-vs-where"
   ],
-  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+  "pattern": "iv-anti-join"
 }

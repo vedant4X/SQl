@@ -4,62 +4,40 @@
     "A database groups related tables. Every column has a type, such as an integer for an ID or a date for a purchase day. Each row holds the values for one observation. In orders that observation is a purchase. In order_items it is one product on a purchase.",
     "Ask what a row counts before doing arithmetic. This level of detail is called the grain. SELECT chooses which columns appear. Leaving out an identifier can make different rows look identical."
   ],
-  "picture": "A receipt has a header and several lines. Compare the order numbers with the number of lines on each receipt.",
-  "before": {
-    "columns": [
-      "order_id",
-      "customer_id",
-      "status"
-    ],
-    "rows": [
-      [
-        1001,
-        1,
-        "completed"
-      ],
-      [
-        1002,
-        2,
-        "completed"
-      ],
-      [
-        1003,
-        1,
-        "pending"
-      ]
-    ]
-  },
   "syntax": "SELECT column_name, another_column FROM table_name",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id, customer_id FROM orders ORDER BY order_id",
-      "why": "Customer 1 appears twice because two different order IDs belong to the same shopper.",
+      "dataset": "collegedb",
+      "sources": [
+        "students"
+      ],
+      "question": "Who joined the college, and in which year?",
+      "query": "SELECT name, enrollment_year\nFROM students\nORDER BY student_id",
+      "why": "Read across Ada's row. Her name and 2022 describe the same student. Read down enrollment_year to compare her with Grace and Claude.",
       "output": {
         "columns": [
-          "order_id",
-          "customer_id"
+          "name",
+          "enrollment_year"
         ],
         "rows": [
           [
-            1001,
-            1
+            "Ada Lovelace",
+            2022
           ],
           [
-            1002,
-            2
+            "Grace Hopper",
+            2022
           ],
           [
-            1003,
-            1
+            "Claude Shannon",
+            2023
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id, COUNT(*) AS line_count, SUM(quantity) AS units FROM order_items GROUP BY order_id ORDER BY order_id",
-      "why": "Order 1001 has two lines. One line contains two units, so the basket has three units. GROUP BY collects rows with the same order ID before counting.",
+      "query": "SELECT order_id, COUNT(*) AS line_count, SUM(quantity) AS units\nFROM order_items\nGROUP BY order_id\nORDER BY order_id",
       "output": {
         "columns": [
           "order_id",
@@ -83,7 +61,12 @@
             "1"
           ]
         ]
-      }
+      },
+      "why": "Order 1001 has two lines. One line contains two units, so the basket has three units. GROUP BY collects rows with the same order ID before counting.",
+      "question": "How many product lines and individual units are on each receipt?",
+      "sources": [
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -108,6 +91,5 @@
   "related": [
     "keys"
   ],
-  "pattern": "iv-duplicates",
-  "input": "SELECT order_id, customer_id, status FROM orders ORDER BY order_id"
+  "pattern": "iv-duplicates"
 }

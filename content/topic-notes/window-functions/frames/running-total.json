@@ -1,75 +1,47 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "quantity"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1001,
-        2
-      ],
-      [
-        1002,
-        1
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-running-total",
   "oneLine": "A running total adds each new contribution to all earlier contributions.",
   "explanation": [
     "A prefix contains the rows from the beginning through a chosen position.",
     "A growing prefix frame lets SUM report the accumulated measure beside each input."
   ],
-  "picture": "Trace this sample through the first query. The total rises by the exact units on each line.",
   "syntax": "SUM(x) OVER (ORDER BY id ROWS UNBOUNDED PRECEDING)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,quantity,SUM(quantity) OVER(ORDER BY order_id,product_id ROWS UNBOUNDED PRECEDING) AS cumulative FROM order_items ORDER BY order_id,product_id",
-      "why": "The total rises by the exact units on each line.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses"
+      ],
+      "question": "How many credits accumulate as each course is added?",
+      "query": "SELECT course_id, credits, SUM(credits) OVER (ORDER BY course_id ROWS UNBOUNDED PRECEDING) AS credits_so_far\nFROM courses\nORDER BY course_id",
+      "why": "Start at four credits. The next four bring the total to eight. Linear Algebra adds three more for eleven.",
       "output": {
         "columns": [
-          "order_id",
-          "quantity",
-          "cumulative"
+          "course_id",
+          "credits",
+          "credits_so_far"
         ],
         "rows": [
           [
-            1001,
-            1,
-            "1"
-          ],
-          [
-            1001,
-            2,
-            "3"
-          ],
-          [
-            1002,
-            1,
+            101,
+            4,
             "4"
           ],
           [
-            1003,
-            1,
-            "5"
+            102,
+            4,
+            "8"
+          ],
+          [
+            201,
+            3,
+            "11"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id,SUM(quantity) AS units,SUM(SUM(quantity)) OVER(ORDER BY order_id ROWS UNBOUNDED PRECEDING) AS through_receipt FROM order_items GROUP BY order_id ORDER BY order_id",
-      "why": "Finishing each basket first produces a balance only at receipt boundaries.",
+      "query": "SELECT order_id, SUM(quantity) AS units, SUM(SUM(quantity)) OVER(ORDER BY order_id ROWS UNBOUNDED PRECEDING) AS through_receipt\nFROM order_items\nGROUP BY order_id\nORDER BY order_id",
       "output": {
         "columns": [
           "order_id",
@@ -93,7 +65,12 @@
             "5"
           ]
         ]
-      }
+      },
+      "why": "Finishing each basket first produces a balance only at receipt boundaries.",
+      "question": "How many units have been ordered through the end of each basket?",
+      "sources": [
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -120,5 +97,5 @@
   "related": [
     "moving-average"
   ],
-  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-running-total"
 }

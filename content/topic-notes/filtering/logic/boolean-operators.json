@@ -1,62 +1,54 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "status"
-    ],
-    "rows": [
-      [
-        1,
-        "completed"
-      ],
-      [
-        2,
-        "completed"
-      ],
-      [
-        1,
-        "pending"
-      ]
-    ]
-  },
-  "pattern": "iv-conditional-agg",
   "oneLine": "AND requires both tests, OR accepts either and NOT reverses a known result.",
   "explanation": [
     "Combine predicates to describe a policy.",
     "Parentheses make the policy visible and prevent a shared test from attaching only to the last alternative."
   ],
-  "picture": "Trace this sample through the first query. Only the completed receipt for buyer 1 remains.",
   "syntax": "WHERE (a OR b) AND NOT c",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id FROM orders WHERE customer_id=1 AND status<>'pending' ORDER BY order_id",
-      "why": "Only the completed receipt for buyer 1 remains.",
+      "dataset": "collegedb",
+      "sources": [
+        "students"
+      ],
+      "question": "Which 2022 entrants have names beginning with A or G?",
+      "query": "SELECT name\nFROM students\nWHERE enrollment_year = 2022 AND (name LIKE 'A%' OR name LIKE 'G%')\nORDER BY student_id",
+      "why": "Ada and Grace each pass the year test and one of the letter tests. Claude fails the year test, so his row drops out.",
       "output": {
         "columns": [
-          "order_id"
+          "name"
         ],
         "rows": [
           [
-            1001
+            "Ada Lovelace"
+          ],
+          [
+            "Grace Hopper"
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id FROM orders WHERE (customer_id=1 OR customer_id=2) AND NOT (status='pending') ORDER BY order_id",
-      "why": "The exclusion applies to both shoppers.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "Who earned an A in Databases or Algorithms?",
+      "query": "SELECT student_id, course_id\nFROM enrollments\nWHERE (course_id = 101 OR course_id = 102) AND NOT (grade <> 'A')\nORDER BY student_id, course_id",
+      "why": "Student 1001 satisfies both the course and grade tests twice. Student 1002 matches the first course but the B fails the grade test.",
       "output": {
         "columns": [
-          "order_id"
+          "student_id",
+          "course_id"
         ],
         "rows": [
           [
-            1001
+            1001,
+            101
           ],
           [
-            1002
+            1001,
+            102
           ]
         ]
       }
@@ -86,5 +78,5 @@
   "related": [
     "three-valued-logic"
   ],
-  "input": "SELECT customer_id,status FROM orders ORDER BY order_id"
+  "pattern": "iv-conditional-agg"
 }

@@ -1,56 +1,39 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "product_id"
-    ],
-    "rows": [
-      [
-        1001,
-        10
-      ],
-      [
-        1001,
-        20
-      ],
-      [
-        1002,
-        30
-      ],
-      [
-        1003,
-        20
-      ]
-    ]
-  },
-  "pattern": "iv-top-n-group",
   "oneLine": "Access type describes how the engine reaches candidate rows for one table.",
   "explanation": [
     "A lookup can name a single key, follow a nonunique reference, walk an interval or scan an entire source.",
     "Each strategy has a different number of candidates to examine."
   ],
-  "picture": "Trace this sample through the first query. The full primary key can match at most one line.",
   "syntax": "EXPLAIN FORMAT=TRADITIONAL SELECT ...",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT quantity FROM order_items WHERE order_id=1001 AND product_id=20",
-      "why": "The full primary key can match at most one line.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses"
+      ],
+      "question": "How many classes can one professor ID retrieve?",
+      "query": "SELECT course_id, title\nFROM courses\nWHERE professor_id=11\nORDER BY course_id",
+      "why": "The number 11 locates two classes. Looking up course_id 101 instead could match only one because it is unique.",
       "output": {
         "columns": [
-          "quantity"
+          "course_id",
+          "title"
         ],
         "rows": [
           [
-            2
+            101,
+            "Databases & SQL"
+          ],
+          [
+            102,
+            "Algorithms"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT o.order_id,i.product_id FROM orders o JOIN order_items i ON i.order_id=o.order_id WHERE o.order_id BETWEEN 1001 AND 1002 ORDER BY o.order_id,i.product_id",
-      "why": "The order range can feed repeated item lookups. A shared order ID admits multiple product matches.",
+      "query": "SELECT o.order_id, i.product_id\nFROM orders o\nJOIN order_items i ON i.order_id=o.order_id\nWHERE o.order_id BETWEEN 1001 AND 1002\nORDER BY o.order_id, i.product_id",
       "output": {
         "columns": [
           "order_id",
@@ -70,7 +53,13 @@
             30
           ]
         ]
-      }
+      },
+      "why": "The order range can feed repeated item lookups. A shared order ID admits multiple product matches.",
+      "question": "How many item matches can a single receipt lookup supply?",
+      "sources": [
+        "orders",
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -97,5 +86,5 @@
   "related": [
     "sargable"
   ],
-  "input": "SELECT order_id,product_id FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-top-n-group"
 }

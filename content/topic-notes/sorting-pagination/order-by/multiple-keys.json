@@ -1,62 +1,43 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "order_date"
-    ],
-    "rows": [
-      [
-        1,
-        "2023-10-01"
-      ],
-      [
-        2,
-        "2023-10-05"
-      ],
-      [
-        1,
-        "2023-10-10"
-      ]
-    ]
-  },
-  "pattern": "iv-top-n-group",
   "oneLine": "Each additional sort key decides ties left by earlier keys.",
   "explanation": [
     "A sort key is a value used to compare two result rows.",
     "ASC puts smaller values first and DESC puts larger values first for that particular key."
   ],
-  "picture": "Trace this sample through the first query. Customer 1 gets the newer receipt first.",
   "syntax": "ORDER BY a ASC,b DESC,id",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,order_date FROM orders ORDER BY customer_id,order_date DESC,order_id",
-      "why": "Customer 1 gets the newer receipt first.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses"
+      ],
+      "question": "How can the catalog put high-credit courses first and break ties by title?",
+      "query": "SELECT title, credits\nFROM courses\nORDER BY credits DESC, title ASC, course_id",
+      "why": "Both four-credit courses go first. Algorithms comes before Databases because the second key sorts their titles alphabetically.",
       "output": {
         "columns": [
-          "customer_id",
-          "order_date"
+          "title",
+          "credits"
         ],
         "rows": [
           [
-            1,
-            "2023-10-10"
+            "Algorithms",
+            4
           ],
           [
-            1,
-            "2023-10-01"
+            "Databases & SQL",
+            4
           ],
           [
-            2,
-            "2023-10-05"
+            "Linear Algebra",
+            3
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT customer_id,status,COUNT(*) AS purchases FROM orders GROUP BY customer_id,status ORDER BY purchases DESC,customer_id,status",
-      "why": "Equal counts fall back to customer and then status.",
+      "query": "SELECT customer_id, status, COUNT(*) AS purchases\nFROM orders\nGROUP BY customer_id, status\nORDER BY purchases DESC, customer_id, status",
       "output": {
         "columns": [
           "customer_id",
@@ -80,7 +61,12 @@
             1
           ]
         ]
-      }
+      },
+      "why": "Equal counts fall back to customer and then status.",
+      "question": "How can you sort buyer and status totals consistently when counts tie?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -107,5 +93,5 @@
   "related": [
     "null-ordering"
   ],
-  "input": "SELECT customer_id,order_date FROM orders ORDER BY order_id"
+  "pattern": "iv-top-n-group"
 }

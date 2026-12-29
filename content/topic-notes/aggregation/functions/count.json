@@ -1,54 +1,37 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "order_id"
-    ],
-    "rows": [
-      [
-        1,
-        1001
-      ],
-      [
-        2,
-        1002
-      ],
-      [
-        1,
-        1003
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "COUNT measures rows, populated values or unique known values.",
   "explanation": [
     "An aggregate compresses many rows into one measurement.",
     "Star counts rows, a column skips missing entries and DISTINCT removes repeated known values first."
   ],
-  "picture": "Trace this sample through the first query. A repeat visit raises only the receipt count.",
   "syntax": "COUNT(*), COUNT(x), COUNT(DISTINCT x)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT COUNT(*) AS receipts,COUNT(DISTINCT customer_id) AS buyers FROM orders",
-      "why": "A repeat visit raises only the receipt count.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "How many sign-ups, recorded grades and different students are there?",
+      "query": "SELECT COUNT(*) AS signups, COUNT(grade) AS graded, COUNT(DISTINCT student_id) AS students\nFROM enrollments",
+      "why": "There are four sign-ups and all four have grades. Student 1001 signed up twice, so only three different students appear.",
       "output": {
         "columns": [
-          "receipts",
-          "buyers"
+          "signups",
+          "graded",
+          "students"
         ],
         "rows": [
           [
-            3,
-            2
+            4,
+            4,
+            3
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,COUNT(*) AS joined_rows,COUNT(o.order_id) AS receipts FROM customers c LEFT JOIN orders o USING(customer_id) GROUP BY c.customer_id ORDER BY c.customer_id",
-      "why": "An unmatched shopper contributes one padded row and zero genuine order IDs.",
+      "query": "SELECT c.customer_id, COUNT(*) AS joined_rows, COUNT(o.order_id) AS receipts\nFROM customers c\nLEFT JOIN orders o USING(customer_id)\nGROUP BY c.customer_id\nORDER BY c.customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -72,7 +55,13 @@
             0
           ]
         ]
-      }
+      },
+      "why": "An unmatched shopper contributes one padded row and zero genuine order IDs.",
+      "question": "How can a shopper with zero purchases still contribute a joined row?",
+      "sources": [
+        "customers",
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -99,5 +88,5 @@
   "related": [
     "sum-avg"
   ],
-  "input": "SELECT customer_id,order_id FROM orders ORDER BY order_id"
+  "pattern": "iv-duplicates"
 }

@@ -1,54 +1,43 @@
 {
-  "before": {
-    "columns": [
-      "order_id"
-    ],
-    "rows": [
-      [
-        1001
-      ],
-      [
-        1002
-      ],
-      [
-        1003
-      ]
-    ]
-  },
-  "pattern": "iv-gaps-islands",
   "oneLine": "A recursion limit bounds how many recursive steps a statement may take.",
   "explanation": [
     "Depth counts rounds of expansion.",
     "A round can produce many rows, so a depth cap alone cannot guarantee small output."
   ],
-  "picture": "Trace this sample through the first query. Starting at depth zero permits two transitions.",
   "syntax": "WHERE depth < max_depth",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "WITH RECURSIVE walk(n) AS (SELECT 0 FROM orders WHERE order_id=1001 UNION ALL SELECT n+1 FROM walk WHERE n<2) SELECT n FROM walk ORDER BY n",
-      "why": "Starting at depth zero permits two transitions.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses"
+      ],
+      "question": "How many rounds will a course planner show if it is capped at two steps?",
+      "query": "WITH RECURSIVE plan(step, units) AS (SELECT 0, MIN(credits) FROM courses UNION ALL SELECT step+1, units+1 FROM plan WHERE step<2)\nSELECT *\nFROM plan\nORDER BY step",
+      "why": "The starting value of three credits is step zero. Two increases produce four and five. Step three is beyond the cap.",
       "output": {
         "columns": [
-          "n"
+          "step",
+          "units"
         ],
         "rows": [
           [
-            0
+            0,
+            3
           ],
           [
-            1
+            1,
+            4
           ],
           [
-            2
+            2,
+            5
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "WITH RECURSIVE walk(id,lvl) AS (SELECT MIN(order_id),0 FROM orders UNION ALL SELECT o.order_id,w.lvl+1 FROM walk w JOIN orders o ON o.order_id=w.id+1 WHERE w.lvl<1) SELECT * FROM walk ORDER BY lvl",
-      "why": "The explicit checkpoint stops before the third receipt even though a successor exists.",
+      "query": "WITH RECURSIVE walk(id, lvl) AS (SELECT MIN(order_id),0 FROM orders UNION ALL SELECT o.order_id, w.lvl+1 FROM walk w JOIN orders o ON o.order_id=w.id+1 WHERE w.lvl<1)\nSELECT *\nFROM walk\nORDER BY lvl",
       "output": {
         "columns": [
           "id",
@@ -64,7 +53,12 @@
             1
           ]
         ]
-      }
+      },
+      "why": "The explicit checkpoint stops before the third receipt even though a successor exists.",
+      "question": "How can you stop after one link even if another order follows?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -91,5 +85,5 @@
   "related": [
     "over"
   ],
-  "input": "SELECT order_id FROM orders ORDER BY order_id"
+  "pattern": "iv-gaps-islands"
 }

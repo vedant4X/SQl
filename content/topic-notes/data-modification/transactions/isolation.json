@@ -1,40 +1,22 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "order_date"
-    ],
-    "rows": [
-      [
-        1,
-        "2023-10-01"
-      ],
-      [
-        2,
-        "2023-10-05"
-      ],
-      [
-        1,
-        "2023-10-10"
-      ]
-    ]
-  },
-  "pattern": "iv-period-change",
   "oneLine": "Isolation determines what one transaction can observe while other transactions work.",
   "explanation": [
     "A snapshot describes a visible version of the data.",
     "READ UNCOMMITTED permits dirty reads, READ COMMITTED refreshes ordinary reads each statement, REPEATABLE READ can reuse a stable view and SERIALIZABLE adds stronger ordering restrictions."
   ],
-  "picture": "Trace this sample through the first query. A repeated count would test whether a later transaction became visible.",
   "syntax": "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT COUNT(*) AS receipts FROM orders WHERE customer_id=1",
-      "why": "A repeated count would test whether a later transaction became visible.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "How many people does Engineering have in this snapshot?",
+      "query": "SELECT COUNT(*) AS engineers\nFROM employees\nWHERE department_id=1",
+      "why": "Alice and Bob give this read a count of two. Whether the next read sees a newly committed hire depends on the transaction's isolation level.",
       "output": {
         "columns": [
-          "receipts"
+          "engineers"
         ],
         "rows": [
           [
@@ -44,25 +26,31 @@
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,COUNT(*) AS receipts,MAX(order_date) AS latest FROM orders GROUP BY customer_id ORDER BY customer_id",
-      "why": "One statement measures count and date together. Demonstrating a changing snapshot requires separate sessions and a controlled write.",
+      "dataset": "collegedb",
+      "sources": [
+        "students",
+        "enrollments"
+      ],
+      "question": "Can one statement report each student's current course count?",
+      "query": "SELECT s.name,COUNT(e.course_id) AS classes\nFROM students s\nLEFT JOIN enrollments e USING(student_id)\nGROUP BY s.student_id,s.name\nORDER BY s.student_id",
+      "why": "The rows in both tables are read together for this statement. A concurrent new registration would change a later count if that read gets a newer snapshot.",
       "output": {
         "columns": [
-          "customer_id",
-          "receipts",
-          "latest"
+          "name",
+          "classes"
         ],
         "rows": [
           [
-            1,
-            2,
-            "2023-10-10"
+            "Ada Lovelace",
+            2
           ],
           [
-            2,
-            1,
-            "2023-10-05"
+            "Grace Hopper",
+            1
+          ],
+          [
+            "Claude Shannon",
+            1
           ]
         ]
       }
@@ -96,5 +84,5 @@
   "related": [
     "locks-deadlocks"
   ],
-  "input": "SELECT customer_id,order_date FROM orders ORDER BY order_id"
+  "pattern": "iv-period-change"
 }

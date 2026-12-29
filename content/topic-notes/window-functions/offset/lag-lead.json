@@ -1,86 +1,81 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "order_date"
-    ],
-    "rows": [
-      [
-        1001,
-        "2023-10-01"
-      ],
-      [
-        1002,
-        "2023-10-05"
-      ],
-      [
-        1003,
-        "2023-10-10"
-      ]
-    ]
-  },
-  "pattern": "iv-period-change",
   "oneLine": "LAG reads an earlier row and LEAD reads a later one in a defined sequence.",
   "explanation": [
     "An offset measures positions from the current record.",
     "A step of one reaches the nearest neighbor in the chosen order even across a long break in dates."
   ],
-  "picture": "Trace this sample through the first query. The first and final rows have only one neighbor each.",
   "syntax": "LAG(x,1) OVER (ORDER BY day_key,id)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,LAG(order_id) OVER(ORDER BY order_id) AS prior_id,LEAD(order_id) OVER(ORDER BY order_id) AS following_id FROM orders ORDER BY order_id",
-      "why": "The first and final rows have only one neighbor each.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "Which employees joined just before and after Alice?",
+      "query": "SELECT first_name, LAG(first_name) OVER w AS prior_hire, LEAD(first_name) OVER w AS next_hire\nFROM employees\nWINDOW w AS (ORDER BY hire_date, employee_id)\nORDER BY hire_date, employee_id",
+      "why": "Find Alice in date order. Carol is one row earlier and Bob is one row later. Carol has no predecessor.",
       "output": {
         "columns": [
-          "order_id",
-          "prior_id",
-          "following_id"
+          "first_name",
+          "prior_hire",
+          "next_hire"
         ],
         "rows": [
           [
-            1001,
+            "Carol",
             null,
-            1002
+            "Alice"
           ],
           [
-            1002,
-            1001,
-            1003
+            "Alice",
+            "Carol",
+            "Bob"
           ],
           [
-            1003,
-            1002,
+            "Bob",
+            "Alice",
+            "David"
+          ],
+          [
+            "David",
+            "Bob",
             null
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,order_id,DATEDIFF(order_date,LAG(order_date) OVER(PARTITION BY customer_id ORDER BY order_date,order_id)) AS gap_days FROM orders ORDER BY customer_id,order_id",
-      "why": "Only a returning buyer has an earlier date inside the partition.",
+      "dataset": "hr",
+      "sources": [
+        "hr_records"
+      ],
+      "question": "How many days passed since the prior record for the same unit?",
+      "query": "SELECT primary_id, record_id, record_date, DATEDIFF(record_date,LAG(record_date) OVER (PARTITION BY primary_id\nORDER BY record_date,record_id)) AS gap\nFROM hr_records\nORDER BY primary_id,record_date,record_id",
+      "why": "Unit 1's second row can see the January record and get a day count. Unit 2 starts its own sequence and its first gap is NULL.",
       "output": {
         "columns": [
-          "customer_id",
-          "order_id",
-          "gap_days"
+          "primary_id",
+          "record_id",
+          "record_date",
+          "gap"
         ],
         "rows": [
           [
             1,
-            1001,
+            101,
+            "2023-01-15",
             null
           ],
           [
             1,
-            1003,
-            9
+            102,
+            "2023-02-20",
+            36
           ],
           [
             2,
-            1002,
+            103,
+            "2023-03-10",
             null
           ]
         ]
@@ -111,5 +106,5 @@
   "related": [
     "first-last"
   ],
-  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+  "pattern": "iv-period-change"
 }

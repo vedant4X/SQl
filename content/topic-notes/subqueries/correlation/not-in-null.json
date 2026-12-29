@@ -1,49 +1,39 @@
 {
-  "before": {
-    "columns": [
-      "customer_id"
-    ],
-    "rows": [
-      [
-        1
-      ],
-      [
-        2
-      ],
-      [
-        3
-      ]
-    ]
-  },
-  "pattern": "iv-null-traps",
   "oneLine": "NOT IN can lose every unmatched value when the candidate list includes NULL.",
   "explanation": [
     "Exclusion asks whether every candidate differs.",
     "An unknown comparison blocks certainty even when every known candidate differs."
   ],
-  "picture": "Trace this sample through the first query. Buyer 1 fails explicitly and others receive unknown.",
   "syntax": "WHERE NOT EXISTS (SELECT 1 FROM b WHERE b.k=a.k)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,customer_id NOT IN (1,NULL) AS eligible FROM customers ORDER BY customer_id",
-      "why": "Buyer 1 fails explicitly and others receive unknown.",
+      "dataset": "employeedb",
+      "sources": [
+        "departments"
+      ],
+      "question": "Why does excluding a list with a missing ID hide both other teams?",
+      "query": "SELECT department_id, name, department_id NOT IN (1, NULL) AS eligible\nFROM departments\nORDER BY department_id",
+      "why": "Engineering is definitely excluded. Finance and Marketing differ from 1, but the missing candidate leaves the second comparison unknown.",
       "output": {
         "columns": [
-          "customer_id",
+          "department_id",
+          "name",
           "eligible"
         ],
         "rows": [
           [
             1,
+            "Engineering",
             0
           ],
           [
             2,
+            "Finance",
             null
           ],
           [
             3,
+            "Marketing",
             null
           ]
         ]
@@ -51,8 +41,7 @@
     },
     {
       "dataset": "ecommercedb",
-      "query": "WITH blocked AS (SELECT NULLIF(customer_id,2) AS k FROM orders) SELECT c.customer_id FROM customers c WHERE NOT EXISTS (SELECT 1 FROM blocked b WHERE b.k=c.customer_id) ORDER BY c.customer_id",
-      "why": "Only an actual equality blocks a buyer so a masked ID cannot exclude everyone.",
+      "query": "WITH blocked AS (SELECT NULLIF(customer_id,2) AS k FROM orders)\nSELECT c.customer_id\nFROM customers c\nWHERE NOT EXISTS (SELECT 1 FROM blocked b WHERE b.k=c.customer_id)\nORDER BY c.customer_id",
       "output": {
         "columns": [
           "customer_id"
@@ -65,7 +54,13 @@
             3
           ]
         ]
-      }
+      },
+      "why": "Only an actual equality blocks a buyer so a masked ID cannot exclude everyone.",
+      "question": "How can a block list with missing IDs still exclude only real matches?",
+      "sources": [
+        "orders",
+        "customers"
+      ]
     }
   ],
   "edges": [
@@ -92,5 +87,5 @@
   "related": [
     "single"
   ],
-  "input": "SELECT customer_id FROM customers ORDER BY customer_id"
+  "pattern": "iv-null-traps"
 }

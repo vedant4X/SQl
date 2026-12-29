@@ -1,57 +1,40 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "name"
-    ],
-    "rows": [
-      [
-        1,
-        "Alice Johnson"
-      ],
-      [
-        2,
-        "Bob Williams"
-      ],
-      [
-        3,
-        "Charlie Brown"
-      ]
-    ]
-  },
-  "pattern": "iv-anti-join",
   "oneLine": "An outer join retains every row from a chosen side and fills missing matches with NULL.",
   "explanation": [
     "LEFT preserves the first input.",
     "RIGHT preserves the second, so swapping their positions changes whose absence is visible."
   ],
-  "picture": "Trace this sample through the first query. Charlie has a row with a missing receipt.",
   "syntax": "FROM parent p LEFT JOIN child c ON p.id=c.parent_id",
   "examples": [
     {
       "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,o.order_id FROM customers c LEFT JOIN orders o USING(customer_id) ORDER BY c.customer_id,o.order_id",
-      "why": "Charlie has a row with a missing receipt.",
+      "sources": [
+        "customers",
+        "orders"
+      ],
+      "question": "Which customers would still appear if their order history was empty?",
+      "query": "SELECT c.name, o.order_id\nFROM customers c\nLEFT JOIN orders o ON c.customer_id=o.customer_id\nORDER BY c.customer_id, o.order_id",
+      "why": "Customer 1 appears twice for two orders. Customer 3 has no order, so the name stays and the order ID is NULL.",
       "output": {
         "columns": [
-          "customer_id",
+          "name",
           "order_id"
         ],
         "rows": [
           [
-            1,
+            "Alice Johnson",
             1001
           ],
           [
-            1,
+            "Alice Johnson",
             1003
           ],
           [
-            2,
+            "Bob Williams",
             1002
           ],
           [
-            3,
+            "Charlie Brown",
             null
           ]
         ]
@@ -59,8 +42,7 @@
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT c.name,COUNT(o.order_id) AS done FROM orders o RIGHT JOIN customers c ON o.customer_id=c.customer_id AND o.status='completed' GROUP BY c.customer_id,c.name ORDER BY c.customer_id",
-      "why": "Qualifying receipts match from the left while every customer survives on the right.",
+      "query": "SELECT c.name, COUNT(o.order_id) AS done\nFROM orders o\nRIGHT JOIN customers c ON o.customer_id=c.customer_id AND o.status='completed'\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id",
       "output": {
         "columns": [
           "name",
@@ -80,7 +62,13 @@
             0
           ]
         ]
-      }
+      },
+      "why": "Qualifying receipts match from the left while every customer survives on the right.",
+      "question": "How can we count completed purchases for every customer with a RIGHT JOIN?",
+      "sources": [
+        "orders",
+        "customers"
+      ]
     }
   ],
   "edges": [
@@ -107,5 +95,5 @@
   "related": [
     "cross"
   ],
-  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+  "pattern": "iv-anti-join"
 }

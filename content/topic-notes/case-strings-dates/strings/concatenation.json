@@ -1,58 +1,42 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "name"
-    ],
-    "rows": [
-      [
-        1,
-        "Alice Johnson"
-      ],
-      [
-        2,
-        "Bob Williams"
-      ],
-      [
-        3,
-        "Charlie Brown"
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "Concatenation places text fragments next to each other in order.",
   "explanation": [
     "A delimiter is a separator between fields.",
     "CONCAT joins arguments directly and CONCAT_WS places a chosen delimiter between known arguments."
   ],
-  "picture": "Trace this sample through the first query. The ID distinguishes equal names.",
   "syntax": "CONCAT_WS(' / ',a,b)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT CONCAT(customer_id,': ',name) AS badge FROM customers ORDER BY customer_id",
-      "why": "The ID distinguishes equal names.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "How should first and last names appear on a badge?",
+      "query": "SELECT CONCAT(first_name,' ', last_name) AS badge\nFROM employees\nORDER BY employee_id",
+      "why": "Alice and Smith come from separate columns. A quoted space separates them so the badge reads Alice Smith.",
       "output": {
         "columns": [
           "badge"
         ],
         "rows": [
           [
-            "1: Alice Johnson"
+            "Alice Smith"
           ],
           [
-            "2: Bob Williams"
+            "Bob Jones"
           ],
           [
-            "3: Charlie Brown"
+            "Carol Davis"
+          ],
+          [
+            "David Miller"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,CONCAT_WS(' / ',c.name,GROUP_CONCAT(o.order_id ORDER BY o.order_id)) AS history FROM customers c LEFT JOIN orders o USING(customer_id) GROUP BY c.customer_id,c.name ORDER BY c.customer_id",
-      "why": "A missing list contributes no delimiter for the inactive shopper.",
+      "query": "SELECT c.customer_id, CONCAT_WS(' / ', c.name, GROUP_CONCAT(o.order_id ORDER BY o.order_id)) AS history\nFROM customers c\nLEFT JOIN orders o USING(customer_id)\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -72,7 +56,13 @@
             "Charlie Brown"
           ]
         ]
-      }
+      },
+      "why": "A missing list contributes no delimiter for the inactive shopper.",
+      "question": "How can you attach receipt numbers only when there are purchases?",
+      "sources": [
+        "customers",
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -99,5 +89,5 @@
   "related": [
     "substring-position"
   ],
-  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+  "pattern": "iv-duplicates"
 }

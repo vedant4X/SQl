@@ -1,60 +1,49 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "customer_id"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1002,
-        2
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-top-n-group",
   "oneLine": "EXPLAIN describes the strategy the optimizer expects to use to produce a result.",
   "explanation": [
     "A plan is a series of steps for finding and combining rows.",
     "In tabular output read table, access type, selected key, estimated rows and the percentage expected to survive each filter."
   ],
-  "picture": "Trace this sample through the first query. The unique condition bounds the lookup at one row. Inspect key for the chosen index.",
   "syntax": "EXPLAIN FORMAT=TRADITIONAL SELECT columns FROM t WHERE k=1",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id FROM orders WHERE order_id=1001",
-      "why": "The unique condition bounds the lookup at one row. Inspect key for the chosen index.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "How many staff rows can a lookup for employee 102 return?",
+      "query": "SELECT employee_id, first_name\nFROM employees\nWHERE employee_id=102",
+      "why": "Bob is the only row with this primary key. Compare the single answer to the rows estimate in EXPLAIN for this lookup.",
       "output": {
         "columns": [
-          "order_id"
+          "employee_id",
+          "first_name"
         ],
         "rows": [
           [
-            1001
+            102,
+            "Bob"
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,COUNT(o.order_id) AS purchases FROM customers c JOIN orders o USING(customer_id) WHERE c.customer_id=1 GROUP BY c.customer_id",
-      "why": "The result has one group but building it needs two receipts. Compare estimated rows at each join step with these cardinalities.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses",
+        "enrollments"
+      ],
+      "question": "How many students feed the count for the Databases course?",
+      "query": "SELECT c.title, COUNT(e.student_id) AS class_size\nFROM courses c\nJOIN enrollments e USING(course_id)\nWHERE c.course_id=101\nGROUP BY c.course_id,c.title",
+      "why": "The course lookup identifies one catalog row. Two enrollment rows feed the group. Compare those counts to the estimates in EXPLAIN.",
       "output": {
         "columns": [
-          "customer_id",
-          "purchases"
+          "title",
+          "class_size"
         ],
         "rows": [
           [
-            1,
+            "Databases & SQL",
             2
           ]
         ]
@@ -85,5 +74,5 @@
   "related": [
     "explain-analyze"
   ],
-  "input": "SELECT order_id,customer_id FROM orders ORDER BY order_id"
+  "pattern": "iv-top-n-group"
 }

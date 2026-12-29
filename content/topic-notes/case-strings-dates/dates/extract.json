@@ -1,71 +1,74 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "order_date"
-    ],
-    "rows": [
-      [
-        1001,
-        "2023-10-01"
-      ],
-      [
-        1002,
-        "2023-10-05"
-      ],
-      [
-        1003,
-        "2023-10-10"
-      ]
-    ]
-  },
-  "pattern": "iv-period-change",
   "oneLine": "Extract a calendar component to classify a date by year, month or day.",
   "explanation": [
     "A component is one part of a temporal value.",
     "EXTRACT names the part and returns a number you can compare or group by."
   ],
-  "picture": "Trace this sample through the first query. The first purchase happened on day one.",
   "syntax": "EXTRACT(YEAR_MONTH FROM d)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,DAY(order_date) AS day_number FROM orders ORDER BY order_id",
-      "why": "The first purchase happened on day one.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "In which year and month did each employee join?",
+      "query": "SELECT first_name, YEAR(hire_date) AS hire_year, MONTH(hire_date) AS hire_month\nFROM employees\nORDER BY employee_id",
+      "why": "Alice's start date splits into 2021 and 3. The leading zero on March disappears because MONTH produces a number.",
       "output": {
         "columns": [
-          "order_id",
-          "day_number"
+          "first_name",
+          "hire_year",
+          "hire_month"
         ],
         "rows": [
           [
-            1001,
+            "Alice",
+            2021,
+            3
+          ],
+          [
+            "Bob",
+            2022,
+            6
+          ],
+          [
+            "Carol",
+            2020,
             1
           ],
           [
-            1002,
-            5
-          ],
-          [
-            1003,
-            10
+            "David",
+            2023,
+            4
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT EXTRACT(YEAR_MONTH FROM order_date) AS period_key,COUNT(*) AS receipts FROM orders GROUP BY period_key ORDER BY period_key",
-      "why": "One compound number keeps October tied to its year.",
+      "dataset": "hr",
+      "sources": [
+        "hr_records"
+      ],
+      "question": "How many HR records were made in each year and month?",
+      "query": "SELECT EXTRACT(YEAR_MONTH\nFROM record_date) AS period_key, COUNT(*) AS records_written\nFROM hr_records\nGROUP BY period_key\nORDER BY period_key",
+      "why": "January, February, and March each have one record. The combined key preserves the year, so the same month from another year stays separate.",
       "output": {
         "columns": [
           "period_key",
-          "receipts"
+          "records_written"
         ],
         "rows": [
           [
-            202310,
-            3
+            202301,
+            1
+          ],
+          [
+            202302,
+            1
+          ],
+          [
+            202303,
+            1
           ]
         ]
       }
@@ -95,5 +98,5 @@
   "related": [
     "arithmetic"
   ],
-  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+  "pattern": "iv-period-change"
 }

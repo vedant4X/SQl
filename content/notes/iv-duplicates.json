@@ -3,45 +3,6 @@
   "title": "Find and resolve duplicates",
   "pattern": "Duplicates, group by, canonical row",
   "oneLine": "A duplicate is a repeated business key, the set of columns that together identify the same item.",
-  "picture": {
-    "text": "Imagine keeping one receipt from each bundle of copies. The bundle label tells you which receipts belong together. The keep rule tells you which receipt survives.",
-    "before": {
-      "columns": [
-        "Key",
-        "Row ID"
-      ],
-      "rows": [
-        [
-          "K",
-          12
-        ],
-        [
-          "K",
-          16
-        ],
-        [
-          "L",
-          21
-        ]
-      ]
-    },
-    "after": {
-      "columns": [
-        "Key",
-        "Kept row"
-      ],
-      "rows": [
-        [
-          "K",
-          12
-        ],
-        [
-          "L",
-          21
-        ]
-      ]
-    }
-  },
   "signals": [
     "“Find repeated combinations”",
     "“Keep the earliest row per key”"
@@ -68,7 +29,12 @@
           1003
         ]
       ]
-    }
+    },
+    "question": "Which intake years repeat, and which student ID appears first in each year?",
+    "why": "The two 2022 records become one group with a count of two. Their smaller ID is 1001. The 2023 group has one member.",
+    "sources": [
+      "students"
+    ]
   },
   "steps": [
     "Decide which fields define the group. An enrollment year is the example key.",

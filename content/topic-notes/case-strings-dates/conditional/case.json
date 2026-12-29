@@ -1,79 +1,65 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "status"
-    ],
-    "rows": [
-      [
-        1001,
-        "completed"
-      ],
-      [
-        1002,
-        "completed"
-      ],
-      [
-        1003,
-        "pending"
-      ]
-    ]
-  },
-  "pattern": "iv-conditional-agg",
   "oneLine": "CASE returns the value of the first branch whose condition succeeds.",
   "explanation": [
     "A branch associates a condition with an answer.",
     "Simple CASE compares one input with several values while searched CASE gives each branch its own predicate."
   ],
-  "picture": "Trace this sample through the first query. Only one receipt gets the waiting label.",
   "syntax": "CASE WHEN test THEN result ELSE fallback END",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,CASE status WHEN 'pending' THEN 'wait' ELSE 'review' END AS action_name FROM orders ORDER BY order_id",
-      "why": "Only one receipt gets the waiting label.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses"
+      ],
+      "question": "Which classes count as heavy workloads?",
+      "query": "SELECT title, CASE WHEN credits >= 4 THEN 'Heavy' ELSE 'Standard' END AS workload\nFROM courses\nORDER BY course_id",
+      "why": "Each four-credit course takes the first branch. The three-credit course falls through to Standard.",
       "output": {
         "columns": [
-          "order_id",
-          "action_name"
+          "title",
+          "workload"
         ],
         "rows": [
           [
-            1001,
-            "review"
+            "Databases & SQL",
+            "Heavy"
           ],
           [
-            1002,
-            "review"
+            "Algorithms",
+            "Heavy"
           ],
           [
-            1003,
-            "wait"
+            "Linear Algebra",
+            "Standard"
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,CASE WHEN status='pending' THEN 'hold' WHEN customer_id=1 THEN 'priority' ELSE 'standard' END AS queue_name FROM orders ORDER BY order_id",
-      "why": "Buyer 1 can qualify for both rules and the hold rule wins.",
+      "dataset": "hr",
+      "sources": [
+        "hr_records"
+      ],
+      "question": "Which label applies when the status and amount rules overlap?",
+      "query": "SELECT record_id, CASE WHEN amount>=400 THEN 'review' WHEN status='active' THEN 'in progress' ELSE 'recorded' END AS action\nFROM hr_records\nORDER BY record_id",
+      "why": "Record 101 is active and has amount 450. The amount check comes first, so it is marked review even though a later rule also matches.",
       "output": {
         "columns": [
-          "order_id",
-          "queue_name"
+          "record_id",
+          "action"
         ],
         "rows": [
           [
-            1001,
-            "priority"
+            101,
+            "review"
           ],
           [
-            1002,
-            "standard"
+            102,
+            "review"
           ],
           [
-            1003,
-            "hold"
+            103,
+            "in progress"
           ]
         ]
       }
@@ -103,5 +89,5 @@
   "related": [
     "coalesce"
   ],
-  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+  "pattern": "iv-conditional-agg"
 }

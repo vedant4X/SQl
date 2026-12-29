@@ -4,6 +4,7 @@ import mysql from "mysql2/promise";
 import { z } from "zod";
 import { getCliSslConfig, loadCliEnv } from "./lib/mysql-cli.mjs";
 import { readTree, getEntries, readConcept } from "../src/server/notes/topic-schema.mjs";
+import { samples } from "../src/server/notes/samples.mjs";
 import { noteSchema } from "../src/server/notes/schema.mjs";
 
 loadCliEnv();
@@ -207,6 +208,16 @@ async function validateContent() {
     if (!linkedCore.has(slug)) errors.push("Missing core topic link " + slug);
   }
   const topicExamples = [];
+  for (const [dataset, tables] of Object.entries(samples)) {
+    for (const [name, sample] of Object.entries(tables)) {
+      if (!fs.existsSync(path.join(datasetsDir, dataset, "schema.sql"))) errors.push("Unknown sample dataset " + dataset);
+      topicExamples.push({
+        rel: "content/note-samples.json " + dataset + "." + name,
+        example: { dataset, query: sample.input, output: sample.before },
+        source: { name, fields: sample.fields },
+      });
+    }
+  }
   for (const entry of entries) {
     if (entry.existing) {
       if (!coreNotes.includes(entry.slug) || !noteSlugs.has(entry.slug)) errors.push("Invalid core link " + entry.slug);
@@ -225,8 +236,7 @@ async function validateContent() {
         errors.push(rel + ": Invalid concept links");
       }
       if (note.examples[0].query === note.examples[1].query) errors.push(rel + ": Repeated example");
-      const input = { dataset: note.examples[0].dataset, query: note.input, output: note.before };
-      for (const example of [input, ...note.examples]) {
+      for (const example of note.examples) {
         if (!fs.existsSync(path.join(datasetsDir, example.dataset, "schema.sql"))) errors.push(rel + ": Unknown dataset");
         topicExamples.push({ rel, example });
       }
@@ -350,9 +360,15 @@ async function validateContent() {
       console.log("MySQL " + version.version + " reference checks completed.");
       console.log("Checking " + topicExamples.length + " topic examples on MySQL sample datasets...");
       const examples = validNotes.map(({ rel, note }) => ({ rel, example: note.example }));
-      for (const { rel, example } of [...examples, ...topicExamples]) {
+      for (const { rel, example, source } of [...examples, ...topicExamples]) {
         try {
           await conn.query("USE ??", ["ds_" + example.dataset + "_sample"]);
+          if (source) {
+            const [columns] = await conn.query("SHOW COLUMNS FROM ??", [source.name]);
+            const published = source.fields.map(field => [field.name, field.type, field.primary]);
+            const actual = columns.map(field => [field.Field, field.Type.toUpperCase(), field.Key === "PRI"]);
+            if (JSON.stringify(actual) !== JSON.stringify(published)) errors.push(rel + ": Source schema differs from MySQL");
+          }
           await conn.query("SET SESSION max_execution_time = 5000");
           await conn.query("START TRANSACTION READ ONLY");
           const [rows, fields] = await conn.query({ sql: example.query, rowsAsArray: true });
@@ -362,7 +378,7 @@ async function validateContent() {
           const columns = fields.map((field) => field.name);
           const actual = rows.slice(0, 5).map(normalize);
           const expected = example.output;
-          if ((rel.startsWith("content/topic-notes/") && rows.length !== expected.rows.length) ||
+          if (((source || rel.startsWith("content/topic-notes/")) && rows.length !== expected.rows.length) ||
               JSON.stringify(columns) !== JSON.stringify(expected.columns) ||
               JSON.stringify(actual) !== JSON.stringify(expected.rows.map(normalize))) {
             errors.push(rel + ": Worked example differs from the published sample output");

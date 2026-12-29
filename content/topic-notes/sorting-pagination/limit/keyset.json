@@ -1,55 +1,39 @@
 {
-  "before": {
-    "columns": [
-      "order_date",
-      "order_id"
-    ],
-    "rows": [
-      [
-        "2023-10-01",
-        1001
-      ],
-      [
-        "2023-10-05",
-        1002
-      ],
-      [
-        "2023-10-10",
-        1003
-      ]
-    ]
-  },
-  "pattern": "iv-top-n-group",
   "oneLine": "Keyset pagination resumes strictly after a saved sort position.",
   "explanation": [
     "A cursor stores the last sort values displayed.",
     "An indexed comparison can seek to that boundary without counting from the first row again."
   ],
-  "picture": "Trace this sample through the first query. The first visible ID follows the cursor.",
   "syntax": "WHERE (day_key,id) > (?,?) ORDER BY day_key,id LIMIT 20",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id FROM orders WHERE order_id>1001 ORDER BY order_id LIMIT 2",
-      "why": "The first visible ID follows the cursor.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "The first page ended at employee 102. Who comes next?",
+      "query": "SELECT employee_id, first_name\nFROM employees\nWHERE employee_id > 102\nORDER BY employee_id\nLIMIT 2",
+      "why": "The saved ID excludes Bob himself. Carol and David follow even if another row before Bob disappears.",
       "output": {
         "columns": [
-          "order_id"
+          "employee_id",
+          "first_name"
         ],
         "rows": [
           [
-            1002
+            103,
+            "Carol"
           ],
           [
-            1003
+            104,
+            "David"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_date,order_id FROM orders WHERE order_date<'2023-10-10' OR (order_date='2023-10-10' AND order_id<1003) ORDER BY order_date DESC,order_id DESC LIMIT 2",
-      "why": "Descending order requires smaller dates or smaller IDs on the same date.",
+      "query": "SELECT order_date, order_id\nFROM orders\nWHERE order_date<'2023-10-10' OR (order_date='2023-10-10' AND order_id<1003)\nORDER BY order_date DESC, order_id DESC\nLIMIT 2",
       "output": {
         "columns": [
           "order_date",
@@ -65,7 +49,12 @@
             1001
           ]
         ]
-      }
+      },
+      "why": "Descending order requires smaller dates or smaller IDs on the same date.",
+      "question": "Which two orders follow the latest date and ID in descending order?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -92,5 +81,5 @@
   "related": [
     "count"
   ],
-  "input": "SELECT order_date,order_id FROM orders ORDER BY order_id"
+  "pattern": "iv-top-n-group"
 }

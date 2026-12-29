@@ -3,48 +3,6 @@
   "title": "Conditional aggregation and HAVING",
   "pattern": "Conditional aggregation, pivot, case, having",
   "oneLine": "Conditional aggregation turns each row's test into a value that SUM or COUNT can combine.",
-  "picture": {
-    "text": "Give every row a token for the bucket it matches. Sum one pile per group, then decide which groups qualify.",
-    "before": {
-      "columns": [
-        "Team",
-        "Status"
-      ],
-      "rows": [
-        [
-          "A",
-          "open"
-        ],
-        [
-          "A",
-          "done"
-        ],
-        [
-          "B",
-          "open"
-        ]
-      ]
-    },
-    "after": {
-      "columns": [
-        "Team",
-        "Open",
-        "Done"
-      ],
-      "rows": [
-        [
-          "A",
-          1,
-          1
-        ],
-        [
-          "B",
-          1,
-          0
-        ]
-      ]
-    }
-  },
   "signals": [
     "“Separate counts by status in one row”",
     "“Only groups with at least one qualifying record”"
@@ -71,7 +29,12 @@
           "0.00"
         ]
       ]
-    }
+    },
+    "question": "How much is active and how much is completed for each unit?",
+    "why": "For unit 1 the first record feeds the active column and the second feeds the completed column. Unit 2 has no completed amount, so it gets zero there.",
+    "sources": [
+      "hr_records"
+    ]
   },
   "steps": [
     "Read the records eligible for either bucket.",

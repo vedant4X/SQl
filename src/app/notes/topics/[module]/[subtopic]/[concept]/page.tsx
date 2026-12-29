@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { NoteCode } from "@/components/notes/note-code";
-import { NoteTable } from "@/components/notes/note-table";
+import { WorkedExample } from "@/components/notes/worked-example";
 import { TopicLayout, noteLink, OnThisPage, sectionId } from "@/components/notes/topic-layout";
 import { modules, entries } from "@/server/notes/topics";
 import { readConcept } from "@/server/notes/topic-schema.mjs";
@@ -50,14 +50,7 @@ export default async function ConceptPage({ params }: Props) {
   const sections: [string, ReactNode][] = [
     ["In one line", <p key="line" className="text-lg text-text">{note.oneLine}</p>],
     ["Explanation", note.explanation.map(line => <p key={line}>{line}</p>)],
-    ["Picture it", <div key="picture" className="space-y-3">
-      <p>{note.picture}</p>
-      <NoteCode code={note.input} label="input SQL" />
-      <div className="grid min-w-0 gap-3 xl:grid-cols-2">
-        <NoteTable label="Input" {...note.before} />
-        <NoteTable label="Output" {...basic.output} />
-      </div>
-    </div>],
+    ["Picture it", <WorkedExample key="basic" example={basic} sqlLabel="basic SQL" resultLabel="Basic example output" />],
     ["Syntax", <div key="syntax" className="space-y-3">
       <NoteCode code={note.syntax} label="SQL syntax" />
       {note.illustration && <>
@@ -65,14 +58,7 @@ export default async function ConceptPage({ params }: Props) {
         <NoteCode code={note.illustration.sql} label="illustration SQL" />
       </>}
     </div>],
-    ["Worked examples", [basic, harder].map(({ dataset, query, why, output }, index) => (
-      <div key={query} className="space-y-3 pb-3">
-        <h3 className="font-semibold text-text">{index ? "Harder" : "Basic"} · {dataset}</h3>
-        <NoteCode code={query} label={index ? "advanced SQL" : "basic SQL"} />
-        <NoteTable label={index ? "Harder example output" : "Basic example output"} {...output} />
-        <p>{why}</p>
-      </div>
-    ))],
+    ["Try another example", <WorkedExample key="harder" example={harder} sqlLabel="advanced SQL" resultLabel="Harder example output" />],
     ["Edge cases", <ul key="edges" className="list-disc pl-5">{note.edges.map(edge => <li key={edge}>{edge}</li>)}</ul>],
     ["Common mistakes", <dl key="mistake" className="rounded-xl border border-border bg-surface p-4">
       <dt className="font-semibold text-text">{note.mistake.wrong}</dt>

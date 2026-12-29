@@ -1,65 +1,64 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "status"
-    ],
-    "rows": [
-      [
-        1,
-        "completed"
-      ],
-      [
-        2,
-        "completed"
-      ],
-      [
-        1,
-        "pending"
-      ]
-    ]
-  },
-  "pattern": "iv-conditional-agg",
   "oneLine": "A CASE expression chooses each row’s contribution before aggregation.",
   "explanation": [
     "A condition selects a branch.",
     "Returning one for matches and zero elsewhere creates an indicator whose sum counts matches."
   ],
-  "picture": "Trace this sample through the first query. Only the pending receipt contributes one.",
   "syntax": "SUM(CASE WHEN test THEN 1 ELSE 0 END)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS waiting FROM orders",
-      "why": "Only the pending receipt contributes one.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "How many A grades did each course earn?",
+      "query": "SELECT course_id, SUM(CASE WHEN grade='A' THEN 1 ELSE 0 END) AS a_grades\nFROM enrollments\nGROUP BY course_id\nORDER BY course_id",
+      "why": "In course 101 the A contributes one and the B contributes zero. The two students therefore produce one A.",
       "output": {
         "columns": [
-          "waiting"
+          "course_id",
+          "a_grades"
         ],
         "rows": [
           [
+            101,
+            "1"
+          ],
+          [
+            102,
+            "1"
+          ],
+          [
+            201,
             "1"
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,AVG(CASE WHEN status='completed' THEN 1 ELSE 0 END) AS share_done FROM orders GROUP BY customer_id ORDER BY customer_id",
-      "why": "The mean of the indicators divides completed purchases by all purchases per buyer.",
+      "dataset": "hr",
+      "sources": [
+        "hr_records"
+      ],
+      "question": "How much money is active and how much is completed for each unit?",
+      "query": "SELECT primary_id, SUM(CASE WHEN status='active' THEN amount ELSE 0 END) AS active_total, SUM(CASE WHEN status='completed' THEN amount ELSE 0 END) AS completed_total\nFROM hr_records\nGROUP BY primary_id\nORDER BY primary_id",
+      "why": "Unit 1's two records feed separate columns. Unit 2's single active record contributes 300 to active and zero to completed.",
       "output": {
         "columns": [
-          "customer_id",
-          "share_done"
+          "primary_id",
+          "active_total",
+          "completed_total"
         ],
         "rows": [
           [
             1,
-            "0.5000"
+            "450.00",
+            "1200.50"
           ],
           [
             2,
-            "1.0000"
+            "300.00",
+            "0.00"
           ]
         ]
       }
@@ -89,5 +88,5 @@
   "related": [
     "pivoting"
   ],
-  "input": "SELECT customer_id,status FROM orders ORDER BY order_id"
+  "pattern": "iv-conditional-agg"
 }

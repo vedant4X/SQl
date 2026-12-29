@@ -1,37 +1,19 @@
 {
-  "before": {
-    "columns": [
-      "product_id",
-      "price"
-    ],
-    "rows": [
-      [
-        10,
-        "120.00"
-      ],
-      [
-        20,
-        "45.00"
-      ],
-      [
-        30,
-        "300.00"
-      ]
-    ]
-  },
-  "pattern": "iv-period-change",
   "oneLine": "UPDATE changes fields on existing rows satisfying a condition.",
   "explanation": [
     "An assignment describes a replacement value.",
     "Preview each candidate key with its current and proposed values and check the expected number of affected records."
   ],
-  "picture": "Trace this sample through the first query. The proposed mouse price rises by five.",
   "syntax": "UPDATE t SET amount=amount+1 WHERE id=?",
   "examples": [
     {
       "dataset": "ecommercedb",
-      "query": "SELECT product_id,price,price+5 AS proposed FROM products WHERE product_id=20",
-      "why": "The proposed mouse price rises by five.",
+      "sources": [
+        "products"
+      ],
+      "question": "What would the mouse cost after a 5-unit price increase?",
+      "query": "SELECT product_id, price, price + 5 AS proposed\nFROM products\nWHERE product_id=20",
+      "why": "Only product 20 qualifies. Its current price is 45.00 and the calculated price is 50.00. This preview only reads the record.",
       "output": {
         "columns": [
           "product_id",
@@ -49,8 +31,7 @@
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT p.product_id,p.price,ROUND(p.price*0.90,2) AS proposed FROM products p WHERE EXISTS (SELECT 1 FROM order_items i WHERE i.product_id=p.product_id AND i.quantity>=2) ORDER BY p.product_id",
-      "why": "A qualifying bulk purchase makes one product eligible for a price cut.",
+      "query": "SELECT p.product_id, p.price, ROUND(p.price*0.90,2) AS proposed\nFROM products p\nWHERE EXISTS (SELECT 1 FROM order_items i WHERE i.product_id=p.product_id AND i.quantity>=2)\nORDER BY p.product_id",
       "output": {
         "columns": [
           "product_id",
@@ -64,7 +45,13 @@
             "40.50"
           ]
         ]
-      }
+      },
+      "why": "A qualifying bulk purchase makes one product eligible for a price cut.",
+      "question": "Which products qualify for a discount when someone orders at least two at once?",
+      "sources": [
+        "products",
+        "order_items"
+      ]
     }
   ],
   "illustration": {
@@ -95,5 +82,5 @@
   "related": [
     "delete-truncate-drop"
   ],
-  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+  "pattern": "iv-period-change"
 }

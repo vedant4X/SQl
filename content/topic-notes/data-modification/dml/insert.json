@@ -1,54 +1,39 @@
 {
-  "before": {
-    "columns": [
-      "product_id",
-      "price"
-    ],
-    "rows": [
-      [
-        10,
-        "120.00"
-      ],
-      [
-        20,
-        "45.00"
-      ],
-      [
-        30,
-        "300.00"
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "INSERT introduces new rows using explicit values or a query result.",
   "explanation": [
     "A target column list names the destinations.",
     "Each source expression maps by position to one destination and must satisfy its type and constraints."
   ],
-  "picture": "Trace this sample through the first query. One row supplies the fields for a proposed catalog snapshot.",
   "syntax": "INSERT INTO t (k,v) SELECT id,amount FROM source_table",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT product_id,price FROM products WHERE product_id=20",
-      "why": "One row supplies the fields for a proposed catalog snapshot.",
+      "dataset": "collegedb",
+      "sources": [
+        "students"
+      ],
+      "question": "Which rows should be copied into a new 2022 alumni list?",
+      "query": "SELECT student_id, name\nFROM students\nWHERE enrollment_year=2022\nORDER BY student_id",
+      "why": "Ada and Grace supply the two values each destination row needs. Preview the rows before deciding to copy them.",
       "output": {
         "columns": [
-          "product_id",
-          "price"
+          "student_id",
+          "name"
         ],
         "rows": [
           [
-            20,
-            "45.00"
+            1001,
+            "Ada Lovelace"
+          ],
+          [
+            1002,
+            "Grace Hopper"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT p.product_id,p.price,SUM(i.quantity) AS sold FROM products p JOIN order_items i USING(product_id) GROUP BY p.product_id,p.price ORDER BY p.product_id",
-      "why": "Aggregate sales before loading a one-row-per-product report. Both queries only inspect candidate values.",
+      "query": "SELECT p.product_id, p.price, SUM(i.quantity) AS sold\nFROM products p\nJOIN order_items i USING(product_id)\nGROUP BY p.product_id, p.price\nORDER BY p.product_id",
       "output": {
         "columns": [
           "product_id",
@@ -72,7 +57,13 @@
             "1"
           ]
         ]
-      }
+      },
+      "why": "Aggregate sales before loading a one-row-per-product report. Both queries only inspect candidate values.",
+      "question": "What would a sales summary load contain for each product?",
+      "sources": [
+        "products",
+        "order_items"
+      ]
     }
   ],
   "illustration": {
@@ -103,5 +94,5 @@
   "related": [
     "update"
   ],
-  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+  "pattern": "iv-duplicates"
 }

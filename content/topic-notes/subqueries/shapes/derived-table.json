@@ -1,75 +1,47 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "quantity"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1001,
-        2
-      ],
-      [
-        1002,
-        1
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-above-average",
   "oneLine": "A derived table names an intermediate result inside FROM.",
   "explanation": [
     "An inner query produces rows with named fields.",
     "An outer query can filter or aggregate these rows again at another level of detail."
   ],
-  "picture": "Trace this sample through the first query. A basket now occupies one intermediate row.",
   "syntax": "FROM (SELECT k,SUM(x) AS s FROM t GROUP BY k) AS totals",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT basket.order_id,basket.units FROM (SELECT order_id,SUM(quantity) AS units FROM order_items GROUP BY order_id) basket ORDER BY basket.order_id",
-      "why": "A basket now occupies one intermediate row.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "How many courses does the busiest student take?",
+      "query": "SELECT MAX(classes) AS largest_load\nFROM (SELECT student_id, COUNT(*) AS classes FROM enrollments GROUP BY student_id) AS loads",
+      "why": "The inner table contains 2, 1 and 1. The outer MAX reads those three counts and picks 2.",
       "output": {
         "columns": [
-          "order_id",
-          "units"
+          "largest_load"
         ],
         "rows": [
           [
-            1001,
-            "3"
-          ],
-          [
-            1002,
-            "1"
-          ],
-          [
-            1003,
-            "1"
+            2
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT AVG(units) AS mean_units,MAX(units) AS peak FROM (SELECT order_id,SUM(quantity) AS units FROM order_items GROUP BY order_id) basket",
-      "why": "The outer mean weights every basket equally including the two-line receipt.",
+      "dataset": "hr",
+      "sources": [
+        "hr_records"
+      ],
+      "question": "What are the average and largest totals per HR unit?",
+      "query": "SELECT AVG(amount_total) AS mean_total, MAX(amount_total) AS peak\nFROM (SELECT primary_id, SUM(amount) AS amount_total\nFROM hr_records\nGROUP BY primary_id) AS totals",
+      "why": "The inner query gives totals of 1,650.50 and 300.00. The mean weighs each unit once, even though unit 1 has more records.",
       "output": {
         "columns": [
-          "mean_units",
+          "mean_total",
           "peak"
         ],
         "rows": [
           [
-            "1.6667",
-            "3"
+            "975.250000",
+            "1650.50"
           ]
         ]
       }
@@ -99,5 +71,5 @@
   "related": [
     "lateral"
   ],
-  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-above-average"
 }

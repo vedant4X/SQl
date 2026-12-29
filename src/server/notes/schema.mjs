@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sourceFields, validSources } from "./samples.mjs";
 
 const prose = z.string().trim().min(1);
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -16,14 +17,13 @@ export const noteSchema = z.object({
   title: prose,
   pattern: prose,
   oneLine: prose,
-  picture: z.object({ text: prose, before: table, after: table }).strict(),
   signals: z.array(prose).min(2).max(4),
   template: prose,
   example: z.object({
-    dataset: z.string().regex(/^[a-z][a-z0-9_]*$/),
+    ...sourceFields,
     query: prose,
     output: table,
-  }).strict(),
+  }).strict().refine(validSources, "Invalid example sources"),
   steps: z.array(prose).min(2).max(6),
   traps: z.array(z.object({ wrong: prose, fix: prose }).strict()).min(2).max(3),
   interview: prose,

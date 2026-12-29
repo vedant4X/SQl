@@ -1,63 +1,52 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "order_date"
-    ],
-    "rows": [
-      [
-        1001,
-        "2023-10-01"
-      ],
-      [
-        1002,
-        "2023-10-05"
-      ],
-      [
-        1003,
-        "2023-10-10"
-      ]
-    ]
-  },
-  "pattern": "iv-top-n-group",
   "oneLine": "LIMIT caps the rows returned after OFFSET skips a prefix.",
   "explanation": [
     "A page is a slice of an ordered result.",
     "For page numbers starting at one the skipped count equals the page size times the number of earlier pages."
   ],
-  "picture": "Trace this sample through the first query. Skipping the first receipt leaves two.",
   "syntax": "ORDER BY id LIMIT page_size OFFSET skipped",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id FROM orders ORDER BY order_id LIMIT 2 OFFSET 1",
-      "why": "Skipping the first receipt leaves two.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "Who appears on page two with two employees per page?",
+      "query": "SELECT employee_id, first_name\nFROM employees\nORDER BY employee_id\nLIMIT 2 OFFSET 2",
+      "why": "Skip Alice and Bob, then read Carol and David. Page size two times one earlier page gives an offset of two.",
       "output": {
         "columns": [
-          "order_id"
+          "employee_id",
+          "first_name"
         ],
         "rows": [
           [
-            1002
+            103,
+            "Carol"
           ],
           [
-            1003
+            104,
+            "David"
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,COUNT(*) AS receipts FROM orders GROUP BY customer_id ORDER BY receipts DESC,customer_id LIMIT 1 OFFSET 1",
-      "why": "Skip one grouped buyer to read the runner-up by receipt count.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "Which course comes second when sorting by class size?",
+      "query": "SELECT course_id, COUNT(*) AS registrations\nFROM enrollments\nGROUP BY course_id\nORDER BY registrations DESC, course_id LIMIT 1 OFFSET 1",
+      "why": "Course 101 comes first with two registrations. Courses 102 and 201 tie at one. The smaller course number puts 102 next.",
       "output": {
         "columns": [
-          "customer_id",
-          "receipts"
+          "course_id",
+          "registrations"
         ],
         "rows": [
           [
-            2,
+            102,
             1
           ]
         ]
@@ -88,5 +77,5 @@
   "related": [
     "keyset"
   ],
-  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+  "pattern": "iv-top-n-group"
 }

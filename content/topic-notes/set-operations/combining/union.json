@@ -1,54 +1,36 @@
 {
-  "before": {
-    "columns": [
-      "customer_id"
-    ],
-    "rows": [
-      [
-        1
-      ],
-      [
-        2
-      ],
-      [
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "UNION ALL stacks results and UNION eliminates repeated rows across the stack.",
   "explanation": [
     "A branch is one contributing query.",
     "Columns align by position and every branch must return the same number of fields."
   ],
-  "picture": "Trace this sample through the first query. The directory extends the buyer list by one new ID.",
   "syntax": "SELECT k FROM a UNION ALL SELECT k FROM b",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id FROM orders UNION SELECT customer_id FROM customers ORDER BY customer_id",
-      "why": "The directory extends the buyer list by one new ID.",
+      "dataset": "collegedb",
+      "sources": [
+        "students"
+      ],
+      "question": "Which intake years appear on either of two class lists?",
+      "query": "SELECT enrollment_year\nFROM students\nWHERE student_id<=1002\nUNION SELECT enrollment_year\nFROM students\nWHERE student_id>=1002\nORDER BY enrollment_year",
+      "why": "The first list contains 2022 twice. The second adds 2022 and 2023. UNION gives one row for each year. UNION ALL would give four rows.",
       "output": {
         "columns": [
-          "customer_id"
+          "enrollment_year"
         ],
         "rows": [
           [
-            1
+            2022
           ],
           [
-            2
-          ],
-          [
-            3
+            2023
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT id,COUNT(*) AS appearances FROM (SELECT customer_id AS id FROM customers UNION ALL SELECT customer_id FROM orders) x GROUP BY id ORDER BY id",
-      "why": "Buyer 1 appears once in the directory and twice in the receipts.",
+      "query": "SELECT id, COUNT(*) AS appearances\nFROM (SELECT customer_id AS id FROM customers UNION ALL SELECT customer_id FROM orders) x\nGROUP BY id\nORDER BY id",
       "output": {
         "columns": [
           "id",
@@ -68,7 +50,13 @@
             1
           ]
         ]
-      }
+      },
+      "why": "Buyer 1 appears once in the directory and twice in the receipts.",
+      "question": "How often does each ID appear when stacking buyers and receipts?",
+      "sources": [
+        "customers",
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -95,5 +83,5 @@
   "related": [
     "intersect"
   ],
-  "input": "SELECT customer_id FROM orders ORDER BY order_id"
+  "pattern": "iv-duplicates"
 }

@@ -1,62 +1,52 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "status"
-    ],
-    "rows": [
-      [
-        1001,
-        "completed"
-      ],
-      [
-        1002,
-        "completed"
-      ],
-      [
-        1003,
-        "pending"
-      ]
-    ]
-  },
-  "pattern": "iv-null-traps",
   "oneLine": "IS NULL tests absence and <=> compares two possibly missing values.",
   "explanation": [
     "A null-safe comparison always returns true or false.",
     "It treats two missing inputs as equal and exactly one missing input as different."
   ],
-  "picture": "Trace this sample through the first query. NULLIF masks the pending label, then the test identifies that receipt.",
   "syntax": "a IS NULL, a <=> b",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,NULLIF(status,'pending') IS NULL AS missing FROM orders ORDER BY order_id",
-      "why": "NULLIF masks the pending label, then the test identifies that receipt.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "Can we treat grade B as an unreported grade for this report?",
+      "query": "SELECT student_id, course_id, NULLIF(grade,'B') IS NULL AS masked\nFROM enrollments\nORDER BY student_id, course_id",
+      "why": "NULLIF turns the single B into NULL for this query. IS NULL gives that row a 1 and each A a 0.",
       "output": {
         "columns": [
-          "order_id",
-          "missing"
+          "student_id",
+          "course_id",
+          "masked"
         ],
         "rows": [
           [
             1001,
+            101,
+            0
+          ],
+          [
+            1001,
+            102,
             0
           ],
           [
             1002,
-            0
+            101,
+            1
           ],
           [
             1003,
-            1
+            201,
+            0
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id,NULLIF(status,'pending') <=> NULL AS blank_status,status <=> 'completed' AS done FROM orders ORDER BY order_id",
-      "why": "Both flags give a definite answer for every receipt.",
+      "query": "SELECT order_id, NULLIF(status,'pending') <=> NULL AS blank_status, status <=> 'completed' AS done\nFROM orders\nORDER BY order_id",
       "output": {
         "columns": [
           "order_id",
@@ -80,7 +70,12 @@
             0
           ]
         ]
-      }
+      },
+      "why": "Both flags give a definite answer for every receipt.",
+      "question": "How can you compare a masked status to NULL and still get a definite answer?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -107,5 +102,5 @@
   "related": [
     "one-column"
   ],
-  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+  "pattern": "iv-null-traps"
 }

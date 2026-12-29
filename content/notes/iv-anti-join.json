@@ -3,39 +3,6 @@
   "title": "Anti-joins and missing matches",
   "pattern": "Anti-join, not exists, missing rows",
   "oneLine": "An anti-join keeps a left-side row only when no right-side row meets the match conditions.",
-  "picture": {
-    "text": "Start with the whole guest list. Cross off a person if any check-in has their ID, even when they checked in twice.",
-    "before": {
-      "columns": [
-        "Account",
-        "Matching orders"
-      ],
-      "rows": [
-        [
-          "A",
-          2
-        ],
-        [
-          "B",
-          0
-        ],
-        [
-          "C",
-          1
-        ]
-      ]
-    },
-    "after": {
-      "columns": [
-        "Unmatched account"
-      ],
-      "rows": [
-        [
-          "B"
-        ]
-      ]
-    }
-  },
   "signals": [
     "“Never placed an order”",
     "“Has no active record”"
@@ -55,7 +22,13 @@
           "300.00"
         ]
       ]
-    }
+    },
+    "question": "Which HR record has never been audited?",
+    "why": "Records 101 and 102 have matching audit rows. Record 103 has none, so its amount of 300 is the only one returned.",
+    "sources": [
+      "hr_records",
+      "hr_audit"
+    ]
   },
   "steps": [
     "Read the candidate HR records.",

@@ -1,45 +1,23 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "product_id"
-    ],
-    "rows": [
-      [
-        1001,
-        10
-      ],
-      [
-        1001,
-        20
-      ],
-      [
-        1002,
-        30
-      ],
-      [
-        1003,
-        20
-      ]
-    ]
-  },
-  "pattern": "iv-anti-join",
   "oneLine": "A relationship describes which records belong together and how many matches each side allows.",
   "explanation": [
     "Cardinality counts possible matches.",
     "One order has many lines and one product can appear on many orders, so a line connects two sides of a many-to-many relationship."
   ],
-  "picture": "Trace this sample through the first query. Each receipt can have several products.",
   "syntax": "SELECT a.id, b.id FROM parent a JOIN child b ON b.parent_id=a.id",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id, COUNT(*) AS line_count FROM order_items GROUP BY order_id ORDER BY order_id",
-      "why": "Each receipt can have several products.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "How many courses did each student take?",
+      "query": "SELECT student_id, COUNT(*) AS courses\nFROM enrollments\nGROUP BY student_id\nORDER BY student_id",
+      "why": "Student 1001 appears with courses 101 and 102. That gives one student two course links. Course 101 also links to another student.",
       "output": {
         "columns": [
-          "order_id",
-          "line_count"
+          "student_id",
+          "courses"
         ],
         "rows": [
           [
@@ -59,8 +37,7 @@
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT a.order_id AS earlier_id,b.order_id AS later_id,a.product_id FROM order_items a JOIN order_items b ON a.product_id=b.product_id AND a.order_id<b.order_id ORDER BY earlier_id,later_id,a.product_id",
-      "why": "The same product links two purchases. The inequality keeps just one orientation of each pair.",
+      "query": "SELECT a.order_id AS earlier_id, b.order_id AS later_id, a.product_id\nFROM order_items a\nJOIN order_items b ON a.product_id=b.product_id AND a.order_id<b.order_id\nORDER BY earlier_id, later_id, a.product_id",
       "output": {
         "columns": [
           "earlier_id",
@@ -74,7 +51,12 @@
             20
           ]
         ]
-      }
+      },
+      "why": "The same product links two purchases. The inequality keeps just one orientation of each pair.",
+      "question": "Which pairs of orders share a product?",
+      "sources": [
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -101,5 +83,5 @@
   "related": [
     "numbers"
   ],
-  "input": "SELECT order_id, product_id FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-anti-join"
 }

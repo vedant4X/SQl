@@ -1,53 +1,35 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "customer_id"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1002,
-        2
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-null-traps",
   "oneLine": "NULLIF maps a designated value to NULL and otherwise returns the first input.",
   "explanation": [
     "A sentinel is a special code standing for absence.",
     "Converting that code to NULL lets regular aggregate rules ignore the observation."
   ],
-  "picture": "Trace this sample through the first query. Masking buyer 1 leaves only buyer 2 visible.",
   "syntax": "NULLIF(x,marker)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,NULLIF(customer_id,1) AS other_buyer FROM orders ORDER BY order_id",
-      "why": "Masking buyer 1 leaves only buyer 2 visible.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses"
+      ],
+      "question": "How can we show only the extra credits above the standard three?",
+      "query": "SELECT title, NULLIF(credits - 3, 0) AS extra\nFROM courses\nORDER BY course_id",
+      "why": "Subtract three first. The two fours become one extra credit each. The exact three produces zero and NULLIF hides that zero.",
       "output": {
         "columns": [
-          "order_id",
-          "other_buyer"
+          "title",
+          "extra"
         ],
         "rows": [
           [
-            1001,
-            null
+            "Databases & SQL",
+            1
           ],
           [
-            1002,
-            2
+            "Algorithms",
+            1
           ],
           [
-            1003,
+            "Linear Algebra",
             null
           ]
         ]
@@ -55,8 +37,7 @@
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,COUNT(o.order_id)/NULLIF(COUNT(DISTINCT o.order_date),0) AS per_active_day FROM customers c LEFT JOIN orders o USING(customer_id) GROUP BY c.customer_id ORDER BY c.customer_id",
-      "why": "An inactive shopper has zero active days and an undefined ratio.",
+      "query": "SELECT c.customer_id, COUNT(o.order_id)/NULLIF(COUNT(DISTINCT o.order_date),0) AS per_active_day\nFROM customers c\nLEFT JOIN orders o USING(customer_id)\nGROUP BY c.customer_id\nORDER BY c.customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -76,7 +57,13 @@
             null
           ]
         ]
-      }
+      },
+      "why": "An inactive shopper has zero active days and an undefined ratio.",
+      "question": "How many purchases occur per active day for a shopper with no visits?",
+      "sources": [
+        "customers",
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -103,5 +90,5 @@
   "related": [
     "concatenation"
   ],
-  "input": "SELECT order_id,customer_id FROM orders ORDER BY order_id"
+  "pattern": "iv-null-traps"
 }

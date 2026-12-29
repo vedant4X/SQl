@@ -1,62 +1,47 @@
 {
-  "before": {
-    "columns": [
-      "product_id",
-      "title",
-      "price"
-    ],
-    "rows": [
-      [
-        10,
-        "Mechanical Keyboard",
-        "120.00"
-      ],
-      [
-        20,
-        "Wireless Mouse",
-        "45.00"
-      ],
-      [
-        30,
-        "USB-C Monitor",
-        "300.00"
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "Projection chooses the fields of each output row.",
   "explanation": [
     "The select list names the expressions you want returned.",
     "FROM supplies rows, so trimming columns alone retains each occurrence."
   ],
-  "picture": "Trace this sample through the first query. Each product becomes a single displayed label.",
   "syntax": "SELECT a,b FROM t",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT title FROM products ORDER BY product_id",
-      "why": "Each product becomes a single displayed label.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "Which names belong on office badges?",
+      "query": "SELECT first_name, last_name\nFROM employees\nORDER BY employee_id",
+      "why": "Alice's two name fields appear together. The employee ID sets the order and the hire date stays out of the result.",
       "output": {
         "columns": [
-          "title"
+          "first_name",
+          "last_name"
         ],
         "rows": [
           [
-            "Mechanical Keyboard"
+            "Alice",
+            "Smith"
           ],
           [
-            "Wireless Mouse"
+            "Bob",
+            "Jones"
           ],
           [
-            "USB-C Monitor"
+            "Carol",
+            "Davis"
+          ],
+          [
+            "David",
+            "Miller"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT o.order_id,p.title FROM order_items o JOIN products p USING(product_id) ORDER BY o.order_id,o.product_id",
-      "why": "The join supplies the title while the ID still identifies the receipt.",
+      "query": "SELECT o.order_id, p.title\nFROM order_items o\nJOIN products p USING(product_id)\nORDER BY o.order_id, o.product_id",
       "output": {
         "columns": [
           "order_id",
@@ -80,7 +65,13 @@
             "Wireless Mouse"
           ]
         ]
-      }
+      },
+      "why": "The join supplies the title while the ID still identifies the receipt.",
+      "question": "Which product titles appear on each receipt?",
+      "sources": [
+        "order_items",
+        "products"
+      ]
     }
   ],
   "edges": [
@@ -107,5 +98,5 @@
   "related": [
     "aliases"
   ],
-  "input": "SELECT product_id,title,price FROM products ORDER BY product_id"
+  "pattern": "iv-duplicates"
 }

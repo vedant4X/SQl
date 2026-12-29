@@ -1,53 +1,39 @@
 {
-  "before": {
-    "columns": [
-      "product_id",
-      "price"
-    ],
-    "rows": [
-      [
-        10,
-        "120.00"
-      ],
-      [
-        20,
-        "45.00"
-      ],
-      [
-        30,
-        "300.00"
-      ]
-    ]
-  },
-  "pattern": "iv-nth-highest",
   "oneLine": "Integers count whole units. DECIMAL preserves a fixed number of decimal places.",
   "explanation": [
     "Precision counts all digits and scale counts fractional digits.",
     "A price with type DECIMAL(10,2) has space for eight whole digits and two cents digits."
   ],
-  "picture": "Trace this sample through the first query. Multiply each exact price by 100 to read cents.",
   "syntax": "CAST(value AS DECIMAL(10,2))",
   "examples": [
     {
       "dataset": "ecommercedb",
-      "query": "SELECT product_id,price*100 AS cents FROM products ORDER BY product_id",
-      "why": "Multiply each exact price by 100 to read cents.",
+      "sources": [
+        "products"
+      ],
+      "question": "What does the catalog price look like in cents?",
+      "query": "SELECT title, price, price * 100 AS cents\nFROM products\nORDER BY product_id",
+      "why": "The mouse costs 45.00. Multiplying by 100 gives 4,500 cents without losing the decimal part of any price.",
       "output": {
         "columns": [
-          "product_id",
+          "title",
+          "price",
           "cents"
         ],
         "rows": [
           [
-            10,
+            "Mechanical Keyboard",
+            "120.00",
             "12000.00"
           ],
           [
-            20,
+            "Wireless Mouse",
+            "45.00",
             "4500.00"
           ],
           [
-            30,
+            "USB-C Monitor",
+            "300.00",
             "30000.00"
           ]
         ]
@@ -55,8 +41,7 @@
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT product_id,ROUND(price*stock_quantity*0.075,2) AS tax FROM products ORDER BY product_id",
-      "why": "Apply the rate to the full stock value and round once per product.",
+      "query": "SELECT product_id, ROUND(price*stock_quantity*0.075,2) AS tax\nFROM products\nORDER BY product_id",
       "output": {
         "columns": [
           "product_id",
@@ -76,7 +61,12 @@
             "450.00"
           ]
         ]
-      }
+      },
+      "why": "Apply the rate to the full stock value and round once per product.",
+      "question": "How much tax would apply to all the stock at 7.5%?",
+      "sources": [
+        "products"
+      ]
     }
   ],
   "edges": [
@@ -103,5 +93,5 @@
   "related": [
     "strings"
   ],
-  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+  "pattern": "iv-nth-highest"
 }

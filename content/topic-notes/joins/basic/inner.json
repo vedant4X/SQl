@@ -1,62 +1,40 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "customer_id"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1002,
-        2
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "An inner join returns each pair that satisfies a match condition.",
   "explanation": [
     "A join relates two sources in one result.",
     "Every successful pair contributes a row, so an unmatched customer disappears and a returning buyer can repeat."
   ],
-  "picture": "Trace this sample through the first query. Each receipt picks up one customer name.",
   "syntax": "FROM a JOIN b ON a.id=b.a_id",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT o.order_id,c.name FROM orders o JOIN customers c USING(customer_id) ORDER BY o.order_id",
-      "why": "Each receipt picks up one customer name.",
+      "dataset": "collegedb",
+      "sources": [
+        "students",
+        "enrollments"
+      ],
+      "question": "Which students took course 101, and what grades did they get?",
+      "query": "SELECT s.name, e.grade\nFROM students s\nINNER JOIN enrollments e ON s.student_id=e.student_id\nWHERE e.course_id=101\nORDER BY s.student_id",
+      "why": "Find 101 in enrollments. Its two student IDs match Ada and Grace. Claude took course 201, so he has no matching row here.",
       "output": {
         "columns": [
-          "order_id",
-          "name"
+          "name",
+          "grade"
         ],
         "rows": [
           [
-            1001,
-            "Alice Johnson"
+            "Ada Lovelace",
+            "A"
           ],
           [
-            1002,
-            "Bob Williams"
-          ],
-          [
-            1003,
-            "Alice Johnson"
+            "Grace Hopper",
+            "B"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,SUM(i.quantity*i.unit_price) AS spend FROM customers c JOIN orders o USING(customer_id) JOIN order_items i USING(order_id) GROUP BY c.customer_id ORDER BY c.customer_id",
-      "why": "The chain reaches purchase lines before summing their value by shopper.",
+      "query": "SELECT c.customer_id, SUM(i.quantity*i.unit_price) AS spend\nFROM customers c\nJOIN orders o USING(customer_id)\nJOIN order_items i USING(order_id)\nGROUP BY c.customer_id\nORDER BY c.customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -72,7 +50,14 @@
             "300.00"
           ]
         ]
-      }
+      },
+      "why": "The chain reaches purchase lines before summing their value by shopper.",
+      "question": "How much did each active customer spend across all order lines?",
+      "sources": [
+        "customers",
+        "orders",
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -99,5 +84,5 @@
   "related": [
     "left-right"
   ],
-  "input": "SELECT order_id,customer_id FROM orders ORDER BY order_id"
+  "pattern": "iv-duplicates"
 }

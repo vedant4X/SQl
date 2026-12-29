@@ -3,53 +3,6 @@
   "title": "Top N per group",
   "pattern": "Ranking, partition, top N",
   "oneLine": "Rank rows separately within each group, then keep the requested positions.",
-  "picture": {
-    "text": "A group has its own leaderboard. The position resets as soon as the group changes.",
-    "before": {
-      "columns": [
-        "Team",
-        "Score"
-      ],
-      "rows": [
-        [
-          "A",
-          9
-        ],
-        [
-          "A",
-          9
-        ],
-        [
-          "A",
-          4
-        ],
-        [
-          "B",
-          3
-        ]
-      ]
-    },
-    "after": {
-      "columns": [
-        "Team",
-        "Top score"
-      ],
-      "rows": [
-        [
-          "A",
-          9
-        ],
-        [
-          "A",
-          9
-        ],
-        [
-          "B",
-          3
-        ]
-      ]
-    }
-  },
   "signals": [
     "“Top three items for each store”",
     "“Latest event per account”"
@@ -85,7 +38,12 @@
           1
         ]
       ]
-    }
+    },
+    "question": "Which two courses per professor have the highest credit values?",
+    "why": "The two classes for professor 11 tie on credits. The course ID settles their order. Professor 12 has just one class to return.",
+    "sources": [
+      "courses"
+    ]
   },
   "steps": [
     "Prepare one row per item to rank. Aggregate beforehand if the score is a total.",

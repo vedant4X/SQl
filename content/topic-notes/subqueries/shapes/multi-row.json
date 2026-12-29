@@ -1,55 +1,40 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "customer_id"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1002,
-        2
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-anti-join",
   "oneLine": "A multi-row subquery supplies candidates to a membership or quantified test.",
   "explanation": [
     "A quantifier specifies how many comparisons must succeed.",
     "ANY needs one true comparison and ALL requires every comparison to hold."
   ],
-  "picture": "Trace this sample through the first query. Two shoppers belong to the purchase list.",
   "syntax": "x > ALL (SELECT y FROM t)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id FROM customers WHERE customer_id IN (SELECT customer_id FROM orders) ORDER BY customer_id",
-      "why": "Two shoppers belong to the purchase list.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses",
+        "enrollments"
+      ],
+      "question": "Which courses have at least one A?",
+      "query": "SELECT title\nFROM courses\nWHERE course_id IN (SELECT course_id FROM enrollments WHERE grade='A')\nORDER BY course_id",
+      "why": "The inner list contains 101, 102 and 201. All three course titles qualify even though 101 also has a B.",
       "output": {
         "columns": [
-          "customer_id"
+          "title"
         ],
         "rows": [
           [
-            1
+            "Databases & SQL"
           ],
           [
-            2
+            "Algorithms"
+          ],
+          [
+            "Linear Algebra"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT product_id FROM products WHERE price>ALL (SELECT unit_price FROM order_items WHERE order_id=1001) ORDER BY product_id",
-      "why": "Only a price above both receipt lines passes.",
+      "query": "SELECT product_id\nFROM products\nWHERE price>ALL (SELECT unit_price FROM order_items WHERE order_id=1001)\nORDER BY product_id",
       "output": {
         "columns": [
           "product_id"
@@ -59,7 +44,13 @@
             30
           ]
         ]
-      }
+      },
+      "why": "Only a price above both receipt lines passes.",
+      "question": "Which catalog price exceeds every line price on receipt 1001?",
+      "sources": [
+        "products",
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -86,5 +77,5 @@
   "related": [
     "derived-table"
   ],
-  "input": "SELECT order_id,customer_id FROM orders ORDER BY order_id"
+  "pattern": "iv-anti-join"
 }

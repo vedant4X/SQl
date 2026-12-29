@@ -1,52 +1,33 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "name"
-    ],
-    "rows": [
-      [
-        1,
-        "Alice Johnson"
-      ],
-      [
-        2,
-        "Bob Williams"
-      ],
-      [
-        3,
-        "Charlie Brown"
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "LIKE matches a text pattern using percent for any stretch and underscore for one character.",
   "explanation": [
     "A wildcard is a symbol that permits variation.",
     "LIKE covers the entire string, so a substring search needs wildcards on both sides."
   ],
-  "picture": "Trace this sample through the first query. The leading letter anchors the name.",
   "syntax": "x LIKE 'A_%'",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT name FROM customers WHERE name LIKE 'A%' ORDER BY customer_id",
-      "why": "The leading letter anchors the name.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "Whose first name has an o in the second position?",
+      "query": "SELECT first_name\nFROM employees\nWHERE first_name LIKE '_o%'\nORDER BY employee_id",
+      "why": "The underscore consumes B in Bob. The next letter matches o and the percent sign accepts the rest. Carol has an o, but it falls too late.",
       "output": {
         "columns": [
-          "name"
+          "first_name"
         ],
         "rows": [
           [
-            "Alice Johnson"
+            "Bob"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT name FROM customers WHERE name LIKE '_o%' OR name LIKE '%wn' ORDER BY customer_id",
-      "why": "The second character can be o or the ending can be wn.",
+      "query": "SELECT name\nFROM customers\nWHERE name LIKE '_o%' OR name LIKE '%wn'\nORDER BY customer_id",
       "output": {
         "columns": [
           "name"
@@ -59,7 +40,12 @@
             "Charlie Brown"
           ]
         ]
-      }
+      },
+      "why": "The second character can be o or the ending can be wn.",
+      "question": "Which customers match either a second-letter test or a name ending?",
+      "sources": [
+        "customers"
+      ]
     }
   ],
   "edges": [
@@ -86,5 +72,5 @@
   "related": [
     "boolean-operators"
   ],
-  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+  "pattern": "iv-duplicates"
 }

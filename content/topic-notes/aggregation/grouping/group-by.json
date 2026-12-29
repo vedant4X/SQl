@@ -1,79 +1,70 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "status"
-    ],
-    "rows": [
-      [
-        1,
-        "completed"
-      ],
-      [
-        2,
-        "completed"
-      ],
-      [
-        1,
-        "pending"
-      ]
-    ]
-  },
-  "pattern": "iv-conditional-agg",
   "oneLine": "GROUP BY builds one result per distinct grouping key.",
   "explanation": [
     "A bucket collects rows sharing the key.",
     "Each aggregate reads the rows of its own bucket, allowing different buyers to have different totals."
   ],
-  "picture": "Trace this sample through the first query. Buyer 1 gets a bucket of two.",
   "syntax": "SELECT k,COUNT(*) FROM t GROUP BY k",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,COUNT(*) AS purchases FROM orders GROUP BY customer_id ORDER BY customer_id",
-      "why": "Buyer 1 gets a bucket of two.",
+      "dataset": "collegedb",
+      "sources": [
+        "students"
+      ],
+      "question": "How many students started in each year?",
+      "query": "SELECT enrollment_year, COUNT(*) AS new_students\nFROM students\nGROUP BY enrollment_year\nORDER BY enrollment_year",
+      "why": "Ada and Grace form the 2022 group. Claude forms the 2023 group. Three student rows become two yearly counts.",
       "output": {
         "columns": [
-          "customer_id",
-          "purchases"
+          "enrollment_year",
+          "new_students"
         ],
         "rows": [
           [
-            1,
+            2022,
             2
           ],
           [
-            2,
+            2023,
             1
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,status,MAX(order_date) AS latest FROM orders GROUP BY customer_id,status ORDER BY customer_id,status",
-      "why": "Adding status splits that buyer into separate histories.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "How many of each grade did each course award?",
+      "query": "SELECT course_id, grade, COUNT(*) AS occurrences\nFROM enrollments\nGROUP BY course_id, grade\nORDER BY course_id, grade",
+      "why": "Course 101 forms two buckets because its A and B differ. Each bucket has one registration. The other classes each have one grade bucket.",
       "output": {
         "columns": [
-          "customer_id",
-          "status",
-          "latest"
+          "course_id",
+          "grade",
+          "occurrences"
         ],
         "rows": [
           [
-            1,
-            "completed",
-            "2023-10-01"
+            101,
+            "A",
+            1
           ],
           [
-            1,
-            "pending",
-            "2023-10-10"
+            101,
+            "B",
+            1
           ],
           [
-            2,
-            "completed",
-            "2023-10-05"
+            102,
+            "A",
+            1
+          ],
+          [
+            201,
+            "A",
+            1
           ]
         ]
       }
@@ -103,5 +94,5 @@
   "related": [
     "only-full-group-by"
   ],
-  "input": "SELECT customer_id,status FROM orders ORDER BY order_id"
+  "pattern": "iv-conditional-agg"
 }

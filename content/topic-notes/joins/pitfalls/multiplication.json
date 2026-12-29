@@ -1,62 +1,48 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "quantity"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1001,
-        2
-      ],
-      [
-        1002,
-        1
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "Joining independent detail lists can multiply each measure.",
   "explanation": [
     "Fanout is the number of matches per parent.",
     "A receipt with two lines repeats a single receipt payment twice when both child lists join by receipt."
   ],
-  "picture": "Trace this sample through the first query. The payment for order 1001 is included once per item. This diagnostic exposes the overcount.",
   "syntax": "GROUP BY order_id",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT i.order_id,SUM(p.amount) AS repeated_amount FROM order_items i JOIN payments p USING(order_id) GROUP BY i.order_id ORDER BY i.order_id",
-      "why": "The payment for order 1001 is included once per item. This diagnostic exposes the overcount.",
+      "dataset": "collegedb",
+      "sources": [
+        "students",
+        "enrollments"
+      ],
+      "question": "Why are there four rows in a report about three students?",
+      "query": "SELECT s.name, e.course_id\nFROM students s\nJOIN enrollments e USING(student_id)\nORDER BY s.student_id, e.course_id",
+      "why": "Ada matches two classes and the other students match one each. Counting rows here measures course registrations.",
       "output": {
         "columns": [
-          "order_id",
-          "repeated_amount"
+          "name",
+          "course_id"
         ],
         "rows": [
           [
-            1001,
-            "420.00"
+            "Ada Lovelace",
+            101
           ],
           [
-            1002,
-            "300.00"
+            "Ada Lovelace",
+            102
+          ],
+          [
+            "Grace Hopper",
+            101
+          ],
+          [
+            "Claude Shannon",
+            201
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "WITH units AS (SELECT order_id,SUM(quantity) AS qty FROM order_items GROUP BY order_id) SELECT u.order_id,u.qty,SUM(p.amount) AS collected FROM units u JOIN payments p USING(order_id) GROUP BY u.order_id,u.qty ORDER BY u.order_id",
-      "why": "One summary per receipt lets each payment enter once.",
+      "query": "WITH units AS (SELECT order_id, SUM(quantity) AS qty FROM order_items GROUP BY order_id)\nSELECT u.order_id, u.qty, SUM(p.amount) AS collected\nFROM units u\nJOIN payments p USING(order_id)\nGROUP BY u.order_id, u.qty\nORDER BY u.order_id",
       "output": {
         "columns": [
           "order_id",
@@ -75,7 +61,13 @@
             "300.00"
           ]
         ]
-      }
+      },
+      "why": "One summary per receipt lets each payment enter once.",
+      "question": "How can you total payments without counting the same payment once per item?",
+      "sources": [
+        "order_items",
+        "payments"
+      ]
     }
   ],
   "edges": [
@@ -102,5 +94,5 @@
   "related": [
     "null-keys"
   ],
-  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-duplicates"
 }

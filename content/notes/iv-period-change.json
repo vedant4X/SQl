@@ -3,49 +3,6 @@
   "title": "Month-over-month change with LAG",
   "pattern": "Month over month, period change, lag, calendar",
   "oneLine": "LAG reads a previous row. It measures change from the prior calendar month only if the input accounts for missing months.",
-  "picture": {
-    "text": "Imagine a monthly report with February missing. Use an explicit empty month or check the dates before comparing January with March.",
-    "before": {
-      "columns": [
-        "Month",
-        "Amount"
-      ],
-      "rows": [
-        [
-          "Jan",
-          10
-        ],
-        [
-          "Mar",
-          16
-        ]
-      ]
-    },
-    "after": {
-      "columns": [
-        "Month",
-        "Amount",
-        "Change"
-      ],
-      "rows": [
-        [
-          "Jan",
-          10,
-          null
-        ],
-        [
-          "Feb",
-          0,
-          -10
-        ],
-        [
-          "Mar",
-          16,
-          16
-        ]
-      ]
-    }
-  },
   "signals": [
     "“Compare with the previous reporting period”",
     "“Show percentage growth month over month”"
@@ -67,7 +24,12 @@
           null
         ]
       ]
-    }
+    },
+    "question": "How does this month's receipt count compare with the previous observed month?",
+    "why": "All three purchases fall in October. There is no earlier month here, so the previous count is NULL and a percentage change cannot be computed.",
+    "sources": [
+      "orders"
+    ]
   },
   "steps": [
     "Bucket orders into calendar months and count them.",

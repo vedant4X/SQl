@@ -3,45 +3,6 @@
   "title": "SQL logical execution order",
   "pattern": "SQL fundamentals, logical execution order, filter, grouping",
   "oneLine": "Logical execution order describes how clauses determine the result, starting with FROM and ending with sorting and limiting.",
-  "picture": {
-    "text": "Picture a funnel. Input rows are joined and filtered first. Only the groups that remain after aggregation reach the display and sort stages.",
-    "before": {
-      "columns": [
-        "Customer",
-        "Order status"
-      ],
-      "rows": [
-        [
-          "A",
-          "paid"
-        ],
-        [
-          "A",
-          "paid"
-        ],
-        [
-          "A",
-          "pending"
-        ],
-        [
-          "B",
-          "paid"
-        ]
-      ]
-    },
-    "after": {
-      "columns": [
-        "Customer",
-        "Paid orders (at least 2)"
-      ],
-      "rows": [
-        [
-          "A",
-          2
-        ]
-      ]
-    }
-  },
   "signals": [
     "“Why cannot I use this alias in WHERE?”",
     "“Filter customers who have at least two orders”"
@@ -61,7 +22,12 @@
           2
         ]
       ]
-    }
+    },
+    "question": "Which courses have at least two recorded grades?",
+    "why": "All four grades pass the first filter. Only course 101 has two rows after grouping, so HAVING keeps it.",
+    "sources": [
+      "enrollments"
+    ]
   },
   "steps": [
     "FROM and JOIN form candidate rows. WHERE keeps rows with recorded grades.",

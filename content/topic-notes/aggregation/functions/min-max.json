@@ -1,54 +1,35 @@
 {
-  "before": {
-    "columns": [
-      "product_id",
-      "price"
-    ],
-    "rows": [
-      [
-        10,
-        "120.00"
-      ],
-      [
-        20,
-        "45.00"
-      ],
-      [
-        30,
-        "300.00"
-      ]
-    ]
-  },
-  "pattern": "iv-nth-highest",
   "oneLine": "MIN and MAX select the smallest and largest known values.",
   "explanation": [
     "An extreme is a boundary of the observed values.",
     "Computing a boundary produces a value and leaves identification of its source rows to a separate comparison."
   ],
-  "picture": "Trace this sample through the first query. Two prices mark the catalog span.",
   "syntax": "MIN(x), MAX(x)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT MIN(price) AS low,MAX(price) AS high FROM products",
-      "why": "Two prices mark the catalog span.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "When did the first and most recent employees join?",
+      "query": "SELECT MIN(hire_date) AS earliest, MAX(hire_date) AS latest\nFROM employees",
+      "why": "Carol joined in 2020 and David joined in 2023. Those dates mark the two ends of the hiring history.",
       "output": {
         "columns": [
-          "low",
-          "high"
+          "earliest",
+          "latest"
         ],
         "rows": [
           [
-            "45.00",
-            "300.00"
+            "2020-01-10",
+            "2023-04-20"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT product_id,price FROM products WHERE price=(SELECT MAX(price) FROM products) ORDER BY product_id",
-      "why": "Equality brings back every product tied at the upper boundary.",
+      "query": "SELECT product_id, price\nFROM products\nWHERE price=(SELECT MAX(price) FROM products)\nORDER BY product_id",
       "output": {
         "columns": [
           "product_id",
@@ -60,7 +41,12 @@
             "300.00"
           ]
         ]
-      }
+      },
+      "why": "Equality brings back every product tied at the upper boundary.",
+      "question": "Which products share the highest price?",
+      "sources": [
+        "products"
+      ]
     }
   ],
   "edges": [
@@ -87,5 +73,5 @@
   "related": [
     "group-concat"
   ],
-  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+  "pattern": "iv-nth-highest"
 }

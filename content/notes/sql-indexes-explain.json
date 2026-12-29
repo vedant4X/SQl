@@ -3,35 +3,6 @@
   "title": "Indexes and reading EXPLAIN",
   "pattern": "SQL fundamentals, indexes, explain, query plan, sargable",
   "oneLine": "An index gives MySQL an ordered access path. EXPLAIN reports the plan the optimizer chose to read and combine tables.",
-  "picture": {
-    "text": "Think of an index like a sorted directory. With an exact key, the engine can jump to a matching entry instead of scanning the full directory.",
-    "before": {
-      "columns": [
-        "Predicate",
-        "Lookup value"
-      ],
-      "rows": [
-        [
-          "employee_id = 101",
-          101
-        ]
-      ]
-    },
-    "after": {
-      "columns": [
-        "Table",
-        "Access",
-        "Chosen key"
-      ],
-      "rows": [
-        [
-          "employees",
-          "const",
-          "PRIMARY"
-        ]
-      ]
-    }
-  },
   "signals": [
     "“Why does this query scan so many rows?”",
     "“Which index does MySQL use?”"
@@ -71,7 +42,12 @@
           "Using index"
         ]
       ]
-    }
+    },
+    "question": "How would MySQL locate employee 101 using the primary key?",
+    "why": "Read the key and type columns. PRIMARY identifies the index and const indicates that the unique comparison can match at most one employee.",
+    "sources": [
+      "employees"
+    ]
   },
   "steps": [
     "EXPLAIN reports how MySQL plans the query. This form does not run the SELECT to produce employee rows.",

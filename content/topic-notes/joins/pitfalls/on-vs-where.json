@@ -1,53 +1,36 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "name"
-    ],
-    "rows": [
-      [
-        1,
-        "Alice Johnson"
-      ],
-      [
-        2,
-        "Bob Williams"
-      ],
-      [
-        3,
-        "Charlie Brown"
-      ]
-    ]
-  },
-  "pattern": "iv-anti-join",
   "oneLine": "ON determines which rows pair and WHERE tests the result of pairing.",
   "explanation": [
     "A left join adds a padded row when nothing qualifies.",
     "A later predicate on a missing right column can remove that row and erase evidence of inactivity."
   ],
-  "picture": "Trace this sample through the first query. All buyers remain visible even those without a pending receipt.",
   "syntax": "LEFT JOIN b ON a.id=b.a_id AND b.active=1",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,o.order_id FROM customers c LEFT JOIN orders o ON c.customer_id=o.customer_id AND o.status='pending' ORDER BY c.customer_id,o.order_id",
-      "why": "All buyers remain visible even those without a pending receipt.",
+      "dataset": "collegedb",
+      "sources": [
+        "students",
+        "enrollments"
+      ],
+      "question": "How can we show every student but only grades for course 101?",
+      "query": "SELECT s.name, e.grade\nFROM students s\nLEFT JOIN enrollments e ON e.student_id=s.student_id AND e.course_id=101\nORDER BY s.student_id",
+      "why": "Claude has a grade for 201 only. ON limits which grade can attach to his name. Moving the course test to WHERE would drop him.",
       "output": {
         "columns": [
-          "customer_id",
-          "order_id"
+          "name",
+          "grade"
         ],
         "rows": [
           [
-            1,
-            1003
+            "Ada Lovelace",
+            "A"
           ],
           [
-            2,
-            null
+            "Grace Hopper",
+            "B"
           ],
           [
-            3,
+            "Claude Shannon",
             null
           ]
         ]
@@ -55,8 +38,7 @@
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,COUNT(o.order_id) AS waiting FROM customers c LEFT JOIN orders o ON c.customer_id=o.customer_id AND o.status='pending' WHERE c.customer_id>1 GROUP BY c.customer_id ORDER BY c.customer_id",
-      "why": "The buyer restriction removes customer 1 while the status condition preserves zero counts.",
+      "query": "SELECT c.customer_id, COUNT(o.order_id) AS waiting\nFROM customers c\nLEFT JOIN orders o ON c.customer_id=o.customer_id AND o.status='pending'\nWHERE c.customer_id>1\nGROUP BY c.customer_id\nORDER BY c.customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -72,7 +54,13 @@
             0
           ]
         ]
-      }
+      },
+      "why": "The buyer restriction removes customer 1 while the status condition preserves zero counts.",
+      "question": "How can you display zeros for eligible buyers with no pending purchases?",
+      "sources": [
+        "customers",
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -99,5 +87,5 @@
   "related": [
     "multiplication"
   ],
-  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+  "pattern": "iv-anti-join"
 }

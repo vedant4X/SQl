@@ -3,48 +3,6 @@
   "title": "Cohorts and retention by calendar month",
   "pattern": "Cohort, retention, date buckets, first activity",
   "oneLine": "A cohort groups people by a shared start period. Retention measures what share of that group is active later.",
-  "picture": {
-    "text": "Put each user in one start-month group. On the follow-up date, count which members were active at least once.",
-    "before": {
-      "columns": [
-        "User",
-        "Active months"
-      ],
-      "rows": [
-        [
-          "A",
-          "Jan, Feb"
-        ],
-        [
-          "B",
-          "Jan"
-        ],
-        [
-          "C",
-          "Feb, Mar"
-        ]
-      ]
-    },
-    "after": {
-      "columns": [
-        "Cohort",
-        "Size",
-        "Month 1 active"
-      ],
-      "rows": [
-        [
-          "Jan",
-          2,
-          1
-        ],
-        [
-          "Feb",
-          1,
-          1
-        ]
-      ]
-    }
-  },
   "signals": [
     "“Customers acquired in the same month”",
     "“How many came back one month later?”"
@@ -71,7 +29,12 @@
           "2023-03"
         ]
       ]
-    }
+    },
+    "question": "Which month did each employee group first appear in the records?",
+    "why": "Group 1 appears in January and again in February. Its January entry sets the cohort. Group 2 first appears in March.",
+    "sources": [
+      "hr_records"
+    ]
   },
   "steps": [
     "Decide which event marks the start and which events count as activity.",

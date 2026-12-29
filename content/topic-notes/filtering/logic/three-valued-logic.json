@@ -1,62 +1,48 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "status"
-    ],
-    "rows": [
-      [
-        1001,
-        "completed"
-      ],
-      [
-        1002,
-        "completed"
-      ],
-      [
-        1003,
-        "pending"
-      ]
-    ]
-  },
-  "pattern": "iv-null-traps",
   "oneLine": "SQL conditions can be true, false or unknown.",
   "explanation": [
     "A comparison against a missing value usually yields unknown.",
     "WHERE retains only true but a decisive false in AND or true in OR can settle a mixed test."
   ],
-  "picture": "Trace this sample through the first query. A pending receipt yields true while other receipts have an unresolved alternative.",
   "syntax": "known_condition AND nullable_condition",
   "examples": [
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id,(status='pending') OR NULL AS flag FROM orders ORDER BY order_id",
-      "why": "A pending receipt yields true while other receipts have an unresolved alternative.",
+      "sources": [
+        "orders",
+        "payments"
+      ],
+      "question": "Does every order have a payment above 100?",
+      "query": "SELECT o.order_id, p.amount, p.amount > 100 AS above_100\nFROM orders o\nLEFT JOIN payments p USING(order_id)\nORDER BY o.order_id",
+      "why": "Both recorded payments exceed 100, so they show 1. Order 1003 has no amount to compare. Its answer is unknown, displayed as NULL.",
       "output": {
         "columns": [
           "order_id",
-          "flag"
+          "amount",
+          "above_100"
         ],
         "rows": [
           [
             1001,
-            null
+            "210.00",
+            1
           ],
           [
             1002,
-            null
+            "300.00",
+            1
           ],
           [
             1003,
-            1
+            null,
+            null
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id FROM orders WHERE (status='pending' OR NULL) IS NOT UNKNOWN ORDER BY order_id",
-      "why": "IS UNKNOWN tests the combined result and NOT keeps the known outcome.",
+      "query": "SELECT order_id\nFROM orders\nWHERE (status='pending' OR NULL) IS NOT UNKNOWN\nORDER BY order_id",
       "output": {
         "columns": [
           "order_id"
@@ -66,7 +52,12 @@
             1003
           ]
         ]
-      }
+      },
+      "why": "IS UNKNOWN tests the combined result and NOT keeps the known outcome.",
+      "question": "Which receipts get a known answer when an unknown alternative is added?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -93,5 +84,5 @@
   "related": [
     "null-safe-equality"
   ],
-  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+  "pattern": "iv-null-traps"
 }

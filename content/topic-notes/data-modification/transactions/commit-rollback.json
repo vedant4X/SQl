@@ -1,62 +1,39 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "quantity"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1001,
-        2
-      ],
-      [
-        1002,
-        1
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-running-total",
   "oneLine": "COMMIT finalizes a transaction, ROLLBACK cancels pending work and SAVEPOINT marks a partial undo boundary.",
   "explanation": [
     "A savepoint names a position in the current transaction.",
     "Rolling back to it reverses later transactional changes while earlier changes remain pending until the transaction finishes."
   ],
-  "picture": "Trace this sample through the first query. Two existing lines provide a baseline for a checkout decision.",
   "syntax": "SAVEPOINT point_name; ROLLBACK TO SAVEPOINT point_name",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,product_id FROM order_items WHERE order_id=1001 ORDER BY product_id",
-      "why": "Two existing lines provide a baseline for a checkout decision.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "Which registrations belong to the same student's schedule?",
+      "query": "SELECT course_id, grade\nFROM enrollments\nWHERE student_id=1001\nORDER BY course_id",
+      "why": "A schedule change could keep course 101 and make the 102 registration optional. A savepoint before the optional step would let the student undo just that step.",
       "output": {
         "columns": [
-          "order_id",
-          "product_id"
+          "course_id",
+          "grade"
         ],
         "rows": [
           [
-            1001,
-            10
+            101,
+            "A"
           ],
           [
-            1001,
-            20
+            102,
+            "A"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id,SUM(quantity) AS original_units,SUM(CASE WHEN product_id=20 THEN quantity ELSE 0 END) AS optional_units FROM order_items GROUP BY order_id ORDER BY order_id",
-      "why": "These totals identify which units could be treated as an optional step. Both columns describe stored data only.",
+      "query": "SELECT order_id, SUM(quantity) AS original_units, SUM(CASE WHEN product_id=20 THEN quantity ELSE 0 END) AS optional_units\nFROM order_items\nGROUP BY order_id\nORDER BY order_id",
       "output": {
         "columns": [
           "order_id",
@@ -80,7 +57,12 @@
             "1"
           ]
         ]
-      }
+      },
+      "why": "These totals identify which units could be treated as an optional step. Both columns describe stored data only.",
+      "question": "How many units are in each basket and how many belong to product 20?",
+      "sources": [
+        "order_items"
+      ]
     }
   ],
   "illustration": {
@@ -111,5 +93,5 @@
   "related": [
     "isolation"
   ],
-  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-running-total"
 }

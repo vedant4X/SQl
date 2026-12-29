@@ -1,62 +1,52 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "customer_id"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1002,
-        2
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-top-n-group",
   "oneLine": "ROW_NUMBER assigns a different position to every row in window order.",
   "explanation": [
     "An ordinal counts from one.",
     "Ordering by most recent date first puts the latest purchase at position one in each customer partition."
   ],
-  "picture": "Trace this sample through the first query. Receipt positions advance one at a time.",
   "syntax": "ROW_NUMBER() OVER (PARTITION BY k ORDER BY d DESC,id DESC)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,ROW_NUMBER() OVER(ORDER BY order_date,order_id) AS pos FROM orders ORDER BY pos",
-      "why": "Receipt positions advance one at a time.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "Who joined first, second and third across the company?",
+      "query": "SELECT first_name, hire_date, ROW_NUMBER() OVER (ORDER BY hire_date, employee_id) AS position_no\nFROM employees\nORDER BY position_no",
+      "why": "Carol joined first, then Alice, Bob and David. A unique employee ID would settle a shared hire date.",
       "output": {
         "columns": [
-          "order_id",
-          "pos"
+          "first_name",
+          "hire_date",
+          "position_no"
         ],
         "rows": [
           [
-            1001,
+            "Carol",
+            "2020-01-10",
             1
           ],
           [
-            1002,
+            "Alice",
+            "2021-03-15",
             2
           ],
           [
-            1003,
+            "Bob",
+            "2022-06-01",
             3
+          ],
+          [
+            "David",
+            "2023-04-20",
+            4
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "WITH numbered AS (SELECT customer_id,order_id,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY order_date DESC,order_id DESC) AS pos FROM orders) SELECT customer_id,order_id FROM numbered WHERE pos=1 ORDER BY customer_id",
-      "why": "The outer filter retains the latest receipt per active shopper.",
+      "query": "WITH numbered AS (SELECT customer_id, order_id, ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY order_date DESC, order_id DESC) AS pos FROM orders)\nSELECT customer_id, order_id\nFROM numbered\nWHERE pos=1\nORDER BY customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -72,7 +62,12 @@
             1002
           ]
         ]
-      }
+      },
+      "why": "The outer filter retains the latest receipt per active shopper.",
+      "question": "Which order is the latest for each buyer?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -99,5 +94,5 @@
   "related": [
     "rank-dense-rank"
   ],
-  "input": "SELECT order_id,customer_id FROM orders ORDER BY order_id"
+  "pattern": "iv-top-n-group"
 }

@@ -1,46 +1,27 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "order_id"
-    ],
-    "rows": [
-      [
-        1,
-        1001
-      ],
-      [
-        2,
-        1002
-      ],
-      [
-        1,
-        1003
-      ]
-    ]
-  },
-  "pattern": "iv-conditional-agg",
   "oneLine": "DISTINCT lists combinations while GROUP BY also supports calculations per combination.",
   "explanation": [
     "An aggregate reduces a collection to a measure.",
     "Grouping forms a collection per key, enabling counts and sums alongside the key."
   ],
-  "picture": "Trace this sample through the first query. Each buyer appears once.",
   "syntax": "SELECT k, COUNT(*) FROM t GROUP BY k",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT DISTINCT customer_id FROM orders ORDER BY customer_id",
-      "why": "Each buyer appears once.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "Which departments have more than one person?",
+      "query": "SELECT department_id, COUNT(*) AS headcount\nFROM employees\nGROUP BY department_id\nHAVING COUNT(*) > 1\nORDER BY department_id",
+      "why": "DISTINCT could list departments 1, 2 and 3. Grouping also counts people, so we can keep just department 1 with two.",
       "output": {
         "columns": [
-          "customer_id"
+          "department_id",
+          "headcount"
         ],
         "rows": [
           [
-            1
-          ],
-          [
+            1,
             2
           ]
         ]
@@ -48,8 +29,7 @@
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT customer_id,COUNT(*) AS visits FROM orders GROUP BY customer_id HAVING COUNT(*)>1 ORDER BY customer_id",
-      "why": "HAVING keeps only buyers with repeat visits.",
+      "query": "SELECT customer_id, COUNT(*) AS visits\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*)>1\nORDER BY customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -61,7 +41,12 @@
             2
           ]
         ]
-      }
+      },
+      "why": "HAVING keeps only buyers with repeat visits.",
+      "question": "Which buyers returned for another receipt?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -88,5 +73,5 @@
   "related": [
     "multiple-keys"
   ],
-  "input": "SELECT customer_id,order_id FROM orders ORDER BY order_id"
+  "pattern": "iv-conditional-agg"
 }

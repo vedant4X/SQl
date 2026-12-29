@@ -3,52 +3,6 @@
   "title": "Compare a row with its group average",
   "pattern": "Group average, correlated subquery, peer benchmark",
   "oneLine": "Compare each observation with the average of its own group while keeping one result row per observation.",
-  "picture": {
-    "text": "Each group sets its own benchmark. A score of 9 can be above average in one group, while 20 can be below average in another.",
-    "before": {
-      "columns": [
-        "Group",
-        "Value"
-      ],
-      "rows": [
-        [
-          "A",
-          5
-        ],
-        [
-          "A",
-          9
-        ],
-        [
-          "B",
-          20
-        ],
-        [
-          "B",
-          24
-        ]
-      ]
-    },
-    "after": {
-      "columns": [
-        "Group",
-        "Value",
-        "Group average"
-      ],
-      "rows": [
-        [
-          "A",
-          9,
-          7
-        ],
-        [
-          "B",
-          24,
-          22
-        ]
-      ]
-    }
-  },
   "signals": [
     "“Above the department average”",
     "“Higher than the average of the other orders”"
@@ -72,7 +26,12 @@
           "155.00"
         ]
       ]
-    }
+    },
+    "question": "Which products cost more than the catalog average?",
+    "why": "The three prices add to 465. Divide by three to get 155. Only the monitor at 300 clears that threshold.",
+    "sources": [
+      "products"
+    ]
   },
   "steps": [
     "The subquery averages all product prices. A whole catalog can be a single group.",

@@ -1,58 +1,47 @@
 {
-  "before": {
-    "columns": [
-      "customer_id"
-    ],
-    "rows": [
-      [
-        1
-      ],
-      [
-        2
-      ],
-      [
-        3
-      ]
-    ]
-  },
-  "pattern": "iv-cohort",
   "oneLine": "CROSS JOIN returns every possible pair of input rows.",
   "explanation": [
     "A Cartesian product pairs each left row with the entire right input.",
     "Its size equals the product of the two row counts."
   ],
-  "picture": "Trace this sample through the first query. One buyer gets three candidate products.",
   "syntax": "FROM a CROSS JOIN b",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,p.product_id FROM customers c CROSS JOIN products p WHERE c.customer_id=1 ORDER BY p.product_id",
-      "why": "One buyer gets three candidate products.",
+      "dataset": "collegedb",
+      "sources": [
+        "departments"
+      ],
+      "question": "Which department pairs could share an office, allowing a department to pair with itself?",
+      "query": "SELECT a.name AS host, b.name AS guest\nFROM departments a\nCROSS JOIN departments b\nORDER BY a.department_id, b.department_id",
+      "why": "Two hosts each receive two possible guests. The four pairs include both directions and both same-department pairs.",
       "output": {
         "columns": [
-          "customer_id",
-          "product_id"
+          "host",
+          "guest"
         ],
         "rows": [
           [
-            1,
-            10
+            "Computer Science",
+            "Computer Science"
           ],
           [
-            1,
-            20
+            "Computer Science",
+            "Mathematics"
           ],
           [
-            1,
-            30
+            "Mathematics",
+            "Computer Science"
+          ],
+          [
+            "Mathematics",
+            "Mathematics"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,p.product_id,COUNT(i.product_id) AS purchases FROM customers c CROSS JOIN products p LEFT JOIN orders o ON o.customer_id=c.customer_id LEFT JOIN order_items i ON i.order_id=o.order_id AND i.product_id=p.product_id WHERE p.product_id=20 GROUP BY c.customer_id,p.product_id ORDER BY c.customer_id",
-      "why": "The complete candidate grid preserves even the shopper who never bought the mouse.",
+      "query": "SELECT c.customer_id, p.product_id, COUNT(i.product_id) AS purchases\nFROM customers c\nCROSS JOIN products p\nLEFT JOIN orders o ON o.customer_id=c.customer_id\nLEFT JOIN order_items i ON i.order_id=o.order_id AND i.product_id=p.product_id\nWHERE p.product_id=20\nGROUP BY c.customer_id, p.product_id\nORDER BY c.customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -76,7 +65,15 @@
             0
           ]
         ]
-      }
+      },
+      "why": "The complete candidate grid preserves even the shopper who never bought the mouse.",
+      "question": "How many times did each customer buy product 20, including zero?",
+      "sources": [
+        "customers",
+        "products",
+        "orders",
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -103,5 +100,5 @@
   "related": [
     "sql-join-types"
   ],
-  "input": "SELECT customer_id FROM customers ORDER BY customer_id"
+  "pattern": "iv-cohort"
 }

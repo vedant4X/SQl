@@ -1,51 +1,36 @@
 {
-  "before": {
-    "columns": [
-      "customer_id"
-    ],
-    "rows": [
-      [
-        1
-      ],
-      [
-        2
-      ],
-      [
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "DISTINCT keeps one copy of each projected value.",
   "explanation": [
     "Projection chooses the output fields.",
     "Duplicate removal compares those fields after selection and collapses equal results."
   ],
-  "picture": "Trace this sample through the first query. A repeat buyer gets one listing.",
   "syntax": "SELECT DISTINCT x FROM t",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT DISTINCT customer_id FROM orders ORDER BY customer_id",
-      "why": "A repeat buyer gets one listing.",
+      "dataset": "collegedb",
+      "sources": [
+        "students"
+      ],
+      "question": "Which years should appear on the enrollment filter?",
+      "query": "SELECT DISTINCT enrollment_year\nFROM students\nORDER BY enrollment_year",
+      "why": "Ada and Grace both started in 2022. With only the year selected their two rows become a single option. Claude adds 2023.",
       "output": {
         "columns": [
-          "customer_id"
+          "enrollment_year"
         ],
         "rows": [
           [
-            1
+            2022
           ],
           [
-            2
+            2023
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT DISTINCT MONTH(order_date) AS sale_month FROM orders WHERE status='completed' ORDER BY sale_month",
-      "why": "Filtering limits the calendar to completed purchases before months collapse.",
+      "query": "SELECT DISTINCT MONTH(order_date) AS sale_month\nFROM orders\nWHERE status='completed'\nORDER BY sale_month",
       "output": {
         "columns": [
           "sale_month"
@@ -55,7 +40,12 @@
             10
           ]
         ]
-      }
+      },
+      "why": "Filtering limits the calendar to completed purchases before months collapse.",
+      "question": "Which months had at least one completed purchase?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -82,5 +72,5 @@
   "related": [
     "several-columns"
   ],
-  "input": "SELECT customer_id FROM orders ORDER BY order_id"
+  "pattern": "iv-duplicates"
 }

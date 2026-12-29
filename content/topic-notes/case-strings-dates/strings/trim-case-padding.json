@@ -1,54 +1,42 @@
 {
-  "before": {
-    "columns": [
-      "name"
-    ],
-    "rows": [
-      [
-        "Alice Johnson"
-      ],
-      [
-        "Bob Williams"
-      ],
-      [
-        "Charlie Brown"
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "TRIM removes edge material, case functions change letters and padding fills a target width.",
   "explanation": [
     "A normalized label follows common spacing and letter rules.",
     "Padding adds characters to a chosen end to align values on a report."
   ],
-  "picture": "Trace this sample through the first query. Extra boundary spaces disappear before capitalization.",
   "syntax": "LPAD(UPPER(TRIM(s)),width,'0')",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT UPPER(TRIM(CONCAT(' ',name,' '))) AS label FROM customers ORDER BY customer_id",
-      "why": "Extra boundary spaces disappear before capitalization.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "How can we print four-digit staff labels in uppercase?",
+      "query": "SELECT CONCAT(LPAD(employee_id,4,'0'),' ', UPPER(TRIM(first_name))) AS staff_tag\nFROM employees\nORDER BY employee_id",
+      "why": "The ID 101 needs one leading zero. TRIM removes outside spaces if present and UPPER converts Alice to ALICE.",
       "output": {
         "columns": [
-          "label"
+          "staff_tag"
         ],
         "rows": [
           [
-            "ALICE JOHNSON"
+            "0101 ALICE"
           ],
           [
-            "BOB WILLIAMS"
+            "0102 BOB"
           ],
           [
-            "CHARLIE BROWN"
+            "0103 CAROL"
+          ],
+          [
+            "0104 DAVID"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT CONCAT('C-',LPAD(CAST(customer_id AS CHAR),4,'0'),': ',LOWER(TRIM(name))) AS badge FROM customers ORDER BY customer_id",
-      "why": "The ID gains leading zeros and each label follows one case policy.",
+      "query": "SELECT CONCAT('C-', LPAD(CAST(customer_id AS CHAR),4,'0'),': ', LOWER(TRIM(name))) AS badge\nFROM customers\nORDER BY customer_id",
       "output": {
         "columns": [
           "badge"
@@ -64,7 +52,12 @@
             "C-0003: charlie brown"
           ]
         ]
-      }
+      },
+      "why": "The ID gains leading zeros and each label follows one case policy.",
+      "question": "How do you standardize customer badges with padded IDs?",
+      "sources": [
+        "customers"
+      ]
     }
   ],
   "edges": [
@@ -91,5 +84,5 @@
   "related": [
     "extract"
   ],
-  "input": "SELECT name FROM customers ORDER BY customer_id"
+  "pattern": "iv-duplicates"
 }

@@ -1,62 +1,52 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "status"
-    ],
-    "rows": [
-      [
-        1,
-        "completed"
-      ],
-      [
-        2,
-        "completed"
-      ],
-      [
-        1,
-        "pending"
-      ]
-    ]
-  },
-  "pattern": "iv-conditional-agg",
   "oneLine": "ROLLUP adds subtotals by progressively removing the last grouping key.",
   "explanation": [
     "A subtotal combines several detail buckets.",
     "Starting with buyer and status produces buyer totals and finally one overall total."
   ],
-  "picture": "Trace this sample through the first query. The last row combines both buyers.",
   "syntax": "GROUP BY a,b WITH ROLLUP",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,COUNT(*) AS receipts FROM orders GROUP BY customer_id WITH ROLLUP ORDER BY GROUPING(customer_id),customer_id",
-      "why": "The last row combines both buyers.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "What is the headcount by department and for the whole company?",
+      "query": "SELECT department_id, COUNT(*) AS people, GROUPING(department_id) AS is_total\nFROM employees\nGROUP BY department_id WITH ROLLUP\nORDER BY is_total, department_id",
+      "why": "Departments contribute 2, 1 and 1. The final row adds them to 4 and its flag changes to 1.",
       "output": {
         "columns": [
-          "customer_id",
-          "receipts"
+          "department_id",
+          "people",
+          "is_total"
         ],
         "rows": [
           [
             1,
-            2
+            2,
+            0
           ],
           [
             2,
-            1
+            1,
+            0
+          ],
+          [
+            3,
+            1,
+            0
           ],
           [
             null,
-            3
+            4,
+            1
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT customer_id,status,COUNT(*) AS receipts,GROUPING(status) AS subtotal FROM orders WHERE customer_id=1 GROUP BY customer_id,status WITH ROLLUP ORDER BY GROUPING(customer_id),GROUPING(status),status",
-      "why": "The flag identifies the collapsed status in both subtotal and overall rows.",
+      "query": "SELECT customer_id, status, COUNT(*) AS receipts, GROUPING(status) AS subtotal\nFROM orders\nWHERE customer_id=1\nGROUP BY customer_id, status WITH ROLLUP\nORDER BY GROUPING(customer_id), GROUPING(status), status",
       "output": {
         "columns": [
           "customer_id",
@@ -90,7 +80,12 @@
             1
           ]
         ]
-      }
+      },
+      "why": "The flag identifies the collapsed status in both subtotal and overall rows.",
+      "question": "How do you distinguish status subtotals from the final total for a buyer?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -117,5 +112,5 @@
   "related": [
     "case-aggregates"
   ],
-  "input": "SELECT customer_id,status FROM orders ORDER BY order_id"
+  "pattern": "iv-conditional-agg"
 }

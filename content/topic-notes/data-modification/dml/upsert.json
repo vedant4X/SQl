@@ -1,37 +1,19 @@
 {
-  "before": {
-    "columns": [
-      "product_id",
-      "price"
-    ],
-    "rows": [
-      [
-        10,
-        "120.00"
-      ],
-      [
-        20,
-        "45.00"
-      ],
-      [
-        30,
-        "300.00"
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "An upsert attempts to insert a new key and changes an existing row on a uniqueness conflict.",
   "explanation": [
     "A conflict occurs when a proposed primary or unique key already belongs to another row.",
     "The update clause chooses how to reconcile an incoming value with stored information."
   ],
-  "picture": "Trace this sample through the first query. An existing key supplies the previous price for a candidate revision.",
   "syntax": "INSERT INTO t (id,v) VALUES (1,5) AS incoming ON DUPLICATE KEY UPDATE v=incoming.v",
   "examples": [
     {
       "dataset": "ecommercedb",
-      "query": "SELECT product_id,price,price+1 AS incoming_price FROM products WHERE product_id=20",
-      "why": "An existing key supplies the previous price for a candidate revision.",
+      "sources": [
+        "products"
+      ],
+      "question": "Would an incoming price for product 20 find an existing product?",
+      "query": "SELECT product_id, price,46.00 AS incoming_price\nFROM products\nWHERE product_id=20",
+      "why": "A row already owns ID 20. A duplicate-key policy would need to choose between the stored value of 45 and the incoming 46.",
       "output": {
         "columns": [
           "product_id",
@@ -49,8 +31,7 @@
     },
     {
       "dataset": "ecommercedb",
-      "query": "WITH feed AS (SELECT 20 AS id,46.00 AS proposed UNION ALL SELECT 40,99.00) SELECT f.id,p.price AS prior_price,f.proposed,IF(p.product_id IS NULL,'new','existing') AS route FROM feed f LEFT JOIN products p ON p.product_id=f.id ORDER BY f.id",
-      "why": "The first key already exists while the second has no product. The projection previews both paths.",
+      "query": "WITH feed AS (SELECT 20 AS id,46.00 AS proposed UNION ALL SELECT 40,99.00)\nSELECT f.id, p.price AS prior_price, f.proposed, IF(p.product_id IS NULL,'new','existing') AS route\nFROM feed f\nLEFT JOIN products p ON p.product_id=f.id\nORDER BY f.id",
       "output": {
         "columns": [
           "id",
@@ -72,7 +53,12 @@
             "new"
           ]
         ]
-      }
+      },
+      "why": "The first key already exists while the second has no product. The projection previews both paths.",
+      "question": "Which rows of a two-product feed represent new items?",
+      "sources": [
+        "products"
+      ]
     }
   ],
   "illustration": {
@@ -103,5 +89,5 @@
   "related": [
     "acid"
   ],
-  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+  "pattern": "iv-duplicates"
 }

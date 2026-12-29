@@ -1,66 +1,43 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "product_id"
-    ],
-    "rows": [
-      [
-        1001,
-        10
-      ],
-      [
-        1001,
-        20
-      ],
-      [
-        1002,
-        30
-      ],
-      [
-        1003,
-        20
-      ]
-    ]
-  },
-  "pattern": "iv-conditional-agg",
   "oneLine": "GROUP_CONCAT gathers known values into one string per group.",
   "explanation": [
     "A separator marks the boundary between entries.",
     "Sorting inside the function controls the sequence of entries independently of report order."
   ],
-  "picture": "Trace this sample through the first query. Each basket lists its product IDs in order.",
   "syntax": "GROUP_CONCAT(DISTINCT x ORDER BY x SEPARATOR ', ')",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,GROUP_CONCAT(product_id ORDER BY product_id) AS basket FROM order_items GROUP BY order_id ORDER BY order_id",
-      "why": "Each basket lists its product IDs in order.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "Who is on each department's mailing list?",
+      "query": "SELECT department_id, GROUP_CONCAT(first_name ORDER BY first_name SEPARATOR ', ') AS team\nFROM employees\nGROUP BY department_id\nORDER BY department_id",
+      "why": "Alice and Bob both have department 1. Their names share one cell and the other teams each have one name.",
       "output": {
         "columns": [
-          "order_id",
-          "basket"
+          "department_id",
+          "team"
         ],
         "rows": [
           [
-            1001,
-            "10,20"
+            1,
+            "Alice, Bob"
           ],
           [
-            1002,
-            "30"
+            2,
+            "Carol"
           ],
           [
-            1003,
-            "20"
+            3,
+            "David"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT o.customer_id,GROUP_CONCAT(DISTINCT i.product_id ORDER BY i.product_id SEPARATOR ' / ') AS catalog FROM orders o JOIN order_items i USING(order_id) GROUP BY o.customer_id ORDER BY o.customer_id",
-      "why": "The repeat mouse purchase appears once across receipts.",
+      "query": "SELECT o.customer_id, GROUP_CONCAT(DISTINCT i.product_id ORDER BY i.product_id SEPARATOR ' / ') AS catalog\nFROM orders o\nJOIN order_items i USING(order_id)\nGROUP BY o.customer_id\nORDER BY o.customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -76,7 +53,13 @@
             "30"
           ]
         ]
-      }
+      },
+      "why": "The repeat mouse purchase appears once across receipts.",
+      "question": "Which unique product IDs belong on each customer's purchase list?",
+      "sources": [
+        "orders",
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -103,5 +86,5 @@
   "related": [
     "group-by"
   ],
-  "input": "SELECT order_id,product_id FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-conditional-agg"
 }

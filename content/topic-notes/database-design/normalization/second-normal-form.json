@@ -1,66 +1,58 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "product_id"
-    ],
-    "rows": [
-      [
-        1001,
-        10
-      ],
-      [
-        1001,
-        20
-      ],
-      [
-        1002,
-        30
-      ],
-      [
-        1003,
-        20
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "Second normal form requires every non-key fact to depend on each whole candidate key.",
   "explanation": [
     "A candidate key is a minimal set of columns identifying a row.",
     "A partial dependency occurs when a non-key fact follows from only part of such a key in a first-normal-form design."
   ],
-  "picture": "Trace this sample through the first query. The catalog title depends on product identity alone.",
   "syntax": "line(order_id, product_id, quantity), product(product_id,title)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT product_id,title FROM products ORDER BY product_id",
-      "why": "The catalog title depends on product identity alone.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments",
+        "courses"
+      ],
+      "question": "Which information belongs to a course and which belongs to a registration?",
+      "query": "SELECT e.student_id, e.course_id, c.title, e.grade\nFROM enrollments e\nJOIN courses c USING(course_id)\nORDER BY e.student_id, e.course_id",
+      "why": "Course 101 keeps the same title for Ada and Grace. The grade differs, so the title belongs with course_id while the grade describes the pair.",
       "output": {
         "columns": [
-          "product_id",
-          "title"
+          "student_id",
+          "course_id",
+          "title",
+          "grade"
         ],
         "rows": [
           [
-            10,
-            "Mechanical Keyboard"
+            1001,
+            101,
+            "Databases & SQL",
+            "A"
           ],
           [
-            20,
-            "Wireless Mouse"
+            1001,
+            102,
+            "Algorithms",
+            "A"
           ],
           [
-            30,
-            "USB-C Monitor"
+            1002,
+            101,
+            "Databases & SQL",
+            "B"
+          ],
+          [
+            1003,
+            201,
+            "Linear Algebra",
+            "A"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT i.order_id,i.product_id,p.title,i.quantity FROM order_items i JOIN products p USING(product_id) ORDER BY i.order_id,i.product_id",
-      "why": "The mouse title repeats in the report but has one source. Quantity varies by receipt and product.",
+      "query": "SELECT i.order_id, i.product_id, p.title, i.quantity\nFROM order_items i\nJOIN products p USING(product_id)\nORDER BY i.order_id, i.product_id",
       "output": {
         "columns": [
           "order_id",
@@ -94,7 +86,13 @@
             1
           ]
         ]
-      }
+      },
+      "why": "The mouse title repeats in the report but has one source. Quantity varies by receipt and product.",
+      "question": "Why does a product title repeat across lines while its source stays in one place?",
+      "sources": [
+        "order_items",
+        "products"
+      ]
     }
   ],
   "edges": [
@@ -121,5 +119,5 @@
   "related": [
     "third-normal-form"
   ],
-  "input": "SELECT order_id,product_id FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-duplicates"
 }

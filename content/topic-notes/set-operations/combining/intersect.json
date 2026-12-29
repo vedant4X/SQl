@@ -1,58 +1,49 @@
 {
-  "before": {
-    "columns": [
-      "customer_id"
-    ],
-    "rows": [
-      [
-        1
-      ],
-      [
-        2
-      ],
-      [
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-cohort",
   "oneLine": "INTERSECT keeps values present in both results.",
   "explanation": [
     "An intersection records shared membership.",
     "Both inputs describe the same attribute and the result includes each common combination once by default."
   ],
-  "picture": "Trace this sample through the first query. Only customers with receipts overlap.",
   "syntax": "SELECT k FROM a INTERSECT SELECT k FROM b",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id FROM orders INTERSECT SELECT customer_id FROM customers ORDER BY customer_id",
-      "why": "Only customers with receipts overlap.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "Who took both Databases and Algorithms?",
+      "query": "SELECT student_id\nFROM enrollments\nWHERE course_id=101\nINTERSECT SELECT student_id\nFROM enrollments\nWHERE course_id=102\nORDER BY student_id",
+      "why": "Course 101 has students 1001 and 1002. Only 1001 also appears under 102.",
       "output": {
         "columns": [
-          "customer_id"
+          "student_id"
         ],
         "rows": [
           [
-            1
-          ],
-          [
-            2
+            1001
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT product_id FROM order_items WHERE order_id=1001 INTERSECT ALL SELECT product_id FROM order_items WHERE order_id=1003 ORDER BY product_id",
-      "why": "The mouse appears in both baskets and survives once.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees",
+        "salaries"
+      ],
+      "question": "Which employees were hired before 2022 and earn at least 85,000?",
+      "query": "SELECT employee_id\nFROM employees\nWHERE hire_date<'2022-01-01'\nINTERSECT SELECT employee_id\nFROM salaries\nWHERE salary>=85000\nORDER BY employee_id",
+      "why": "The two lists both contain employees 101 and 103. INTERSECT keeps these IDs once each.",
       "output": {
         "columns": [
-          "product_id"
+          "employee_id"
         ],
         "rows": [
           [
-            20
+            101
+          ],
+          [
+            103
           ]
         ]
       }
@@ -82,5 +73,5 @@
   "related": [
     "except"
   ],
-  "input": "SELECT customer_id FROM orders ORDER BY order_id"
+  "pattern": "iv-cohort"
 }

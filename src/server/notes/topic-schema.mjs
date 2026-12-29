@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { readQuery, sourceFields, validSources } from "./samples.mjs";
 
 const text = z.string().trim().min(1);
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
@@ -19,18 +20,14 @@ const table = z.object({
 }).strict().refine(t => t.rows.every(row => row.length === t.columns.length), "Malformed output row");
 
 const example = z.object({
-  dataset: z.string().regex(/^[a-z][a-z0-9_]*$/),
-  query: text.regex(/^(SELECT|WITH)\s/i).refine(sql => !/[;][\s\S]*\S|\/\*|\b(?:INTO|FOR UPDATE|FOR SHARE|SLEEP|LOAD_FILE|BENCHMARK|GET_LOCK|RELEASE_LOCK|LOCK|INSERT|REPLACE|DELETE|DROP|CREATE|TRUNCATE|ALTER|UPDATE|CALL)\b|@/i.test(sql), "Only a single read-only query is allowed"),
+  ...sourceFields,
+  query: readQuery,
   output: table,
-  why: text,
-}).strict();
+}).strict().refine(validSources, "List each source table used by this example");
 
 export const conceptSchema = z.object({
   oneLine: text,
   explanation: z.array(text).min(2),
-  picture: text,
-  before: table,
-  input: example.shape.query,
   syntax: text,
   examples: z.array(example).length(2),
   illustration: z.object({ kind: z.literal("illustration"), sql: text }).strict().optional(),

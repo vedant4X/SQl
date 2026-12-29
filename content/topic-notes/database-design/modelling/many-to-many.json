@@ -1,87 +1,72 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "product_id"
-    ],
-    "rows": [
-      [
-        1001,
-        10
-      ],
-      [
-        1001,
-        20
-      ],
-      [
-        1002,
-        30
-      ],
-      [
-        1003,
-        20
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "Many-to-many membership uses an intermediate row per association.",
   "explanation": [
     "A junction table records one connection between entities.",
     "Two foreign keys identify its endpoints and additional columns describe the connection such as units sold."
   ],
-  "picture": "Trace this sample through the first query. The mouse connects to two receipts.",
   "syntax": "PRIMARY KEY (order_id,product_id)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT product_id,COUNT(*) AS receipts FROM order_items GROUP BY product_id ORDER BY product_id",
-      "why": "The mouse connects to two receipts.",
+      "dataset": "collegedb",
+      "sources": [
+        "students",
+        "enrollments",
+        "courses"
+      ],
+      "question": "How do we list the classes joined by each student?",
+      "query": "SELECT s.name, c.title\nFROM students s\nJOIN enrollments e USING(student_id)\nJOIN courses c USING(course_id)\nORDER BY s.student_id, c.course_id",
+      "why": "Ada takes two classes. Her Databases class also has Grace. Each row of enrollments connects one student to one class.",
       "output": {
         "columns": [
-          "product_id",
-          "receipts"
+          "name",
+          "title"
         ],
         "rows": [
           [
-            10,
-            1
+            "Ada Lovelace",
+            "Databases & SQL"
           ],
           [
-            20,
-            2
+            "Ada Lovelace",
+            "Algorithms"
           ],
           [
-            30,
-            1
+            "Grace Hopper",
+            "Databases & SQL"
+          ],
+          [
+            "Claude Shannon",
+            "Linear Algebra"
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT p.product_id,COUNT(DISTINCT o.customer_id) AS buyers,SUM(i.quantity) AS units FROM products p JOIN order_items i USING(product_id) JOIN orders o USING(order_id) GROUP BY p.product_id ORDER BY p.product_id",
-      "why": "One shopper can buy several units on different receipts while remaining a single buyer.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses",
+        "enrollments"
+      ],
+      "question": "How many students link to each class through the registration table?",
+      "query": "SELECT c.title,COUNT(e.student_id) AS class_size\nFROM courses c\nJOIN enrollments e USING(course_id)\nGROUP BY c.course_id,c.title\nORDER BY c.course_id",
+      "why": "The two identifiers in each registration tie one student to one course. Counting those links yields two for Databases and one for each other course.",
       "output": {
         "columns": [
-          "product_id",
-          "buyers",
-          "units"
+          "title",
+          "class_size"
         ],
         "rows": [
           [
-            10,
-            1,
-            "1"
+            "Databases & SQL",
+            2
           ],
           [
-            20,
-            1,
-            "3"
+            "Algorithms",
+            1
           ],
           [
-            30,
-            1,
-            "1"
+            "Linear Algebra",
+            1
           ]
         ]
       }
@@ -111,5 +96,5 @@
   "related": [
     "denormalization"
   ],
-  "input": "SELECT order_id,product_id FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-duplicates"
 }

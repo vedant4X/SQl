@@ -1,83 +1,82 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "order_id"
-    ],
-    "rows": [
-      [
-        1,
-        1001
-      ],
-      [
-        2,
-        1002
-      ],
-      [
-        1,
-        1003
-      ]
-    ]
-  },
-  "pattern": "iv-period-change",
   "oneLine": "FIRST_VALUE and LAST_VALUE read the ends of the current window frame.",
   "explanation": [
     "A frame selects a range inside a partition for the current row.",
     "A frame ending here may exclude the last purchase of the buyer."
   ],
-  "picture": "Trace this sample through the first query. Every receipt can see the smallest ID.",
   "syntax": "LAST_VALUE(x) OVER (ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,FIRST_VALUE(order_id) OVER(ORDER BY order_id) AS first_id FROM orders ORDER BY order_id",
-      "why": "Every receipt can see the smallest ID.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "Who are the first and last hires visible so far on each day?",
+      "query": "SELECT first_name, FIRST_VALUE(first_name) OVER w AS first_hired, LAST_VALUE(first_name) OVER w AS last_so_far\nFROM employees\nWINDOW w AS (ORDER BY hire_date, employee_id)\nORDER BY hire_date, employee_id",
+      "why": "Carol stays first. When Alice arrives the frame ends at Alice, so the last visible name changes to Alice.",
       "output": {
         "columns": [
-          "order_id",
-          "first_id"
+          "first_name",
+          "first_hired",
+          "last_so_far"
         ],
         "rows": [
           [
-            1001,
-            1001
+            "Carol",
+            "Carol",
+            "Carol"
           ],
           [
-            1002,
-            1001
+            "Alice",
+            "Carol",
+            "Alice"
           ],
           [
-            1003,
-            1001
+            "Bob",
+            "Carol",
+            "Bob"
+          ],
+          [
+            "David",
+            "Carol",
+            "David"
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,FIRST_VALUE(status) OVER w AS opening,LAST_VALUE(status) OVER w AS latest FROM orders WINDOW w AS (PARTITION BY customer_id ORDER BY order_date,order_id ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) ORDER BY order_id",
-      "why": "An explicit end exposes the pending status even to the earlier purchase.",
+      "dataset": "hr",
+      "sources": [
+        "hr_records"
+      ],
+      "question": "What were each unit's first and last statuses?",
+      "query": "SELECT record_id,primary_id,FIRST_VALUE(status) OVER w AS initial_status,LAST_VALUE(status) OVER w AS latest_status\nFROM hr_records\nWINDOW w AS (PARTITION BY primary_id\nORDER BY record_date,record_id ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)\nORDER BY primary_id,record_id",
+      "why": "The full frame lets the first record for unit 1 see the later completed status. Unit 2's only record supplies both values.",
       "output": {
         "columns": [
-          "order_id",
-          "opening",
-          "latest"
+          "record_id",
+          "primary_id",
+          "initial_status",
+          "latest_status"
         ],
         "rows": [
           [
-            1001,
-            "completed",
-            "pending"
-          ],
-          [
-            1002,
-            "completed",
+            101,
+            1,
+            "active",
             "completed"
           ],
           [
-            1003,
-            "completed",
-            "pending"
+            102,
+            1,
+            "active",
+            "completed"
+          ],
+          [
+            103,
+            2,
+            "active",
+            "active"
           ]
         ]
       }
@@ -107,5 +106,5 @@
   "related": [
     "running-total"
   ],
-  "input": "SELECT customer_id,order_id FROM orders ORDER BY order_id"
+  "pattern": "iv-period-change"
 }

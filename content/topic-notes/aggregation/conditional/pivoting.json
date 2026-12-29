@@ -1,58 +1,47 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "status"
-    ],
-    "rows": [
-      [
-        1,
-        "completed"
-      ],
-      [
-        2,
-        "completed"
-      ],
-      [
-        1,
-        "pending"
-      ]
-    ]
-  },
-  "pattern": "iv-conditional-agg",
   "oneLine": "A pivot turns known categories into separate report columns.",
   "explanation": [
     "Each report row represents one grouping key.",
     "A separate conditional calculation fills the cell for every category at that key."
   ],
-  "picture": "Trace this sample through the first query. The completed category becomes one column.",
   "syntax": "SELECT k,SUM(CASE WHEN category='a' THEN x ELSE 0 END) AS a FROM t GROUP BY k",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,SUM(status='completed') AS finished FROM orders GROUP BY customer_id ORDER BY customer_id",
-      "why": "The completed category becomes one column.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "Can each course get separate columns for A and B grades?",
+      "query": "SELECT course_id, SUM(grade='A') AS grade_a, SUM(grade='B') AS grade_b\nFROM enrollments\nGROUP BY course_id\nORDER BY course_id",
+      "why": "Course 101 has one A and one B, so both columns show 1. Course 102 has one A and no B, which gives 1 and 0.",
       "output": {
         "columns": [
-          "customer_id",
-          "finished"
+          "course_id",
+          "grade_a",
+          "grade_b"
         ],
         "rows": [
           [
-            1,
+            101,
+            "1",
             "1"
           ],
           [
-            2,
-            "1"
+            102,
+            "1",
+            "0"
+          ],
+          [
+            201,
+            "1",
+            "0"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT customer_id,SUM(CASE WHEN status='completed' THEN 1 ELSE 0 END) AS finished,SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS waiting,COUNT(*) AS receipts FROM orders GROUP BY customer_id ORDER BY customer_id",
-      "why": "Compare the sum of the two buckets with each buyer’s total to spot new categories.",
+      "query": "SELECT customer_id, SUM(CASE WHEN status='completed' THEN 1 ELSE 0 END) AS finished, SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS waiting, COUNT(*) AS receipts\nFROM orders\nGROUP BY customer_id\nORDER BY customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -74,7 +63,12 @@
             1
           ]
         ]
-      }
+      },
+      "why": "Compare the sum of the two buckets with each buyer’s total to spot new categories.",
+      "question": "How can a report show finished and waiting receipts side by side?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -101,5 +95,5 @@
   "related": [
     "inner"
   ],
-  "input": "SELECT customer_id,status FROM orders ORDER BY order_id"
+  "pattern": "iv-conditional-agg"
 }

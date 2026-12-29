@@ -1,63 +1,49 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "status"
-    ],
-    "rows": [
-      [
-        1,
-        "completed"
-      ],
-      [
-        2,
-        "completed"
-      ],
-      [
-        1,
-        "pending"
-      ]
-    ]
-  },
-  "pattern": "iv-conditional-agg",
   "oneLine": "A common table expression gives one query result a name for a single statement.",
   "explanation": [
     "WITH introduces the name before the main query.",
     "The main query can then read the intermediate rows as a table with a defined purpose."
   ],
-  "picture": "Trace this sample through the first query. The named list contains completed receipts.",
   "syntax": "WITH x AS (SELECT k FROM t) SELECT k FROM x",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "WITH done AS (SELECT order_id FROM orders WHERE status='completed') SELECT order_id FROM done ORDER BY order_id",
-      "why": "The named list contains completed receipts.",
+      "dataset": "collegedb",
+      "sources": [
+        "students"
+      ],
+      "question": "Can we give the 2022 intake a name and reuse it in a query?",
+      "query": "WITH class_2022 AS (SELECT student_id, name FROM students WHERE enrollment_year=2022)\nSELECT name\nFROM class_2022\nORDER BY student_id",
+      "why": "The named result holds Ada and Grace. The final SELECT reads their names from that two-row group.",
       "output": {
         "columns": [
-          "order_id"
+          "name"
         ],
         "rows": [
           [
-            1001
+            "Ada Lovelace"
           ],
           [
-            1002
+            "Grace Hopper"
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "WITH visits AS (SELECT customer_id,COUNT(*) AS n FROM orders GROUP BY customer_id) SELECT customer_id,n FROM visits WHERE n>(SELECT AVG(n) FROM visits) ORDER BY customer_id",
-      "why": "Two references use the same buyer totals to find above-average frequency.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "Who takes more courses than the typical student?",
+      "query": "WITH loads AS (SELECT student_id, COUNT(*) AS course_count\nFROM enrollments\nGROUP BY student_id) SELECT student_id,course_count\nFROM loads\nWHERE course_count>(SELECT AVG(course_count)\nFROM loads)\nORDER BY student_id",
+      "why": "The named table has counts of 2, 1 and 1. The outer query reads it to display the count and again to calculate the mean. Only Ada's count of two is higher.",
       "output": {
         "columns": [
-          "customer_id",
-          "n"
+          "student_id",
+          "course_count"
         ],
         "rows": [
           [
-            1,
+            1001,
             2
           ]
         ]
@@ -88,5 +74,5 @@
   "related": [
     "chained"
   ],
-  "input": "SELECT customer_id,status FROM orders ORDER BY order_id"
+  "pattern": "iv-conditional-agg"
 }

@@ -1,0 +1,800 @@
+{
+  "collegedb": {
+    "students": {
+      "description": "a student and the year they started",
+      "fields": [
+        {
+          "name": "student_id",
+          "type": "INT",
+          "meaning": "Student number",
+          "primary": true
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(64)",
+          "meaning": "Full name",
+          "primary": false
+        },
+        {
+          "name": "enrollment_year",
+          "type": "INT",
+          "meaning": "Year joined",
+          "primary": false
+        }
+      ],
+      "input": "SELECT student_id, name, enrollment_year FROM students ORDER BY student_id",
+      "before": {
+        "columns": [
+          "student_id",
+          "name",
+          "enrollment_year"
+        ],
+        "rows": [
+          [
+            1001,
+            "Ada Lovelace",
+            2022
+          ],
+          [
+            1002,
+            "Grace Hopper",
+            2022
+          ],
+          [
+            1003,
+            "Claude Shannon",
+            2023
+          ]
+        ]
+      }
+    },
+    "enrollments": {
+      "description": "one student taking one course",
+      "fields": [
+        {
+          "name": "student_id",
+          "type": "INT",
+          "meaning": "Student number",
+          "primary": true
+        },
+        {
+          "name": "course_id",
+          "type": "INT",
+          "meaning": "Course number",
+          "primary": true
+        },
+        {
+          "name": "grade",
+          "type": "VARCHAR(4)",
+          "meaning": "Recorded mark",
+          "primary": false
+        }
+      ],
+      "input": "SELECT student_id, course_id, grade FROM enrollments ORDER BY student_id, course_id",
+      "before": {
+        "columns": [
+          "student_id",
+          "course_id",
+          "grade"
+        ],
+        "rows": [
+          [
+            1001,
+            101,
+            "A"
+          ],
+          [
+            1001,
+            102,
+            "A"
+          ],
+          [
+            1002,
+            101,
+            "B"
+          ],
+          [
+            1003,
+            201,
+            "A"
+          ]
+        ]
+      }
+    },
+    "courses": {
+      "description": "a course offered by one professor",
+      "fields": [
+        {
+          "name": "course_id",
+          "type": "INT",
+          "meaning": "Course number",
+          "primary": true
+        },
+        {
+          "name": "professor_id",
+          "type": "INT",
+          "meaning": "Instructor number",
+          "primary": false
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR(128)",
+          "meaning": "Course name",
+          "primary": false
+        },
+        {
+          "name": "credits",
+          "type": "INT",
+          "meaning": "Course credit hours",
+          "primary": false
+        }
+      ],
+      "input": "SELECT course_id, professor_id, title, credits FROM courses ORDER BY course_id",
+      "before": {
+        "columns": [
+          "course_id",
+          "professor_id",
+          "title",
+          "credits"
+        ],
+        "rows": [
+          [
+            101,
+            11,
+            "Databases & SQL",
+            4
+          ],
+          [
+            102,
+            11,
+            "Algorithms",
+            4
+          ],
+          [
+            201,
+            12,
+            "Linear Algebra",
+            3
+          ]
+        ]
+      }
+    },
+    "departments": {
+      "description": "one department",
+      "fields": [
+        {
+          "name": "department_id",
+          "type": "INT",
+          "meaning": "Department number",
+          "primary": true
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(64)",
+          "meaning": "Department name",
+          "primary": false
+        }
+      ],
+      "input": "SELECT department_id, name FROM departments ORDER BY department_id",
+      "before": {
+        "columns": [
+          "department_id",
+          "name"
+        ],
+        "rows": [
+          [
+            1,
+            "Computer Science"
+          ],
+          [
+            2,
+            "Mathematics"
+          ]
+        ]
+      }
+    }
+  },
+  "ecommercedb": {
+    "order_items": {
+      "description": "one product line on an order",
+      "fields": [
+        {
+          "name": "order_id",
+          "type": "INT",
+          "meaning": "Receipt number",
+          "primary": true
+        },
+        {
+          "name": "product_id",
+          "type": "INT",
+          "meaning": "Catalog number",
+          "primary": true
+        },
+        {
+          "name": "quantity",
+          "type": "INT",
+          "meaning": "Units bought",
+          "primary": false
+        },
+        {
+          "name": "unit_price",
+          "type": "DECIMAL(10,2)",
+          "meaning": "Price at purchase",
+          "primary": false
+        }
+      ],
+      "input": "SELECT order_id, product_id, quantity, unit_price FROM order_items ORDER BY order_id, product_id",
+      "before": {
+        "columns": [
+          "order_id",
+          "product_id",
+          "quantity",
+          "unit_price"
+        ],
+        "rows": [
+          [
+            1001,
+            10,
+            1,
+            "120.00"
+          ],
+          [
+            1001,
+            20,
+            2,
+            "45.00"
+          ],
+          [
+            1002,
+            30,
+            1,
+            "300.00"
+          ],
+          [
+            1003,
+            20,
+            1,
+            "45.00"
+          ]
+        ]
+      }
+    },
+    "customers": {
+      "description": "a registered shopper",
+      "fields": [
+        {
+          "name": "customer_id",
+          "type": "INT",
+          "meaning": "Shopper number",
+          "primary": true
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(64)",
+          "meaning": "Full name",
+          "primary": false
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(128)",
+          "meaning": "Email address",
+          "primary": false
+        },
+        {
+          "name": "city",
+          "type": "VARCHAR(64)",
+          "meaning": "Home city",
+          "primary": false
+        }
+      ],
+      "input": "SELECT customer_id, name, email, city FROM customers ORDER BY customer_id",
+      "before": {
+        "columns": [
+          "customer_id",
+          "name",
+          "email",
+          "city"
+        ],
+        "rows": [
+          [
+            1,
+            "Alice Johnson",
+            "alice@example.com",
+            "New York"
+          ],
+          [
+            2,
+            "Bob Williams",
+            "bob@example.com",
+            "San Francisco"
+          ],
+          [
+            3,
+            "Charlie Brown",
+            "charlie@example.com",
+            "Chicago"
+          ]
+        ]
+      }
+    },
+    "orders": {
+      "description": "an order placed by a customer",
+      "fields": [
+        {
+          "name": "order_id",
+          "type": "INT",
+          "meaning": "Receipt number",
+          "primary": true
+        },
+        {
+          "name": "customer_id",
+          "type": "INT",
+          "meaning": "Shopper number",
+          "primary": false
+        },
+        {
+          "name": "order_date",
+          "type": "DATE",
+          "meaning": "Purchase day",
+          "primary": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(20)",
+          "meaning": "Current state",
+          "primary": false
+        }
+      ],
+      "input": "SELECT order_id, customer_id, order_date, status FROM orders ORDER BY order_id",
+      "before": {
+        "columns": [
+          "order_id",
+          "customer_id",
+          "order_date",
+          "status"
+        ],
+        "rows": [
+          [
+            1001,
+            1,
+            "2023-10-01",
+            "completed"
+          ],
+          [
+            1002,
+            2,
+            "2023-10-05",
+            "completed"
+          ],
+          [
+            1003,
+            1,
+            "2023-10-10",
+            "pending"
+          ]
+        ]
+      }
+    },
+    "products": {
+      "description": "a product in the store catalog",
+      "fields": [
+        {
+          "name": "product_id",
+          "type": "INT",
+          "meaning": "Catalog number",
+          "primary": true
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR(128)",
+          "meaning": "Product name",
+          "primary": false
+        },
+        {
+          "name": "price",
+          "type": "DECIMAL(10,2)",
+          "meaning": "Current unit price",
+          "primary": false
+        },
+        {
+          "name": "stock_quantity",
+          "type": "INT",
+          "meaning": "Units in stock",
+          "primary": false
+        }
+      ],
+      "input": "SELECT product_id, title, price, stock_quantity FROM products ORDER BY product_id",
+      "before": {
+        "columns": [
+          "product_id",
+          "title",
+          "price",
+          "stock_quantity"
+        ],
+        "rows": [
+          [
+            10,
+            "Mechanical Keyboard",
+            "120.00",
+            50
+          ],
+          [
+            20,
+            "Wireless Mouse",
+            "45.00",
+            150
+          ],
+          [
+            30,
+            "USB-C Monitor",
+            "300.00",
+            20
+          ]
+        ]
+      }
+    },
+    "payments": {
+      "description": "a payment received for one order",
+      "fields": [
+        {
+          "name": "payment_id",
+          "type": "INT",
+          "meaning": "Payment number",
+          "primary": true
+        },
+        {
+          "name": "order_id",
+          "type": "INT",
+          "meaning": "Receipt number",
+          "primary": false
+        },
+        {
+          "name": "amount",
+          "type": "DECIMAL(10,2)",
+          "meaning": "Recorded amount",
+          "primary": false
+        },
+        {
+          "name": "payment_date",
+          "type": "DATE",
+          "meaning": "Day paid",
+          "primary": false
+        }
+      ],
+      "input": "SELECT payment_id, order_id, amount, payment_date FROM payments ORDER BY payment_id",
+      "before": {
+        "columns": [
+          "payment_id",
+          "order_id",
+          "amount",
+          "payment_date"
+        ],
+        "rows": [
+          [
+            501,
+            1001,
+            "210.00",
+            "2023-10-01"
+          ],
+          [
+            502,
+            1002,
+            "300.00",
+            "2023-10-05"
+          ]
+        ]
+      }
+    }
+  },
+  "employeedb": {
+    "employees": {
+      "description": "an employee on the staff roster",
+      "fields": [
+        {
+          "name": "employee_id",
+          "type": "INT",
+          "meaning": "Staff number",
+          "primary": true
+        },
+        {
+          "name": "department_id",
+          "type": "INT",
+          "meaning": "Team number",
+          "primary": false
+        },
+        {
+          "name": "first_name",
+          "type": "VARCHAR(64)",
+          "meaning": "Given name",
+          "primary": false
+        },
+        {
+          "name": "last_name",
+          "type": "VARCHAR(64)",
+          "meaning": "Family name",
+          "primary": false
+        },
+        {
+          "name": "hire_date",
+          "type": "DATE",
+          "meaning": "First day at work",
+          "primary": false
+        }
+      ],
+      "input": "SELECT employee_id, department_id, first_name, last_name, hire_date FROM employees ORDER BY employee_id",
+      "before": {
+        "columns": [
+          "employee_id",
+          "department_id",
+          "first_name",
+          "last_name",
+          "hire_date"
+        ],
+        "rows": [
+          [
+            101,
+            1,
+            "Alice",
+            "Smith",
+            "2021-03-15"
+          ],
+          [
+            102,
+            1,
+            "Bob",
+            "Jones",
+            "2022-06-01"
+          ],
+          [
+            103,
+            2,
+            "Carol",
+            "Davis",
+            "2020-01-10"
+          ],
+          [
+            104,
+            3,
+            "David",
+            "Miller",
+            "2023-04-20"
+          ]
+        ]
+      }
+    },
+    "departments": {
+      "description": "one department",
+      "fields": [
+        {
+          "name": "department_id",
+          "type": "INT",
+          "meaning": "Team number",
+          "primary": true
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(64)",
+          "meaning": "Department name",
+          "primary": false
+        }
+      ],
+      "input": "SELECT department_id, name FROM departments ORDER BY department_id",
+      "before": {
+        "columns": [
+          "department_id",
+          "name"
+        ],
+        "rows": [
+          [
+            1,
+            "Engineering"
+          ],
+          [
+            2,
+            "Finance"
+          ],
+          [
+            3,
+            "Marketing"
+          ]
+        ]
+      }
+    },
+    "salaries": {
+      "description": "an employee's pay for one period",
+      "fields": [
+        {
+          "name": "employee_id",
+          "type": "INT",
+          "meaning": "Staff number",
+          "primary": true
+        },
+        {
+          "name": "salary",
+          "type": "DECIMAL(10,2)",
+          "meaning": "Annual pay",
+          "primary": false
+        },
+        {
+          "name": "from_date",
+          "type": "DATE",
+          "meaning": "Period starts",
+          "primary": true
+        },
+        {
+          "name": "to_date",
+          "type": "DATE",
+          "meaning": "Period ends",
+          "primary": false
+        }
+      ],
+      "input": "SELECT employee_id, salary, from_date, to_date FROM salaries ORDER BY employee_id, from_date",
+      "before": {
+        "columns": [
+          "employee_id",
+          "salary",
+          "from_date",
+          "to_date"
+        ],
+        "rows": [
+          [
+            101,
+            "95000.00",
+            "2021-03-15",
+            "9999-01-01"
+          ],
+          [
+            102,
+            "82000.00",
+            "2022-06-01",
+            "9999-01-01"
+          ],
+          [
+            103,
+            "88000.00",
+            "2020-01-10",
+            "9999-01-01"
+          ],
+          [
+            104,
+            "72000.00",
+            "2023-04-20",
+            "9999-01-01"
+          ]
+        ]
+      }
+    }
+  },
+  "hr": {
+    "hr_records": {
+      "description": "an HR entry for an owner on a given day",
+      "fields": [
+        {
+          "name": "record_id",
+          "type": "INT",
+          "meaning": "Record number",
+          "primary": true
+        },
+        {
+          "name": "primary_id",
+          "type": "INT",
+          "meaning": "Owner number",
+          "primary": false
+        },
+        {
+          "name": "category_id",
+          "type": "INT",
+          "meaning": "Category number",
+          "primary": false
+        },
+        {
+          "name": "amount",
+          "type": "DECIMAL(10,2)",
+          "meaning": "Recorded amount",
+          "primary": false
+        },
+        {
+          "name": "record_date",
+          "type": "DATE",
+          "meaning": "Entry date",
+          "primary": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)",
+          "meaning": "Current state",
+          "primary": false
+        }
+      ],
+      "input": "SELECT record_id, primary_id, category_id, amount, record_date, status FROM hr_records ORDER BY record_id",
+      "before": {
+        "columns": [
+          "record_id",
+          "primary_id",
+          "category_id",
+          "amount",
+          "record_date",
+          "status"
+        ],
+        "rows": [
+          [
+            101,
+            1,
+            10,
+            "450.00",
+            "2023-01-15",
+            "active"
+          ],
+          [
+            102,
+            1,
+            20,
+            "1200.50",
+            "2023-02-20",
+            "completed"
+          ],
+          [
+            103,
+            2,
+            10,
+            "300.00",
+            "2023-03-10",
+            "active"
+          ]
+        ]
+      }
+    },
+    "hr_audit": {
+      "description": "an audit entry for an HR record",
+      "fields": [
+        {
+          "name": "audit_id",
+          "type": "INT",
+          "meaning": "Audit number",
+          "primary": true
+        },
+        {
+          "name": "record_id",
+          "type": "INT",
+          "meaning": "Record number",
+          "primary": false
+        },
+        {
+          "name": "notes",
+          "type": "VARCHAR(255)",
+          "meaning": "Reviewer comment",
+          "primary": false
+        },
+        {
+          "name": "action_date",
+          "type": "DATE",
+          "meaning": "Audit date",
+          "primary": false
+        }
+      ],
+      "input": "SELECT audit_id, record_id, notes, action_date FROM hr_audit ORDER BY audit_id",
+      "before": {
+        "columns": [
+          "audit_id",
+          "record_id",
+          "notes",
+          "action_date"
+        ],
+        "rows": [
+          [
+            1,
+            101,
+            "Initial verified",
+            "2023-01-15"
+          ],
+          [
+            2,
+            102,
+            "Settlement processed",
+            "2023-02-20"
+          ]
+        ]
+      }
+    }
+  }
+}

@@ -1,36 +1,20 @@
 {
-  "before": {
-    "columns": [
-      "payment_id",
-      "order_id",
-      "amount"
-    ],
-    "rows": [
-      [
-        501,
-        1001,
-        "210.00"
-      ],
-      [
-        502,
-        1002,
-        "300.00"
-      ]
-    ]
-  },
-  "pattern": "iv-running-total",
   "oneLine": "ACID describes all-or-nothing work, valid states, controlled concurrency and lasting commits.",
   "explanation": [
     "A transaction groups changes into one unit.",
     "Atomicity ties their outcomes together, consistency preserves defined rules, isolation controls interactions with concurrent work and durability protects a successful commit against failures under the configured guarantees."
   ],
-  "picture": "Trace this sample through the first query. A recorded charge is one fact to reconcile with its basket.",
   "syntax": "START TRANSACTION ... COMMIT",
   "examples": [
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id,amount FROM payments ORDER BY order_id",
-      "why": "A recorded charge is one fact to reconcile with its basket.",
+      "sources": [
+        "orders",
+        "payments"
+      ],
+      "question": "Which completed orders have a matching payment?",
+      "query": "SELECT o.order_id, p.amount\nFROM orders o\nJOIN payments p USING(order_id)\nWHERE o.status='completed'\nORDER BY o.order_id",
+      "why": "Both completed receipts have a payment. This checks one rule a checkout should preserve when it records several changes together.",
       "output": {
         "columns": [
           "order_id",
@@ -50,8 +34,7 @@
     },
     {
       "dataset": "ecommercedb",
-      "query": "WITH totals AS (SELECT order_id,SUM(quantity*unit_price) AS due FROM order_items GROUP BY order_id) SELECT t.order_id,t.due,p.amount,t.due<=>p.amount AS balanced FROM totals t LEFT JOIN payments p USING(order_id) ORDER BY t.order_id",
-      "why": "Only paid receipts balance in this sample. The read checks an application rule without simulating a crash.",
+      "query": "WITH totals AS (SELECT order_id, SUM(quantity*unit_price) AS due FROM order_items GROUP BY order_id)\nSELECT t.order_id, t.due, p.amount, t.due<=>p.amount AS balanced\nFROM totals t\nLEFT JOIN payments p USING(order_id)\nORDER BY t.order_id",
       "output": {
         "columns": [
           "order_id",
@@ -79,7 +62,13 @@
             0
           ]
         ]
-      }
+      },
+      "why": "Only paid receipts balance in this sample. The read checks an application rule without simulating a crash.",
+      "question": "Do recorded payments cover each calculated basket total?",
+      "sources": [
+        "order_items",
+        "payments"
+      ]
     }
   ],
   "illustration": {
@@ -110,5 +99,5 @@
   "related": [
     "commit-rollback"
   ],
-  "input": "SELECT payment_id,order_id,amount FROM payments ORDER BY payment_id"
+  "pattern": "iv-running-total"
 }

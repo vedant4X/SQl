@@ -1,54 +1,39 @@
 {
-  "before": {
-    "columns": [
-      "order_id"
-    ],
-    "rows": [
-      [
-        1001
-      ],
-      [
-        1002
-      ],
-      [
-        1003
-      ]
-    ]
-  },
-  "pattern": "iv-gaps-islands",
   "oneLine": "A recursive CTE starts with seed rows and repeatedly derives successors.",
   "explanation": [
     "The anchor supplies the first rows without referring to itself.",
     "The recursive member reads the preceding frontier and emits the next frontier until there is nothing new to process."
   ],
-  "picture": "Trace this sample through the first query. The first receipt sets the starting point.",
   "syntax": "WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n<3) SELECT n FROM seq",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "WITH RECURSIVE ids(n) AS (SELECT MIN(order_id) FROM orders UNION ALL SELECT n+1 FROM ids WHERE n<1003) SELECT n FROM ids ORDER BY n",
-      "why": "The first receipt sets the starting point.",
+      "dataset": "collegedb",
+      "sources": [
+        "students"
+      ],
+      "question": "Starting with the earliest intake, how do we list years through 2024?",
+      "query": "WITH RECURSIVE years_list(yr) AS (SELECT MIN(enrollment_year) FROM students UNION ALL SELECT yr+1 FROM years_list WHERE yr<2024)\nSELECT yr\nFROM years_list\nORDER BY yr",
+      "why": "The first SELECT supplies 2022. The second adds 2023 and then 2024. At 2024 the test fails and the list ends.",
       "output": {
         "columns": [
-          "n"
+          "yr"
         ],
         "rows": [
           [
-            1001
+            2022
           ],
           [
-            1002
+            2023
           ],
           [
-            1003
+            2024
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "WITH RECURSIVE chain(id,path_text) AS (SELECT MIN(order_id),CAST(MIN(order_id) AS CHAR(40)) FROM orders UNION ALL SELECT o.order_id,CONCAT(c.path_text,'>',o.order_id) FROM chain c JOIN orders o ON o.order_id=c.id+1) SELECT * FROM chain ORDER BY id",
-      "why": "Each adjacent receipt extends the accumulated trail until a successor is absent.",
+      "query": "WITH RECURSIVE chain(id, path_text) AS (SELECT MIN(order_id), CAST(MIN(order_id) AS CHAR(40)) FROM orders UNION ALL SELECT o.order_id, CONCAT(c.path_text,'>', o.order_id) FROM chain c JOIN orders o ON o.order_id=c.id+1)\nSELECT *\nFROM chain\nORDER BY id",
       "output": {
         "columns": [
           "id",
@@ -68,7 +53,12 @@
             "1001>1002>1003"
           ]
         ]
-      }
+      },
+      "why": "Each adjacent receipt extends the accumulated trail until a successor is absent.",
+      "question": "How can consecutive receipts build a path of IDs?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -95,5 +85,5 @@
   "related": [
     "series"
   ],
-  "input": "SELECT order_id FROM orders ORDER BY order_id"
+  "pattern": "iv-gaps-islands"
 }

@@ -3,49 +3,6 @@
   "title": "Gaps and islands in consecutive dates",
   "pattern": "Gaps and islands, consecutive date streak",
   "oneLine": "An island is an uninterrupted run of values. A gap separates one island from the next.",
-  "picture": {
-    "text": "Subtract the row position from the day number. The answer stays constant as long as dates advance one day at a time.",
-    "before": {
-      "columns": [
-        "Day number",
-        "Position"
-      ],
-      "rows": [
-        [
-          7,
-          1
-        ],
-        [
-          8,
-          2
-        ],
-        [
-          11,
-          3
-        ],
-        [
-          12,
-          4
-        ]
-      ]
-    },
-    "after": {
-      "columns": [
-        "Island key",
-        "Days"
-      ],
-      "rows": [
-        [
-          6,
-          "7–8"
-        ],
-        [
-          8,
-          "11–12"
-        ]
-      ]
-    }
-  },
   "signals": [
     "“Longest consecutive streak”",
     "“Merge consecutive days into ranges”"
@@ -73,7 +30,12 @@
           739165
         ]
       ]
-    }
+    },
+    "question": "Which purchase dates form an uninterrupted streak?",
+    "why": "The first two dates are four days apart, but their row positions differ by only one. Their adjusted keys differ, so they start separate streaks.",
+    "sources": [
+      "orders"
+    ]
   },
   "steps": [
     "Drop multiple observations on the same day before numbering.",

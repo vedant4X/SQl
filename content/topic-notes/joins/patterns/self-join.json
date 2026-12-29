@@ -1,75 +1,49 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "customer_id"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1002,
-        2
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-period-change",
   "oneLine": "A self join gives two rows of one table different roles.",
   "explanation": [
     "An alias labels an occurrence of a table.",
     "Reading purchases twice lets a single result describe both the earlier and the later visit."
   ],
-  "picture": "Trace this sample through the first query. Three receipts yield three unordered pairs by ID.",
   "syntax": "FROM t a JOIN t b ON a.k=b.k AND a.id<b.id",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT a.order_id AS earlier,b.order_id AS later FROM orders a JOIN orders b ON a.order_id<b.order_id ORDER BY earlier,later",
-      "why": "Three receipts yield three unordered pairs by ID.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "Which coworkers belong to the same team?",
+      "query": "SELECT a.first_name AS colleague, b.first_name AS teammate\nFROM employees a\nJOIN employees b ON a.department_id=b.department_id AND a.employee_id<b.employee_id\nORDER BY a.employee_id, b.employee_id",
+      "why": "Alice and Bob share department 1. Comparing IDs keeps Alice paired with Bob once and prevents anyone pairing with themselves.",
       "output": {
         "columns": [
-          "earlier",
-          "later"
+          "colleague",
+          "teammate"
         ],
         "rows": [
           [
-            1001,
-            1002
-          ],
-          [
-            1001,
-            1003
-          ],
-          [
-            1002,
-            1003
+            "Alice",
+            "Bob"
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT a.customer_id,a.order_id,b.order_id AS repeat_id,DATEDIFF(b.order_date,a.order_date) AS gap_days FROM orders a JOIN orders b ON a.customer_id=b.customer_id AND a.order_date<b.order_date ORDER BY a.order_id,b.order_id",
-      "why": "A buyer match keeps only a genuine return visit.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "Who shared at least one class with student 1001?",
+      "query": "SELECT a.course_id, b.student_id AS classmate\nFROM enrollments a\nJOIN enrollments b ON a.course_id=b.course_id AND b.student_id<>a.student_id\nWHERE a.student_id=1001\nORDER BY a.course_id,b.student_id",
+      "why": "Match Ada's course 101 to Grace's. Ada's course 102 finds no classmate here. The ID inequality excludes Ada's own rows.",
       "output": {
         "columns": [
-          "customer_id",
-          "order_id",
-          "repeat_id",
-          "gap_days"
+          "course_id",
+          "classmate"
         ],
         "rows": [
           [
-            1,
-            1001,
-            1003,
-            9
+            101,
+            1002
           ]
         ]
       }
@@ -99,5 +73,5 @@
   "related": [
     "anti-join"
   ],
-  "input": "SELECT order_id,customer_id FROM orders ORDER BY order_id"
+  "pattern": "iv-period-change"
 }

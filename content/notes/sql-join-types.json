@@ -3,45 +3,6 @@
   "title": "JOIN types and which rows survive",
   "pattern": "SQL fundamentals, join types, inner join, outer join, cross join",
   "oneLine": "A join combines rows based on a matching rule. Its type determines which unmatched rows are preserved.",
-  "picture": {
-    "text": "Two lists share a key. INNER JOIN keeps matches. LEFT JOIN also keeps rows from the left list and fills absent right-side values with NULL. RIGHT JOIN preserves the right. CROSS JOIN pairs every row with every row.",
-    "before": {
-      "columns": [
-        "Customer",
-        "Orders"
-      ],
-      "rows": [
-        [
-          "A",
-          "1, 2"
-        ],
-        [
-          "B",
-          "none"
-        ]
-      ]
-    },
-    "after": {
-      "columns": [
-        "Customer",
-        "LEFT JOIN order"
-      ],
-      "rows": [
-        [
-          "A",
-          1
-        ],
-        [
-          "A",
-          2
-        ],
-        [
-          "B",
-          null
-        ]
-      ]
-    }
-  },
   "signals": [
     "“Show every customer even if they have never ordered”",
     "“Only include records present on both sides”"
@@ -78,7 +39,13 @@
           null
         ]
       ]
-    }
+    },
+    "question": "Which customers have orders, and who has yet to place one?",
+    "why": "Customer 1 matches two orders and customer 2 matches one. Customer 3 has no order. The last row keeps the customer ID and shows NULL in both order columns.",
+    "sources": [
+      "customers",
+      "orders"
+    ]
   },
   "steps": [
     "Read customers as the preserved side. ON matches each customer with every qualifying order.",

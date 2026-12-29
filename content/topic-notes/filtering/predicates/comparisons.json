@@ -1,55 +1,35 @@
 {
-  "before": {
-    "columns": [
-      "product_id",
-      "price"
-    ],
-    "rows": [
-      [
-        10,
-        "120.00"
-      ],
-      [
-        20,
-        "45.00"
-      ],
-      [
-        30,
-        "300.00"
-      ]
-    ]
-  },
-  "pattern": "iv-nth-highest",
   "oneLine": "A comparison asks how two values relate.",
   "explanation": [
     "A predicate is a test used to choose rows.",
     "A strict inequality excludes the boundary while an inclusive one admits equality."
   ],
-  "picture": "Trace this sample through the first query. The keyboard qualifies at the boundary.",
   "syntax": "WHERE x >= lower_bound",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT product_id FROM products WHERE price>=120 ORDER BY product_id",
-      "why": "The keyboard qualifies at the boundary.",
+      "dataset": "employeedb",
+      "sources": [
+        "salaries"
+      ],
+      "question": "Which employees earn more than 88,000?",
+      "query": "SELECT employee_id, salary\nFROM salaries\nWHERE salary > 88000\nORDER BY employee_id",
+      "why": "Employee 103 earns exactly 88,000. The strict comparison excludes that salary and keeps employee 101 at 95,000.",
       "output": {
         "columns": [
-          "product_id"
+          "employee_id",
+          "salary"
         ],
         "rows": [
           [
-            10
-          ],
-          [
-            30
+            101,
+            "95000.00"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT product_id,price FROM products WHERE price>(SELECT AVG(price) FROM products) ORDER BY product_id",
-      "why": "The inner calculation supplies one benchmark shared by every product.",
+      "query": "SELECT product_id, price\nFROM products\nWHERE price>(SELECT AVG(price) FROM products)\nORDER BY product_id",
       "output": {
         "columns": [
           "product_id",
@@ -61,7 +41,12 @@
             "300.00"
           ]
         ]
-      }
+      },
+      "why": "The inner calculation supplies one benchmark shared by every product.",
+      "question": "Which products cost more than the catalog average?",
+      "sources": [
+        "products"
+      ]
     }
   ],
   "edges": [
@@ -88,5 +73,5 @@
   "related": [
     "between"
   ],
-  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+  "pattern": "iv-nth-highest"
 }

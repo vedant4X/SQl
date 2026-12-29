@@ -1,79 +1,72 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "name"
-    ],
-    "rows": [
-      [
-        1,
-        "Alice Johnson"
-      ],
-      [
-        2,
-        "Bob Williams"
-      ],
-      [
-        3,
-        "Charlie Brown"
-      ]
-    ]
-  },
-  "pattern": "iv-top-n-group",
   "oneLine": "LATERAL lets a derived table use columns from a preceding source in the same FROM list.",
   "explanation": [
     "A dependent lookup changes with its left row.",
     "Ordering that lookup and limiting it chooses a separate shortlist per buyer."
   ],
-  "picture": "Trace this sample through the first query. Each active buyer supplies a different latest ID.",
   "syntax": "LEFT JOIN LATERAL (SELECT ... WHERE k=a.k ORDER BY id DESC LIMIT 1) b ON TRUE",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,x.order_id FROM customers c JOIN LATERAL (SELECT order_id FROM orders WHERE customer_id=c.customer_id ORDER BY order_id DESC LIMIT 1) x ON TRUE ORDER BY c.customer_id",
-      "why": "Each active buyer supplies a different latest ID.",
+      "dataset": "employeedb",
+      "sources": [
+        "departments",
+        "employees"
+      ],
+      "question": "Who joined each department most recently?",
+      "query": "SELECT d.name, x.first_name\nFROM departments d\nJOIN LATERAL (SELECT first_name FROM employees WHERE department_id=d.department_id ORDER BY hire_date DESC, employee_id LIMIT 1) x ON TRUE\nORDER BY d.department_id",
+      "why": "The lookup starts over for each team. Bob wins Engineering because he joined after Alice. Finance and Marketing each have one candidate.",
       "output": {
         "columns": [
-          "customer_id",
-          "order_id"
+          "name",
+          "first_name"
         ],
         "rows": [
           [
-            1,
-            1003
+            "Engineering",
+            "Bob"
           ],
           [
-            2,
-            1002
+            "Finance",
+            "Carol"
+          ],
+          [
+            "Marketing",
+            "David"
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT c.name,x.order_id,x.units FROM customers c LEFT JOIN LATERAL (SELECT o.order_id,SUM(i.quantity) AS units FROM orders o JOIN order_items i USING(order_id) WHERE o.customer_id=c.customer_id GROUP BY o.order_id ORDER BY units DESC,o.order_id LIMIT 1) x ON TRUE ORDER BY c.customer_id",
-      "why": "The largest basket wins for each shopper and a left join retains inactivity.",
+      "dataset": "collegedb",
+      "sources": [
+        "students",
+        "courses",
+        "enrollments"
+      ],
+      "question": "What is the highest-credit course on each student's schedule?",
+      "query": "SELECT s.name, pick.title, pick.credits\nFROM students s\nLEFT JOIN LATERAL (SELECT c.title,c.credits\nFROM enrollments e\nJOIN courses c USING(course_id)\nWHERE e.student_id=s.student_id\nORDER BY c.credits DESC,c.course_id LIMIT 1) pick ON TRUE\nORDER BY s.student_id",
+      "why": "Ada's two four-credit classes tie, so course 101 wins by ID. The other lookups each use a different student's registrations.",
       "output": {
         "columns": [
           "name",
-          "order_id",
-          "units"
+          "title",
+          "credits"
         ],
         "rows": [
           [
-            "Alice Johnson",
-            1001,
-            "3"
+            "Ada Lovelace",
+            "Databases & SQL",
+            4
           ],
           [
-            "Bob Williams",
-            1002,
-            "1"
+            "Grace Hopper",
+            "Databases & SQL",
+            4
           ],
           [
-            "Charlie Brown",
-            null,
-            null
+            "Claude Shannon",
+            "Linear Algebra",
+            3
           ]
         ]
       }
@@ -103,5 +96,5 @@
   "related": [
     "correlated"
   ],
-  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+  "pattern": "iv-top-n-group"
 }

@@ -1,62 +1,47 @@
 {
-  "before": {
-    "columns": [
-      "product_id",
-      "price"
-    ],
-    "rows": [
-      [
-        10,
-        "120.00"
-      ],
-      [
-        20,
-        "45.00"
-      ],
-      [
-        30,
-        "300.00"
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "CREATE defines a new table and ALTER changes an existing definition.",
   "explanation": [
     "A schema describes stored columns, types and rules.",
     "Adding a required column to populated storage calls for a plan for every previous row and for writers that omit the field."
   ],
-  "picture": "Trace this sample through the first query. These two columns suggest an integer key and an exact price.",
   "syntax": "CREATE TABLE t (id INT PRIMARY KEY)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT product_id,price FROM products ORDER BY product_id",
-      "why": "These two columns suggest an integer key and an exact price.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses"
+      ],
+      "question": "Which fields would you need to create a small course directory?",
+      "query": "SELECT course_id, title, credits\nFROM courses\nORDER BY course_id",
+      "why": "The values suggest an integer ID, a text title and a whole number of credits. The schema gives their actual storage types.",
       "output": {
         "columns": [
-          "product_id",
-          "price"
+          "course_id",
+          "title",
+          "credits"
         ],
         "rows": [
           [
-            10,
-            "120.00"
+            101,
+            "Databases & SQL",
+            4
           ],
           [
-            20,
-            "45.00"
+            102,
+            "Algorithms",
+            4
           ],
           [
-            30,
-            "300.00"
+            201,
+            "Linear Algebra",
+            3
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT COUNT(*) AS products,MAX(CHAR_LENGTH(title)) AS longest_name,MAX(price) AS peak_price FROM products",
-      "why": "Profile current widths before proposing a change. Future limits still come from business requirements.",
+      "query": "SELECT COUNT(*) AS products, MAX(CHAR_LENGTH(title)) AS longest_name, MAX(price) AS peak_price\nFROM products",
       "output": {
         "columns": [
           "products",
@@ -70,7 +55,12 @@
             "300.00"
           ]
         ]
-      }
+      },
+      "why": "Profile current widths before proposing a change. Future limits still come from business requirements.",
+      "question": "How wide must product fields be to hold the current catalog?",
+      "sources": [
+        "products"
+      ]
     }
   ],
   "illustration": {
@@ -101,5 +91,5 @@
   "related": [
     "constraints"
   ],
-  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+  "pattern": "iv-duplicates"
 }

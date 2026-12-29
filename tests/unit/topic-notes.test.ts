@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { getAllTopics } from "@/server/curriculum/catalog";
 import { getNotes } from "@/server/notes/catalog";
 import { conceptSchema, parseTree, readConcept } from "@/server/notes/topic-schema.mjs";
+import { sampleSchema, samples } from "@/server/notes/samples.mjs";
 import { entries, modules, adjacent } from "@/server/notes/topics";
 
 describe("SQL topic notes", () => {
@@ -50,13 +51,24 @@ describe("SQL topic notes", () => {
 
   it("rejects writes, multiple statements, invented illustration output and malformed tables", () => {
     const note = readConcept(entries[0]);
+    const sample = samples.collegedb.students;
     for (const query of ["DELETE FROM orders", "SELECT 1; SELECT 2", "SELECT 1 INTO OUTFILE 'x'", "WITH x AS (SELECT 1) UPDATE t SET x=1"]) {
-      expect(conceptSchema.safeParse({ ...note, input: query }).success).toBe(false);
+      expect(sampleSchema.safeParse({ ...sample, input: query }).success).toBe(false);
       expect(conceptSchema.safeParse({ ...note, examples: [{ ...note.examples[0], query }, note.examples[1]] }).success).toBe(false);
     }
-    const illustration = { kind: "illustration", sql: "CREATE TABLE scratch(id INT)", output: note.before };
+    const illustration = { kind: "illustration", sql: "CREATE TABLE scratch(id INT)", output: sample.before };
     expect(conceptSchema.safeParse({ ...note, illustration }).success).toBe(false);
-    expect(conceptSchema.safeParse({ ...note, before: { columns: ["x"], rows: [[1, 2]] } }).success).toBe(false);
+    expect(sampleSchema.safeParse({ ...sample, before: { columns: ["x"], rows: [[1, 2]] } }).success).toBe(false);
+    const pair = { ...note.examples[0], query: "SELECT s.name, c.title FROM students s, courses c" };
+    expect(conceptSchema.safeParse({ ...note, examples: [pair, note.examples[1]] }).success).toBe(false);
+    expect(conceptSchema.safeParse({
+      ...note,
+      examples: [{ ...pair, sources: ["students", "courses"] }, note.examples[1]],
+    }).success).toBe(true);
     expect(conceptSchema.safeParse({ ...note, recall: [] }).success).toBe(false);
+    expect(conceptSchema.safeParse({
+      ...note,
+      examples: [{ ...note.examples[0], sources: ["courses"] }, note.examples[1]],
+    }).success).toBe(false);
   });
 });

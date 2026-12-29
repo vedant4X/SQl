@@ -1,66 +1,57 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "quantity"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1001,
-        2
-      ],
-      [
-        1002,
-        1
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-above-average",
   "oneLine": "Grouping reduces rows while a window annotates the rows reaching it.",
   "explanation": [
     "A summary has one row per group.",
     "A window retains those summaries if grouping ran first, or the original detail if grouping was unnecessary."
   ],
-  "picture": "Trace this sample through the first query. Four lines become three baskets.",
   "syntax": "SUM(SUM(x)) OVER ()",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,SUM(quantity) AS units FROM order_items GROUP BY order_id ORDER BY order_id",
-      "why": "Four lines become three baskets.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "Can we see each grade alongside the size of its class?",
+      "query": "SELECT course_id, student_id, grade, COUNT(*) OVER (PARTITION BY course_id) AS class_size\nFROM enrollments\nORDER BY course_id, student_id",
+      "why": "Each of the two students in 101 keeps a separate grade beside a class size of two. Grouping by course alone would show one row for 101.",
       "output": {
         "columns": [
-          "order_id",
-          "units"
+          "course_id",
+          "student_id",
+          "grade",
+          "class_size"
         ],
         "rows": [
           [
+            101,
             1001,
-            "3"
+            "A",
+            2
           ],
           [
+            101,
             1002,
-            "1"
+            "B",
+            2
           ],
           [
+            102,
+            1001,
+            "A",
+            1
+          ],
+          [
+            201,
             1003,
-            "1"
+            "A",
+            1
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id,SUM(quantity) AS units,SUM(SUM(quantity)) OVER() AS shipped_units FROM order_items GROUP BY order_id ORDER BY order_id",
-      "why": "The inner sum builds basket quantities and the window adds those three quantities.",
+      "query": "SELECT order_id, SUM(quantity) AS units, SUM(SUM(quantity)) OVER() AS shipped_units\nFROM order_items\nGROUP BY order_id\nORDER BY order_id",
       "output": {
         "columns": [
           "order_id",
@@ -84,7 +75,12 @@
             "5"
           ]
         ]
-      }
+      },
+      "why": "The inner sum builds basket quantities and the window adds those three quantities.",
+      "question": "How do you display each basket total beside the total units in all baskets?",
+      "sources": [
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -111,5 +107,5 @@
   "related": [
     "row-number"
   ],
-  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-above-average"
 }

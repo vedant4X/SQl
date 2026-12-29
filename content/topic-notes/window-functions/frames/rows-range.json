@@ -1,70 +1,51 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "quantity"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1001,
-        2
-      ],
-      [
-        1002,
-        1
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-running-total",
   "oneLine": "ROWS counts positions while RANGE follows sort values and their ties.",
   "explanation": [
     "A peer shares the same window ordering value.",
     "A range through the current value includes every peer while a row frame can finish between them."
   ],
-  "picture": "Trace this sample through the first query. Both lines on order 1001 see two peers including themselves.",
   "syntax": "RANGE BETWEEN CURRENT ROW AND CURRENT ROW",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,COUNT(*) OVER(ORDER BY order_id RANGE CURRENT ROW) AS peers FROM order_items ORDER BY order_id,product_id",
-      "why": "Both lines on order 1001 see two peers including themselves.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses"
+      ],
+      "question": "Does a tied course see one row or every course with its credit value?",
+      "query": "SELECT course_id, credits, COUNT(*) OVER (ORDER BY credits, course_id ROWS CURRENT ROW) AS this_row, COUNT(*) OVER (ORDER BY credits RANGE CURRENT ROW) AS same_credits\nFROM courses\nORDER BY credits, course_id",
+      "why": "The two four-credit courses each see one physical row under ROWS and two matching rows under RANGE.",
       "output": {
         "columns": [
-          "order_id",
-          "peers"
+          "course_id",
+          "credits",
+          "this_row",
+          "same_credits"
         ],
         "rows": [
           [
-            1001,
-            2
-          ],
-          [
-            1001,
-            2
-          ],
-          [
-            1002,
+            201,
+            3,
+            1,
             1
           ],
           [
-            1003,
-            1
+            101,
+            4,
+            1,
+            2
+          ],
+          [
+            102,
+            4,
+            1,
+            2
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id,product_id,SUM(quantity) OVER(ORDER BY order_id,product_id ROWS UNBOUNDED PRECEDING) AS per_line,SUM(quantity) OVER(ORDER BY order_id RANGE UNBOUNDED PRECEDING) AS per_receipt FROM order_items ORDER BY order_id,product_id",
-      "why": "The receipt balance reaches three immediately and the line balance reaches it in two steps.",
+      "query": "SELECT order_id, product_id, SUM(quantity) OVER(ORDER BY order_id, product_id ROWS UNBOUNDED PRECEDING) AS per_line, SUM(quantity) OVER(ORDER BY order_id RANGE UNBOUNDED PRECEDING) AS per_receipt\nFROM order_items\nORDER BY order_id, product_id",
       "output": {
         "columns": [
           "order_id",
@@ -98,7 +79,12 @@
             "5"
           ]
         ]
-      }
+      },
+      "why": "The receipt balance reaches three immediately and the line balance reaches it in two steps.",
+      "question": "How does a balance change if a whole receipt shares one frame?",
+      "sources": [
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -125,5 +111,5 @@
   "related": [
     "default-frame"
   ],
-  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-running-total"
 }

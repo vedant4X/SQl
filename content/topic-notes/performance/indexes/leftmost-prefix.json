@@ -1,62 +1,39 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "product_id"
-    ],
-    "rows": [
-      [
-        1001,
-        10
-      ],
-      [
-        1001,
-        20
-      ],
-      [
-        1002,
-        30
-      ],
-      [
-        1003,
-        20
-      ]
-    ]
-  },
-  "pattern": "iv-top-n-group",
   "oneLine": "A composite index sorts by its first field and uses later fields to order ties.",
   "explanation": [
     "A prefix is an initial stretch of the key.",
     "With receipt followed by product each receipt has one contiguous region containing its products in sequence."
   ],
-  "picture": "Trace this sample through the first query. The first key isolates a contiguous basket.",
   "syntax": "WHERE first_key=? AND second_key>=?",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,product_id FROM order_items WHERE order_id=1001 ORDER BY product_id",
-      "why": "The first key isolates a contiguous basket.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "How can you find both courses for one student using the start of a two-column key?",
+      "query": "SELECT student_id, course_id\nFROM enrollments\nWHERE student_id=1001\nORDER BY course_id",
+      "why": "The key sorts student first, then course. Both links for student 1001 sit together even though their course IDs differ.",
       "output": {
         "columns": [
-          "order_id",
-          "product_id"
+          "student_id",
+          "course_id"
         ],
         "rows": [
           [
             1001,
-            10
+            101
           ],
           [
             1001,
-            20
+            102
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id,product_id FROM order_items WHERE order_id=1001 AND product_id>=20 ORDER BY order_id,product_id",
-      "why": "The second comparison narrows the search within that basket.",
+      "query": "SELECT order_id, product_id\nFROM order_items\nWHERE order_id=1001 AND product_id>=20\nORDER BY order_id, product_id",
       "output": {
         "columns": [
           "order_id",
@@ -68,7 +45,12 @@
             20
           ]
         ]
-      }
+      },
+      "why": "The second comparison narrows the search within that basket.",
+      "question": "How does adding a product boundary narrow a basket lookup?",
+      "sources": [
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -95,5 +77,5 @@
   "related": [
     "covering"
   ],
-  "input": "SELECT order_id,product_id FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-top-n-group"
 }

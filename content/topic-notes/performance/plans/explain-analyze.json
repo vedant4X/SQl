@@ -1,49 +1,35 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "order_id"
-    ],
-    "rows": [
-      [
-        1,
-        1001
-      ],
-      [
-        2,
-        1002
-      ],
-      [
-        1,
-        1003
-      ]
-    ]
-  },
-  "pattern": "iv-running-total",
   "oneLine": "EXPLAIN ANALYZE executes a statement and measures its plan.",
   "explanation": [
     "An iterator is a step that supplies rows to its parent.",
     "Actual time describes startup and completion, rows measures output per loop and loops counts repeated executions."
   ],
-  "picture": "Trace this sample through the first query. These actual group sizes provide a check on a purchase lookup.",
   "syntax": "EXPLAIN ANALYZE FORMAT=TREE SELECT ...",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,COUNT(*) AS receipts FROM orders GROUP BY customer_id ORDER BY customer_id",
-      "why": "These actual group sizes provide a check on a purchase lookup.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "How many grades feed each class count?",
+      "query": "SELECT course_id, COUNT(*) AS registrations\nFROM enrollments\nGROUP BY course_id\nORDER BY course_id",
+      "why": "Four registrations feed three output groups. A measured plan can show where those four rows turn into three.",
       "output": {
         "columns": [
-          "customer_id",
-          "receipts"
+          "course_id",
+          "registrations"
         ],
         "rows": [
           [
-            1,
+            101,
             2
           ],
           [
-            2,
+            102,
+            1
+          ],
+          [
+            201,
             1
           ]
         ]
@@ -51,8 +37,7 @@
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.customer_id) AS n FROM customers c ORDER BY c.customer_id",
-      "why": "A dependent lookup can run for each shopper. Inspect loops in the measured tree before assuming how often the server ran it.",
+      "query": "SELECT c.customer_id,(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.customer_id) AS n\nFROM customers c\nORDER BY c.customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -72,7 +57,13 @@
             0
           ]
         ]
-      }
+      },
+      "why": "A dependent lookup can run for each shopper. Inspect loops in the measured tree before assuming how often the server ran it.",
+      "question": "How often does the plan look up receipts for each shopper?",
+      "sources": [
+        "orders",
+        "customers"
+      ]
     }
   ],
   "edges": [
@@ -99,5 +90,5 @@
   "related": [
     "access-types"
   ],
-  "input": "SELECT customer_id,order_id FROM orders ORDER BY order_id"
+  "pattern": "iv-running-total"
 }

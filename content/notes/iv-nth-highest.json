@@ -3,53 +3,6 @@
   "title": "Nth highest value and ties",
   "pattern": "Ranking, nth highest, dense rank",
   "oneLine": "The Nth highest distinct value is rank N when tied rows share a rank and ranks have no gaps.",
-  "picture": {
-    "text": "Give equal scores the same place. The next different score moves down by one place.",
-    "before": {
-      "columns": [
-        "Person",
-        "Score"
-      ],
-      "rows": [
-        [
-          "A",
-          90
-        ],
-        [
-          "B",
-          90
-        ],
-        [
-          "C",
-          80
-        ],
-        [
-          "D",
-          70
-        ]
-      ]
-    },
-    "after": {
-      "columns": [
-        "Score",
-        "Distinct rank"
-      ],
-      "rows": [
-        [
-          90,
-          1
-        ],
-        [
-          80,
-          2
-        ],
-        [
-          70,
-          3
-        ]
-      ]
-    }
-  },
   "signals": [
     "“Second highest distinct salary”",
     "“Include everyone tied at that rank”"
@@ -81,7 +34,12 @@
           2
         ]
       ]
-    }
+    },
+    "question": "Which course has the second highest distinct credit value?",
+    "why": "Both four-credit courses share rank one. The three-credit course gets rank two, so pick the row with credit_rank equal to 2.",
+    "sources": [
+      "courses"
+    ]
   },
   "steps": [
     "Read the input rows and drop NULL metrics if the prompt says to ignore them.",

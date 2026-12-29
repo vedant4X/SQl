@@ -1,71 +1,61 @@
 {
-  "before": {
-    "columns": [
-      "product_id",
-      "price"
-    ],
-    "rows": [
-      [
-        10,
-        "120.00"
-      ],
-      [
-        20,
-        "45.00"
-      ],
-      [
-        30,
-        "300.00"
-      ]
-    ]
-  },
-  "pattern": "iv-above-average",
   "oneLine": "A scalar subquery supplies a single value to an expression.",
   "explanation": [
     "A subquery is a query nested inside another statement.",
     "In a scalar position it must produce one column and at most one row."
   ],
-  "picture": "Trace this sample through the first query. The shared benchmark admits only the monitor.",
   "syntax": "x > (SELECT AVG(x) FROM t)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT product_id,price FROM products WHERE price>(SELECT AVG(price) FROM products) ORDER BY product_id",
-      "why": "The shared benchmark admits only the monitor.",
+      "dataset": "employeedb",
+      "sources": [
+        "salaries"
+      ],
+      "question": "Who earns above the company mean?",
+      "query": "SELECT employee_id, salary\nFROM salaries\nWHERE salary > (SELECT AVG(salary) FROM salaries)\nORDER BY employee_id",
+      "why": "The inner query returns 84,250. Compare each salary to that single value. Only 95,000 and 88,000 pass.",
       "output": {
         "columns": [
-          "product_id",
-          "price"
+          "employee_id",
+          "salary"
         ],
         "rows": [
           [
-            30,
-            "300.00"
+            101,
+            "95000.00"
+          ],
+          [
+            103,
+            "88000.00"
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT product_id,price-(SELECT MAX(price) FROM products WHERE price<300) AS gap FROM products ORDER BY product_id",
-      "why": "Subtracting the highest qualifying price gives a signed gap for each item.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses"
+      ],
+      "question": "How far is each course above the lowest credit value?",
+      "query": "SELECT title, credits - (SELECT MIN(credits)\nFROM courses) AS extra_credits\nFROM courses\nORDER BY course_id",
+      "why": "The nested query supplies three once as the minimum. The four-credit courses have one extra credit and Linear Algebra has zero.",
       "output": {
         "columns": [
-          "product_id",
-          "gap"
+          "title",
+          "extra_credits"
         ],
         "rows": [
           [
-            10,
-            "0.00"
+            "Databases & SQL",
+            1
           ],
           [
-            20,
-            "-75.00"
+            "Algorithms",
+            1
           ],
           [
-            30,
-            "180.00"
+            "Linear Algebra",
+            0
           ]
         ]
       }
@@ -95,5 +85,5 @@
   "related": [
     "multi-row"
   ],
-  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+  "pattern": "iv-above-average"
 }

@@ -1,58 +1,43 @@
 {
-  "before": {
-    "columns": [
-      "email"
-    ],
-    "rows": [
-      [
-        "alice@example.com"
-      ],
-      [
-        "bob@example.com"
-      ],
-      [
-        "charlie@example.com"
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "LOCATE finds a starting position and SUBSTRING reads a piece of text.",
   "explanation": [
     "A position counts characters beginning at one.",
     "Once the separator is found its position determines both the prefix length and the suffix start."
   ],
-  "picture": "Trace this sample through the first query. The separator comes after the account name.",
   "syntax": "SUBSTRING(value,start_pos,len), LOCATE(needle,value)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT email,LOCATE(CHAR(64),email) AS boundary FROM customers ORDER BY customer_id",
-      "why": "The separator comes after the account name.",
+      "dataset": "collegedb",
+      "sources": [
+        "students"
+      ],
+      "question": "How do you extract the first name from a full name?",
+      "query": "SELECT name, SUBSTRING(name,1, LOCATE(' ', name)-1) AS given_name\nFROM students\nORDER BY student_id",
+      "why": "Ada Lovelace has a space at position four. Taking three characters from position one leaves Ada.",
       "output": {
         "columns": [
-          "email",
-          "boundary"
+          "name",
+          "given_name"
         ],
         "rows": [
           [
-            "alice@example.com",
-            6
+            "Ada Lovelace",
+            "Ada"
           ],
           [
-            "bob@example.com",
-            4
+            "Grace Hopper",
+            "Grace"
           ],
           [
-            "charlie@example.com",
-            8
+            "Claude Shannon",
+            "Claude"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT SUBSTRING(email,1,LOCATE(CHAR(64),email)-1) AS local_name,SUBSTRING(email,LOCATE(CHAR(64),email)+1) AS domain_name FROM customers WHERE LOCATE(CHAR(64),email)>0 ORDER BY customer_id",
-      "why": "Subtract one for the prefix length and advance one for the domain.",
+      "query": "SELECT SUBSTRING(email,1, LOCATE(CHAR(64), email)-1) AS local_name, SUBSTRING(email, LOCATE(CHAR(64), email)+1) AS domain_name\nFROM customers\nWHERE LOCATE(CHAR(64), email)>0\nORDER BY customer_id",
       "output": {
         "columns": [
           "local_name",
@@ -72,7 +57,12 @@
             "example.com"
           ]
         ]
-      }
+      },
+      "why": "Subtract one for the prefix length and advance one for the domain.",
+      "question": "Where do the account name and domain begin in each email?",
+      "sources": [
+        "customers"
+      ]
     }
   ],
   "edges": [
@@ -99,5 +89,5 @@
   "related": [
     "trim-case-padding"
   ],
-  "input": "SELECT email FROM customers ORDER BY customer_id"
+  "pattern": "iv-duplicates"
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { NotesShell } from "@/components/notes/notes-shell";
-import { NoteTable } from "@/components/notes/note-table";
+import { WorkedExample } from "@/components/notes/worked-example";
 import { noteLink, TopicLayout, OnThisPage, sectionId } from "@/components/notes/topic-layout";
 import { modules, coreNotes } from "@/server/notes/topics";
 import { NoteCode } from "@/components/notes/note-code";
@@ -50,23 +50,16 @@ export default async function NotePage({ params }: NotePageProps) {
   const body = (
         <article className="mt-4 space-y-8 break-words leading-relaxed text-text-muted">
           <h1 className="border-b border-border pb-5 text-3xl sm:text-4xl font-bold tracking-tight text-text">{note.title}</h1>
-          {entry && <OnThisPage sections={["In one line","Picture it","Use it when","Template","Worked example","Why it works","Traps","Say this in the interview","30-second recall","Now solve"]} />}
+          {entry && <OnThisPage sections={["In one line","Use it when","Template","Worked example","Why it works","Traps","Say this in the interview","30-second recall","Now solve"]} />}
           <NoteSection title="In one line"><p>{note.oneLine}</p></NoteSection>
-          <NoteSection title="Picture it">
-            <p>{note.picture.text}</p>
-            <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-              <NoteTable label="Before" {...note.picture.before} />
-              <NoteTable label="After" {...note.picture.after} />
-            </div>
-          </NoteSection>
           <NoteSection title="Use it when">
             <ul className="list-disc space-y-1 pl-5">{note.signals.map((signal) => <li key={signal}>{signal}</li>)}</ul>
           </NoteSection>
           <NoteSection title="Template"><NoteCode code={note.template} label="SQL template" /></NoteSection>
           <NoteSection title="Worked example">
-            <p>Dataset <code className="font-mono text-text">{note.example.dataset}</code></p>
-            <NoteCode code={note.example.query} label="example SQL" />
-            <NoteTable label="Sample output (up to five rows)" {...note.example.output} />
+            <div id="picture-it" className="scroll-mt-24">
+              <WorkedExample example={note.example} sqlLabel="example SQL" resultLabel="Sample output (up to five rows)" />
+            </div>
           </NoteSection>
           <NoteSection title="Why it works">
             <ol className="list-decimal space-y-1 pl-5">{note.steps.map((step) => <li key={step}>{step}</li>)}</ol>

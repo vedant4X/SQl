@@ -1,75 +1,35 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "product_id"
-    ],
-    "rows": [
-      [
-        1001,
-        10
-      ],
-      [
-        1001,
-        20
-      ],
-      [
-        1002,
-        30
-      ],
-      [
-        1003,
-        20
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "Constraints are rules the server checks when data changes.",
   "explanation": [
     "A primary key identifies a record, UNIQUE prevents repeated known keys and a foreign key requires a referenced parent for a supplied reference.",
     "A CHECK limits accepted expressions and NOT NULL requires a known value."
   ],
-  "picture": "Trace this sample through the first query. Every current line satisfies the proposed test.",
   "syntax": "CONSTRAINT rule_name CHECK (units>0)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,product_id,quantity>0 AS positive FROM order_items ORDER BY order_id,product_id",
-      "why": "Every current line satisfies the proposed test.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "Does any student appear twice on the same course roster?",
+      "query": "SELECT COUNT(*) AS registrations, COUNT(DISTINCT student_id, course_id) AS pairs\nFROM enrollments",
+      "why": "The four rows have four different pairs. A repeated student or course is fine as long as the pair remains unique.",
       "output": {
         "columns": [
-          "order_id",
-          "product_id",
-          "positive"
+          "registrations",
+          "pairs"
         ],
         "rows": [
           [
-            1001,
-            10,
-            1
-          ],
-          [
-            1001,
-            20,
-            1
-          ],
-          [
-            1002,
-            30,
-            1
-          ],
-          [
-            1003,
-            20,
-            1
+            4,
+            4
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT COUNT(*) AS item_count,COUNT(DISTINCT order_id,product_id) AS unique_pairs,SUM(o.order_id IS NULL) AS orphan_count FROM order_items i LEFT JOIN orders o USING(order_id)",
-      "why": "The summary audits pair uniqueness and parent existence before specifying rules.",
+      "query": "SELECT COUNT(*) AS item_count, COUNT(DISTINCT order_id, product_id) AS unique_pairs, SUM(o.order_id IS NULL) AS orphan_count\nFROM order_items i\nLEFT JOIN orders o USING(order_id)",
       "output": {
         "columns": [
           "item_count",
@@ -83,7 +43,13 @@
             "0"
           ]
         ]
-      }
+      },
+      "why": "The summary audits pair uniqueness and parent existence before specifying rules.",
+      "question": "Can each basket line satisfy a unique key and an existing parent reference?",
+      "sources": [
+        "order_items",
+        "orders"
+      ]
     }
   ],
   "illustration": {
@@ -114,5 +80,5 @@
   "related": [
     "views"
   ],
-  "input": "SELECT order_id,product_id FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-duplicates"
 }

@@ -1,58 +1,40 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "quantity"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1001,
-        2
-      ],
-      [
-        1002,
-        1
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-conditional-agg",
   "oneLine": "Apply eligible restrictions before expensive expansion or summary work.",
   "explanation": [
     "A selective filter leaves a small fraction of its input.",
     "Reducing the rows entering a join or summary can lower work if the restriction preserves the requested meaning."
   ],
-  "picture": "Trace this sample through the first query. Only the multi-unit line remains.",
   "syntax": "WHERE condition GROUP BY k",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,quantity FROM order_items WHERE quantity>=2 ORDER BY order_id,product_id",
-      "why": "Only the multi-unit line remains.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments",
+        "students"
+      ],
+      "question": "Which courses received an A from a student who joined in 2022?",
+      "query": "SELECT e.course_id, COUNT(*) AS a_count\nFROM enrollments e\nJOIN students s USING(student_id)\nWHERE s.enrollment_year=2022 AND e.grade='A'\nGROUP BY e.course_id\nHAVING COUNT(*)>=1\nORDER BY e.course_id",
+      "why": "The grade test removes the B and the year test excludes the 2023 intake. Ada's two registrations give courses 101 and 102 one A each.",
       "output": {
         "columns": [
-          "order_id",
-          "quantity"
+          "course_id",
+          "a_count"
         ],
         "rows": [
           [
-            1001,
-            2
+            101,
+            1
+          ],
+          [
+            102,
+            1
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT o.customer_id,SUM(i.quantity*i.unit_price) AS settled FROM (SELECT order_id,customer_id FROM orders WHERE status='completed') o JOIN order_items i USING(order_id) GROUP BY o.customer_id ORDER BY o.customer_id",
-      "why": "Pending receipts are outside the measure and their lines are unnecessary.",
+      "query": "SELECT o.customer_id, SUM(i.quantity*i.unit_price) AS settled\nFROM (SELECT order_id, customer_id FROM orders WHERE status='completed') o\nJOIN order_items i USING(order_id)\nGROUP BY o.customer_id\nORDER BY o.customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -68,7 +50,13 @@
             "300.00"
           ]
         ]
-      }
+      },
+      "why": "Pending receipts are outside the measure and their lines are unnecessary.",
+      "question": "Which shoppers spent money on completed orders?",
+      "sources": [
+        "orders",
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -95,5 +83,5 @@
   "related": [
     "create-alter"
   ],
-  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-conditional-agg"
 }

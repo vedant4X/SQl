@@ -1,62 +1,43 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "order_date"
-    ],
-    "rows": [
-      [
-        1001,
-        "2023-10-01"
-      ],
-      [
-        1002,
-        "2023-10-05"
-      ],
-      [
-        1003,
-        "2023-10-10"
-      ]
-    ]
-  },
-  "pattern": "iv-period-change",
   "oneLine": "Formatting converts a date to a readable string.",
   "explanation": [
     "A format pattern mixes literal characters with directives for individual parts.",
     "Leading zeros let numeric-looking fields keep a fixed width."
   ],
-  "picture": "Trace this sample through the first query. Every day and month gets two places.",
   "syntax": "DATE_FORMAT(d,'%Y-%m-%d')",
   "examples": [
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id,DATE_FORMAT(order_date,'%d/%m/%Y') AS printed FROM orders ORDER BY order_id",
-      "why": "Every day and month gets two places.",
+      "sources": [
+        "orders"
+      ],
+      "question": "Can we print receipt dates as day, month name and year?",
+      "query": "SELECT order_id, DATE_FORMAT(order_date,'%d %b %Y') AS printed_date\nFROM orders\nORDER BY order_id",
+      "why": "For receipt 1001 the day is 01 and the abbreviated month is Oct in an English session. The year appears last.",
       "output": {
         "columns": [
           "order_id",
-          "printed"
+          "printed_date"
         ],
         "rows": [
           [
             1001,
-            "01/10/2023"
+            "01 Oct 2023"
           ],
           [
             1002,
-            "05/10/2023"
+            "05 Oct 2023"
           ],
           [
             1003,
-            "10/10/2023"
+            "10 Oct 2023"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT DATE_FORMAT(MIN(order_date),'%b %Y') AS label,COUNT(*) AS receipts FROM orders GROUP BY EXTRACT(YEAR_MONTH FROM order_date) ORDER BY MIN(order_date)",
-      "why": "Group by the calendar period and format only its representative day.",
+      "query": "SELECT DATE_FORMAT(MIN(order_date),'%b %Y') AS label, COUNT(*) AS receipts\nFROM orders\nGROUP BY EXTRACT(YEAR_MONTH FROM order_date)\nORDER BY MIN(order_date)",
       "output": {
         "columns": [
           "label",
@@ -68,7 +49,12 @@
             3
           ]
         ]
-      }
+      },
+      "why": "Group by the calendar period and format only its representative day.",
+      "question": "How can we label a sorted monthly summary after counting the orders?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -95,5 +81,5 @@
   "related": [
     "bucketing"
   ],
-  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+  "pattern": "iv-period-change"
 }

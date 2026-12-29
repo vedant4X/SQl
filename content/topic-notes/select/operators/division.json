@@ -1,70 +1,47 @@
 {
-  "before": {
-    "columns": [
-      "quantity"
-    ],
-    "rows": [
-      [
-        1
-      ],
-      [
-        2
-      ],
-      [
-        1
-      ],
-      [
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-median",
   "oneLine": "Use division with fractions for rates and whole quotients for complete packs.",
   "explanation": [
     "A quotient measures how many times the divisor fits.",
     "DIV discards the fractional remainder toward zero, while slash can retain a fraction even for two integers."
   ],
-  "picture": "Trace this sample through the first query. A single unit fills half a pack.",
   "syntax": "a DIV b, a / NULLIF(b,0)",
   "examples": [
     {
       "dataset": "ecommercedb",
-      "query": "SELECT quantity,quantity DIV 2 AS packs,quantity/2 AS halves FROM order_items ORDER BY order_id,product_id",
-      "why": "A single unit fills half a pack.",
+      "sources": [
+        "products"
+      ],
+      "question": "How many full boxes of 12 can the warehouse pack?",
+      "query": "SELECT title, stock_quantity DIV 12 AS boxes, stock_quantity / 12 AS exact_boxes\nFROM products\nORDER BY product_id",
+      "why": "Fifty keyboards fill four boxes with two left over. DIV gives four while slash includes the fractional box.",
       "output": {
         "columns": [
-          "quantity",
-          "packs",
-          "halves"
+          "title",
+          "boxes",
+          "exact_boxes"
         ],
         "rows": [
           [
-            1,
-            0,
-            "0.5000"
+            "Mechanical Keyboard",
+            4,
+            "4.1667"
           ],
           [
-            2,
-            1,
-            "1.0000"
+            "Wireless Mouse",
+            12,
+            "12.5000"
           ],
           [
+            "USB-C Monitor",
             1,
-            0,
-            "0.5000"
-          ],
-          [
-            1,
-            0,
-            "0.5000"
+            "1.6667"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id,SUM(quantity) DIV 2 AS packs,MOD(SUM(quantity),2) AS loose FROM order_items GROUP BY order_id ORDER BY order_id",
-      "why": "Combine the units before counting pairs and leftover pieces.",
+      "query": "SELECT order_id, SUM(quantity) DIV 2 AS packs, MOD(SUM(quantity),2) AS loose\nFROM order_items\nGROUP BY order_id\nORDER BY order_id",
       "output": {
         "columns": [
           "order_id",
@@ -88,7 +65,12 @@
             "1"
           ]
         ]
-      }
+      },
+      "why": "Combine the units before counting pairs and leftover pieces.",
+      "question": "How many pairs and spare units does each receipt contain?",
+      "sources": [
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -115,5 +97,5 @@
   "related": [
     "precedence"
   ],
-  "input": "SELECT quantity FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-median"
 }

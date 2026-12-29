@@ -1,66 +1,51 @@
 {
-  "before": {
-    "columns": [
-      "price",
-      "stock_quantity"
-    ],
-    "rows": [
-      [
-        "120.00",
-        50
-      ],
-      [
-        "45.00",
-        150
-      ],
-      [
-        "300.00",
-        20
-      ]
-    ]
-  },
-  "pattern": "iv-conditional-agg",
   "oneLine": "Precedence sets which operations bind together first.",
   "explanation": [
     "An operator connects values in a formula.",
     "Multiplication binds more tightly than addition, so a flat fee added after a product is charged once."
   ],
-  "picture": "Compare adding a single fee to charging it on each of three units.",
   "syntax": "(a + b) * c",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT price,price*3+2 AS flat, (price+2)*3 AS per_unit FROM products ORDER BY product_id",
-      "why": "The flat fee applies once to three units. Inside parentheses it applies to each unit.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses"
+      ],
+      "question": "Does a two-point bonus apply to the whole course or to every credit?",
+      "query": "SELECT course_id, credits, credits * 3 + 2 AS once_only, (credits + 2) * 3 AS repeated\nFROM courses\nORDER BY course_id",
+      "why": "Course 101 gives 4 × 3 + 2 = 14. With parentheses it gives 6 × 3 = 18. Only the second calculation triples the bonus.",
       "output": {
         "columns": [
-          "price",
-          "flat",
-          "per_unit"
+          "course_id",
+          "credits",
+          "once_only",
+          "repeated"
         ],
         "rows": [
           [
-            "120.00",
-            "362.00",
-            "366.00"
+            101,
+            4,
+            14,
+            18
           ],
           [
-            "45.00",
-            "137.00",
-            "141.00"
+            102,
+            4,
+            14,
+            18
           ],
           [
-            "300.00",
-            "902.00",
-            "906.00"
+            201,
+            3,
+            11,
+            15
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT product_id,price*stock_quantity AS value_held FROM products WHERE (price<100 OR price>200) AND stock_quantity>30 ORDER BY product_id",
-      "why": "The inventory threshold applies to both price bands.",
+      "query": "SELECT product_id, price*stock_quantity AS value_held\nFROM products\nWHERE (price<100 OR price>200) AND stock_quantity>30\nORDER BY product_id",
       "output": {
         "columns": [
           "product_id",
@@ -72,7 +57,12 @@
             "6750.00"
           ]
         ]
-      }
+      },
+      "why": "The inventory threshold applies to both price bands.",
+      "question": "Which inventory meets a price condition and a stock threshold?",
+      "sources": [
+        "products"
+      ]
     }
   ],
   "edges": [
@@ -99,5 +89,5 @@
   "related": [
     "comparisons"
   ],
-  "input": "SELECT price,stock_quantity FROM products ORDER BY product_id"
+  "pattern": "iv-conditional-agg"
 }

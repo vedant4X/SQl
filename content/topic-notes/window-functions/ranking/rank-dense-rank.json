@@ -1,110 +1,71 @@
 {
-  "before": {
-    "columns": [
-      "product_id",
-      "quantity"
-    ],
-    "rows": [
-      [
-        10,
-        1
-      ],
-      [
-        20,
-        2
-      ],
-      [
-        30,
-        1
-      ],
-      [
-        20,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-nth-highest",
   "oneLine": "RANK leaves gaps after ties while DENSE_RANK counts distinct levels.",
   "explanation": [
     "Peers are rows with equal window sort values.",
     "Competition rank counts higher rows plus one and dense rank counts higher distinct values plus one."
   ],
-  "picture": "Trace this sample through the first query. Three single units share first so two units get fourth.",
   "syntax": "RANK() OVER (ORDER BY x DESC), DENSE_RANK() OVER (ORDER BY x DESC)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT product_id,quantity,RANK() OVER(ORDER BY quantity) AS place FROM order_items ORDER BY quantity,order_id,product_id",
-      "why": "Three single units share first so two units get fourth.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses"
+      ],
+      "question": "How does a tie for first change the next place?",
+      "query": "SELECT title, credits, RANK() OVER (ORDER BY credits DESC) AS place, DENSE_RANK() OVER (ORDER BY credits DESC) AS tier\nFROM courses\nORDER BY credits DESC, course_id",
+      "why": "The two four-credit courses share first place. Linear Algebra gets rank 3 because two rows precede it, but dense rank 2 because only one credit value is higher.",
       "output": {
         "columns": [
-          "product_id",
-          "quantity",
-          "place"
-        ],
-        "rows": [
-          [
-            10,
-            1,
-            1
-          ],
-          [
-            30,
-            1,
-            1
-          ],
-          [
-            20,
-            1,
-            1
-          ],
-          [
-            20,
-            2,
-            4
-          ]
-        ]
-      }
-    },
-    {
-      "dataset": "ecommercedb",
-      "query": "WITH x AS (SELECT order_id,product_id,quantity,RANK() OVER w AS place,DENSE_RANK() OVER w AS tier FROM order_items WINDOW w AS (ORDER BY quantity)) SELECT * FROM x WHERE tier<=2 ORDER BY tier,order_id,product_id",
-      "why": "The final line still belongs to quantity level two despite position four.",
-      "output": {
-        "columns": [
-          "order_id",
-          "product_id",
-          "quantity",
+          "title",
+          "credits",
           "place",
           "tier"
         ],
         "rows": [
           [
-            1001,
-            10,
-            1,
-            1,
-            1
-          ],
-          [
-            1002,
-            30,
-            1,
-            1,
-            1
-          ],
-          [
-            1003,
-            20,
-            1,
-            1,
-            1
-          ],
-          [
-            1001,
-            20,
-            2,
+            "Databases & SQL",
             4,
+            1,
+            1
+          ],
+          [
+            "Algorithms",
+            4,
+            1,
+            1
+          ],
+          [
+            "Linear Algebra",
+            3,
+            3,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "employeedb",
+      "sources": [
+        "salaries"
+      ],
+      "question": "Which employees have one of the two highest distinct salaries?",
+      "query": "WITH pay_ranks AS (SELECT employee_id,salary,DENSE_RANK() OVER (ORDER BY salary DESC) AS pay_rank\nFROM salaries) SELECT employee_id,salary,pay_rank\nFROM pay_ranks\nWHERE pay_rank<=2\nORDER BY pay_rank,employee_id",
+      "why": "The window assigns 95,000 to rank 1 and 88,000 to rank 2. The outer query can filter the result after the ranks exist.",
+      "output": {
+        "columns": [
+          "employee_id",
+          "salary",
+          "pay_rank"
+        ],
+        "rows": [
+          [
+            101,
+            "95000.00",
+            1
+          ],
+          [
+            103,
+            "88000.00",
             2
           ]
         ]
@@ -135,5 +96,5 @@
   "related": [
     "ntile"
   ],
-  "input": "SELECT product_id,quantity FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-nth-highest"
 }

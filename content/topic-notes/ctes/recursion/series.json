@@ -1,54 +1,45 @@
 {
-  "before": {
-    "columns": [
-      "order_date"
-    ],
-    "rows": [
-      [
-        "2023-10-01"
-      ],
-      [
-        "2023-10-05"
-      ],
-      [
-        "2023-10-10"
-      ]
-    ]
-  },
-  "pattern": "iv-period-change",
   "oneLine": "A generated series supplies regular points even on days with no observations.",
   "explanation": [
     "A calendar spine is a list containing every intended reporting day.",
     "Attach actual activity with a left join so gaps receive a count of zero."
   ],
-  "picture": "Trace this sample through the first query. A single purchase day grows into a three-day range.",
   "syntax": "SELECT DATE_ADD(d,INTERVAL 1 DAY) FROM days WHERE d<last_day",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "WITH RECURSIVE days(d) AS (SELECT MIN(order_date) FROM orders UNION ALL SELECT d+INTERVAL 1 DAY FROM days WHERE d<'2023-10-03') SELECT d FROM days ORDER BY d",
-      "why": "A single purchase day grows into a three-day range.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "How can the hiring report include every year from 2020 to 2024?",
+      "query": "WITH RECURSIVE years_list(yr) AS (SELECT MIN(YEAR(hire_date)) FROM employees UNION ALL SELECT yr+1 FROM years_list WHERE yr<2024)\nSELECT yr\nFROM years_list\nORDER BY yr",
+      "why": "The calendar continues to 2024 even though David was the last hire in 2023. This gives an empty year a place in a report.",
       "output": {
         "columns": [
-          "d"
+          "yr"
         ],
         "rows": [
           [
-            "2023-10-01"
+            2020
           ],
           [
-            "2023-10-02"
+            2021
           ],
           [
-            "2023-10-03"
+            2022
+          ],
+          [
+            2023
+          ],
+          [
+            2024
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "WITH RECURSIVE days(d) AS (SELECT MIN(order_date) FROM orders UNION ALL SELECT d+INTERVAL 1 DAY FROM days WHERE d<'2023-10-05') SELECT d,COUNT(order_id) AS receipts FROM days LEFT JOIN orders ON order_date=d GROUP BY d ORDER BY d",
-      "why": "Only the first and final days have receipts and the intervening days remain visible.",
+      "query": "WITH RECURSIVE days(d) AS (SELECT MIN(order_date) FROM orders UNION ALL SELECT d+INTERVAL 1 DAY FROM days WHERE d<'2023-10-05')\nSELECT d, COUNT(order_id) AS receipts\nFROM days\nLEFT JOIN orders ON order_date=d\nGROUP BY d\nORDER BY d",
       "output": {
         "columns": [
           "d",
@@ -76,7 +67,12 @@
             1
           ]
         ]
-      }
+      },
+      "why": "Only the first and final days have receipts and the intervening days remain visible.",
+      "question": "How can a daily receipt report include quiet dates?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -103,5 +99,5 @@
   "related": [
     "depth"
   ],
-  "input": "SELECT order_date FROM orders ORDER BY order_id"
+  "pattern": "iv-period-change"
 }

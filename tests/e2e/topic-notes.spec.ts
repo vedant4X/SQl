@@ -58,3 +58,22 @@ test("opens the original core URL in sequence and returns to the topic hierarchy
   await expect(page).toHaveURL("/notes/topics/select/projection/choosing-columns");
   await expect(page.getByRole("navigation", { name: "Breadcrumbs" })).toContainText("SELECT");
 });
+
+test("shows the table schema, filter and matching rows together in the BETWEEN lesson", async ({ page }) => {
+  await page.goto("/notes/topics/filtering/predicates/between");
+  const example = page.locator("#picture-it");
+  const salaries = example.getByRole("table", { name: "salaries source rows" });
+  await expect(salaries.getByRole("columnheader", { name: /salary Annual pay DECIMAL/ })).toBeVisible();
+  await expect(salaries.getByRole("row")).toHaveCount(5);
+  await expect(example.getByRole("region", { name: "basic SQL", exact: true })).toContainText("WHERE salary BETWEEN 82000 AND 90000");
+  const result = example.getByRole("table", { name: "Basic example output" });
+  await expect(result.getByRole("row")).toHaveCount(3);
+  await expect(result).toContainText("82000.00");
+  await expect(result).toContainText("88000.00");
+  await expect(result).not.toContainText("72000.00");
+  await expect(result).not.toContainText("95000.00");
+  await expect(example).toContainText("exactly the lower limit");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    await page.evaluate(() => window.innerWidth + 1),
+  );
+});

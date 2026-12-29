@@ -1,58 +1,43 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "order_id"
-    ],
-    "rows": [
-      [
-        1,
-        1001
-      ],
-      [
-        2,
-        1002
-      ],
-      [
-        1,
-        1003
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "ONLY_FULL_GROUP_BY makes each displayed value accountable to its group.",
   "explanation": [
     "A functional dependency means a key determines another value.",
     "The same customer ID always implies the same customer name but can imply several purchase dates."
   ],
-  "picture": "Trace this sample through the first query. MAX gives one defined date for each buyer.",
   "syntax": "SELECT id,MAX(day_key) FROM t GROUP BY id",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,MAX(order_date) AS last_day FROM orders GROUP BY customer_id ORDER BY customer_id",
-      "why": "MAX gives one defined date for each buyer.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "What is the largest course number for each student?",
+      "query": "SELECT student_id, MAX(course_id) AS highest_id\nFROM enrollments\nGROUP BY student_id\nORDER BY student_id",
+      "why": "Student 1001 has two course numbers. MAX tells the server exactly which one to display. A bare course_id would leave that choice ambiguous.",
       "output": {
         "columns": [
-          "customer_id",
-          "last_day"
+          "student_id",
+          "highest_id"
         ],
         "rows": [
           [
-            1,
-            "2023-10-10"
+            1001,
+            102
           ],
           [
-            2,
-            "2023-10-05"
+            1002,
+            101
+          ],
+          [
+            1003,
+            201
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,c.name,COUNT(o.order_id) AS purchases FROM customers c LEFT JOIN orders o USING(customer_id) GROUP BY c.customer_id ORDER BY c.customer_id",
-      "why": "The customer primary key fixes the name even when the join adds rows.",
+      "query": "SELECT c.customer_id, c.name, COUNT(o.order_id) AS purchases\nFROM customers c\nLEFT JOIN orders o USING(customer_id)\nGROUP BY c.customer_id\nORDER BY c.customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -76,7 +61,13 @@
             0
           ]
         ]
-      }
+      },
+      "why": "The customer primary key fixes the name even when the join adds rows.",
+      "question": "Why can a grouped customer report safely show the customer's name?",
+      "sources": [
+        "customers",
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -103,5 +94,5 @@
   "related": [
     "having-vs-where"
   ],
-  "input": "SELECT customer_id,order_id FROM orders ORDER BY order_id"
+  "pattern": "iv-duplicates"
 }

@@ -1,52 +1,37 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "status"
-    ],
-    "rows": [
-      [
-        1001,
-        "completed"
-      ],
-      [
-        1002,
-        "completed"
-      ],
-      [
-        1003,
-        "pending"
-      ]
-    ]
-  },
-  "pattern": "iv-anti-join",
   "oneLine": "DELETE removes selected rows, TRUNCATE empties a table and DROP removes its definition too.",
   "explanation": [
     "A definition names the object and its columns.",
     "Row removal preserves that definition, while removing the table prevents later queries from resolving its name."
   ],
-  "picture": "Trace this sample through the first query. The pending receipt is the proposed removal candidate.",
   "syntax": "DELETE FROM t WHERE condition",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id FROM orders WHERE status='pending' ORDER BY order_id",
-      "why": "The pending receipt is the proposed removal candidate.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "Which registration would a student remove when leaving course 102?",
+      "query": "SELECT student_id, course_id, grade\nFROM enrollments\nWHERE student_id=1001 AND course_id=102",
+      "why": "Both parts of the key identify one registration. Choosing all rows would also remove the student's other class and everyone else's registrations.",
       "output": {
         "columns": [
-          "order_id"
+          "student_id",
+          "course_id",
+          "grade"
         ],
         "rows": [
           [
-            1003
+            1001,
+            102,
+            "A"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT o.order_id,COUNT(i.product_id) AS child_count FROM orders o LEFT JOIN order_items i USING(order_id) WHERE o.status='pending' GROUP BY o.order_id ORDER BY o.order_id",
-      "why": "The candidate still has a dependent line. Check its foreign key policy before removal.",
+      "query": "SELECT o.order_id, COUNT(i.product_id) AS child_count\nFROM orders o\nLEFT JOIN order_items i USING(order_id)\nWHERE o.status='pending'\nGROUP BY o.order_id\nORDER BY o.order_id",
       "output": {
         "columns": [
           "order_id",
@@ -58,7 +43,13 @@
             1
           ]
         ]
-      }
+      },
+      "why": "The candidate still has a dependent line. Check its foreign key policy before removal.",
+      "question": "Which dependent rows should you check before removing a pending order?",
+      "sources": [
+        "orders",
+        "order_items"
+      ]
     }
   ],
   "illustration": {
@@ -89,5 +80,5 @@
   "related": [
     "upsert"
   ],
-  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+  "pattern": "iv-anti-join"
 }

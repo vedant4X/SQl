@@ -1,58 +1,35 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "quantity"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1001,
-        2
-      ],
-      [
-        1002,
-        1
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-conditional-agg",
   "oneLine": "WHERE screens rows before aggregation and HAVING screens groups afterward.",
   "explanation": [
     "A row predicate uses facts available on each input.",
     "A group predicate can compare a summary such as a sum to a threshold."
   ],
-  "picture": "Trace this sample through the first query. A two-line basket passes on total units.",
   "syntax": "WHERE x>0 GROUP BY k HAVING SUM(x)>1",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,SUM(quantity) AS units FROM order_items GROUP BY order_id HAVING SUM(quantity)>1 ORDER BY order_id",
-      "why": "A two-line basket passes on total units.",
+      "dataset": "collegedb",
+      "sources": [
+        "enrollments"
+      ],
+      "question": "Which courses have at least two students with a recorded grade?",
+      "query": "SELECT course_id, COUNT(*) AS graded\nFROM enrollments\nWHERE grade IS NOT NULL\nGROUP BY course_id\nHAVING COUNT(*) >= 2\nORDER BY course_id",
+      "why": "First keep only rows with a recorded grade. Of the remaining rows, two share course 101. The other groups are too small to pass HAVING.",
       "output": {
         "columns": [
-          "order_id",
-          "units"
+          "course_id",
+          "graded"
         ],
         "rows": [
           [
-            1001,
-            "3"
+            101,
+            2
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id,SUM(quantity*unit_price) AS spend FROM order_items WHERE unit_price<200 GROUP BY order_id HAVING spend>=45 ORDER BY order_id",
-      "why": "Discard costly items before testing each remaining basket value.",
+      "query": "SELECT order_id, SUM(quantity*unit_price) AS spend\nFROM order_items\nWHERE unit_price<200\nGROUP BY order_id\nHAVING spend>=45\nORDER BY order_id",
       "output": {
         "columns": [
           "order_id",
@@ -68,7 +45,12 @@
             "45.00"
           ]
         ]
-      }
+      },
+      "why": "Discard costly items before testing each remaining basket value.",
+      "question": "Which baskets still cost at least 45 after expensive lines are excluded?",
+      "sources": [
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -95,5 +77,5 @@
   "related": [
     "rollup"
   ],
-  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-conditional-agg"
 }

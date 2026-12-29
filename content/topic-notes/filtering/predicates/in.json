@@ -1,58 +1,39 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "customer_id"
-    ],
-    "rows": [
-      [
-        1001,
-        1
-      ],
-      [
-        1002,
-        2
-      ],
-      [
-        1003,
-        1
-      ]
-    ]
-  },
-  "pattern": "iv-anti-join",
   "oneLine": "IN checks whether a value matches any candidate.",
   "explanation": [
     "A candidate list supplies alternatives for equality.",
     "SQL keeps a row once if at least one comparison succeeds."
   ],
-  "picture": "Trace this sample through the first query. Customer 1 is listed twice but each order appears once.",
   "syntax": "x IN (a,b)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id FROM orders WHERE customer_id IN (1,1,2) ORDER BY order_id",
-      "why": "Customer 1 is listed twice but each order appears once.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses"
+      ],
+      "question": "Which courses did a student shortlist using IDs 101 and 201?",
+      "query": "SELECT course_id, title\nFROM courses\nWHERE course_id IN (101, 201)\nORDER BY course_id",
+      "why": "Read each ID against the two allowed choices. Course 102 misses both, even though it shares a professor with 101.",
       "output": {
         "columns": [
-          "order_id"
+          "course_id",
+          "title"
         ],
         "rows": [
           [
-            1001
+            101,
+            "Databases & SQL"
           ],
           [
-            1002
-          ],
-          [
-            1003
+            201,
+            "Linear Algebra"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id,product_id FROM order_items WHERE (order_id,product_id) IN ((1001,10),(1003,20)) ORDER BY order_id,product_id",
-      "why": "Each pair matches as a unit and excludes the other product on receipt 1001.",
+      "query": "SELECT order_id, product_id\nFROM order_items\nWHERE (order_id, product_id) IN ((1001,10),(1003,20))\nORDER BY order_id, product_id",
       "output": {
         "columns": [
           "order_id",
@@ -68,7 +49,12 @@
             20
           ]
         ]
-      }
+      },
+      "why": "Each pair matches as a unit and excludes the other product on receipt 1001.",
+      "question": "Which receipt lines match an exact list of order and product pairs?",
+      "sources": [
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -95,5 +81,5 @@
   "related": [
     "like"
   ],
-  "input": "SELECT order_id,customer_id FROM orders ORDER BY order_id"
+  "pattern": "iv-anti-join"
 }

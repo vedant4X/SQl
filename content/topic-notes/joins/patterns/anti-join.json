@@ -1,62 +1,52 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "name"
-    ],
-    "rows": [
-      [
-        1,
-        "Alice Johnson"
-      ],
-      [
-        2,
-        "Bob Williams"
-      ],
-      [
-        3,
-        "Charlie Brown"
-      ]
-    ]
-  },
-  "pattern": "iv-anti-join",
   "oneLine": "An anti-join retains a left row when no right row qualifies.",
   "explanation": [
     "A match is evidence against inclusion.",
     "A left join exposes the absence through a missing child key and NOT EXISTS checks the absence directly."
   ],
-  "picture": "Trace this sample through the first query. Only the shopper with no receipt passes.",
   "syntax": "WHERE NOT EXISTS (SELECT 1 FROM b WHERE b.k=a.k)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id FROM customers c LEFT JOIN orders o USING(customer_id) WHERE o.order_id IS NULL ORDER BY c.customer_id",
-      "why": "Only the shopper with no receipt passes.",
+      "dataset": "collegedb",
+      "sources": [
+        "courses",
+        "enrollments"
+      ],
+      "question": "Which courses have no B grades?",
+      "query": "SELECT c.title\nFROM courses c\nWHERE NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id=c.course_id AND e.grade='B')\nORDER BY c.course_id",
+      "why": "One B is enough to disqualify course 101. The other two courses have no B, so both stay.",
       "output": {
         "columns": [
-          "customer_id"
+          "title"
         ],
         "rows": [
           [
-            3
+            "Algorithms"
+          ],
+          [
+            "Linear Algebra"
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id AND o.status='pending') ORDER BY c.customer_id",
-      "why": "A buyer with only completed receipts qualifies alongside the inactive shopper.",
+      "dataset": "hr",
+      "sources": [
+        "hr_records",
+        "hr_audit"
+      ],
+      "question": "Which HR records have no audit entry?",
+      "query": "SELECT r.record_id, r.amount\nFROM hr_records r\nLEFT JOIN hr_audit a ON r.record_id=a.record_id\nWHERE a.audit_id IS NULL\nORDER BY r.record_id",
+      "why": "Records 101 and 102 have audit IDs. The join preserves 103 with a missing audit ID, so it is the only survivor.",
       "output": {
         "columns": [
-          "customer_id"
+          "record_id",
+          "amount"
         ],
         "rows": [
           [
-            2
-          ],
-          [
-            3
+            103,
+            "300.00"
           ]
         ]
       }
@@ -86,5 +76,5 @@
   "related": [
     "semi-join"
   ],
-  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+  "pattern": "iv-anti-join"
 }

@@ -1,58 +1,48 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "order_id"
-    ],
-    "rows": [
-      [
-        1,
-        1001
-      ],
-      [
-        2,
-        1002
-      ],
-      [
-        1,
-        1003
-      ]
-    ]
-  },
-  "pattern": "iv-cohort",
   "oneLine": "In a one-to-many relationship each child can point to one parent and a parent can have multiple children.",
   "explanation": [
     "The parent owns an identifier.",
     "A child stores that identifier as a reference, allowing many receipts to share the same buyer without sharing a receipt number."
   ],
-  "picture": "Trace this sample through the first query. The first buyer owns two receipts.",
   "syntax": "FOREIGN KEY (customer_id) REFERENCES customers(customer_id)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,COUNT(*) AS receipts FROM orders GROUP BY customer_id ORDER BY customer_id",
-      "why": "The first buyer owns two receipts.",
+      "dataset": "employeedb",
+      "sources": [
+        "departments",
+        "employees"
+      ],
+      "question": "Who works in each department?",
+      "query": "SELECT d.name, e.first_name\nFROM departments d\nJOIN employees e USING(department_id)\nORDER BY d.department_id, e.employee_id",
+      "why": "Engineering appears twice because it has two employees. Each employee still has a single department ID.",
       "output": {
         "columns": [
-          "customer_id",
-          "receipts"
+          "name",
+          "first_name"
         ],
         "rows": [
           [
-            1,
-            2
+            "Engineering",
+            "Alice"
           ],
           [
-            2,
-            1
+            "Engineering",
+            "Bob"
+          ],
+          [
+            "Finance",
+            "Carol"
+          ],
+          [
+            "Marketing",
+            "David"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,MIN(o.order_date) AS first_visit,MAX(o.order_date) AS latest_visit,COUNT(o.order_id) AS visits FROM customers c LEFT JOIN orders o USING(customer_id) GROUP BY c.customer_id ORDER BY c.customer_id",
-      "why": "All parents appear and the shopper with no receipts has unknown visit dates.",
+      "query": "SELECT c.customer_id, MIN(o.order_date) AS first_visit, MAX(o.order_date) AS latest_visit, COUNT(o.order_id) AS visits\nFROM customers c\nLEFT JOIN orders o USING(customer_id)\nGROUP BY c.customer_id\nORDER BY c.customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -80,7 +70,13 @@
             0
           ]
         ]
-      }
+      },
+      "why": "All parents appear and the shopper with no receipts has unknown visit dates.",
+      "question": "How do you include a buyer with no orders in a first and last visit report?",
+      "sources": [
+        "customers",
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -107,5 +103,5 @@
   "related": [
     "many-to-many"
   ],
-  "input": "SELECT customer_id,order_id FROM orders ORDER BY order_id"
+  "pattern": "iv-cohort"
 }

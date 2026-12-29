@@ -1,55 +1,39 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "order_date"
-    ],
-    "rows": [
-      [
-        1001,
-        "2023-10-01"
-      ],
-      [
-        1002,
-        "2023-10-05"
-      ],
-      [
-        1003,
-        "2023-10-10"
-      ]
-    ]
-  },
-  "pattern": "iv-period-change",
-  "oneLine": "BETWEEN tests a closed interval including both ends.",
+  "oneLine": "BETWEEN keeps a value if it falls inside a range or equals either end.",
   "explanation": [
-    "A lower bound starts the range.",
-    "The upper bound finishes it and must compare at least as high for a known value to pass."
+    "In salary BETWEEN 82000 AND 90000, each row gets two checks. Is the salary at least 82,000? Is it at most 90,000?",
+    "Both checks must pass. Put the smaller number first."
   ],
-  "picture": "Trace this sample through the first query. Both endpoint purchases count.",
-  "syntax": "x BETWEEN low_value AND high_value",
+  "syntax": "WHERE salary BETWEEN 82000 AND 90000",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id FROM orders WHERE order_date BETWEEN '2023-10-01' AND '2023-10-05' ORDER BY order_id",
-      "why": "Both endpoint purchases count.",
+      "dataset": "employeedb",
+      "sources": [
+        "salaries"
+      ],
+      "question": "Who earns between 82,000 and 90,000, including both limits?",
+      "query": "SELECT employee_id, salary\nFROM salaries\nWHERE salary BETWEEN 82000 AND 90000\nORDER BY salary, employee_id",
+      "why": "Employee 102 earns 82,000, exactly the lower limit. Employee 103 earns 88,000, inside the range. The other salaries fall below 82,000 or above 90,000. An exact 90,000 would also pass.",
       "output": {
         "columns": [
-          "order_id"
+          "employee_id",
+          "salary"
         ],
         "rows": [
           [
-            1001
+            102,
+            "82000.00"
           ],
           [
-            1002
+            103,
+            "88000.00"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT customer_id,COUNT(*) AS purchases FROM orders WHERE order_date>='2023-10-01' AND order_date<'2023-10-11' GROUP BY customer_id ORDER BY customer_id",
-      "why": "An exclusive end at the next midnight covers ten whole days even with clock fields.",
+      "query": "SELECT customer_id, COUNT(*) AS purchases\nFROM orders\nWHERE order_date>='2023-10-01' AND order_date<'2023-10-11'\nGROUP BY customer_id\nORDER BY customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -65,7 +49,12 @@
             1
           ]
         ]
-      }
+      },
+      "why": "An exclusive end at the next midnight covers ten whole days even with clock fields.",
+      "question": "How many orders did each shopper place from October 1 through October 10?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -82,7 +71,7 @@
     "answer": "Give each boundary to the range starting there."
   },
   "recall": [
-    "BETWEEN tests a closed interval including both ends.",
+    "Both limits count, including an exact match.",
     "Use the next day as an exclusive end.",
     "Equal endpoints can match one value."
   ],
@@ -92,5 +81,5 @@
   "related": [
     "in"
   ],
-  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+  "pattern": "iv-period-change"
 }

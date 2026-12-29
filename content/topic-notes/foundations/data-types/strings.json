@@ -1,62 +1,43 @@
 {
-  "before": {
-    "columns": [
-      "customer_id",
-      "name"
-    ],
-    "rows": [
-      [
-        1,
-        "Alice Johnson"
-      ],
-      [
-        2,
-        "Bob Williams"
-      ],
-      [
-        3,
-        "Charlie Brown"
-      ]
-    ]
-  },
-  "pattern": "iv-duplicates",
   "oneLine": "Strings hold text and a collation decides how two strings compare.",
   "explanation": [
     "A character set maps characters to codes.",
     "A collation supplies sorting rules that can ignore differences in case or accents."
   ],
-  "picture": "Trace this sample through the first query. Spaces count in each full name.",
   "syntax": "CHAR_LENGTH(text), LENGTH(text)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,CHAR_LENGTH(name) AS letters FROM customers ORDER BY customer_id",
-      "why": "Spaces count in each full name.",
+      "dataset": "collegedb",
+      "sources": [
+        "students"
+      ],
+      "question": "How many characters are in each student's full name?",
+      "query": "SELECT name, CHAR_LENGTH(name) AS characters_used\nFROM students\nORDER BY student_id",
+      "why": "Ada has three letters and Lovelace has eight. The space between them takes one more character, giving 12.",
       "output": {
         "columns": [
-          "customer_id",
-          "letters"
+          "name",
+          "characters_used"
         ],
         "rows": [
           [
-            1,
-            13
-          ],
-          [
-            2,
+            "Ada Lovelace",
             12
           ],
           [
-            3,
-            13
+            "Grace Hopper",
+            12
+          ],
+          [
+            "Claude Shannon",
+            14
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT name,CHAR_LENGTH(CONCAT(name,'é')) AS chars,LENGTH(CONCAT(name,'é')) AS bytes_used FROM customers ORDER BY customer_id",
-      "why": "Appending a multibyte character increases the byte count faster than the character count.",
+      "query": "SELECT name, CHAR_LENGTH(CONCAT(name,'é')) AS chars, LENGTH(CONCAT(name,'é')) AS bytes_used\nFROM customers\nORDER BY customer_id",
       "output": {
         "columns": [
           "name",
@@ -80,7 +61,12 @@
             15
           ]
         ]
-      }
+      },
+      "why": "Appending a multibyte character increases the byte count faster than the character count.",
+      "question": "What changes when you append an accented letter and count bytes as well as characters?",
+      "sources": [
+        "customers"
+      ]
     }
   ],
   "edges": [
@@ -107,5 +93,5 @@
   "related": [
     "date-time"
   ],
-  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+  "pattern": "iv-duplicates"
 }

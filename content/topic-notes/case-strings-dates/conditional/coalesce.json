@@ -1,62 +1,48 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "status"
-    ],
-    "rows": [
-      [
-        1001,
-        "completed"
-      ],
-      [
-        1002,
-        "completed"
-      ],
-      [
-        1003,
-        "pending"
-      ]
-    ]
-  },
-  "pattern": "iv-null-traps",
   "oneLine": "COALESCE chooses the first known value from an ordered list.",
   "explanation": [
     "A fallback supplies an alternative when information is missing.",
     "Candidates are checked from left to right and an empty string already qualifies as known."
   ],
-  "picture": "Trace this sample through the first query. A masked status falls back to awaiting.",
   "syntax": "COALESCE(primary_value,backup_value,default_value)",
   "examples": [
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id,COALESCE(NULLIF(status,'pending'),'awaiting') AS label FROM orders ORDER BY order_id",
-      "why": "A masked status falls back to awaiting.",
+      "sources": [
+        "customers",
+        "orders"
+      ],
+      "question": "What should we display for a customer who never ordered?",
+      "query": "SELECT c.name, COALESCE(o.status,'No orders') AS activity\nFROM customers c\nLEFT JOIN orders o USING(customer_id)\nORDER BY c.customer_id, o.order_id",
+      "why": "Customer 3 has no matching order. COALESCE fills in No orders for that missing status and keeps the other shoppers’ actual labels.",
       "output": {
         "columns": [
-          "order_id",
-          "label"
+          "name",
+          "activity"
         ],
         "rows": [
           [
-            1001,
+            "Alice Johnson",
             "completed"
           ],
           [
-            1002,
+            "Alice Johnson",
+            "pending"
+          ],
+          [
+            "Bob Williams",
             "completed"
           ],
           [
-            1003,
-            "awaiting"
+            "Charlie Brown",
+            "No orders"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT c.customer_id,COALESCE(SUM(p.amount),0) AS received FROM customers c LEFT JOIN orders o USING(customer_id) LEFT JOIN payments p USING(order_id) GROUP BY c.customer_id ORDER BY c.customer_id",
-      "why": "The shopper without any payment gets a display total of zero.",
+      "query": "SELECT c.customer_id, COALESCE(SUM(p.amount),0) AS received\nFROM customers c\nLEFT JOIN orders o USING(customer_id)\nLEFT JOIN payments p USING(order_id)\nGROUP BY c.customer_id\nORDER BY c.customer_id",
       "output": {
         "columns": [
           "customer_id",
@@ -76,7 +62,14 @@
             "0.00"
           ]
         ]
-      }
+      },
+      "why": "The shopper without any payment gets a display total of zero.",
+      "question": "What amount should the report display when there are no payments?",
+      "sources": [
+        "customers",
+        "orders",
+        "payments"
+      ]
     }
   ],
   "edges": [
@@ -103,5 +96,5 @@
   "related": [
     "nullif"
   ],
-  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+  "pattern": "iv-null-traps"
 }

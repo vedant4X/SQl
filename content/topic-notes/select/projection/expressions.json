@@ -1,65 +1,52 @@
 {
-  "before": {
-    "columns": [
-      "quantity",
-      "unit_price"
-    ],
-    "rows": [
-      [
-        1,
-        "120.00"
-      ],
-      [
-        2,
-        "45.00"
-      ],
-      [
-        1,
-        "300.00"
-      ],
-      [
-        1,
-        "45.00"
-      ]
-    ]
-  },
-  "pattern": "iv-running-total",
   "oneLine": "An expression combines inputs to compute a value.",
   "explanation": [
     "An operand supplies a value and an operator describes a calculation.",
     "Multiplication extends unit cost into a line total before any rows are combined."
   ],
-  "picture": "Trace this sample through the first query. Two units contribute twice their price.",
   "syntax": "quantity * price AS subtotal",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT quantity*unit_price AS subtotal FROM order_items ORDER BY order_id,product_id",
-      "why": "Two units contribute twice their price.",
+      "dataset": "employeedb",
+      "sources": [
+        "salaries"
+      ],
+      "question": "How much extra would each employee earn after a 5% raise?",
+      "query": "SELECT employee_id, salary, salary * 0.05 AS raise_amount\nFROM salaries\nORDER BY employee_id",
+      "why": "Employee 101 earns 95,000. Five percent of that is 4,750. The calculated column shows the increase alone.",
       "output": {
         "columns": [
-          "subtotal"
+          "employee_id",
+          "salary",
+          "raise_amount"
         ],
         "rows": [
           [
-            "120.00"
+            101,
+            "95000.00",
+            "4750.0000"
           ],
           [
-            "90.00"
+            102,
+            "82000.00",
+            "4100.0000"
           ],
           [
-            "300.00"
+            103,
+            "88000.00",
+            "4400.0000"
           ],
           [
-            "45.00"
+            104,
+            "72000.00",
+            "3600.0000"
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT order_id,SUM(quantity*unit_price) AS due FROM order_items GROUP BY order_id ORDER BY due DESC,order_id",
-      "why": "Each receipt accumulates its own extended costs.",
+      "query": "SELECT order_id, SUM(quantity*unit_price) AS due\nFROM order_items\nGROUP BY order_id\nORDER BY due DESC, order_id",
       "output": {
         "columns": [
           "order_id",
@@ -79,7 +66,12 @@
             "45.00"
           ]
         ]
-      }
+      },
+      "why": "Each receipt accumulates its own extended costs.",
+      "question": "How much does each receipt cost after adding its line totals?",
+      "sources": [
+        "order_items"
+      ]
     }
   ],
   "edges": [
@@ -106,5 +98,5 @@
   "related": [
     "division"
   ],
-  "input": "SELECT quantity,unit_price FROM order_items ORDER BY order_id,product_id"
+  "pattern": "iv-running-total"
 }

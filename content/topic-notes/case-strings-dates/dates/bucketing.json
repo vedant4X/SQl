@@ -1,62 +1,52 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "order_date"
-    ],
-    "rows": [
-      [
-        1001,
-        "2023-10-01"
-      ],
-      [
-        1002,
-        "2023-10-05"
-      ],
-      [
-        1003,
-        "2023-10-10"
-      ]
-    ]
-  },
-  "pattern": "iv-period-change",
   "oneLine": "Bucketing assigns every timestamp to the start of its reporting interval.",
   "explanation": [
     "A bucket is a nonoverlapping time span.",
     "Subtracting the days since its beginning gives a key shared by every event in that span."
   ],
-  "picture": "Trace this sample through the first query. Sunday October 1 belongs to the week starting in September.",
   "syntax": "DATE_SUB(d,INTERVAL WEEKDAY(d) DAY)",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,DATE_SUB(order_date,INTERVAL WEEKDAY(order_date) DAY) AS monday FROM orders ORDER BY order_id",
-      "why": "Sunday October 1 belongs to the week starting in September.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "Which quarter did each new hire join?",
+      "query": "SELECT first_name, YEAR(hire_date) AS yr, QUARTER(hire_date) AS qtr\nFROM employees\nORDER BY hire_date, employee_id",
+      "why": "January and March both belong to quarter one. The year keeps Carol's first quarter separate from Alice's.",
       "output": {
         "columns": [
-          "order_id",
-          "monday"
+          "first_name",
+          "yr",
+          "qtr"
         ],
         "rows": [
           [
-            1001,
-            "2023-09-25"
+            "Carol",
+            2020,
+            1
           ],
           [
-            1002,
-            "2023-10-02"
+            "Alice",
+            2021,
+            1
           ],
           [
-            1003,
-            "2023-10-09"
+            "Bob",
+            2022,
+            2
+          ],
+          [
+            "David",
+            2023,
+            2
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT DATE_SUB(order_date,INTERVAL (DAYOFMONTH(order_date)-1) DAY) AS month_start,COUNT(*) AS receipts FROM orders GROUP BY month_start ORDER BY month_start",
-      "why": "Each receipt reaches the first day of the same month.",
+      "query": "SELECT DATE_SUB(order_date, INTERVAL (DAYOFMONTH(order_date)-1) DAY) AS month_start, COUNT(*) AS receipts\nFROM orders\nGROUP BY month_start\nORDER BY month_start",
       "output": {
         "columns": [
           "month_start",
@@ -68,7 +58,12 @@
             3
           ]
         ]
-      }
+      },
+      "why": "Each receipt reaches the first day of the same month.",
+      "question": "How do you count purchases by the first date of each month?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -95,5 +90,5 @@
   "related": [
     "b-tree"
   ],
-  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+  "pattern": "iv-period-change"
 }

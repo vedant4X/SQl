@@ -1,71 +1,57 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "order_date"
-    ],
-    "rows": [
-      [
-        1001,
-        "2023-10-01"
-      ],
-      [
-        1002,
-        "2023-10-05"
-      ],
-      [
-        1003,
-        "2023-10-10"
-      ]
-    ]
-  },
-  "pattern": "iv-period-change",
   "oneLine": "A searchable predicate gives an index a boundary it can look up directly.",
   "explanation": [
     "A predicate is a condition on a row.",
     "A sargable predicate exposes a search argument such as a date range so an ordered index has useful endpoints."
   ],
-  "picture": "Trace this sample through the first query. Extracting a year describes the desired receipts but adds a calculation around the field.",
   "syntax": "WHERE d>=start_day AND d<next_day",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id FROM orders WHERE YEAR(order_date)=2023 ORDER BY order_id",
-      "why": "Extracting a year describes the desired receipts but adds a calculation around the field.",
+      "dataset": "employeedb",
+      "sources": [
+        "employees"
+      ],
+      "question": "Which employees joined during 2022?",
+      "query": "SELECT first_name, hire_date\nFROM employees\nWHERE hire_date >= '2022-01-01' AND hire_date < '2023-01-01'\nORDER BY hire_date, employee_id",
+      "why": "Only Bob falls inside the two date limits. A date index could use these bounds directly if one were available.",
       "output": {
         "columns": [
-          "order_id"
+          "first_name",
+          "hire_date"
         ],
         "rows": [
           [
-            1001
-          ],
-          [
-            1002
-          ],
-          [
-            1003
+            "Bob",
+            "2022-06-01"
           ]
         ]
       }
     },
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT customer_id,COUNT(*) AS purchases FROM orders WHERE order_date>='2023-01-01' AND order_date<'2024-01-01' GROUP BY customer_id ORDER BY customer_id",
-      "why": "Typed boundaries keep the column directly comparable while summarizing the same year.",
+      "dataset": "hr",
+      "sources": [
+        "hr_records"
+      ],
+      "question": "Which HR records belong to the first quarter of 2023?",
+      "query": "SELECT record_id,record_date\nFROM hr_records\nWHERE record_date>='2023-01-01' AND record_date<'2023-04-01'\nORDER BY record_date,record_id",
+      "why": "The report includes January through March. A raw date key stays available for a range lookup if a suitable index exists.",
       "output": {
         "columns": [
-          "customer_id",
-          "purchases"
+          "record_id",
+          "record_date"
         ],
         "rows": [
           [
-            1,
-            2
+            101,
+            "2023-01-15"
           ],
           [
-            2,
-            1
+            102,
+            "2023-02-20"
+          ],
+          [
+            103,
+            "2023-03-10"
           ]
         ]
       }
@@ -95,5 +81,5 @@
   "related": [
     "filter-early"
   ],
-  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+  "pattern": "iv-period-change"
 }

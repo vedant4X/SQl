@@ -1,62 +1,47 @@
 {
-  "before": {
-    "columns": [
-      "order_id",
-      "status"
-    ],
-    "rows": [
-      [
-        1001,
-        "completed"
-      ],
-      [
-        1002,
-        "completed"
-      ],
-      [
-        1003,
-        "pending"
-      ]
-    ]
-  },
-  "pattern": "iv-top-n-group",
   "oneLine": "A tiebreaker is a secondary value that separates equal sort values.",
   "explanation": [
     "An order is total when every distinct row has a definite position.",
     "Appending a unique key produces that guarantee even when two purchases have the same status."
   ],
-  "picture": "Trace this sample through the first query. The earlier ID wins the completed tie.",
   "syntax": "ORDER BY score DESC,id ASC",
   "examples": [
     {
-      "dataset": "ecommercedb",
-      "query": "SELECT order_id,status FROM orders ORDER BY status,order_id",
-      "why": "The earlier ID wins the completed tie.",
+      "dataset": "collegedb",
+      "sources": [
+        "students"
+      ],
+      "question": "Who comes first when two students entered in the same year?",
+      "query": "SELECT student_id, name, enrollment_year\nFROM students\nORDER BY enrollment_year, student_id",
+      "why": "Ada and Grace tie on year. The lower student ID puts Ada first every time.",
       "output": {
         "columns": [
-          "order_id",
-          "status"
+          "student_id",
+          "name",
+          "enrollment_year"
         ],
         "rows": [
           [
             1001,
-            "completed"
+            "Ada Lovelace",
+            2022
           ],
           [
             1002,
-            "completed"
+            "Grace Hopper",
+            2022
           ],
           [
             1003,
-            "pending"
+            "Claude Shannon",
+            2023
           ]
         ]
       }
     },
     {
       "dataset": "ecommercedb",
-      "query": "SELECT customer_id,order_id,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY order_date DESC,order_id DESC) AS pos FROM orders ORDER BY customer_id,pos",
-      "why": "A separate sequence numbers each buyer’s receipts. The larger ID wins on a shared date.",
+      "query": "SELECT customer_id, order_id, ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY order_date DESC, order_id DESC) AS pos\nFROM orders\nORDER BY customer_id, pos",
       "output": {
         "columns": [
           "customer_id",
@@ -80,7 +65,12 @@
             1
           ]
         ]
-      }
+      },
+      "why": "A separate sequence numbers each buyer’s receipts. The larger ID wins on a shared date.",
+      "question": "How can you number each buyer's purchases from newest to oldest?",
+      "sources": [
+        "orders"
+      ]
     }
   ],
   "edges": [
@@ -107,5 +97,5 @@
   "related": [
     "offset"
   ],
-  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+  "pattern": "iv-top-n-group"
 }
