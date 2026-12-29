@@ -1,0 +1,95 @@
+{
+  "before": {
+    "columns": [
+      "order_id"
+    ],
+    "rows": [
+      [
+        1001
+      ],
+      [
+        1002
+      ],
+      [
+        1003
+      ]
+    ]
+  },
+  "pattern": "iv-gaps-islands",
+  "oneLine": "A recursion limit bounds how many recursive steps a statement may take.",
+  "explanation": [
+    "Depth counts rounds of expansion.",
+    "A round can produce many rows, so a depth cap alone cannot guarantee small output."
+  ],
+  "picture": "Trace this sample through the first query. Starting at depth zero permits two transitions.",
+  "syntax": "WHERE depth < max_depth",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH RECURSIVE walk(n) AS (SELECT 0 FROM orders WHERE order_id=1001 UNION ALL SELECT n+1 FROM walk WHERE n<2) SELECT n FROM walk ORDER BY n",
+      "why": "Starting at depth zero permits two transitions.",
+      "output": {
+        "columns": [
+          "n"
+        ],
+        "rows": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH RECURSIVE walk(id,lvl) AS (SELECT MIN(order_id),0 FROM orders UNION ALL SELECT o.order_id,w.lvl+1 FROM walk w JOIN orders o ON o.order_id=w.id+1 WHERE w.lvl<1) SELECT * FROM walk ORDER BY lvl",
+      "why": "The explicit checkpoint stops before the third receipt even though a successor exists.",
+      "output": {
+        "columns": [
+          "id",
+          "lvl"
+        ],
+        "rows": [
+          [
+            1001,
+            0
+          ],
+          [
+            1002,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A cycle can revisit a node forever.",
+    "An empty frontier ends traversal early."
+  ],
+  "mistake": {
+    "wrong": "Increase the server limit to fix a cycle and the query still repeats.",
+    "fix": "Detect visits and add a domain-specific depth guard."
+  },
+  "mysql": "MySQL cte_max_recursion_depth defaults to 1000. Exceeding the limit aborts the statement.",
+  "interview": {
+    "question": "Does UNION DISTINCT guarantee termination?",
+    "answer": "Only when the set of distinct projected states is finite. A growing depth field can defeat it."
+  },
+  "recall": [
+    "A recursion limit bounds how many recursive steps a statement may take.",
+    "Detect visits and add a domain-specific depth guard.",
+    "A cycle can revisit a node forever."
+  ],
+  "prerequisites": [
+    "series"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT order_id FROM orders ORDER BY order_id"
+}

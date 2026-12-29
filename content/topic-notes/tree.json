@@ -466,6 +466,24 @@
             "title": "Chained CTEs"
           }
         ]
+      },
+      {
+        "slug": "recursion",
+        "title": "Recursion",
+        "concepts": [
+          {
+            "slug": "anchor",
+            "title": "Anchor and recursive parts"
+          },
+          {
+            "slug": "series",
+            "title": "Series generation"
+          },
+          {
+            "slug": "depth",
+            "title": "Depth limit"
+          }
+        ]
       }
     ]
   }

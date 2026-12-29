@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "order_date"
+    ],
+    "rows": [
+      [
+        "2023-10-01"
+      ],
+      [
+        "2023-10-05"
+      ],
+      [
+        "2023-10-10"
+      ]
+    ]
+  },
+  "pattern": "iv-period-change",
+  "oneLine": "A generated series supplies regular points even on days with no observations.",
+  "explanation": [
+    "A calendar spine is a list containing every intended reporting day.",
+    "Attach actual activity with a left join so gaps receive a count of zero."
+  ],
+  "picture": "Trace this sample through the first query. A single purchase day grows into a three-day range.",
+  "syntax": "SELECT DATE_ADD(d,INTERVAL 1 DAY) FROM days WHERE d<last_day",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH RECURSIVE days(d) AS (SELECT MIN(order_date) FROM orders UNION ALL SELECT d+INTERVAL 1 DAY FROM days WHERE d<'2023-10-03') SELECT d FROM days ORDER BY d",
+      "why": "A single purchase day grows into a three-day range.",
+      "output": {
+        "columns": [
+          "d"
+        ],
+        "rows": [
+          [
+            "2023-10-01"
+          ],
+          [
+            "2023-10-02"
+          ],
+          [
+            "2023-10-03"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH RECURSIVE days(d) AS (SELECT MIN(order_date) FROM orders UNION ALL SELECT d+INTERVAL 1 DAY FROM days WHERE d<'2023-10-05') SELECT d,COUNT(order_id) AS receipts FROM days LEFT JOIN orders ON order_date=d GROUP BY d ORDER BY d",
+      "why": "Only the first and final days have receipts and the intervening days remain visible.",
+      "output": {
+        "columns": [
+          "d",
+          "receipts"
+        ],
+        "rows": [
+          [
+            "2023-10-01",
+            1
+          ],
+          [
+            "2023-10-02",
+            0
+          ],
+          [
+            "2023-10-03",
+            0
+          ],
+          [
+            "2023-10-04",
+            0
+          ],
+          [
+            "2023-10-05",
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A minimum over empty input yields NULL.",
+    "A start beyond the end still emits an unguarded anchor."
+  ],
+  "mistake": {
+    "wrong": "Use <= on the current day and an extra day appears.",
+    "fix": "Check that the successor fits the requested interval."
+  },
+  "mysql": "MySQL recursive members cannot contain aggregate functions so compute MIN in the anchor.",
+  "interview": {
+    "question": "How would you fill multiple years repeatedly?",
+    "answer": "Maintain a calendar table with a date key."
+  },
+  "recall": [
+    "A generated series supplies regular points even on days with no observations.",
+    "Check that the successor fits the requested interval.",
+    "A minimum over empty input yields NULL."
+  ],
+  "prerequisites": [
+    "anchor"
+  ],
+  "related": [
+    "depth"
+  ],
+  "input": "SELECT order_date FROM orders ORDER BY order_id"
+}

@@ -114,9 +114,9 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] Single CTE
   - [x] Chained CTEs
 - Recursion
-  - [ ] Anchor and recursive parts
-  - [ ] Series generation
-  - [ ] Depth limit
+  - [x] Anchor and recursive parts
+  - [x] Series generation
+  - [x] Depth limit
 
 ### 11. Window functions
 
@@ -225,6 +225,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated subqueries/shapes schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated subqueries/correlation schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated ctes/basics schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated ctes/recursion schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

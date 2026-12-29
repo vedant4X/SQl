@@ -1,0 +1,99 @@
+{
+  "before": {
+    "columns": [
+      "order_id"
+    ],
+    "rows": [
+      [
+        1001
+      ],
+      [
+        1002
+      ],
+      [
+        1003
+      ]
+    ]
+  },
+  "pattern": "iv-gaps-islands",
+  "oneLine": "A recursive CTE starts with seed rows and repeatedly derives successors.",
+  "explanation": [
+    "The anchor supplies the first rows without referring to itself.",
+    "The recursive member reads the preceding frontier and emits the next frontier until there is nothing new to process."
+  ],
+  "picture": "Trace this sample through the first query. The first receipt sets the starting point.",
+  "syntax": "WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n<3) SELECT n FROM seq",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH RECURSIVE ids(n) AS (SELECT MIN(order_id) FROM orders UNION ALL SELECT n+1 FROM ids WHERE n<1003) SELECT n FROM ids ORDER BY n",
+      "why": "The first receipt sets the starting point.",
+      "output": {
+        "columns": [
+          "n"
+        ],
+        "rows": [
+          [
+            1001
+          ],
+          [
+            1002
+          ],
+          [
+            1003
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH RECURSIVE chain(id,path_text) AS (SELECT MIN(order_id),CAST(MIN(order_id) AS CHAR(40)) FROM orders UNION ALL SELECT o.order_id,CONCAT(c.path_text,'>',o.order_id) FROM chain c JOIN orders o ON o.order_id=c.id+1) SELECT * FROM chain ORDER BY id",
+      "why": "Each adjacent receipt extends the accumulated trail until a successor is absent.",
+      "output": {
+        "columns": [
+          "id",
+          "path_text"
+        ],
+        "rows": [
+          [
+            1001,
+            "1001"
+          ],
+          [
+            1002,
+            "1001>1002"
+          ],
+          [
+            1003,
+            "1001>1002>1003"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An empty anchor stops immediately.",
+    "UNION ALL retains repeated paths."
+  ],
+  "mistake": {
+    "wrong": "Anchor the path in a narrow literal and longer trails may overflow.",
+    "fix": "Cast the anchor to a size covering the longest permitted trail."
+  },
+  "mysql": "MySQL derives recursive column types from the nonrecursive member alone.",
+  "interview": {
+    "question": "What guarantees termination here?",
+    "answer": "The next larger ID must exist in a finite table."
+  },
+  "recall": [
+    "A recursive CTE starts with seed rows and repeatedly derives successors.",
+    "Cast the anchor to a size covering the longest permitted trail.",
+    "An empty anchor stops immediately."
+  ],
+  "prerequisites": [
+    "comparisons"
+  ],
+  "related": [
+    "series"
+  ],
+  "input": "SELECT order_id FROM orders ORDER BY order_id"
+}
