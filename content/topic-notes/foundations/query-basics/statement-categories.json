@@ -1,0 +1,93 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1001,
+        "completed"
+      ],
+      [
+        1002,
+        "completed"
+      ],
+      [
+        1003,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-conditional-agg",
+  "oneLine": "Classify a statement by whether it reads rows, changes them, defines structure or controls work.",
+  "explanation": [
+    "A statement is one instruction to the database.",
+    "DDL defines objects, DML manipulates rows, DCL controls privileges and transaction statements decide which changes persist."
+  ],
+  "picture": "Trace this sample through the first query. Filtering locates the pending receipt without touching its status.",
+  "syntax": "SELECT columns FROM source WHERE condition",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id FROM orders WHERE status='pending' ORDER BY order_id",
+      "why": "Filtering locates the pending receipt without touching its status.",
+      "output": {
+        "columns": [
+          "order_id"
+        ],
+        "rows": [
+          [
+            1003
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT status,COUNT(*) AS receipts FROM orders GROUP BY status ORDER BY status",
+      "why": "The result summarizes the stored rows. Computing a count does not persist a new column.",
+      "output": {
+        "columns": [
+          "status",
+          "receipts"
+        ],
+        "rows": [
+          [
+            "completed",
+            2
+          ],
+          [
+            "pending",
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A read can return no rows.",
+    "Even a change affecting zero rows can acquire locks."
+  ],
+  "mistake": {
+    "wrong": "Treat a schema edit as ordinary transactional row work and rollback may fail to restore the table.",
+    "fix": "Review statement boundaries before mixing categories."
+  },
+  "mysql": "MySQL lists SELECT under data manipulation and most permanent DDL causes an implicit commit.",
+  "interview": {
+    "question": "Is SELECT always called DQL?",
+    "answer": "Some courses separate queries as DQL while the manual groups them with DML."
+  },
+  "recall": [
+    "Classify a statement by whether it reads rows, changes them, defines structure or controls work.",
+    "Review statement boundaries before mixing categories.",
+    "A read can return no rows."
+  ],
+  "prerequisites": [
+    "null"
+  ],
+  "related": [
+    "sql-execution-order"
+  ],
+  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+}

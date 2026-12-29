@@ -46,6 +46,21 @@
             "title": "NULL"
           }
         ]
+      },
+      {
+        "slug": "query-basics",
+        "title": "Query basics",
+        "concepts": [
+          {
+            "slug": "statement-categories",
+            "title": "Statement categories"
+          },
+          {
+            "slug": "sql-execution-order",
+            "title": "Logical execution order",
+            "existing": true
+          }
+        ]
       }
     ]
   }
