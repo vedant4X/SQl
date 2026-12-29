@@ -144,9 +144,9 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] COALESCE
   - [x] NULLIF
 - Strings
-  - [ ] Concatenation
-  - [ ] Substring and position
-  - [ ] Trim, case and padding
+  - [x] Concatenation
+  - [x] Substring and position
+  - [x] Trim, case and padding
 - Dates
   - [ ] Extracting parts
   - [ ] Date arithmetic
@@ -233,6 +233,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated window-functions/frames schema and read sample inputs and both outputs per new lesson from MySQL.
 - M3 CodeRabbit completed with no confirmed findings. Inspected the suggested anti-join link. Links route to independent interview notes. Use the duplicate pattern for inner join multiplicity.
 - Validated case-strings-dates/conditional schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated case-strings-dates/strings schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

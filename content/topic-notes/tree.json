@@ -595,6 +595,24 @@
             "title": "NULLIF"
           }
         ]
+      },
+      {
+        "slug": "strings",
+        "title": "Strings",
+        "concepts": [
+          {
+            "slug": "concatenation",
+            "title": "Concatenation"
+          },
+          {
+            "slug": "substring-position",
+            "title": "Substring and position"
+          },
+          {
+            "slug": "trim-case-padding",
+            "title": "Trim, case and padding"
+          }
+        ]
       }
     ]
   }

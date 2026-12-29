@@ -1,0 +1,103 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "name"
+    ],
+    "rows": [
+      [
+        1,
+        "Alice Johnson"
+      ],
+      [
+        2,
+        "Bob Williams"
+      ],
+      [
+        3,
+        "Charlie Brown"
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "Concatenation places text fragments next to each other in order.",
+  "explanation": [
+    "A delimiter is a separator between fields.",
+    "CONCAT joins arguments directly and CONCAT_WS places a chosen delimiter between known arguments."
+  ],
+  "picture": "Trace this sample through the first query. The ID distinguishes equal names.",
+  "syntax": "CONCAT_WS(' / ',a,b)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT CONCAT(customer_id,': ',name) AS badge FROM customers ORDER BY customer_id",
+      "why": "The ID distinguishes equal names.",
+      "output": {
+        "columns": [
+          "badge"
+        ],
+        "rows": [
+          [
+            "1: Alice Johnson"
+          ],
+          [
+            "2: Bob Williams"
+          ],
+          [
+            "3: Charlie Brown"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id,CONCAT_WS(' / ',c.name,GROUP_CONCAT(o.order_id ORDER BY o.order_id)) AS history FROM customers c LEFT JOIN orders o USING(customer_id) GROUP BY c.customer_id,c.name ORDER BY c.customer_id",
+      "why": "A missing list contributes no delimiter for the inactive shopper.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "history"
+        ],
+        "rows": [
+          [
+            1,
+            "Alice Johnson / 1001,1003"
+          ],
+          [
+            2,
+            "Bob Williams / 1002"
+          ],
+          [
+            3,
+            "Charlie Brown"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "CONCAT propagates NULL.",
+    "An empty string still occupies a field."
+  ],
+  "mistake": {
+    "wrong": "Use plus on names and they undergo numeric conversion.",
+    "fix": "Use CONCAT or CONCAT_WS for labels."
+  },
+  "mysql": "MySQL normally interprets double pipes as logical OR unless PIPES_AS_CONCAT is enabled.",
+  "interview": {
+    "question": "How can you avoid a trailing separator?",
+    "answer": "Pass optional NULL components directly to CONCAT_WS."
+  },
+  "recall": [
+    "Concatenation places text fragments next to each other in order.",
+    "Use CONCAT or CONCAT_WS for labels.",
+    "CONCAT propagates NULL."
+  ],
+  "prerequisites": [
+    "comparisons"
+  ],
+  "related": [
+    "substring-position"
+  ],
+  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+}

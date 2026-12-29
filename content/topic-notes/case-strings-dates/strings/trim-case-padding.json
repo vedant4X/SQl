@@ -1,0 +1,95 @@
+{
+  "before": {
+    "columns": [
+      "name"
+    ],
+    "rows": [
+      [
+        "Alice Johnson"
+      ],
+      [
+        "Bob Williams"
+      ],
+      [
+        "Charlie Brown"
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "TRIM removes edge material, case functions change letters and padding fills a target width.",
+  "explanation": [
+    "A normalized label follows common spacing and letter rules.",
+    "Padding adds characters to a chosen end to align values on a report."
+  ],
+  "picture": "Trace this sample through the first query. Extra boundary spaces disappear before capitalization.",
+  "syntax": "LPAD(UPPER(TRIM(s)),width,'0')",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT UPPER(TRIM(CONCAT(' ',name,' '))) AS label FROM customers ORDER BY customer_id",
+      "why": "Extra boundary spaces disappear before capitalization.",
+      "output": {
+        "columns": [
+          "label"
+        ],
+        "rows": [
+          [
+            "ALICE JOHNSON"
+          ],
+          [
+            "BOB WILLIAMS"
+          ],
+          [
+            "CHARLIE BROWN"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT CONCAT('C-',LPAD(CAST(customer_id AS CHAR),4,'0'),': ',LOWER(TRIM(name))) AS badge FROM customers ORDER BY customer_id",
+      "why": "The ID gains leading zeros and each label follows one case policy.",
+      "output": {
+        "columns": [
+          "badge"
+        ],
+        "rows": [
+          [
+            "C-0001: alice johnson"
+          ],
+          [
+            "C-0002: bob williams"
+          ],
+          [
+            "C-0003: charlie brown"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "TRIM leaves interior spaces.",
+    "An empty pad cannot extend short text usefully."
+  ],
+  "mistake": {
+    "wrong": "Pad a five-digit number to four and lose its last digit.",
+    "fix": "Check the width before padding identifiers."
+  },
+  "mysql": "MySQL LPAD and RPAD shorten oversized strings to the requested character length.",
+  "interview": {
+    "question": "Does lowercasing guarantee unique identity?",
+    "answer": "Different customers can have the same normalized display name."
+  },
+  "recall": [
+    "TRIM removes edge material, case functions change letters and padding fills a target width.",
+    "Check the width before padding identifiers.",
+    "TRIM leaves interior spaces."
+  ],
+  "prerequisites": [
+    "substring-position"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT name FROM customers ORDER BY customer_id"
+}

@@ -1,0 +1,103 @@
+{
+  "before": {
+    "columns": [
+      "email"
+    ],
+    "rows": [
+      [
+        "alice@example.com"
+      ],
+      [
+        "bob@example.com"
+      ],
+      [
+        "charlie@example.com"
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "LOCATE finds a starting position and SUBSTRING reads a piece of text.",
+  "explanation": [
+    "A position counts characters beginning at one.",
+    "Once the separator is found its position determines both the prefix length and the suffix start."
+  ],
+  "picture": "Trace this sample through the first query. The separator comes after the account name.",
+  "syntax": "SUBSTRING(value,start_pos,len), LOCATE(needle,value)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT email,LOCATE(CHAR(64),email) AS boundary FROM customers ORDER BY customer_id",
+      "why": "The separator comes after the account name.",
+      "output": {
+        "columns": [
+          "email",
+          "boundary"
+        ],
+        "rows": [
+          [
+            "alice@example.com",
+            6
+          ],
+          [
+            "bob@example.com",
+            4
+          ],
+          [
+            "charlie@example.com",
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT SUBSTRING(email,1,LOCATE(CHAR(64),email)-1) AS local_name,SUBSTRING(email,LOCATE(CHAR(64),email)+1) AS domain_name FROM customers WHERE LOCATE(CHAR(64),email)>0 ORDER BY customer_id",
+      "why": "Subtract one for the prefix length and advance one for the domain.",
+      "output": {
+        "columns": [
+          "local_name",
+          "domain_name"
+        ],
+        "rows": [
+          [
+            "alice",
+            "example.com"
+          ],
+          [
+            "bob",
+            "example.com"
+          ],
+          [
+            "charlie",
+            "example.com"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "LOCATE returns zero for no match.",
+    "A negative substring position counts from the end."
+  ],
+  "mistake": {
+    "wrong": "Include the separator in the local name by using its position as length.",
+    "fix": "Exclude the delimiter from both pieces."
+  },
+  "mysql": "MySQL SUBSTRING with start zero returns empty text and accepts negative starts.",
+  "interview": {
+    "question": "Why guard for zero?",
+    "answer": "Otherwise a missing separator can make the domain look like the whole address."
+  },
+  "recall": [
+    "LOCATE finds a starting position and SUBSTRING reads a piece of text.",
+    "Exclude the delimiter from both pieces.",
+    "LOCATE returns zero for no match."
+  ],
+  "prerequisites": [
+    "concatenation"
+  ],
+  "related": [
+    "trim-case-padding"
+  ],
+  "input": "SELECT email FROM customers ORDER BY customer_id"
+}
