@@ -1,0 +1,92 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "order_date"
+    ],
+    "rows": [
+      [
+        1001,
+        "2023-10-01"
+      ],
+      [
+        1002,
+        "2023-10-05"
+      ],
+      [
+        1003,
+        "2023-10-10"
+      ]
+    ]
+  },
+  "pattern": "iv-top-n-group",
+  "oneLine": "LIMIT caps the rows returned after OFFSET skips a prefix.",
+  "explanation": [
+    "A page is a slice of an ordered result.",
+    "For page numbers starting at one the skipped count equals the page size times the number of earlier pages."
+  ],
+  "picture": "Trace this sample through the first query. Skipping the first receipt leaves two.",
+  "syntax": "ORDER BY id LIMIT page_size OFFSET skipped",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id FROM orders ORDER BY order_id LIMIT 2 OFFSET 1",
+      "why": "Skipping the first receipt leaves two.",
+      "output": {
+        "columns": [
+          "order_id"
+        ],
+        "rows": [
+          [
+            1002
+          ],
+          [
+            1003
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,COUNT(*) AS receipts FROM orders GROUP BY customer_id ORDER BY receipts DESC,customer_id LIMIT 1 OFFSET 1",
+      "why": "Skip one grouped buyer to read the runner-up by receipt count.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "receipts"
+        ],
+        "rows": [
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "LIMIT 0 returns nothing.",
+    "An offset beyond the end yields an empty page."
+  ],
+  "mistake": {
+    "wrong": "Skip rows without sorting and the second page can repeat results.",
+    "fix": "Define a unique order before slicing."
+  },
+  "mysql": "MySQL also accepts LIMIT skipped, count with the arguments reversed.",
+  "interview": {
+    "question": "Why do deep pages slow down?",
+    "answer": "The server may still need to visit and discard every skipped row."
+  },
+  "recall": [
+    "LIMIT caps the rows returned after OFFSET skips a prefix.",
+    "Define a unique order before slicing.",
+    "LIMIT 0 returns nothing."
+  ],
+  "prerequisites": [
+    "tiebreakers"
+  ],
+  "related": [
+    "keyset"
+  ],
+  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+}

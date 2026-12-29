@@ -1,0 +1,96 @@
+{
+  "before": {
+    "columns": [
+      "order_date",
+      "order_id"
+    ],
+    "rows": [
+      [
+        "2023-10-01",
+        1001
+      ],
+      [
+        "2023-10-05",
+        1002
+      ],
+      [
+        "2023-10-10",
+        1003
+      ]
+    ]
+  },
+  "pattern": "iv-top-n-group",
+  "oneLine": "Keyset pagination resumes strictly after a saved sort position.",
+  "explanation": [
+    "A cursor stores the last sort values displayed.",
+    "An indexed comparison can seek to that boundary without counting from the first row again."
+  ],
+  "picture": "Trace this sample through the first query. The first visible ID follows the cursor.",
+  "syntax": "WHERE (day_key,id) > (?,?) ORDER BY day_key,id LIMIT 20",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id FROM orders WHERE order_id>1001 ORDER BY order_id LIMIT 2",
+      "why": "The first visible ID follows the cursor.",
+      "output": {
+        "columns": [
+          "order_id"
+        ],
+        "rows": [
+          [
+            1002
+          ],
+          [
+            1003
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_date,order_id FROM orders WHERE order_date<'2023-10-10' OR (order_date='2023-10-10' AND order_id<1003) ORDER BY order_date DESC,order_id DESC LIMIT 2",
+      "why": "Descending order requires smaller dates or smaller IDs on the same date.",
+      "output": {
+        "columns": [
+          "order_date",
+          "order_id"
+        ],
+        "rows": [
+          [
+            "2023-10-05",
+            1002
+          ],
+          [
+            "2023-10-01",
+            1001
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A deleted cursor row still supplies usable values.",
+    "Changing a sort value can move a result across the boundary."
+  ],
+  "mistake": {
+    "wrong": "Save just a date and later rows on that date disappear.",
+    "fix": "Save the entire ordered key including its unique suffix."
+  },
+  "mysql": "MySQL can optimize the expanded OR form more fully than a tuple comparison on some composite indexes.",
+  "interview": {
+    "question": "Can this jump to page 50?",
+    "answer": "It needs the starting key or a separate way to find it."
+  },
+  "recall": [
+    "Keyset pagination resumes strictly after a saved sort position.",
+    "Save the entire ordered key including its unique suffix.",
+    "A deleted cursor row still supplies usable values."
+  ],
+  "prerequisites": [
+    "offset"
+  ],
+  "related": [
+    "count"
+  ],
+  "input": "SELECT order_date,order_id FROM orders ORDER BY order_id"
+}

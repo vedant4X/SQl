@@ -209,6 +209,20 @@
             "title": "Tiebreakers"
           }
         ]
+      },
+      {
+        "slug": "limit",
+        "title": "LIMIT",
+        "concepts": [
+          {
+            "slug": "offset",
+            "title": "LIMIT and OFFSET"
+          },
+          {
+            "slug": "keyset",
+            "title": "Keyset pagination"
+          }
+        ]
       }
     ]
   }

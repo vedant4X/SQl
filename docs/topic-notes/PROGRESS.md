@@ -53,8 +53,8 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] NULL ordering
   - [x] Tiebreakers
 - LIMIT
-  - [ ] LIMIT and OFFSET
-  - [ ] Keyset pagination
+  - [x] LIMIT and OFFSET
+  - [x] Keyset pagination
 
 ### 6. Aggregation
 
@@ -212,6 +212,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated filtering/logic schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated distinct/deduplication schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated sorting-pagination/order-by schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated sorting-pagination/limit schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked
