@@ -161,9 +161,9 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] Covering indexes
   - [x] Indexes and EXPLAIN (existing link)
 - Plans
-  - [ ] Reading EXPLAIN
-  - [ ] EXPLAIN ANALYZE
-  - [ ] Access types
+  - [x] Reading EXPLAIN
+  - [x] EXPLAIN ANALYZE
+  - [x] Access types
 - Rewrites
   - [ ] SARGable predicates
   - [ ] Filtering early
@@ -236,6 +236,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated case-strings-dates/strings schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated case-strings-dates/dates schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated performance/indexes schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated performance/plans schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

@@ -1,0 +1,101 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "product_id"
+    ],
+    "rows": [
+      [
+        1001,
+        10
+      ],
+      [
+        1001,
+        20
+      ],
+      [
+        1002,
+        30
+      ],
+      [
+        1003,
+        20
+      ]
+    ]
+  },
+  "pattern": "iv-top-n-group",
+  "oneLine": "Access type describes how the engine reaches candidate rows for one table.",
+  "explanation": [
+    "A lookup can name a single key, follow a nonunique reference, walk an interval or scan an entire source.",
+    "Each strategy has a different number of candidates to examine."
+  ],
+  "picture": "Trace this sample through the first query. The full primary key can match at most one line.",
+  "syntax": "EXPLAIN FORMAT=TRADITIONAL SELECT ...",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT quantity FROM order_items WHERE order_id=1001 AND product_id=20",
+      "why": "The full primary key can match at most one line.",
+      "output": {
+        "columns": [
+          "quantity"
+        ],
+        "rows": [
+          [
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT o.order_id,i.product_id FROM orders o JOIN order_items i ON i.order_id=o.order_id WHERE o.order_id BETWEEN 1001 AND 1002 ORDER BY o.order_id,i.product_id",
+      "why": "The order range can feed repeated item lookups. A shared order ID admits multiple product matches.",
+      "output": {
+        "columns": [
+          "order_id",
+          "product_id"
+        ],
+        "rows": [
+          [
+            1001,
+            10
+          ],
+          [
+            1001,
+            20
+          ],
+          [
+            1002,
+            30
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A complete unique key can allow const access.",
+    "A small input may make a full scan efficient."
+  ],
+  "mistake": {
+    "wrong": "Read type=index as a selective lookup and miss a whole index scan.",
+    "fix": "Inspect the row estimate and key usage together."
+  },
+  "mysql": "MySQL labels a table scan ALL, an index scan index and a unique per-outer-row lookup eq_ref.",
+  "interview": {
+    "question": "How does ref differ from eq_ref?",
+    "answer": "A ref lookup may find multiple candidates per outer combination."
+  },
+  "recall": [
+    "Access type describes how the engine reaches candidate rows for one table.",
+    "Inspect the row estimate and key usage together.",
+    "A complete unique key can allow const access."
+  ],
+  "prerequisites": [
+    "explain-analyze"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT order_id,product_id FROM order_items ORDER BY order_id,product_id"
+}

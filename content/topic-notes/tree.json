@@ -668,6 +668,24 @@
             "existing": true
           }
         ]
+      },
+      {
+        "slug": "plans",
+        "title": "Plans",
+        "concepts": [
+          {
+            "slug": "reading-explain",
+            "title": "Reading EXPLAIN"
+          },
+          {
+            "slug": "explain-analyze",
+            "title": "EXPLAIN ANALYZE"
+          },
+          {
+            "slug": "access-types",
+            "title": "Access types"
+          }
+        ]
       }
     ]
   }
