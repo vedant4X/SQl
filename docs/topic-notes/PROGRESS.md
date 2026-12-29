@@ -20,9 +20,9 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 ### 2. SELECT
 
 - Projection
-  - [ ] Choosing columns
-  - [ ] Aliases
-  - [ ] Expressions and arithmetic
+  - [x] Choosing columns
+  - [x] Aliases
+  - [x] Expressions and arithmetic
 - Operators
   - [ ] Integer and decimal division
   - [ ] Operator precedence
@@ -205,6 +205,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated foundations/relational-model schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated foundations/data-types schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated foundations/query-basics schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated select/projection schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

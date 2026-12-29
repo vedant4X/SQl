@@ -63,5 +63,33 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "select",
+    "title": "SELECT",
+    "summary": "Choose the values and headings that belong in a result.",
+    "curriculum": [
+      "select-basics"
+    ],
+    "subtopics": [
+      {
+        "slug": "projection",
+        "title": "Projection",
+        "concepts": [
+          {
+            "slug": "choosing-columns",
+            "title": "Choosing columns"
+          },
+          {
+            "slug": "aliases",
+            "title": "Aliases"
+          },
+          {
+            "slug": "expressions",
+            "title": "Expressions and arithmetic"
+          }
+        ]
+      }
+    ]
   }
 ]

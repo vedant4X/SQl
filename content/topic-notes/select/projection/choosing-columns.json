@@ -1,0 +1,111 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "title",
+      "price"
+    ],
+    "rows": [
+      [
+        10,
+        "Mechanical Keyboard",
+        "120.00"
+      ],
+      [
+        20,
+        "Wireless Mouse",
+        "45.00"
+      ],
+      [
+        30,
+        "USB-C Monitor",
+        "300.00"
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "Projection chooses the fields of each output row.",
+  "explanation": [
+    "The select list names the expressions you want returned.",
+    "FROM supplies rows, so trimming columns alone retains each occurrence."
+  ],
+  "picture": "Trace this sample through the first query. Each product becomes a single displayed label.",
+  "syntax": "SELECT a,b FROM t",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT title FROM products ORDER BY product_id",
+      "why": "Each product becomes a single displayed label.",
+      "output": {
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "Mechanical Keyboard"
+          ],
+          [
+            "Wireless Mouse"
+          ],
+          [
+            "USB-C Monitor"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT o.order_id,p.title FROM order_items o JOIN products p USING(product_id) ORDER BY o.order_id,o.product_id",
+      "why": "The join supplies the title while the ID still identifies the receipt.",
+      "output": {
+        "columns": [
+          "order_id",
+          "title"
+        ],
+        "rows": [
+          [
+            1001,
+            "Mechanical Keyboard"
+          ],
+          [
+            1001,
+            "Wireless Mouse"
+          ],
+          [
+            1002,
+            "USB-C Monitor"
+          ],
+          [
+            1003,
+            "Wireless Mouse"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Names can repeat.",
+    "An empty result retains its column names."
+  ],
+  "mistake": {
+    "wrong": "SELECT * can expose newly added fields.",
+    "fix": "List the fields the caller needs."
+  },
+  "mysql": "MySQL allows ordering ordinary projections by a source column omitted from the output.",
+  "interview": {
+    "question": "Why keep IDs in an export?",
+    "answer": "Labels can collide or change."
+  },
+  "recall": [
+    "Projection chooses the fields of each output row.",
+    "List the fields the caller needs.",
+    "Names can repeat."
+  ],
+  "prerequisites": [
+    "sql-execution-order"
+  ],
+  "related": [
+    "aliases"
+  ],
+  "input": "SELECT product_id,title,price FROM products ORDER BY product_id"
+}
