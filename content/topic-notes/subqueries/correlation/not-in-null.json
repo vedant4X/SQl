@@ -1,0 +1,96 @@
+{
+  "before": {
+    "columns": [
+      "customer_id"
+    ],
+    "rows": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ]
+    ]
+  },
+  "pattern": "iv-null-traps",
+  "oneLine": "NOT IN can lose every unmatched value when the candidate list includes NULL.",
+  "explanation": [
+    "Exclusion asks whether every candidate differs.",
+    "An unknown comparison blocks certainty even when every known candidate differs."
+  ],
+  "picture": "Trace this sample through the first query. Buyer 1 fails explicitly and others receive unknown.",
+  "syntax": "WHERE NOT EXISTS (SELECT 1 FROM b WHERE b.k=a.k)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,customer_id NOT IN (1,NULL) AS eligible FROM customers ORDER BY customer_id",
+      "why": "Buyer 1 fails explicitly and others receive unknown.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "eligible"
+        ],
+        "rows": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            3,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH blocked AS (SELECT NULLIF(customer_id,2) AS k FROM orders) SELECT c.customer_id FROM customers c WHERE NOT EXISTS (SELECT 1 FROM blocked b WHERE b.k=c.customer_id) ORDER BY c.customer_id",
+      "why": "Only an actual equality blocks a buyer so a masked ID cannot exclude everyone.",
+      "output": {
+        "columns": [
+          "customer_id"
+        ],
+        "rows": [
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An empty set admits every value.",
+    "Missing outer IDs need their own policy."
+  ],
+  "mistake": {
+    "wrong": "Negate a nullable IN list and real nonmatches can vanish.",
+    "fix": "Exclude NULL candidates or use correlated NOT EXISTS."
+  },
+  "mysql": "MySQL treats <> ALL over a subquery like NOT IN including the unknown result.",
+  "interview": {
+    "question": "Does DISTINCT fix the trap?",
+    "answer": "One remaining NULL is enough."
+  },
+  "recall": [
+    "NOT IN can lose every unmatched value when the candidate list includes NULL.",
+    "Exclude NULL candidates or use correlated NOT EXISTS.",
+    "An empty set admits every value."
+  ],
+  "prerequisites": [
+    "exists"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT customer_id FROM customers ORDER BY customer_id"
+}

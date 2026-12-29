@@ -424,6 +424,24 @@
             "title": "LATERAL"
           }
         ]
+      },
+      {
+        "slug": "correlation",
+        "title": "Correlation",
+        "concepts": [
+          {
+            "slug": "correlated",
+            "title": "Correlated subquery"
+          },
+          {
+            "slug": "exists",
+            "title": "EXISTS and NOT EXISTS"
+          },
+          {
+            "slug": "not-in-null",
+            "title": "NOT IN with NULL"
+          }
+        ]
       }
     ]
   }

@@ -104,9 +104,9 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] Derived table
   - [x] LATERAL
 - Correlation
-  - [ ] Correlated subquery
-  - [ ] EXISTS and NOT EXISTS
-  - [ ] NOT IN with NULL
+  - [x] Correlated subquery
+  - [x] EXISTS and NOT EXISTS
+  - [x] NOT IN with NULL
 
 ### 10. CTEs
 
@@ -223,6 +223,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - M2 CodeRabbit reported four minor issues. Clarified minimum price, self references and scalar NULL semantics. Corrected fee arithmetic and checked its values on MySQL. The first input exists, interview links are separate from diagrams and the cursor uses a required date.
 - Validated set-operations/combining schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated subqueries/shapes schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated subqueries/correlation schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

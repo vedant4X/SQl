@@ -1,0 +1,90 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "name"
+    ],
+    "rows": [
+      [
+        1,
+        "Alice Johnson"
+      ],
+      [
+        2,
+        "Bob Williams"
+      ],
+      [
+        3,
+        "Charlie Brown"
+      ]
+    ]
+  },
+  "pattern": "iv-anti-join",
+  "oneLine": "EXISTS tests for a returned row and NOT EXISTS tests for none.",
+  "explanation": [
+    "A witness is any row satisfying the inner restrictions.",
+    "The outer row passes a positive existence test as soon as a witness is available."
+  ],
+  "picture": "Trace this sample through the first query. Even a projected NULL provides a witness.",
+  "syntax": "WHERE EXISTS (SELECT 1 FROM b WHERE b.id=a.id)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.name FROM customers c WHERE EXISTS (SELECT NULL FROM orders o WHERE o.customer_id=c.customer_id) ORDER BY c.customer_id",
+      "why": "Even a projected NULL provides a witness.",
+      "output": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Alice Johnson"
+          ],
+          [
+            "Bob Williams"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id) AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id AND o.status='pending') ORDER BY c.customer_id",
+      "why": "Require purchase history and exclude buyers with a pending receipt.",
+      "output": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Bob Williams"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An empty result fails EXISTS.",
+    "An ungrouped COUNT returns one row even when zero."
+  ],
+  "mistake": {
+    "wrong": "EXISTS(SELECT COUNT(*) ...) admits every buyer.",
+    "fix": "Select a literal directly from matching rows."
+  },
+  "mysql": "MySQL ignores the projected expressions of a simple EXISTS query.",
+  "interview": {
+    "question": "How do you test every order meets a rule?",
+    "answer": "Search for absence of a violation and decide whether to require any orders."
+  },
+  "recall": [
+    "EXISTS tests for a returned row and NOT EXISTS tests for none.",
+    "Select a literal directly from matching rows.",
+    "An empty result fails EXISTS."
+  ],
+  "prerequisites": [
+    "correlated"
+  ],
+  "related": [
+    "not-in-null"
+  ],
+  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+}

@@ -1,0 +1,108 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "product_id",
+      "quantity"
+    ],
+    "rows": [
+      [
+        1001,
+        10,
+        1
+      ],
+      [
+        1001,
+        20,
+        2
+      ],
+      [
+        1002,
+        30,
+        1
+      ],
+      [
+        1003,
+        20,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-above-average",
+  "oneLine": "A correlated subquery refers to a value from its surrounding query.",
+  "explanation": [
+    "The outer row supplies a parameter to a nested calculation.",
+    "Its answer can change from one receipt to another even though the SQL text stays identical."
+  ],
+  "picture": "Trace this sample through the first query. Each outer receipt supplies the ID to count.",
+  "syntax": "WHERE x>(SELECT AVG(b.x) FROM t b WHERE b.k=a.k)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT o.order_id,(SELECT COUNT(*) FROM order_items i WHERE i.order_id=o.order_id) AS items FROM orders o ORDER BY o.order_id",
+      "why": "Each outer receipt supplies the ID to count.",
+      "output": {
+        "columns": [
+          "order_id",
+          "items"
+        ],
+        "rows": [
+          [
+            1001,
+            2
+          ],
+          [
+            1002,
+            1
+          ],
+          [
+            1003,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT a.order_id,a.product_id FROM order_items a WHERE a.quantity>(SELECT AVG(b.quantity) FROM order_items b WHERE b.order_id=a.order_id) ORDER BY a.order_id,a.product_id",
+      "why": "Only the two-unit line exceeds its own basket mean.",
+      "output": {
+        "columns": [
+          "order_id",
+          "product_id"
+        ],
+        "rows": [
+          [
+            1001,
+            20
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Single lines equal their own mean.",
+    "An empty aggregate average yields NULL."
+  ],
+  "mistake": {
+    "wrong": "Compare b.order_id to itself and the benchmark becomes global.",
+    "fix": "Qualify both sides with different aliases."
+  },
+  "mysql": "Eligible correlated scalar subqueries may be transformed into derived tables by the MySQL optimizer.",
+  "interview": {
+    "question": "Is one execution per row mandatory?",
+    "answer": "The dependency defines semantics and the execution plan determines physical work."
+  },
+  "recall": [
+    "A correlated subquery refers to a value from its surrounding query.",
+    "Qualify both sides with different aliases.",
+    "Single lines equal their own mean."
+  ],
+  "prerequisites": [
+    "comparisons"
+  ],
+  "related": [
+    "exists"
+  ],
+  "input": "SELECT order_id,product_id,quantity FROM order_items ORDER BY order_id,product_id"
+}
