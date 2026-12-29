@@ -1,0 +1,111 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "order_id"
+    ],
+    "rows": [
+      [
+        1,
+        1001
+      ],
+      [
+        2,
+        1002
+      ],
+      [
+        1,
+        1003
+      ]
+    ]
+  },
+  "pattern": "iv-cohort",
+  "oneLine": "In a one-to-many relationship each child can point to one parent and a parent can have multiple children.",
+  "explanation": [
+    "The parent owns an identifier.",
+    "A child stores that identifier as a reference, allowing many receipts to share the same buyer without sharing a receipt number."
+  ],
+  "picture": "Trace this sample through the first query. The first buyer owns two receipts.",
+  "syntax": "FOREIGN KEY (customer_id) REFERENCES customers(customer_id)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,COUNT(*) AS receipts FROM orders GROUP BY customer_id ORDER BY customer_id",
+      "why": "The first buyer owns two receipts.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "receipts"
+        ],
+        "rows": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id,MIN(o.order_date) AS first_visit,MAX(o.order_date) AS latest_visit,COUNT(o.order_id) AS visits FROM customers c LEFT JOIN orders o USING(customer_id) GROUP BY c.customer_id ORDER BY c.customer_id",
+      "why": "All parents appear and the shopper with no receipts has unknown visit dates.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "first_visit",
+          "latest_visit",
+          "visits"
+        ],
+        "rows": [
+          [
+            1,
+            "2023-10-01",
+            "2023-10-10",
+            2
+          ],
+          [
+            2,
+            "2023-10-05",
+            "2023-10-05",
+            1
+          ],
+          [
+            3,
+            null,
+            null,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A reference can be optional if nullable.",
+    "A foreign key does not require every parent to have a child."
+  ],
+  "mistake": {
+    "wrong": "Put a single order_id on each customer and a repeat purchase needs another slot.",
+    "fix": "Store customer_id on the receipt side."
+  },
+  "mysql": "InnoDB checks references on modification and supports ON DELETE RESTRICT to prevent deletion of a referenced parent.",
+  "interview": {
+    "question": "How would you require each receipt to have a shopper?",
+    "answer": "Use a nonnullable customer key with an enforced foreign key."
+  },
+  "recall": [
+    "In a one-to-many relationship each child can point to one parent and a parent can have multiple children.",
+    "Store customer_id on the receipt side.",
+    "A reference can be optional if nullable."
+  ],
+  "prerequisites": [
+    "choosing-columns"
+  ],
+  "related": [
+    "many-to-many"
+  ],
+  "input": "SELECT customer_id,order_id FROM orders ORDER BY order_id"
+}

@@ -1,0 +1,115 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "product_id"
+    ],
+    "rows": [
+      [
+        1001,
+        10
+      ],
+      [
+        1001,
+        20
+      ],
+      [
+        1002,
+        30
+      ],
+      [
+        1003,
+        20
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "Many-to-many membership uses an intermediate row per association.",
+  "explanation": [
+    "A junction table records one connection between entities.",
+    "Two foreign keys identify its endpoints and additional columns describe the connection such as units sold."
+  ],
+  "picture": "Trace this sample through the first query. The mouse connects to two receipts.",
+  "syntax": "PRIMARY KEY (order_id,product_id)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,COUNT(*) AS receipts FROM order_items GROUP BY product_id ORDER BY product_id",
+      "why": "The mouse connects to two receipts.",
+      "output": {
+        "columns": [
+          "product_id",
+          "receipts"
+        ],
+        "rows": [
+          [
+            10,
+            1
+          ],
+          [
+            20,
+            2
+          ],
+          [
+            30,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT p.product_id,COUNT(DISTINCT o.customer_id) AS buyers,SUM(i.quantity) AS units FROM products p JOIN order_items i USING(product_id) JOIN orders o USING(order_id) GROUP BY p.product_id ORDER BY p.product_id",
+      "why": "One shopper can buy several units on different receipts while remaining a single buyer.",
+      "output": {
+        "columns": [
+          "product_id",
+          "buyers",
+          "units"
+        ],
+        "rows": [
+          [
+            10,
+            1,
+            "1"
+          ],
+          [
+            20,
+            1,
+            "3"
+          ],
+          [
+            30,
+            1,
+            "1"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An absent association needs no junction row.",
+    "Some designs permit repeated product lines per basket."
+  ],
+  "mistake": {
+    "wrong": "Use a unique product_id in the bridge and later receipts cannot include that product.",
+    "fix": "Enforce uniqueness at the association level or introduce an explicit line number."
+  },
+  "mysql": "InnoDB composite keys optimize lookups from the leading side. Check secondary index coverage for the reverse traversal.",
+  "interview": {
+    "question": "When is a pair key too restrictive?",
+    "answer": "When multiple independently priced lines for the same product must coexist on a receipt."
+  },
+  "recall": [
+    "Many-to-many membership uses an intermediate row per association.",
+    "Enforce uniqueness at the association level or introduce an explicit line number.",
+    "An absent association needs no junction row."
+  ],
+  "prerequisites": [
+    "one-to-many"
+  ],
+  "related": [
+    "denormalization"
+  ],
+  "input": "SELECT order_id,product_id FROM order_items ORDER BY order_id,product_id"
+}

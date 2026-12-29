@@ -195,9 +195,9 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] 2NF
   - [x] 3NF
 - Modelling
-  - [ ] One-to-many
-  - [ ] Many-to-many
-  - [ ] Denormalization
+  - [x] One-to-many
+  - [x] Many-to-many
+  - [x] Denormalization
 
 ## Verification
 
@@ -242,6 +242,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated data-modification/dml schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated data-modification/transactions schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated database-design/normalization schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated database-design/modelling schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

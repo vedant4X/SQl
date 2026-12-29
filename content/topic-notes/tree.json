@@ -810,6 +810,24 @@
             "title": "3NF"
           }
         ]
+      },
+      {
+        "slug": "modelling",
+        "title": "Modelling",
+        "concepts": [
+          {
+            "slug": "one-to-many",
+            "title": "One-to-many"
+          },
+          {
+            "slug": "many-to-many",
+            "title": "Many-to-many"
+          },
+          {
+            "slug": "denormalization",
+            "title": "Denormalization"
+          }
+        ]
       }
     ]
   }
