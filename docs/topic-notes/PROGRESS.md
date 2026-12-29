@@ -259,7 +259,13 @@ All 516 questions and 15 notes passed validation.
 312 passed (6.6m)
 ```
 
+The signed-in mobile smoke test used a local test account. Verification against the signed-in production account still requires access to the user's restored Edge tab.
 
+## Review and release
+
+M1 through M3 used `origin/master` as the review base because the local master worktree was behind. M5 CodeRabbit review was not run. The CLI reported its free limit again. The full project checks, read-only checks and manual link audit are recorded above.
+
+After release approval, push the feature branch for review and use a Vercel preview to check the built routes, the topic drawer and existing core note URLs. Merge the approved change into master and verify the production Notes chooser, topic navigation and mobile Interview progress on the production domain. This feature uses traced JSON files and the current database structure.
 
 ## Blocked
 
