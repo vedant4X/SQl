@@ -1,0 +1,97 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1001,
+        "completed"
+      ],
+      [
+        1002,
+        "completed"
+      ],
+      [
+        1003,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-null-traps",
+  "oneLine": "SQL conditions can be true, false or unknown.",
+  "explanation": [
+    "A comparison against a missing value usually yields unknown.",
+    "WHERE retains only true but a decisive false in AND or true in OR can settle a mixed test."
+  ],
+  "picture": "Trace this sample through the first query. A pending receipt yields true while other receipts have an unresolved alternative.",
+  "syntax": "known_condition AND nullable_condition",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,(status='pending') OR NULL AS flag FROM orders ORDER BY order_id",
+      "why": "A pending receipt yields true while other receipts have an unresolved alternative.",
+      "output": {
+        "columns": [
+          "order_id",
+          "flag"
+        ],
+        "rows": [
+          [
+            1001,
+            null
+          ],
+          [
+            1002,
+            null
+          ],
+          [
+            1003,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id FROM orders WHERE (status='pending' OR NULL) IS NOT UNKNOWN ORDER BY order_id",
+      "why": "IS UNKNOWN tests the combined result and NOT keeps the known outcome.",
+      "output": {
+        "columns": [
+          "order_id"
+        ],
+        "rows": [
+          [
+            1003
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "FALSE AND NULL is false.",
+    "NOT NULL as a logical expression is unknown."
+  ],
+  "mistake": {
+    "wrong": "Assume p OR NOT p covers missing facts and unknown rows disappear.",
+    "fix": "Handle unknown explicitly with IS UNKNOWN."
+  },
+  "mysql": "MySQL displays boolean results as 1, 0 and NULL.",
+  "interview": {
+    "question": "Why can complementary filters miss rows?",
+    "answer": "Unknown passes neither the predicate nor its negation."
+  },
+  "recall": [
+    "SQL conditions can be true, false or unknown.",
+    "Handle unknown explicitly with IS UNKNOWN.",
+    "FALSE AND NULL is false."
+  ],
+  "prerequisites": [
+    "boolean-operators"
+  ],
+  "related": [
+    "null-safe-equality"
+  ],
+  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+}

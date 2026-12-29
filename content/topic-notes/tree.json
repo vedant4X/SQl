@@ -135,6 +135,24 @@
             "title": "LIKE and wildcards"
           }
         ]
+      },
+      {
+        "slug": "logic",
+        "title": "Logic",
+        "concepts": [
+          {
+            "slug": "boolean-operators",
+            "title": "AND, OR, NOT"
+          },
+          {
+            "slug": "three-valued-logic",
+            "title": "Three-valued logic"
+          },
+          {
+            "slug": "null-safe-equality",
+            "title": "IS NULL and <=>"
+          }
+        ]
       }
     ]
   }

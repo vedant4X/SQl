@@ -1,0 +1,90 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1,
+        "completed"
+      ],
+      [
+        2,
+        "completed"
+      ],
+      [
+        1,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-conditional-agg",
+  "oneLine": "AND requires both tests, OR accepts either and NOT reverses a known result.",
+  "explanation": [
+    "Combine predicates to describe a policy.",
+    "Parentheses make the policy visible and prevent a shared test from attaching only to the last alternative."
+  ],
+  "picture": "Trace this sample through the first query. Only the completed receipt for buyer 1 remains.",
+  "syntax": "WHERE (a OR b) AND NOT c",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id FROM orders WHERE customer_id=1 AND status<>'pending' ORDER BY order_id",
+      "why": "Only the completed receipt for buyer 1 remains.",
+      "output": {
+        "columns": [
+          "order_id"
+        ],
+        "rows": [
+          [
+            1001
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id FROM orders WHERE (customer_id=1 OR customer_id=2) AND NOT (status='pending') ORDER BY order_id",
+      "why": "The exclusion applies to both shoppers.",
+      "output": {
+        "columns": [
+          "order_id"
+        ],
+        "rows": [
+          [
+            1001
+          ],
+          [
+            1002
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "NOT unknown stays unknown.",
+    "One true term settles OR."
+  ],
+  "mistake": {
+    "wrong": "Omit parentheses and a pending receipt for buyer 1 slips in.",
+    "fix": "Group alternatives before applying exclusions."
+  },
+  "mysql": "MySQL supports && but AND remains clear across SQL modes.",
+  "interview": {
+    "question": "Can two OR branches double a row?",
+    "answer": "A filter makes one decision per source row."
+  },
+  "recall": [
+    "AND requires both tests, OR accepts either and NOT reverses a known result.",
+    "Group alternatives before applying exclusions.",
+    "NOT unknown stays unknown."
+  ],
+  "prerequisites": [
+    "like"
+  ],
+  "related": [
+    "three-valued-logic"
+  ],
+  "input": "SELECT customer_id,status FROM orders ORDER BY order_id"
+}

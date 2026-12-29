@@ -1,0 +1,111 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1001,
+        "completed"
+      ],
+      [
+        1002,
+        "completed"
+      ],
+      [
+        1003,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-null-traps",
+  "oneLine": "IS NULL tests absence and <=> compares two possibly missing values.",
+  "explanation": [
+    "A null-safe comparison always returns true or false.",
+    "It treats two missing inputs as equal and exactly one missing input as different."
+  ],
+  "picture": "Trace this sample through the first query. NULLIF masks the pending label, then the test identifies that receipt.",
+  "syntax": "a IS NULL, a <=> b",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,NULLIF(status,'pending') IS NULL AS missing FROM orders ORDER BY order_id",
+      "why": "NULLIF masks the pending label, then the test identifies that receipt.",
+      "output": {
+        "columns": [
+          "order_id",
+          "missing"
+        ],
+        "rows": [
+          [
+            1001,
+            0
+          ],
+          [
+            1002,
+            0
+          ],
+          [
+            1003,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,NULLIF(status,'pending') <=> NULL AS blank_status,status <=> 'completed' AS done FROM orders ORDER BY order_id",
+      "why": "Both flags give a definite answer for every receipt.",
+      "output": {
+        "columns": [
+          "order_id",
+          "blank_status",
+          "done"
+        ],
+        "rows": [
+          [
+            1001,
+            0,
+            1
+          ],
+          [
+            1002,
+            0,
+            1
+          ],
+          [
+            1003,
+            1,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Two missing identifiers may describe unrelated people.",
+    "Empty text is a known value."
+  ],
+  "mistake": {
+    "wrong": "Use = NULL and even missing rows fail the filter.",
+    "fix": "Use IS NULL for absence and <=> for two expressions."
+  },
+  "mysql": "MySQL spells standard IS NOT DISTINCT FROM as <=>.",
+  "interview": {
+    "question": "How do you detect a nullable value change?",
+    "answer": "Negate the null-safe comparison between old and new."
+  },
+  "recall": [
+    "IS NULL tests absence and <=> compares two possibly missing values.",
+    "Use IS NULL for absence and <=> for two expressions.",
+    "Two missing identifiers may describe unrelated people."
+  ],
+  "prerequisites": [
+    "three-valued-logic"
+  ],
+  "related": [
+    "one-column"
+  ],
+  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+}
