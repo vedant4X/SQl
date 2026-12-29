@@ -1,0 +1,129 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "quantity"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1001,
+        2
+      ],
+      [
+        1002,
+        1
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-running-total",
+  "oneLine": "ROWS counts positions while RANGE follows sort values and their ties.",
+  "explanation": [
+    "A peer shares the same window ordering value.",
+    "A range through the current value includes every peer while a row frame can finish between them."
+  ],
+  "picture": "Trace this sample through the first query. Both lines on order 1001 see two peers including themselves.",
+  "syntax": "RANGE BETWEEN CURRENT ROW AND CURRENT ROW",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,COUNT(*) OVER(ORDER BY order_id RANGE CURRENT ROW) AS peers FROM order_items ORDER BY order_id,product_id",
+      "why": "Both lines on order 1001 see two peers including themselves.",
+      "output": {
+        "columns": [
+          "order_id",
+          "peers"
+        ],
+        "rows": [
+          [
+            1001,
+            2
+          ],
+          [
+            1001,
+            2
+          ],
+          [
+            1002,
+            1
+          ],
+          [
+            1003,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,product_id,SUM(quantity) OVER(ORDER BY order_id,product_id ROWS UNBOUNDED PRECEDING) AS per_line,SUM(quantity) OVER(ORDER BY order_id RANGE UNBOUNDED PRECEDING) AS per_receipt FROM order_items ORDER BY order_id,product_id",
+      "why": "The receipt balance reaches three immediately and the line balance reaches it in two steps.",
+      "output": {
+        "columns": [
+          "order_id",
+          "product_id",
+          "per_line",
+          "per_receipt"
+        ],
+        "rows": [
+          [
+            1001,
+            10,
+            "1",
+            "3"
+          ],
+          [
+            1001,
+            20,
+            "3",
+            "3"
+          ],
+          [
+            1002,
+            30,
+            "4",
+            "4"
+          ],
+          [
+            1003,
+            20,
+            "5",
+            "5"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A unique numeric key eliminates peers.",
+    "Numeric gaps can shrink a bounded RANGE."
+  ],
+  "mistake": {
+    "wrong": "Request RANGE 1 PRECEDING for exactly one earlier row and several may qualify.",
+    "fix": "Choose ROWS for a fixed number of observations."
+  },
+  "mysql": "MySQL requires a single compatible ordering expression for a value-offset RANGE boundary.",
+  "interview": {
+    "question": "Which frame handles all sales at a timestamp together?",
+    "answer": "RANGE through the current timestamp."
+  },
+  "recall": [
+    "ROWS counts positions while RANGE follows sort values and their ties.",
+    "Choose ROWS for a fixed number of observations.",
+    "A unique numeric key eliminates peers."
+  ],
+  "prerequisites": [
+    "moving-average"
+  ],
+  "related": [
+    "default-frame"
+  ],
+  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+}

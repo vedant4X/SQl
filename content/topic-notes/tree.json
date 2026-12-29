@@ -545,6 +545,28 @@
             "title": "FIRST_VALUE and LAST_VALUE"
           }
         ]
+      },
+      {
+        "slug": "frames",
+        "title": "Frames",
+        "concepts": [
+          {
+            "slug": "running-total",
+            "title": "Running total"
+          },
+          {
+            "slug": "moving-average",
+            "title": "Moving average"
+          },
+          {
+            "slug": "rows-range",
+            "title": "ROWS vs RANGE"
+          },
+          {
+            "slug": "default-frame",
+            "title": "Default frame"
+          }
+        ]
       }
     ]
   }

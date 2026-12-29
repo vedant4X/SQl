@@ -1,0 +1,111 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "price"
+    ],
+    "rows": [
+      [
+        10,
+        "120.00"
+      ],
+      [
+        20,
+        "45.00"
+      ],
+      [
+        30,
+        "300.00"
+      ]
+    ]
+  },
+  "pattern": "iv-running-total",
+  "oneLine": "A moving average summarizes a sliding neighborhood.",
+  "explanation": [
+    "A trailing frame contains the current position and a fixed number of predecessors.",
+    "As the frame advances its oldest row falls away and a newer row enters."
+  ],
+  "picture": "Trace this sample through the first query. The second pair loses the keyboard and gains the monitor.",
+  "syntax": "AVG(x) OVER (ORDER BY id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,AVG(price) OVER(ORDER BY product_id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS pair_mean FROM products ORDER BY product_id",
+      "why": "The second pair loses the keyboard and gains the monitor.",
+      "output": {
+        "columns": [
+          "product_id",
+          "pair_mean"
+        ],
+        "rows": [
+          [
+            10,
+            "120.000000"
+          ],
+          [
+            20,
+            "82.500000"
+          ],
+          [
+            30,
+            "172.500000"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_date,COUNT(*) OVER w AS n,AVG(order_id-1000) OVER w AS mean_suffix FROM orders WINDOW w AS (ORDER BY order_date RANGE BETWEEN INTERVAL 4 DAY PRECEDING AND CURRENT ROW) ORDER BY order_date,order_id",
+      "why": "A four-day lookback includes October 1 on October 5 but excludes October 5 on October 10.",
+      "output": {
+        "columns": [
+          "order_date",
+          "n",
+          "mean_suffix"
+        ],
+        "rows": [
+          [
+            "2023-10-01",
+            1,
+            "1.0000"
+          ],
+          [
+            "2023-10-05",
+            2,
+            "1.5000"
+          ],
+          [
+            "2023-10-10",
+            1,
+            "3.0000"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "The first frame can be short.",
+    "Missing measurements reduce the AVG denominator."
+  ],
+  "mistake": {
+    "wrong": "Use seven observations for a week of sparse events and the period may span months.",
+    "fix": "Use a calendar frame or fill daily gaps first."
+  },
+  "mysql": "MySQL permits INTERVAL offsets in temporal RANGE frames.",
+  "interview": {
+    "question": "How do you show only full pairs?",
+    "answer": "Require COUNT of known observations in the same two-row frame to equal two."
+  },
+  "recall": [
+    "A moving average summarizes a sliding neighborhood.",
+    "Use a calendar frame or fill daily gaps first.",
+    "The first frame can be short."
+  ],
+  "prerequisites": [
+    "running-total"
+  ],
+  "related": [
+    "rows-range"
+  ],
+  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+}

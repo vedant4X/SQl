@@ -105,7 +105,7 @@
     "lag-lead"
   ],
   "related": [
-    "keys"
+    "running-total"
   ],
   "input": "SELECT customer_id,order_id FROM orders ORDER BY order_id"
 }

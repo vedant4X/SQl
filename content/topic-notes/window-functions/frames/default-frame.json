@@ -1,0 +1,111 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "order_id"
+    ],
+    "rows": [
+      [
+        1,
+        1001
+      ],
+      [
+        2,
+        1002
+      ],
+      [
+        1,
+        1003
+      ]
+    ]
+  },
+  "pattern": "iv-running-total",
+  "oneLine": "Adding window order can turn a partition total into a cumulative result.",
+  "explanation": [
+    "A default frame supplies implicit boundaries when the query omits them.",
+    "An ordered sum stops at the last peer of the current row while an unordered sum sees the full partition."
+  ],
+  "picture": "Trace this sample through the first query. The first count is two because both receipts share a buyer.",
+  "syntax": "SUM(x) OVER (ORDER BY k)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,COUNT(*) OVER(ORDER BY customer_id) AS through_buyer FROM orders ORDER BY customer_id,order_id",
+      "why": "The first count is two because both receipts share a buyer.",
+      "output": {
+        "columns": [
+          "order_id",
+          "through_buyer"
+        ],
+        "rows": [
+          [
+            1001,
+            2
+          ],
+          [
+            1003,
+            2
+          ],
+          [
+            1002,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,COUNT(*) OVER(ORDER BY customer_id) AS prefix_size,COUNT(*) OVER(ORDER BY customer_id ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS total FROM orders ORDER BY customer_id,order_id",
+      "why": "An explicit full frame keeps the denominator fixed.",
+      "output": {
+        "columns": [
+          "order_id",
+          "prefix_size",
+          "total"
+        ],
+        "rows": [
+          [
+            1001,
+            2,
+            3
+          ],
+          [
+            1003,
+            2,
+            3
+          ],
+          [
+            1002,
+            3,
+            3
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Constant keys make everyone peers.",
+    "Ranking functions use their partition rules irrespective of a frame."
+  ],
+  "mistake": {
+    "wrong": "Add ORDER BY for presentation inside OVER and change the calculation.",
+    "fix": "Keep display ordering in the final query unless the calculation needs it."
+  },
+  "mysql": "MySQL defaults an ordered aggregate window to RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW.",
+  "interview": {
+    "question": "How can you spot this bug quickly?",
+    "answer": "Compare the first and last totals on data with at least two different order values."
+  },
+  "recall": [
+    "Adding window order can turn a partition total into a cumulative result.",
+    "Keep display ordering in the final query unless the calculation needs it.",
+    "Constant keys make everyone peers."
+  ],
+  "prerequisites": [
+    "rows-range"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT customer_id,order_id FROM orders ORDER BY order_id"
+}

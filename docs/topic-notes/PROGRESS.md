@@ -132,10 +132,10 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] LAG and LEAD
   - [x] FIRST_VALUE and LAST_VALUE
 - Frames
-  - [ ] Running total
-  - [ ] Moving average
-  - [ ] ROWS vs RANGE
-  - [ ] Default frame
+  - [x] Running total
+  - [x] Moving average
+  - [x] ROWS vs RANGE
+  - [x] Default frame
 
 ### 12. CASE, strings and dates
 
@@ -230,6 +230,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated window-functions/basics schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated window-functions/ranking schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated window-functions/offset schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated window-functions/frames schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked
