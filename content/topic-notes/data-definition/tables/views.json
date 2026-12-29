@@ -1,0 +1,111 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "quantity"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1001,
+        2
+      ],
+      [
+        1002,
+        1
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-above-average",
+  "oneLine": "A view exposes a saved query under a table-like name.",
+  "explanation": [
+    "A virtual table defines columns by a stored SELECT.",
+    "Reading that name applies its definition to data visible at query time and lets callers reuse a report."
+  ],
+  "picture": "Trace this sample through the first query. This is the result a basket summary view would expose.",
+  "syntax": "CREATE VIEW report AS SELECT ...",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,SUM(quantity) AS units FROM order_items GROUP BY order_id ORDER BY order_id",
+      "why": "This is the result a basket summary view would expose.",
+      "output": {
+        "columns": [
+          "order_id",
+          "units"
+        ],
+        "rows": [
+          [
+            1001,
+            "3"
+          ],
+          [
+            1002,
+            "1"
+          ],
+          [
+            1003,
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH baskets AS (SELECT order_id,SUM(quantity) AS units FROM order_items GROUP BY order_id) SELECT o.customer_id,SUM(b.units) AS units FROM baskets b JOIN orders o USING(order_id) GROUP BY o.customer_id ORDER BY o.customer_id",
+      "why": "Use a statement-local equivalent to test how a second report would consume the view.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "units"
+        ],
+        "rows": [
+          [
+            1,
+            "4"
+          ],
+          [
+            2,
+            "1"
+          ]
+        ]
+      }
+    }
+  ],
+  "illustration": {
+    "kind": "illustration",
+    "sql": "CREATE SQL SECURITY INVOKER VIEW demo_baskets AS SELECT order_id,SUM(quantity) AS units FROM demo_items GROUP BY order_id;"
+  },
+  "edges": [
+    "Dropping a source column can invalidate a view.",
+    "Aggregate views lack a direct target row for writes."
+  ],
+  "mistake": {
+    "wrong": "Expect an ordinary view to freeze historical totals and later sales enter the report.",
+    "fix": "Persist a dated snapshot when a fixed history is required."
+  },
+  "mysql": "MySQL views support SQL SECURITY INVOKER or DEFINER. The default is DEFINER so choose the privilege context deliberately.",
+  "interview": {
+    "question": "Why expose a view to analysts?",
+    "answer": "A reviewed view can offer a stable projection and a reusable metric."
+  },
+  "recall": [
+    "A view exposes a saved query under a table-like name.",
+    "Persist a dated snapshot when a fixed history is required.",
+    "Dropping a source column can invalidate a view."
+  ],
+  "prerequisites": [
+    "constraints"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+}

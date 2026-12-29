@@ -1,0 +1,105 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "price"
+    ],
+    "rows": [
+      [
+        10,
+        "120.00"
+      ],
+      [
+        20,
+        "45.00"
+      ],
+      [
+        30,
+        "300.00"
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "CREATE defines a new table and ALTER changes an existing definition.",
+  "explanation": [
+    "A schema describes stored columns, types and rules.",
+    "Adding a required column to populated storage calls for a plan for every previous row and for writers that omit the field."
+  ],
+  "picture": "Trace this sample through the first query. These two columns suggest an integer key and an exact price.",
+  "syntax": "CREATE TABLE t (id INT PRIMARY KEY)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,price FROM products ORDER BY product_id",
+      "why": "These two columns suggest an integer key and an exact price.",
+      "output": {
+        "columns": [
+          "product_id",
+          "price"
+        ],
+        "rows": [
+          [
+            10,
+            "120.00"
+          ],
+          [
+            20,
+            "45.00"
+          ],
+          [
+            30,
+            "300.00"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT COUNT(*) AS products,MAX(CHAR_LENGTH(title)) AS longest_name,MAX(price) AS peak_price FROM products",
+      "why": "Profile current widths before proposing a change. Future limits still come from business requirements.",
+      "output": {
+        "columns": [
+          "products",
+          "longest_name",
+          "peak_price"
+        ],
+        "rows": [
+          [
+            3,
+            19,
+            "300.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "illustration": {
+    "kind": "illustration",
+    "sql": "CREATE TABLE demo_prices (id INT PRIMARY KEY, amount DECIMAL(10,2) NOT NULL); ALTER TABLE demo_prices ADD COLUMN currency CHAR(3);"
+  },
+  "edges": [
+    "An empty table tells you little about future widths.",
+    "Narrowing a column can encounter incompatible values."
+  ],
+  "mistake": {
+    "wrong": "Add a required currency with an invented default and historical prices gain false meaning.",
+    "fix": "Introduce an optional field and verify real values before requiring it."
+  },
+  "mysql": "MySQL offers INSTANT, INPLACE and COPY algorithms for ALTER TABLE. Availability depends on the specific operation and engine.",
+  "interview": {
+    "question": "How would you estimate disruption?",
+    "answer": "Check algorithm support, locking requirements, table size and concurrent writes."
+  },
+  "recall": [
+    "CREATE defines a new table and ALTER changes an existing definition.",
+    "Introduce an optional field and verify real values before requiring it.",
+    "An empty table tells you little about future widths."
+  ],
+  "prerequisites": [
+    "tables"
+  ],
+  "related": [
+    "constraints"
+  ],
+  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+}

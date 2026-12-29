@@ -702,5 +702,33 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "data-definition",
+    "title": "Data definition",
+    "summary": "Define tables, protect data quality and expose useful views.",
+    "curriculum": [
+      "select-basics"
+    ],
+    "subtopics": [
+      {
+        "slug": "tables",
+        "title": "Tables",
+        "concepts": [
+          {
+            "slug": "create-alter",
+            "title": "CREATE and ALTER"
+          },
+          {
+            "slug": "constraints",
+            "title": "Constraints"
+          },
+          {
+            "slug": "views",
+            "title": "Views"
+          }
+        ]
+      }
+    ]
   }
 ]

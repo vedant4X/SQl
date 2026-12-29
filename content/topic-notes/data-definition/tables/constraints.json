@@ -1,0 +1,118 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "product_id"
+    ],
+    "rows": [
+      [
+        1001,
+        10
+      ],
+      [
+        1001,
+        20
+      ],
+      [
+        1002,
+        30
+      ],
+      [
+        1003,
+        20
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "Constraints are rules the server checks when data changes.",
+  "explanation": [
+    "A primary key identifies a record, UNIQUE prevents repeated known keys and a foreign key requires a referenced parent for a supplied reference.",
+    "A CHECK limits accepted expressions and NOT NULL requires a known value."
+  ],
+  "picture": "Trace this sample through the first query. Every current line satisfies the proposed test.",
+  "syntax": "CONSTRAINT rule_name CHECK (units>0)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,product_id,quantity>0 AS positive FROM order_items ORDER BY order_id,product_id",
+      "why": "Every current line satisfies the proposed test.",
+      "output": {
+        "columns": [
+          "order_id",
+          "product_id",
+          "positive"
+        ],
+        "rows": [
+          [
+            1001,
+            10,
+            1
+          ],
+          [
+            1001,
+            20,
+            1
+          ],
+          [
+            1002,
+            30,
+            1
+          ],
+          [
+            1003,
+            20,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT COUNT(*) AS item_count,COUNT(DISTINCT order_id,product_id) AS unique_pairs,SUM(o.order_id IS NULL) AS orphan_count FROM order_items i LEFT JOIN orders o USING(order_id)",
+      "why": "The summary audits pair uniqueness and parent existence before specifying rules.",
+      "output": {
+        "columns": [
+          "item_count",
+          "unique_pairs",
+          "orphan_count"
+        ],
+        "rows": [
+          [
+            4,
+            4,
+            "0"
+          ]
+        ]
+      }
+    }
+  ],
+  "illustration": {
+    "kind": "illustration",
+    "sql": "CREATE TABLE demo_sizes (size_id INT PRIMARY KEY, units INT NOT NULL, CONSTRAINT positive_units CHECK (units>0));"
+  },
+  "edges": [
+    "A CHECK accepts unknown.",
+    "UNIQUE permits multiple missing values in a nullable column."
+  ],
+  "mistake": {
+    "wrong": "Use CHECK(units>0) alone and missing quantities pass.",
+    "fix": "Add NOT NULL when a positive measurement is mandatory."
+  },
+  "mysql": "MySQL enforces supported CHECK constraints from 8.0.16 and permits explicitly unenforced checks.",
+  "interview": {
+    "question": "Can a CHECK enforce another table’s membership?",
+    "answer": "Use a foreign key for that relationship."
+  },
+  "recall": [
+    "Constraints are rules the server checks when data changes.",
+    "Add NOT NULL when a positive measurement is mandatory.",
+    "A CHECK accepts unknown."
+  ],
+  "prerequisites": [
+    "create-alter"
+  ],
+  "related": [
+    "views"
+  ],
+  "input": "SELECT order_id,product_id FROM order_items ORDER BY order_id,product_id"
+}

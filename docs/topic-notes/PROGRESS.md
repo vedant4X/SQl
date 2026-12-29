@@ -171,9 +171,9 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 ### 14. Data definition
 
 - Tables
-  - [ ] CREATE and ALTER
-  - [ ] Constraints
-  - [ ] Views
+  - [x] CREATE and ALTER
+  - [x] Constraints
+  - [x] Views
 
 ### 15. Data modification and transactions
 
@@ -238,6 +238,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated performance/indexes schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated performance/plans schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated performance/rewrites schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated data-definition/tables schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

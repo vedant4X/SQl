@@ -93,7 +93,7 @@
     "sargable"
   ],
   "related": [
-    "keys"
+    "create-alter"
   ],
   "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
 }
