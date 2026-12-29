@@ -191,9 +191,9 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 ### 16. Database design
 
 - Normalization
-  - [ ] 1NF
-  - [ ] 2NF
-  - [ ] 3NF
+  - [x] 1NF
+  - [x] 2NF
+  - [x] 3NF
 - Modelling
   - [ ] One-to-many
   - [ ] Many-to-many
@@ -241,6 +241,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated data-definition/tables schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated data-modification/dml schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated data-modification/transactions schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated database-design/normalization schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

@@ -1,0 +1,119 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "product_id"
+    ],
+    "rows": [
+      [
+        1001,
+        10
+      ],
+      [
+        1001,
+        20
+      ],
+      [
+        1002,
+        30
+      ],
+      [
+        1003,
+        20
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "First normal form gives each field one value from its intended domain and removes repeating groups.",
+  "explanation": [
+    "A domain describes the allowed values of a field.",
+    "A receipt can have a variable number of products, so each membership belongs in a line identified by its receipt and product."
+  ],
+  "picture": "Trace this sample through the first query. A second product adds a row and keeps the same column layout.",
+  "syntax": "order_items(order_id, product_id, quantity)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,product_id FROM order_items ORDER BY order_id,product_id",
+      "why": "A second product adds a row and keeps the same column layout.",
+      "output": {
+        "columns": [
+          "order_id",
+          "product_id"
+        ],
+        "rows": [
+          [
+            1001,
+            10
+          ],
+          [
+            1001,
+            20
+          ],
+          [
+            1002,
+            30
+          ],
+          [
+            1003,
+            20
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,COUNT(*) AS product_types,SUM(quantity) AS units FROM order_items GROUP BY order_id ORDER BY order_id",
+      "why": "Separate lines make it possible to distinguish two product types from three physical units.",
+      "output": {
+        "columns": [
+          "order_id",
+          "product_types",
+          "units"
+        ],
+        "rows": [
+          [
+            1001,
+            2,
+            "3"
+          ],
+          [
+            1002,
+            1,
+            "1"
+          ],
+          [
+            1003,
+            1,
+            "1"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "One product can have several units.",
+    "An empty receipt can exist separately from its lines."
+  ],
+  "mistake": {
+    "wrong": "Store a comma-separated product list and individual membership lacks a conventional foreign key.",
+    "fix": "Give each product reference its own keyed line."
+  },
+  "mysql": "MySQL JSON can store arrays but a product bridge gives each member its own relational constraints.",
+  "interview": {
+    "question": "Is a full name always a violation?",
+    "answer": "Its suitability depends on whether the application treats it as one value or needs independently managed parts."
+  },
+  "recall": [
+    "First normal form gives each field one value from its intended domain and removes repeating groups.",
+    "Give each product reference its own keyed line.",
+    "One product can have several units."
+  ],
+  "prerequisites": [
+    "tables"
+  ],
+  "related": [
+    "second-normal-form"
+  ],
+  "input": "SELECT order_id,product_id FROM order_items ORDER BY order_id,product_id"
+}

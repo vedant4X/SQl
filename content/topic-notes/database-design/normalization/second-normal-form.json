@@ -1,0 +1,125 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "product_id"
+    ],
+    "rows": [
+      [
+        1001,
+        10
+      ],
+      [
+        1001,
+        20
+      ],
+      [
+        1002,
+        30
+      ],
+      [
+        1003,
+        20
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "Second normal form requires every non-key fact to depend on each whole candidate key.",
+  "explanation": [
+    "A candidate key is a minimal set of columns identifying a row.",
+    "A partial dependency occurs when a non-key fact follows from only part of such a key in a first-normal-form design."
+  ],
+  "picture": "Trace this sample through the first query. The catalog title depends on product identity alone.",
+  "syntax": "line(order_id, product_id, quantity), product(product_id,title)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,title FROM products ORDER BY product_id",
+      "why": "The catalog title depends on product identity alone.",
+      "output": {
+        "columns": [
+          "product_id",
+          "title"
+        ],
+        "rows": [
+          [
+            10,
+            "Mechanical Keyboard"
+          ],
+          [
+            20,
+            "Wireless Mouse"
+          ],
+          [
+            30,
+            "USB-C Monitor"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT i.order_id,i.product_id,p.title,i.quantity FROM order_items i JOIN products p USING(product_id) ORDER BY i.order_id,i.product_id",
+      "why": "The mouse title repeats in the report but has one source. Quantity varies by receipt and product.",
+      "output": {
+        "columns": [
+          "order_id",
+          "product_id",
+          "title",
+          "quantity"
+        ],
+        "rows": [
+          [
+            1001,
+            10,
+            "Mechanical Keyboard",
+            1
+          ],
+          [
+            1001,
+            20,
+            "Wireless Mouse",
+            2
+          ],
+          [
+            1002,
+            30,
+            "USB-C Monitor",
+            1
+          ],
+          [
+            1003,
+            20,
+            "Wireless Mouse",
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Consider every candidate key even with a surrogate ID.",
+    "A sale price can depend on the purchase context."
+  ],
+  "mistake": {
+    "wrong": "Store the current product title on each receipt line and a rename requires many edits.",
+    "fix": "Keep the current title with products and quantity with the key pair."
+  },
+  "mysql": "MySQL supports composite primary keys and does not infer a better decomposition from the data.",
+  "interview": {
+    "question": "Is every repeated price a violation?",
+    "answer": "A historical unit price can legitimately belong to the whole sale line."
+  },
+  "recall": [
+    "Second normal form requires every non-key fact to depend on each whole candidate key.",
+    "Keep the current title with products and quantity with the key pair.",
+    "Consider every candidate key even with a surrogate ID."
+  ],
+  "prerequisites": [
+    "first-normal-form"
+  ],
+  "related": [
+    "third-normal-form"
+  ],
+  "input": "SELECT order_id,product_id FROM order_items ORDER BY order_id,product_id"
+}

@@ -1,0 +1,111 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "customer_id"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1002,
+        2
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "Third normal form removes dependencies in which a non-key attribute determines another non-key fact without being a superkey.",
+  "explanation": [
+    "A superkey is any set that uniquely determines the row.",
+    "Formally for each nontrivial dependency X determines A, X must be a superkey or A must belong to some candidate key, with second normal form already satisfied."
+  ],
+  "picture": "Trace this sample through the first query. The current city lives alongside the customer key.",
+  "syntax": "orders(order_id,customer_id), customers(customer_id,city)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,city FROM customers ORDER BY customer_id",
+      "why": "The current city lives alongside the customer key.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "city"
+        ],
+        "rows": [
+          [
+            1,
+            "New York"
+          ],
+          [
+            2,
+            "San Francisco"
+          ],
+          [
+            3,
+            "Chicago"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT o.order_id,o.customer_id,c.city FROM orders o JOIN customers c USING(customer_id) ORDER BY o.order_id",
+      "why": "The order determines a buyer who determines the current city. Rejoining avoids storing that changeable fact twice.",
+      "output": {
+        "columns": [
+          "order_id",
+          "customer_id",
+          "city"
+        ],
+        "rows": [
+          [
+            1001,
+            1,
+            "New York"
+          ],
+          [
+            1002,
+            2,
+            "San Francisco"
+          ],
+          [
+            1003,
+            1,
+            "New York"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A delivery address captured at checkout is its own historical fact.",
+    "Sample uniqueness alone cannot prove a dependency."
+  ],
+  "mistake": {
+    "wrong": "Copy the live customer city to every order and profile edits can conflict.",
+    "fix": "Keep current city on the customer and record delivery snapshots separately when needed."
+  },
+  "mysql": "MySQL foreign keys enforce the chosen references but cannot infer third normal form from observed values.",
+  "interview": {
+    "question": "Why is a single-column primary key insufficient?",
+    "answer": "It can still determine a non-key attribute that in turn determines another non-key fact."
+  },
+  "recall": [
+    "Third normal form removes dependencies in which a non-key attribute determines another non-key fact without being a superkey.",
+    "Keep current city on the customer and record delivery snapshots separately when needed.",
+    "A delivery address captured at checkout is its own historical fact."
+  ],
+  "prerequisites": [
+    "second-normal-form"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT order_id,customer_id FROM orders ORDER BY order_id"
+}

@@ -784,5 +784,33 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "database-design",
+    "title": "Database design",
+    "summary": "Choose keys, separate facts and decide when to store a derived value.",
+    "curriculum": [
+      "joins"
+    ],
+    "subtopics": [
+      {
+        "slug": "normalization",
+        "title": "Normalization",
+        "concepts": [
+          {
+            "slug": "first-normal-form",
+            "title": "1NF"
+          },
+          {
+            "slug": "second-normal-form",
+            "title": "2NF"
+          },
+          {
+            "slug": "third-normal-form",
+            "title": "3NF"
+          }
+        ]
+      }
+    ]
   }
 ]
