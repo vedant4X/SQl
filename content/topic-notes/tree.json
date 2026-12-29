@@ -89,6 +89,20 @@
             "title": "Expressions and arithmetic"
           }
         ]
+      },
+      {
+        "slug": "operators",
+        "title": "Operators",
+        "concepts": [
+          {
+            "slug": "division",
+            "title": "Integer and decimal division"
+          },
+          {
+            "slug": "precedence",
+            "title": "Operator precedence"
+          }
+        ]
       }
     ]
   }

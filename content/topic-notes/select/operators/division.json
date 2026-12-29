@@ -1,0 +1,119 @@
+{
+  "before": {
+    "columns": [
+      "quantity"
+    ],
+    "rows": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        1
+      ],
+      [
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-median",
+  "oneLine": "Use division with fractions for rates and whole quotients for complete packs.",
+  "explanation": [
+    "A quotient measures how many times the divisor fits.",
+    "DIV discards the fractional remainder toward zero, while slash can retain a fraction even for two integers."
+  ],
+  "picture": "Trace this sample through the first query. A single unit fills half a pack.",
+  "syntax": "a DIV b, a / NULLIF(b,0)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT quantity,quantity DIV 2 AS packs,quantity/2 AS halves FROM order_items ORDER BY order_id,product_id",
+      "why": "A single unit fills half a pack.",
+      "output": {
+        "columns": [
+          "quantity",
+          "packs",
+          "halves"
+        ],
+        "rows": [
+          [
+            1,
+            0,
+            "0.5000"
+          ],
+          [
+            2,
+            1,
+            "1.0000"
+          ],
+          [
+            1,
+            0,
+            "0.5000"
+          ],
+          [
+            1,
+            0,
+            "0.5000"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,SUM(quantity) DIV 2 AS packs,MOD(SUM(quantity),2) AS loose FROM order_items GROUP BY order_id ORDER BY order_id",
+      "why": "Combine the units before counting pairs and leftover pieces.",
+      "output": {
+        "columns": [
+          "order_id",
+          "packs",
+          "loose"
+        ],
+        "rows": [
+          [
+            1001,
+            1,
+            "1"
+          ],
+          [
+            1002,
+            0,
+            "1"
+          ],
+          [
+            1003,
+            0,
+            "1"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A zero divisor yields NULL in a read.",
+    "Negative quotients truncate toward zero."
+  ],
+  "mistake": {
+    "wrong": "Use DIV to compute a percentage and small ratios disappear.",
+    "fix": "Use slash and round at display time."
+  },
+  "mysql": "MySQL uses div_precision_increment to set extra scale for exact division, normally four places.",
+  "interview": {
+    "question": "How many whole pairs can ship?",
+    "answer": "Use DIV on nonnegative stock and MOD for the remainder."
+  },
+  "recall": [
+    "Use division with fractions for rates and whole quotients for complete packs.",
+    "Use slash and round at display time.",
+    "A zero divisor yields NULL in a read."
+  ],
+  "prerequisites": [
+    "expressions"
+  ],
+  "related": [
+    "precedence"
+  ],
+  "input": "SELECT quantity FROM order_items ORDER BY order_id,product_id"
+}

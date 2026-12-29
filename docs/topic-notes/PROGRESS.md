@@ -24,8 +24,8 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] Aliases
   - [x] Expressions and arithmetic
 - Operators
-  - [ ] Integer and decimal division
-  - [ ] Operator precedence
+  - [x] Integer and decimal division
+  - [x] Operator precedence
 
 ### 3. Filtering
 
@@ -206,6 +206,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated foundations/data-types schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated foundations/query-basics schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated select/projection schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated select/operators schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

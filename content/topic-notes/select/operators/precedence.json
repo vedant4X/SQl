@@ -1,0 +1,103 @@
+{
+  "before": {
+    "columns": [
+      "price",
+      "stock_quantity"
+    ],
+    "rows": [
+      [
+        "120.00",
+        50
+      ],
+      [
+        "45.00",
+        150
+      ],
+      [
+        "300.00",
+        20
+      ]
+    ]
+  },
+  "pattern": "iv-conditional-agg",
+  "oneLine": "Precedence sets which operations bind together first.",
+  "explanation": [
+    "An operator connects values in a formula.",
+    "Multiplication binds more tightly than addition, so a flat fee added after a product is charged once."
+  ],
+  "picture": "Trace this sample through the first query. The parentheses move the fee inside each unit.",
+  "syntax": "(a + b) * c",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT price,price+2*3 AS flat, (price+2)*3 AS per_unit FROM products ORDER BY product_id",
+      "why": "The parentheses move the fee inside each unit.",
+      "output": {
+        "columns": [
+          "price",
+          "flat",
+          "per_unit"
+        ],
+        "rows": [
+          [
+            "120.00",
+            "126.00",
+            "366.00"
+          ],
+          [
+            "45.00",
+            "51.00",
+            "141.00"
+          ],
+          [
+            "300.00",
+            "306.00",
+            "906.00"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,price*stock_quantity AS value_held FROM products WHERE (price<100 OR price>200) AND stock_quantity>30 ORDER BY product_id",
+      "why": "The inventory threshold applies to both price bands.",
+      "output": {
+        "columns": [
+          "product_id",
+          "value_held"
+        ],
+        "rows": [
+          [
+            20,
+            "6750.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Equal priority subtraction associates left to right.",
+    "NULL can make a comparison unknown."
+  ],
+  "mistake": {
+    "wrong": "Write cheap OR costly AND stocked and cheap items skip the stock test.",
+    "fix": "Group alternatives before combining requirements."
+  },
+  "mysql": "MySQL gives AND higher priority than OR. SQL mode HIGH_NOT_PRECEDENCE changes how NOT binds.",
+  "interview": {
+    "question": "How would you check a mixed predicate?",
+    "answer": "Build a row where exactly one condition fails and evaluate the grouped parts."
+  },
+  "recall": [
+    "Precedence sets which operations bind together first.",
+    "Group alternatives before combining requirements.",
+    "Equal priority subtraction associates left to right."
+  ],
+  "prerequisites": [
+    "division"
+  ],
+  "related": [
+    "comparisons"
+  ],
+  "input": "SELECT price,stock_quantity FROM products ORDER BY product_id"
+}
