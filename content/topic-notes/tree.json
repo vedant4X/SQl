@@ -255,6 +255,28 @@
             "title": "GROUP_CONCAT"
           }
         ]
+      },
+      {
+        "slug": "grouping",
+        "title": "Grouping",
+        "concepts": [
+          {
+            "slug": "group-by",
+            "title": "GROUP BY"
+          },
+          {
+            "slug": "only-full-group-by",
+            "title": "ONLY_FULL_GROUP_BY"
+          },
+          {
+            "slug": "having-vs-where",
+            "title": "HAVING vs WHERE"
+          },
+          {
+            "slug": "rollup",
+            "title": "WITH ROLLUP"
+          }
+        ]
       }
     ]
   }

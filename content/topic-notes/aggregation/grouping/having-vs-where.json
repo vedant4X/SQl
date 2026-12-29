@@ -1,0 +1,99 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "quantity"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1001,
+        2
+      ],
+      [
+        1002,
+        1
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-conditional-agg",
+  "oneLine": "WHERE screens rows before aggregation and HAVING screens groups afterward.",
+  "explanation": [
+    "A row predicate uses facts available on each input.",
+    "A group predicate can compare a summary such as a sum to a threshold."
+  ],
+  "picture": "Trace this sample through the first query. A two-line basket passes on total units.",
+  "syntax": "WHERE x>0 GROUP BY k HAVING SUM(x)>1",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,SUM(quantity) AS units FROM order_items GROUP BY order_id HAVING SUM(quantity)>1 ORDER BY order_id",
+      "why": "A two-line basket passes on total units.",
+      "output": {
+        "columns": [
+          "order_id",
+          "units"
+        ],
+        "rows": [
+          [
+            1001,
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,SUM(quantity*unit_price) AS spend FROM order_items WHERE unit_price<200 GROUP BY order_id HAVING spend>=45 ORDER BY order_id",
+      "why": "Discard costly items before testing each remaining basket value.",
+      "output": {
+        "columns": [
+          "order_id",
+          "spend"
+        ],
+        "rows": [
+          [
+            1001,
+            "210.00"
+          ],
+          [
+            1003,
+            "45.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Filtering out every item removes that group.",
+    "A NULL sum fails an ordinary threshold."
+  ],
+  "mistake": {
+    "wrong": "WHERE COUNT(*)>1 tries to read a count before groups exist.",
+    "fix": "Place aggregate conditions in HAVING."
+  },
+  "mysql": "MySQL permits HAVING to reference a result alias such as spend.",
+  "interview": {
+    "question": "Which clause checks an individual price?",
+    "answer": "WHERE because each line already carries its price."
+  },
+  "recall": [
+    "WHERE screens rows before aggregation and HAVING screens groups afterward.",
+    "Place aggregate conditions in HAVING.",
+    "Filtering out every item removes that group."
+  ],
+  "prerequisites": [
+    "only-full-group-by"
+  ],
+  "related": [
+    "rollup"
+  ],
+  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+}

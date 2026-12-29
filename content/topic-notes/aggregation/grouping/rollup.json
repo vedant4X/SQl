@@ -1,0 +1,121 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1,
+        "completed"
+      ],
+      [
+        2,
+        "completed"
+      ],
+      [
+        1,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-conditional-agg",
+  "oneLine": "ROLLUP adds subtotals by progressively removing the last grouping key.",
+  "explanation": [
+    "A subtotal combines several detail buckets.",
+    "Starting with buyer and status produces buyer totals and finally one overall total."
+  ],
+  "picture": "Trace this sample through the first query. The last row combines both buyers.",
+  "syntax": "GROUP BY a,b WITH ROLLUP",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,COUNT(*) AS receipts FROM orders GROUP BY customer_id WITH ROLLUP ORDER BY GROUPING(customer_id),customer_id",
+      "why": "The last row combines both buyers.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "receipts"
+        ],
+        "rows": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            null,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,status,COUNT(*) AS receipts,GROUPING(status) AS subtotal FROM orders WHERE customer_id=1 GROUP BY customer_id,status WITH ROLLUP ORDER BY GROUPING(customer_id),GROUPING(status),status",
+      "why": "The flag identifies the collapsed status in both subtotal and overall rows.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "status",
+          "receipts",
+          "subtotal"
+        ],
+        "rows": [
+          [
+            1,
+            "completed",
+            1,
+            0
+          ],
+          [
+            1,
+            "pending",
+            1,
+            0
+          ],
+          [
+            1,
+            null,
+            2,
+            1
+          ],
+          [
+            null,
+            null,
+            2,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Stored NULL can look like a subtotal.",
+    "Reversing the keys changes the hierarchy."
+  ],
+  "mistake": {
+    "wrong": "Sum the display including subtotals and receipts count repeatedly.",
+    "fix": "Use GROUPING to select the intended level."
+  },
+  "mysql": "MySQL uses WITH ROLLUP after the keys and GROUPING returns 1 for a generated super-aggregate NULL.",
+  "interview": {
+    "question": "How do you distinguish an unknown status?",
+    "answer": "A real NULL has GROUPING(status) equal to zero."
+  },
+  "recall": [
+    "ROLLUP adds subtotals by progressively removing the last grouping key.",
+    "Use GROUPING to select the intended level.",
+    "Stored NULL can look like a subtotal."
+  ],
+  "prerequisites": [
+    "having-vs-where"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT customer_id,status FROM orders ORDER BY order_id"
+}

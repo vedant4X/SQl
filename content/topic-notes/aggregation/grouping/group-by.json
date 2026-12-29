@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1,
+        "completed"
+      ],
+      [
+        2,
+        "completed"
+      ],
+      [
+        1,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-conditional-agg",
+  "oneLine": "GROUP BY builds one result per distinct grouping key.",
+  "explanation": [
+    "A bucket collects rows sharing the key.",
+    "Each aggregate reads the rows of its own bucket, allowing different buyers to have different totals."
+  ],
+  "picture": "Trace this sample through the first query. Buyer 1 gets a bucket of two.",
+  "syntax": "SELECT k,COUNT(*) FROM t GROUP BY k",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,COUNT(*) AS purchases FROM orders GROUP BY customer_id ORDER BY customer_id",
+      "why": "Buyer 1 gets a bucket of two.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "purchases"
+        ],
+        "rows": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,status,MAX(order_date) AS latest FROM orders GROUP BY customer_id,status ORDER BY customer_id,status",
+      "why": "Adding status splits that buyer into separate histories.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "status",
+          "latest"
+        ],
+        "rows": [
+          [
+            1,
+            "completed",
+            "2023-10-01"
+          ],
+          [
+            1,
+            "pending",
+            "2023-10-10"
+          ],
+          [
+            2,
+            "completed",
+            "2023-10-05"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An absent buyer has no bucket.",
+    "Missing keys share a bucket."
+  ],
+  "mistake": {
+    "wrong": "Group by order ID in a customer report and purchases never combine.",
+    "fix": "Write down the intended output identifier first."
+  },
+  "mysql": "MySQL permits expressions such as YEAR(order_date) directly as grouping keys.",
+  "interview": {
+    "question": "How do you retain customers with zero sales?",
+    "answer": "Start from customers and count matched order IDs after a left join."
+  },
+  "recall": [
+    "GROUP BY builds one result per distinct grouping key.",
+    "Write down the intended output identifier first.",
+    "An absent buyer has no bucket."
+  ],
+  "prerequisites": [
+    "choosing-columns"
+  ],
+  "related": [
+    "only-full-group-by"
+  ],
+  "input": "SELECT customer_id,status FROM orders ORDER BY order_id"
+}

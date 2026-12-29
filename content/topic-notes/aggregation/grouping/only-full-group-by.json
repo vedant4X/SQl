@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "order_id"
+    ],
+    "rows": [
+      [
+        1,
+        1001
+      ],
+      [
+        2,
+        1002
+      ],
+      [
+        1,
+        1003
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "ONLY_FULL_GROUP_BY makes each displayed value accountable to its group.",
+  "explanation": [
+    "A functional dependency means a key determines another value.",
+    "The same customer ID always implies the same customer name but can imply several purchase dates."
+  ],
+  "picture": "Trace this sample through the first query. MAX gives one defined date for each buyer.",
+  "syntax": "SELECT id,MAX(day_key) FROM t GROUP BY id",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,MAX(order_date) AS last_day FROM orders GROUP BY customer_id ORDER BY customer_id",
+      "why": "MAX gives one defined date for each buyer.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "last_day"
+        ],
+        "rows": [
+          [
+            1,
+            "2023-10-10"
+          ],
+          [
+            2,
+            "2023-10-05"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id,c.name,COUNT(o.order_id) AS purchases FROM customers c LEFT JOIN orders o USING(customer_id) GROUP BY c.customer_id ORDER BY c.customer_id",
+      "why": "The customer primary key fixes the name even when the join adds rows.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "name",
+          "purchases"
+        ],
+        "rows": [
+          [
+            1,
+            "Alice Johnson",
+            2
+          ],
+          [
+            2,
+            "Bob Williams",
+            1
+          ],
+          [
+            3,
+            "Charlie Brown",
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A nullable unique field may contain multiple missing values.",
+    "An aggregate over no rows can still return one record."
+  ],
+  "mistake": {
+    "wrong": "Select status beside MAX(order_date) and the server may reject an ambiguous group.",
+    "fix": "Choose the entire latest row with an ordered row number."
+  },
+  "mysql": "MySQL enables ONLY_FULL_GROUP_BY by default and detects dependencies on primary and nonnullable unique keys.",
+  "interview": {
+    "question": "Does ANY_VALUE choose the latest label?",
+    "answer": "It accepts an arbitrary representative without binding it to the maximum."
+  },
+  "recall": [
+    "ONLY_FULL_GROUP_BY makes each displayed value accountable to its group.",
+    "Choose the entire latest row with an ordered row number.",
+    "A nullable unique field may contain multiple missing values."
+  ],
+  "prerequisites": [
+    "group-by"
+  ],
+  "related": [
+    "having-vs-where"
+  ],
+  "input": "SELECT customer_id,order_id FROM orders ORDER BY order_id"
+}
