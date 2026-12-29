@@ -1,0 +1,90 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "name"
+    ],
+    "rows": [
+      [
+        1,
+        "Alice Johnson"
+      ],
+      [
+        2,
+        "Bob Williams"
+      ],
+      [
+        3,
+        "Charlie Brown"
+      ]
+    ]
+  },
+  "pattern": "iv-anti-join",
+  "oneLine": "An anti-join retains a left row when no right row qualifies.",
+  "explanation": [
+    "A match is evidence against inclusion.",
+    "A left join exposes the absence through a missing child key and NOT EXISTS checks the absence directly."
+  ],
+  "picture": "Trace this sample through the first query. Only the shopper with no receipt passes.",
+  "syntax": "WHERE NOT EXISTS (SELECT 1 FROM b WHERE b.k=a.k)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id FROM customers c LEFT JOIN orders o USING(customer_id) WHERE o.order_id IS NULL ORDER BY c.customer_id",
+      "why": "Only the shopper with no receipt passes.",
+      "output": {
+        "columns": [
+          "customer_id"
+        ],
+        "rows": [
+          [
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id AND o.status='pending') ORDER BY c.customer_id",
+      "why": "A buyer with only completed receipts qualifies alongside the inactive shopper.",
+      "output": {
+        "columns": [
+          "customer_id"
+        ],
+        "rows": [
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An empty right side admits everyone.",
+    "A NULL outer key has no ordinary equality match."
+  ],
+  "mistake": {
+    "wrong": "Test a nullable description for NULL and a matched row can look absent.",
+    "fix": "Test the required child ID or use NOT EXISTS."
+  },
+  "mysql": "MySQL can transform eligible NOT EXISTS predicates into antijoins.",
+  "interview": {
+    "question": "Why avoid NOT IN for optional keys?",
+    "answer": "A missing candidate makes unmatched comparisons unknown."
+  },
+  "recall": [
+    "An anti-join retains a left row when no right row qualifies.",
+    "Test the required child ID or use NOT EXISTS.",
+    "An empty right side admits everyone."
+  ],
+  "prerequisites": [
+    "self-join"
+  ],
+  "related": [
+    "semi-join"
+  ],
+  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+}

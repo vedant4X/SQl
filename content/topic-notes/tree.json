@@ -324,6 +324,28 @@
             "existing": true
           }
         ]
+      },
+      {
+        "slug": "patterns",
+        "title": "Patterns",
+        "concepts": [
+          {
+            "slug": "self-join",
+            "title": "Self join"
+          },
+          {
+            "slug": "anti-join",
+            "title": "Anti-join"
+          },
+          {
+            "slug": "semi-join",
+            "title": "Semi-join"
+          },
+          {
+            "slug": "full-outer",
+            "title": "Emulating FULL OUTER JOIN"
+          }
+        ]
       }
     ]
   }

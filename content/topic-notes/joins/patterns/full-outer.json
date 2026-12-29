@@ -1,0 +1,115 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "name"
+    ],
+    "rows": [
+      [
+        1,
+        "Alice Johnson"
+      ],
+      [
+        2,
+        "Bob Williams"
+      ],
+      [
+        3,
+        "Charlie Brown"
+      ]
+    ]
+  },
+  "pattern": "iv-anti-join",
+  "oneLine": "A full outer result retains matches and unpaired records from either source.",
+  "explanation": [
+    "A left join already contains all pairs and unmatched left rows.",
+    "Append just the unmatched right rows to avoid repeating any successful pair."
+  ],
+  "picture": "Trace this sample through the first query. The first half preserves even the inactive buyer.",
+  "syntax": "a LEFT JOIN b ON predicate UNION ALL b LEFT JOIN a ON predicate WHERE a.id IS NULL",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id,o.order_id FROM customers c LEFT JOIN orders o USING(customer_id) ORDER BY c.customer_id,o.order_id",
+      "why": "The first half preserves even the inactive buyer.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "order_id"
+        ],
+        "rows": [
+          [
+            1,
+            1001
+          ],
+          [
+            1,
+            1003
+          ],
+          [
+            2,
+            1002
+          ],
+          [
+            3,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH buyers AS (SELECT customer_id FROM customers WHERE customer_id<>2) SELECT b.customer_id,o.order_id FROM buyers b LEFT JOIN orders o USING(customer_id) UNION ALL SELECT b.customer_id,o.order_id FROM orders o LEFT JOIN buyers b USING(customer_id) WHERE b.customer_id IS NULL ORDER BY customer_id,order_id",
+      "why": "Exclude buyer 2 from the directory. The second branch recovers that receipt without duplicating buyer 1.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "order_id"
+        ],
+        "rows": [
+          [
+            null,
+            1002
+          ],
+          [
+            1,
+            1001
+          ],
+          [
+            1,
+            1003
+          ],
+          [
+            3,
+            null
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Multiple matching pairs must survive.",
+    "The missing-side check needs a nonnullable identifier."
+  ],
+  "mistake": {
+    "wrong": "Combine both complete outer halves with UNION ALL and matches appear twice.",
+    "fix": "Apply an anti-match filter on the reversed half."
+  },
+  "mysql": "MySQL 8.4 lacks native FULL OUTER JOIN syntax.",
+  "interview": {
+    "question": "Why prefer UNION ALL here?",
+    "answer": "The branches are disjoint and legitimate duplicate values should survive."
+  },
+  "recall": [
+    "A full outer result retains matches and unpaired records from either source.",
+    "Apply an anti-match filter on the reversed half.",
+    "Multiple matching pairs must survive."
+  ],
+  "prerequisites": [
+    "semi-join"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+}

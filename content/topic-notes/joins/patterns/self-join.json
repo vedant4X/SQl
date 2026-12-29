@@ -1,0 +1,103 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "customer_id"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1002,
+        2
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-period-change",
+  "oneLine": "A self join gives two rows of one table different roles.",
+  "explanation": [
+    "An alias labels an occurrence of a table.",
+    "Reading purchases twice lets a single result describe both the earlier and the later visit."
+  ],
+  "picture": "Trace this sample through the first query. Three receipts yield three unordered pairs by ID.",
+  "syntax": "FROM t a JOIN t b ON a.k=b.k AND a.id<b.id",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT a.order_id AS earlier,b.order_id AS later FROM orders a JOIN orders b ON a.order_id<b.order_id ORDER BY earlier,later",
+      "why": "Three receipts yield three unordered pairs by ID.",
+      "output": {
+        "columns": [
+          "earlier",
+          "later"
+        ],
+        "rows": [
+          [
+            1001,
+            1002
+          ],
+          [
+            1001,
+            1003
+          ],
+          [
+            1002,
+            1003
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT a.customer_id,a.order_id,b.order_id AS repeat_id,DATEDIFF(b.order_date,a.order_date) AS gap_days FROM orders a JOIN orders b ON a.customer_id=b.customer_id AND a.order_date<b.order_date ORDER BY a.order_id,b.order_id",
+      "why": "A buyer match keeps only a genuine return visit.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "order_id",
+          "repeat_id",
+          "gap_days"
+        ],
+        "rows": [
+          [
+            1,
+            1001,
+            1003,
+            9
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Same-day visits tie on date.",
+    "Three visits yield three possible pairs."
+  ],
+  "mistake": {
+    "wrong": "Use <> and reverse pairs reappear.",
+    "fix": "Apply a strict ordering for undirected pairs."
+  },
+  "mysql": "MySQL requires distinct aliases for repeated references in the same block.",
+  "interview": {
+    "question": "Does this give consecutive visits?",
+    "answer": "It pairs all eligible visits. LAG finds just the preceding visit."
+  },
+  "recall": [
+    "A self join gives two rows of one table different roles.",
+    "Apply a strict ordering for undirected pairs.",
+    "Same-day visits tie on date."
+  ],
+  "prerequisites": [
+    "comparisons"
+  ],
+  "related": [
+    "anti-join"
+  ],
+  "input": "SELECT order_id,customer_id FROM orders ORDER BY order_id"
+}

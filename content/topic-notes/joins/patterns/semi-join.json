@@ -1,0 +1,90 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "name"
+    ],
+    "rows": [
+      [
+        1,
+        "Alice Johnson"
+      ],
+      [
+        2,
+        "Bob Williams"
+      ],
+      [
+        3,
+        "Charlie Brown"
+      ]
+    ]
+  },
+  "pattern": "iv-anti-join",
+  "oneLine": "A semi-join asks whether at least one match exists and retains each qualifying source occurrence once.",
+  "explanation": [
+    "Existence is a yes or no test.",
+    "Multiple witnesses support the same decision, keeping the result at shopper level even for frequent visitors."
+  ],
+  "picture": "Trace this sample through the first query. Buyer 1 passes once despite two receipts.",
+  "syntax": "WHERE EXISTS (SELECT 1 FROM b WHERE b.k=a.k)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id FROM customers WHERE customer_id IN (SELECT customer_id FROM orders) ORDER BY customer_id",
+      "why": "Buyer 1 passes once despite two receipts.",
+      "output": {
+        "columns": [
+          "customer_id"
+        ],
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o JOIN order_items i USING(order_id) WHERE o.customer_id=c.customer_id AND i.quantity>=2) ORDER BY c.customer_id",
+      "why": "A qualifying line establishes eligibility without adding product columns.",
+      "output": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Alice Johnson"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Duplicate source rows survive independently.",
+    "A wholly empty subquery rejects all rows."
+  ],
+  "mistake": {
+    "wrong": "Join every receipt to list eligible buyers and repeat customers multiply.",
+    "fix": "Use EXISTS when you need only the eligibility fact."
+  },
+  "mysql": "MySQL has several semijoin strategies including FirstMatch and Duplicate Weedout.",
+  "interview": {
+    "question": "Does SELECT 1 affect existence?",
+    "answer": "Any returned row suffices regardless of the selected literal."
+  },
+  "recall": [
+    "A semi-join asks whether at least one match exists and retains each qualifying source occurrence once.",
+    "Use EXISTS when you need only the eligibility fact.",
+    "Duplicate source rows survive independently."
+  ],
+  "prerequisites": [
+    "anti-join"
+  ],
+  "related": [
+    "full-outer"
+  ],
+  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+}

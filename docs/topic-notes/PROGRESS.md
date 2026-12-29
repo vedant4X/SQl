@@ -80,10 +80,10 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] CROSS JOIN
   - [x] Join types overview (existing link)
 - Patterns
-  - [ ] Self join
-  - [ ] Anti-join
-  - [ ] Semi-join
-  - [ ] Emulating FULL OUTER JOIN
+  - [x] Self join
+  - [x] Anti-join
+  - [x] Semi-join
+  - [x] Emulating FULL OUTER JOIN
 - Pitfalls
   - [ ] ON vs WHERE
   - [ ] Row multiplication
@@ -218,6 +218,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated aggregation/grouping schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated aggregation/conditional schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated joins/basic schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated joins/patterns schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked
