@@ -1,0 +1,100 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "customer_id"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1002,
+        2
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "A primary key identifies one row and a foreign key points to a row in another table.",
+  "explanation": [
+    "A key is a column or combination of columns used for identification.",
+    "A primary key must be unique and present, while a foreign key can repeat as several orders refer to one customer."
+  ],
+  "picture": "Trace this sample through the first query. Three receipts reduce to two buyers when DISTINCT removes repeated IDs.",
+  "syntax": "PRIMARY KEY (order_id), FOREIGN KEY (customer_id) REFERENCES customers(customer_id)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT DISTINCT customer_id FROM orders ORDER BY customer_id",
+      "why": "Three receipts reduce to two buyers when DISTINCT removes repeated IDs.",
+      "output": {
+        "columns": [
+          "customer_id"
+        ],
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.name, COUNT(o.order_id) AS orders_placed FROM customers c LEFT JOIN orders o ON c.customer_id=o.customer_id GROUP BY c.customer_id,c.name ORDER BY c.customer_id",
+      "why": "The join follows the foreign key in reverse and counts matching receipts, including zero for Charlie.",
+      "output": {
+        "columns": [
+          "name",
+          "orders_placed"
+        ],
+        "rows": [
+          [
+            "Alice Johnson",
+            2
+          ],
+          [
+            "Bob Williams",
+            1
+          ],
+          [
+            "Charlie Brown",
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An optional reference can be NULL.",
+    "Composite keys identify a tuple, so either part alone may repeat."
+  ],
+  "mistake": {
+    "wrong": "Declare orders.customer_id unique and a shopper cannot return.",
+    "fix": "Keep order_id unique and allow repeated customer IDs."
+  },
+  "mysql": "InnoDB requires an index starting with the referencing columns and can create it automatically.",
+  "interview": {
+    "question": "Can a child reference a missing parent?",
+    "answer": "An enforced foreign key rejects a non-NULL reference without a parent."
+  },
+  "recall": [
+    "A primary key identifies one row and a foreign key points to a row in another table.",
+    "Keep order_id unique and allow repeated customer IDs.",
+    "An optional reference can be NULL."
+  ],
+  "prerequisites": [
+    "tables"
+  ],
+  "related": [
+    "relationships"
+  ],
+  "input": "SELECT order_id, customer_id FROM orders ORDER BY order_id"
+}

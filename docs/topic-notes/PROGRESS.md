@@ -6,8 +6,8 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 
 - Relational model
   - [x] Tables, rows and columns
-  - [ ] Primary and foreign keys
-  - [ ] Relationships
+  - [x] Primary and foreign keys
+  - [x] Relationships
 - Data types
   - [ ] Numbers
   - [ ] Strings
@@ -202,6 +202,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 ## Verification
 
 - M1. TypeScript and lint passed. MySQL ran the reference checks, 15 existing examples and 2 new examples.
+- Validated foundations/relational-model schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

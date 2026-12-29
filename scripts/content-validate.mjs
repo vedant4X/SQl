@@ -220,7 +220,8 @@ async function validateContent() {
       if (new Set(links).size !== links.length || links.some(slug => slug === entry.slug || !topicSlugs.has(slug))) {
         errors.push(rel + ": Invalid concept links");
       }
-      for (const example of note.examples) {
+      const input = { dataset: note.examples[0].dataset, query: note.input, output: note.before };
+      for (const example of [input, ...note.examples]) {
         if (!fs.existsSync(path.join(datasetsDir, example.dataset, "schema.sql"))) errors.push(rel + ": Unknown dataset");
         topicExamples.push({ rel, example });
       }

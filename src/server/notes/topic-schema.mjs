@@ -30,6 +30,7 @@ export const conceptSchema = z.object({
   explanation: z.array(text).min(2),
   picture: text,
   before: table,
+  input: example.shape.query,
   syntax: text,
   examples: z.array(example).length(2),
   illustration: z.object({ kind: z.literal("illustration"), sql: text }).strict().optional(),

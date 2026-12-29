@@ -5,7 +5,30 @@
     "Ask what a row counts before doing arithmetic. This level of detail is called the grain. SELECT chooses which columns appear. Leaving out an identifier can make different rows look identical."
   ],
   "picture": "A receipt has a header and several lines. Compare the order numbers with the number of lines on each receipt.",
-  "before": {"columns": ["order_id", "customer_id", "status"], "rows": [[1001, 1, "completed"], [1002, 2, "completed"], [1003, 1, "pending"]]},
+  "before": {
+    "columns": [
+      "order_id",
+      "customer_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1001,
+        1,
+        "completed"
+      ],
+      [
+        1002,
+        2,
+        "completed"
+      ],
+      [
+        1003,
+        1,
+        "pending"
+      ]
+    ]
+  },
   "syntax": "SELECT column_name, another_column FROM table_name",
   "examples": [
     {
@@ -83,5 +106,6 @@
   ],
   "prerequisites": [],
   "related": [],
-  "pattern": "iv-duplicates"
+  "pattern": "iv-duplicates",
+  "input": "SELECT order_id, customer_id, status FROM orders ORDER BY order_id"
 }

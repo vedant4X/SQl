@@ -14,6 +14,14 @@
           {
             "slug": "tables",
             "title": "Tables, rows and columns"
+          },
+          {
+            "slug": "keys",
+            "title": "Primary and foreign keys"
+          },
+          {
+            "slug": "relationships",
+            "title": "Relationships"
           }
         ]
       }
