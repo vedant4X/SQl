@@ -24,6 +24,28 @@
             "title": "Relationships"
           }
         ]
+      },
+      {
+        "slug": "data-types",
+        "title": "Data types",
+        "concepts": [
+          {
+            "slug": "numbers",
+            "title": "Numbers"
+          },
+          {
+            "slug": "strings",
+            "title": "Strings"
+          },
+          {
+            "slug": "date-time",
+            "title": "Date and time"
+          },
+          {
+            "slug": "null",
+            "title": "NULL"
+          }
+        ]
       }
     ]
   }

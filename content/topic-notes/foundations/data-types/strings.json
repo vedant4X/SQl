@@ -1,0 +1,111 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "name"
+    ],
+    "rows": [
+      [
+        1,
+        "Alice Johnson"
+      ],
+      [
+        2,
+        "Bob Williams"
+      ],
+      [
+        3,
+        "Charlie Brown"
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "Strings hold text and a collation decides how two strings compare.",
+  "explanation": [
+    "A character set maps characters to codes.",
+    "A collation supplies sorting rules that can ignore differences in case or accents."
+  ],
+  "picture": "Trace this sample through the first query. Spaces count in each full name.",
+  "syntax": "CHAR_LENGTH(text), LENGTH(text)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,CHAR_LENGTH(name) AS letters FROM customers ORDER BY customer_id",
+      "why": "Spaces count in each full name.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "letters"
+        ],
+        "rows": [
+          [
+            1,
+            13
+          ],
+          [
+            2,
+            12
+          ],
+          [
+            3,
+            13
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT name,CHAR_LENGTH(CONCAT(name,'é')) AS chars,LENGTH(CONCAT(name,'é')) AS bytes_used FROM customers ORDER BY customer_id",
+      "why": "Appending a multibyte character increases the byte count faster than the character count.",
+      "output": {
+        "columns": [
+          "name",
+          "chars",
+          "bytes_used"
+        ],
+        "rows": [
+          [
+            "Alice Johnson",
+            14,
+            15
+          ],
+          [
+            "Bob Williams",
+            13,
+            14
+          ],
+          [
+            "Charlie Brown",
+            14,
+            15
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An empty string has length zero.",
+    "NULL has unknown length."
+  ],
+  "mistake": {
+    "wrong": "Allocate four bytes for four letters and a multibyte name may overflow.",
+    "fix": "Budget storage using the character set."
+  },
+  "mysql": "MySQL LENGTH counts bytes while CHAR_LENGTH counts characters. utf8mb4 allows up to four bytes per character.",
+  "interview": {
+    "question": "Why might two spellings compare equal?",
+    "answer": "Their collation may ignore accents or case."
+  },
+  "recall": [
+    "Strings hold text and a collation decides how two strings compare.",
+    "Budget storage using the character set.",
+    "An empty string has length zero."
+  ],
+  "prerequisites": [
+    "numbers"
+  ],
+  "related": [
+    "date-time"
+  ],
+  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+}

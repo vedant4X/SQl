@@ -1,0 +1,101 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "order_date"
+    ],
+    "rows": [
+      [
+        1001,
+        "2023-10-01"
+      ],
+      [
+        1002,
+        "2023-10-05"
+      ],
+      [
+        1003,
+        "2023-10-10"
+      ]
+    ]
+  },
+  "pattern": "iv-period-change",
+  "oneLine": "Choose a temporal type based on whether a value describes a day, wall clock reading or instant.",
+  "explanation": [
+    "DATE holds a calendar day.",
+    "DATETIME combines day and clock fields while TIMESTAMP represents an instant converted through the session time zone."
+  ],
+  "picture": "Trace this sample through the first query. Moving one calendar day retains one result per purchase.",
+  "syntax": "DATE_ADD(day_value, INTERVAL 1 DAY)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,DATE_ADD(order_date,INTERVAL 1 DAY) AS tomorrow FROM orders ORDER BY order_id",
+      "why": "Moving one calendar day retains one result per purchase.",
+      "output": {
+        "columns": [
+          "order_id",
+          "tomorrow"
+        ],
+        "rows": [
+          [
+            1001,
+            "2023-10-02"
+          ],
+          [
+            1002,
+            "2023-10-06"
+          ],
+          [
+            1003,
+            "2023-10-11"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT a.order_id,b.order_id AS later_id,DATEDIFF(b.order_date,a.order_date) AS days_apart FROM orders a JOIN orders b ON a.customer_id=b.customer_id AND a.order_date<b.order_date ORDER BY a.order_id,b.order_id",
+      "why": "Two purchases by the same buyer give one elapsed day count.",
+      "output": {
+        "columns": [
+          "order_id",
+          "later_id",
+          "days_apart"
+        ],
+        "rows": [
+          [
+            1001,
+            1003,
+            9
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A missing date makes the interval unknown.",
+    "Two times on one day have zero date difference."
+  ],
+  "mistake": {
+    "wrong": "Subtract dates like integers across a month boundary and the day count breaks.",
+    "fix": "Use DATEDIFF for calendar days."
+  },
+  "mysql": "MySQL DATEDIFF ignores time fields and subtracts its second date from its first.",
+  "interview": {
+    "question": "How would you store birthdays?",
+    "answer": "Use DATE because a time zone conversion could shift the day."
+  },
+  "recall": [
+    "Choose a temporal type based on whether a value describes a day, wall clock reading or instant.",
+    "Use DATEDIFF for calendar days.",
+    "A missing date makes the interval unknown."
+  ],
+  "prerequisites": [
+    "strings"
+  ],
+  "related": [
+    "null"
+  ],
+  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+}

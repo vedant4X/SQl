@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "price"
+    ],
+    "rows": [
+      [
+        10,
+        "120.00"
+      ],
+      [
+        20,
+        "45.00"
+      ],
+      [
+        30,
+        "300.00"
+      ]
+    ]
+  },
+  "pattern": "iv-nth-highest",
+  "oneLine": "Integers count whole units. DECIMAL preserves a fixed number of decimal places.",
+  "explanation": [
+    "Precision counts all digits and scale counts fractional digits.",
+    "A price with type DECIMAL(10,2) has space for eight whole digits and two cents digits."
+  ],
+  "picture": "Trace this sample through the first query. Multiply each exact price by 100 to read cents.",
+  "syntax": "CAST(value AS DECIMAL(10,2))",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,price*100 AS cents FROM products ORDER BY product_id",
+      "why": "Multiply each exact price by 100 to read cents.",
+      "output": {
+        "columns": [
+          "product_id",
+          "cents"
+        ],
+        "rows": [
+          [
+            10,
+            "12000.00"
+          ],
+          [
+            20,
+            "4500.00"
+          ],
+          [
+            30,
+            "30000.00"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,ROUND(price*stock_quantity*0.075,2) AS tax FROM products ORDER BY product_id",
+      "why": "Apply the rate to the full stock value and round once per product.",
+      "output": {
+        "columns": [
+          "product_id",
+          "tax"
+        ],
+        "rows": [
+          [
+            10,
+            "450.00"
+          ],
+          [
+            20,
+            "506.25"
+          ],
+          [
+            30,
+            "450.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A negative balance needs a signed type.",
+    "NULL times a quantity stays unknown."
+  ],
+  "mistake": {
+    "wrong": "Store currency in FLOAT and equality may drift.",
+    "fix": "Use DECIMAL or integer minor units."
+  },
+  "mysql": "MySQL evaluates literal 0.075 as exact decimal but 7.5E-2 as approximate.",
+  "interview": {
+    "question": "Where should tax round?",
+    "answer": "Follow the invoice rule since rounding per line can change the total."
+  },
+  "recall": [
+    "Integers count whole units. DECIMAL preserves a fixed number of decimal places.",
+    "Use DECIMAL or integer minor units.",
+    "A negative balance needs a signed type."
+  ],
+  "prerequisites": [
+    "relationships"
+  ],
+  "related": [
+    "strings"
+  ],
+  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+}

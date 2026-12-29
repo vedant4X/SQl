@@ -9,10 +9,10 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] Primary and foreign keys
   - [x] Relationships
 - Data types
-  - [ ] Numbers
-  - [ ] Strings
-  - [ ] Date and time
-  - [ ] NULL
+  - [x] Numbers
+  - [x] Strings
+  - [x] Date and time
+  - [x] NULL
 - Query basics
   - [ ] Statement categories
   - [ ] Logical execution order (existing link)
@@ -203,6 +203,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 
 - M1. TypeScript and lint passed. MySQL ran the reference checks, 15 existing examples and 2 new examples.
 - Validated foundations/relational-model schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated foundations/data-types schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked
