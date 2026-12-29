@@ -1,0 +1,115 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "customer_id"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1002,
+        2
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-running-total",
+  "oneLine": "PARTITION BY restarts a calculation for each collection of equal keys.",
+  "explanation": [
+    "A partition is a group of rows within a window.",
+    "Two different purchases by one shopper can see each other while another shopper has an independent count."
+  ],
+  "picture": "Trace this sample through the first query. Both visits by buyer 1 display two.",
+  "syntax": "COUNT(*) OVER (PARTITION BY k)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,COUNT(*) OVER(PARTITION BY customer_id) AS visits FROM orders ORDER BY order_id",
+      "why": "Both visits by buyer 1 display two.",
+      "output": {
+        "columns": [
+          "order_id",
+          "visits"
+        ],
+        "rows": [
+          [
+            1001,
+            2
+          ],
+          [
+            1002,
+            1
+          ],
+          [
+            1003,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,customer_id,COUNT(*) OVER(PARTITION BY customer_id) AS by_buyer,COUNT(*) OVER(PARTITION BY status) AS by_status FROM orders ORDER BY order_id",
+      "why": "One receipt belongs to both a shopper comparison and a status comparison.",
+      "output": {
+        "columns": [
+          "order_id",
+          "customer_id",
+          "by_buyer",
+          "by_status"
+        ],
+        "rows": [
+          [
+            1001,
+            1,
+            2,
+            2
+          ],
+          [
+            1002,
+            2,
+            1,
+            2
+          ],
+          [
+            1003,
+            1,
+            2,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "NULL keys share one partition.",
+    "A unique ID gives one-row partitions."
+  ],
+  "mistake": {
+    "wrong": "Partition by the receipt ID to measure customer activity and every count becomes one.",
+    "fix": "Partition by the entity whose history matters."
+  },
+  "mysql": "MySQL accepts expressions inside PARTITION BY including MONTH(order_date).",
+  "interview": {
+    "question": "Can one row belong to two groups?",
+    "answer": "Each specification assigns one partition and separate specifications can differ."
+  },
+  "recall": [
+    "PARTITION BY restarts a calculation for each collection of equal keys.",
+    "Partition by the entity whose history matters.",
+    "NULL keys share one partition."
+  ],
+  "prerequisites": [
+    "over"
+  ],
+  "related": [
+    "window-vs-group"
+  ],
+  "input": "SELECT order_id,customer_id FROM orders ORDER BY order_id"
+}

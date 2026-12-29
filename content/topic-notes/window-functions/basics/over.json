@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "price"
+    ],
+    "rows": [
+      [
+        10,
+        "120.00"
+      ],
+      [
+        20,
+        "45.00"
+      ],
+      [
+        30,
+        "300.00"
+      ]
+    ]
+  },
+  "pattern": "iv-above-average",
+  "oneLine": "OVER gives a calculation access to a collection of rows while keeping each result row.",
+  "explanation": [
+    "A window is the collection visible to the current row.",
+    "Empty parentheses use the whole input to the window stage as one collection."
+  ],
+  "picture": "Trace this sample through the first query. Every product sees the same benchmark.",
+  "syntax": "AVG(x) OVER ()",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,price,AVG(price) OVER() AS mean_price FROM products ORDER BY product_id",
+      "why": "Every product sees the same benchmark.",
+      "output": {
+        "columns": [
+          "product_id",
+          "price",
+          "mean_price"
+        ],
+        "rows": [
+          [
+            10,
+            "120.00",
+            "155.000000"
+          ],
+          [
+            20,
+            "45.00",
+            "155.000000"
+          ],
+          [
+            30,
+            "300.00",
+            "155.000000"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,ROUND(100*price/SUM(price) OVER(),2) AS share_pct FROM products WHERE price>=100 ORDER BY product_id",
+      "why": "The denominator includes only the two qualifying prices because filtering happens first.",
+      "output": {
+        "columns": [
+          "product_id",
+          "share_pct"
+        ],
+        "rows": [
+          [
+            10,
+            "28.57"
+          ],
+          [
+            30,
+            "71.43"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A single row equals its mean.",
+    "An empty source produces no window output."
+  ],
+  "mistake": {
+    "wrong": "Expect a global total after filtering and the benchmark shrinks.",
+    "fix": "Calculate the global window before an outer filter."
+  },
+  "mysql": "MySQL permits window functions in the result list and ORDER BY of a query block.",
+  "interview": {
+    "question": "What does empty OVER preserve?",
+    "answer": "Each incoming row receives the same overall statistic."
+  },
+  "recall": [
+    "OVER gives a calculation access to a collection of rows while keeping each result row.",
+    "Calculate the global window before an outer filter.",
+    "A single row equals its mean."
+  ],
+  "prerequisites": [
+    "count"
+  ],
+  "related": [
+    "partition-by"
+  ],
+  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+}

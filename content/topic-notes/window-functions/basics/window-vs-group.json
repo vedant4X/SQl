@@ -1,0 +1,115 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "quantity"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1001,
+        2
+      ],
+      [
+        1002,
+        1
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-above-average",
+  "oneLine": "Grouping reduces rows while a window annotates the rows reaching it.",
+  "explanation": [
+    "A summary has one row per group.",
+    "A window retains those summaries if grouping ran first, or the original detail if grouping was unnecessary."
+  ],
+  "picture": "Trace this sample through the first query. Four lines become three baskets.",
+  "syntax": "SUM(SUM(x)) OVER ()",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,SUM(quantity) AS units FROM order_items GROUP BY order_id ORDER BY order_id",
+      "why": "Four lines become three baskets.",
+      "output": {
+        "columns": [
+          "order_id",
+          "units"
+        ],
+        "rows": [
+          [
+            1001,
+            "3"
+          ],
+          [
+            1002,
+            "1"
+          ],
+          [
+            1003,
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,SUM(quantity) AS units,SUM(SUM(quantity)) OVER() AS shipped_units FROM order_items GROUP BY order_id ORDER BY order_id",
+      "why": "The inner sum builds basket quantities and the window adds those three quantities.",
+      "output": {
+        "columns": [
+          "order_id",
+          "units",
+          "shipped_units"
+        ],
+        "rows": [
+          [
+            1001,
+            "3",
+            "5"
+          ],
+          [
+            1002,
+            "1",
+            "5"
+          ],
+          [
+            1003,
+            "1",
+            "5"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "No groups means no displayed total.",
+    "A detail total repeated down rows can be counted twice."
+  ],
+  "mistake": {
+    "wrong": "Count star over grouped rows expecting original lines and only baskets count.",
+    "fix": "Use SUM(COUNT(*)) OVER() to recover the line count."
+  },
+  "mysql": "MySQL 8.4 evaluates windows after grouping and HAVING and before final DISTINCT.",
+  "interview": {
+    "question": "Can I show every item beside its basket total?",
+    "answer": "Use a partitioned sum at line level."
+  },
+  "recall": [
+    "Grouping reduces rows while a window annotates the rows reaching it.",
+    "Use SUM(COUNT(*)) OVER() to recover the line count.",
+    "No groups means no displayed total."
+  ],
+  "prerequisites": [
+    "partition-by"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+}

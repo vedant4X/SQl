@@ -486,5 +486,34 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "window-functions",
+    "title": "Window functions",
+    "summary": "Compare neighbors, rank peers and track changes while keeping each row.",
+    "curriculum": [
+      "ranking-windows",
+      "offset-aggregate-windows"
+    ],
+    "subtopics": [
+      {
+        "slug": "basics",
+        "title": "Basics",
+        "concepts": [
+          {
+            "slug": "over",
+            "title": "OVER"
+          },
+          {
+            "slug": "partition-by",
+            "title": "PARTITION BY"
+          },
+          {
+            "slug": "window-vs-group",
+            "title": "Window vs GROUP BY"
+          }
+        ]
+      }
+    ]
   }
 ]
