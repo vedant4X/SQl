@@ -1,0 +1,90 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "name"
+    ],
+    "rows": [
+      [
+        1,
+        "Alice Johnson"
+      ],
+      [
+        2,
+        "Bob Williams"
+      ],
+      [
+        3,
+        "Charlie Brown"
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "LIKE matches a text pattern using percent for any stretch and underscore for one character.",
+  "explanation": [
+    "A wildcard is a symbol that permits variation.",
+    "LIKE covers the entire string, so a substring search needs wildcards on both sides."
+  ],
+  "picture": "Trace this sample through the first query. The leading letter anchors the name.",
+  "syntax": "x LIKE 'A_%'",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT name FROM customers WHERE name LIKE 'A%' ORDER BY customer_id",
+      "why": "The leading letter anchors the name.",
+      "output": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Alice Johnson"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT name FROM customers WHERE name LIKE '_o%' OR name LIKE '%wn' ORDER BY customer_id",
+      "why": "The second character can be o or the ending can be wn.",
+      "output": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Bob Williams"
+          ],
+          [
+            "Charlie Brown"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Percent may match nothing.",
+    "A NULL name cannot pass LIKE."
+  ],
+  "mistake": {
+    "wrong": "An underscore inside a product code can match a digit.",
+    "fix": "Escape literal underscores using LIKE '%!_%' ESCAPE '!'."
+  },
+  "mysql": "In MySQL a case-insensitive collation permits a lowercase prefix to match uppercase text.",
+  "interview": {
+    "question": "Why does a leading wildcard cost more?",
+    "answer": "There is no fixed starting text to bound a conventional prefix lookup."
+  },
+  "recall": [
+    "LIKE matches a text pattern using percent for any stretch and underscore for one character.",
+    "Escape literal underscores using LIKE '%!_%' ESCAPE '!'.",
+    "Percent may match nothing."
+  ],
+  "prerequisites": [
+    "in"
+  ],
+  "related": [
+    "boolean-operators"
+  ],
+  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+}

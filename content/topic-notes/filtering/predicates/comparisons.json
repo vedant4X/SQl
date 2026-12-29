@@ -1,0 +1,92 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "price"
+    ],
+    "rows": [
+      [
+        10,
+        "120.00"
+      ],
+      [
+        20,
+        "45.00"
+      ],
+      [
+        30,
+        "300.00"
+      ]
+    ]
+  },
+  "pattern": "iv-nth-highest",
+  "oneLine": "A comparison asks how two values relate.",
+  "explanation": [
+    "A predicate is a test used to choose rows.",
+    "A strict inequality excludes the boundary while an inclusive one admits equality."
+  ],
+  "picture": "Trace this sample through the first query. The keyboard qualifies at the boundary.",
+  "syntax": "WHERE x >= lower_bound",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id FROM products WHERE price>=120 ORDER BY product_id",
+      "why": "The keyboard qualifies at the boundary.",
+      "output": {
+        "columns": [
+          "product_id"
+        ],
+        "rows": [
+          [
+            10
+          ],
+          [
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,price FROM products WHERE price>(SELECT AVG(price) FROM products) ORDER BY product_id",
+      "why": "The inner calculation supplies one benchmark shared by every product.",
+      "output": {
+        "columns": [
+          "product_id",
+          "price"
+        ],
+        "rows": [
+          [
+            30,
+            "300.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "NULL comparisons are unknown.",
+    "A tie with the mean fails a strict test."
+  ],
+  "mistake": {
+    "wrong": "Compare numeric text lexically and 100 may sort below 9.",
+    "fix": "Choose compatible numeric operands."
+  },
+  "mysql": "MySQL accepts != alongside standard <> for inequality.",
+  "interview": {
+    "question": "How would you keep exactly the threshold?",
+    "answer": "Include equality with >=."
+  },
+  "recall": [
+    "A comparison asks how two values relate.",
+    "Choose compatible numeric operands.",
+    "NULL comparisons are unknown."
+  ],
+  "prerequisites": [
+    "precedence"
+  ],
+  "related": [
+    "between"
+  ],
+  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+}

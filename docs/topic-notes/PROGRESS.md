@@ -30,10 +30,10 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 ### 3. Filtering
 
 - Predicates
-  - [ ] Comparisons
-  - [ ] BETWEEN
-  - [ ] IN
-  - [ ] LIKE and wildcards
+  - [x] Comparisons
+  - [x] BETWEEN
+  - [x] IN
+  - [x] LIKE and wildcards
 - Logic
   - [ ] AND, OR, NOT
   - [ ] Three-valued logic
@@ -207,6 +207,8 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated foundations/query-basics schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated select/projection schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated select/operators schema and read sample inputs and both outputs per new lesson from MySQL.
+- M1 CodeRabbit completed with zero confirmed findings. Checked three questions. Core links enter the tree with their respective modules, validator resolves references and adjacency is called only with a matched entry.
+- Validated filtering/predicates schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

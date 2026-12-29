@@ -1,0 +1,96 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "order_date"
+    ],
+    "rows": [
+      [
+        1001,
+        "2023-10-01"
+      ],
+      [
+        1002,
+        "2023-10-05"
+      ],
+      [
+        1003,
+        "2023-10-10"
+      ]
+    ]
+  },
+  "pattern": "iv-period-change",
+  "oneLine": "BETWEEN tests a closed interval including both ends.",
+  "explanation": [
+    "A lower bound starts the range.",
+    "The upper bound finishes it and must compare at least as high for a known value to pass."
+  ],
+  "picture": "Trace this sample through the first query. Both endpoint purchases count.",
+  "syntax": "x BETWEEN low_value AND high_value",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id FROM orders WHERE order_date BETWEEN '2023-10-01' AND '2023-10-05' ORDER BY order_id",
+      "why": "Both endpoint purchases count.",
+      "output": {
+        "columns": [
+          "order_id"
+        ],
+        "rows": [
+          [
+            1001
+          ],
+          [
+            1002
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,COUNT(*) AS purchases FROM orders WHERE order_date>='2023-10-01' AND order_date<'2023-10-11' GROUP BY customer_id ORDER BY customer_id",
+      "why": "An exclusive end at the next midnight covers ten whole days even with clock fields.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "purchases"
+        ],
+        "rows": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Equal endpoints can match one value.",
+    "Reversed bounds admit no ordinary number."
+  ],
+  "mistake": {
+    "wrong": "Stop a timestamp range at midnight on its final day and miss the afternoon.",
+    "fix": "Use the next day as an exclusive end."
+  },
+  "mysql": "MySQL BETWEEN compares all three operands under type conversion rules. Cast text dates to the intended temporal type when needed.",
+  "interview": {
+    "question": "How do adjacent ranges avoid overlap?",
+    "answer": "Give each boundary to the range starting there."
+  },
+  "recall": [
+    "BETWEEN tests a closed interval including both ends.",
+    "Use the next day as an exclusive end.",
+    "Equal endpoints can match one value."
+  ],
+  "prerequisites": [
+    "comparisons"
+  ],
+  "related": [
+    "in"
+  ],
+  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+}

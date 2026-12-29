@@ -105,5 +105,37 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "filtering",
+    "title": "Filtering",
+    "summary": "Translate a business rule into a test for each row.",
+    "curriculum": [
+      "where-filtering"
+    ],
+    "subtopics": [
+      {
+        "slug": "predicates",
+        "title": "Predicates",
+        "concepts": [
+          {
+            "slug": "comparisons",
+            "title": "Comparisons"
+          },
+          {
+            "slug": "between",
+            "title": "BETWEEN"
+          },
+          {
+            "slug": "in",
+            "title": "IN"
+          },
+          {
+            "slug": "like",
+            "title": "LIKE and wildcards"
+          }
+        ]
+      }
+    ]
   }
 ]
