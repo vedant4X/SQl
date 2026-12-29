@@ -69,8 +69,8 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] HAVING vs WHERE
   - [x] WITH ROLLUP
 - Conditional
-  - [ ] CASE inside aggregates
-  - [ ] Pivoting
+  - [x] CASE inside aggregates
+  - [x] Pivoting
 
 ### 7. Joins
 
@@ -216,6 +216,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - M2. All 516 reference checks across sample and hidden variants, 15 existing examples and 84 concept input/output queries passed. 4 catalog tests passed with local environment loaded.
 - Validated aggregation/functions schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated aggregation/grouping schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated aggregation/conditional schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

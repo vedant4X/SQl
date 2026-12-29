@@ -1,0 +1,93 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1,
+        "completed"
+      ],
+      [
+        2,
+        "completed"
+      ],
+      [
+        1,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-conditional-agg",
+  "oneLine": "A CASE expression chooses each row’s contribution before aggregation.",
+  "explanation": [
+    "A condition selects a branch.",
+    "Returning one for matches and zero elsewhere creates an indicator whose sum counts matches."
+  ],
+  "picture": "Trace this sample through the first query. Only the pending receipt contributes one.",
+  "syntax": "SUM(CASE WHEN test THEN 1 ELSE 0 END)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS waiting FROM orders",
+      "why": "Only the pending receipt contributes one.",
+      "output": {
+        "columns": [
+          "waiting"
+        ],
+        "rows": [
+          [
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,AVG(CASE WHEN status='completed' THEN 1 ELSE 0 END) AS share_done FROM orders GROUP BY customer_id ORDER BY customer_id",
+      "why": "The mean of the indicators divides completed purchases by all purchases per buyer.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "share_done"
+        ],
+        "rows": [
+          [
+            1,
+            "0.5000"
+          ],
+          [
+            2,
+            "1.0000"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "No rows gives NULL for SUM.",
+    "Omitting ELSE makes nonmatches NULL."
+  ],
+  "mistake": {
+    "wrong": "COUNT(CASE WHEN test THEN 1 ELSE 0 END) counts zeros too.",
+    "fix": "Use SUM for indicators or COUNT with an omitted ELSE."
+  },
+  "mysql": "MySQL also accepts SUM(test) but a group of entirely unknown tests gives NULL.",
+  "interview": {
+    "question": "Why retain nonmatching rows?",
+    "answer": "They supply the denominator for a share."
+  },
+  "recall": [
+    "A CASE expression chooses each row’s contribution before aggregation.",
+    "Use SUM for indicators or COUNT with an omitted ELSE.",
+    "No rows gives NULL for SUM."
+  ],
+  "prerequisites": [
+    "tables"
+  ],
+  "related": [
+    "pivoting"
+  ],
+  "input": "SELECT customer_id,status FROM orders ORDER BY order_id"
+}

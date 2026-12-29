@@ -1,0 +1,105 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1,
+        "completed"
+      ],
+      [
+        2,
+        "completed"
+      ],
+      [
+        1,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-conditional-agg",
+  "oneLine": "A pivot turns known categories into separate report columns.",
+  "explanation": [
+    "Each report row represents one grouping key.",
+    "A separate conditional calculation fills the cell for every category at that key."
+  ],
+  "picture": "Trace this sample through the first query. The completed category becomes one column.",
+  "syntax": "SELECT k,SUM(CASE WHEN category='a' THEN x ELSE 0 END) AS a FROM t GROUP BY k",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,SUM(status='completed') AS finished FROM orders GROUP BY customer_id ORDER BY customer_id",
+      "why": "The completed category becomes one column.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "finished"
+        ],
+        "rows": [
+          [
+            1,
+            "1"
+          ],
+          [
+            2,
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,SUM(CASE WHEN status='completed' THEN 1 ELSE 0 END) AS finished,SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS waiting,COUNT(*) AS receipts FROM orders GROUP BY customer_id ORDER BY customer_id",
+      "why": "Compare the sum of the two buckets with each buyer’s total to spot new categories.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "finished",
+          "waiting",
+          "receipts"
+        ],
+        "rows": [
+          [
+            1,
+            "1",
+            "1",
+            2
+          ],
+          [
+            2,
+            "1",
+            "0",
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An absent category yields zero for an existing group.",
+    "An absent buyer needs a driving customer list."
+  ],
+  "mistake": {
+    "wrong": "Group by status too and each category gets a separate row.",
+    "fix": "Group only by the report key and test status inside each measure."
+  },
+  "mysql": "MySQL 8.4 has no PIVOT clause. Fixed columns can use conditional aggregates.",
+  "interview": {
+    "question": "How would you handle unknown categories?",
+    "answer": "Produce a tall grouped report or build an approved column list outside SQL."
+  },
+  "recall": [
+    "A pivot turns known categories into separate report columns.",
+    "Group only by the report key and test status inside each measure.",
+    "An absent category yields zero for an existing group."
+  ],
+  "prerequisites": [
+    "case-aggregates"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT customer_id,status FROM orders ORDER BY order_id"
+}

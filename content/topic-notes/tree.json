@@ -277,6 +277,20 @@
             "title": "WITH ROLLUP"
           }
         ]
+      },
+      {
+        "slug": "conditional",
+        "title": "Conditional",
+        "concepts": [
+          {
+            "slug": "case-aggregates",
+            "title": "CASE inside aggregates"
+          },
+          {
+            "slug": "pivoting",
+            "title": "Pivoting"
+          }
+        ]
       }
     ]
   }

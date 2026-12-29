@@ -115,7 +115,7 @@
     "having-vs-where"
   ],
   "related": [
-    "keys"
+    "case-aggregates"
   ],
   "input": "SELECT customer_id,status FROM orders ORDER BY order_id"
 }
