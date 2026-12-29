@@ -444,5 +444,29 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "ctes",
+    "title": "CTEs",
+    "summary": "Name intermediate results and build sequences one step at a time.",
+    "curriculum": [
+      "ctes"
+    ],
+    "subtopics": [
+      {
+        "slug": "basics",
+        "title": "Basics",
+        "concepts": [
+          {
+            "slug": "single",
+            "title": "Single CTE"
+          },
+          {
+            "slug": "chained",
+            "title": "Chained CTEs"
+          }
+        ]
+      }
+    ]
   }
 ]

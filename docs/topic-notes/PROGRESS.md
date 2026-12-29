@@ -111,8 +111,8 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 ### 10. CTEs
 
 - Basics
-  - [ ] Single CTE
-  - [ ] Chained CTEs
+  - [x] Single CTE
+  - [x] Chained CTEs
 - Recursion
   - [ ] Anchor and recursive parts
   - [ ] Series generation
@@ -224,6 +224,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated set-operations/combining schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated subqueries/shapes schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated subqueries/correlation schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated ctes/basics schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

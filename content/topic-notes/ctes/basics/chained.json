@@ -1,0 +1,110 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "quantity"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1001,
+        2
+      ],
+      [
+        1002,
+        1
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-running-total",
+  "oneLine": "Chained CTEs build a report in named steps.",
+  "explanation": [
+    "A dependency means a later calculation reads an earlier result.",
+    "State the unit of each step so a line total becomes a basket total before it becomes buyer spend."
+  ],
+  "picture": "Trace this sample through the first query. The second step combines priced lines into receipts.",
+  "syntax": "WITH a AS (SELECT x FROM t), b AS (SELECT x FROM a) SELECT x FROM b",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH amounts AS (SELECT order_id,quantity*unit_price AS cost FROM order_items), totals AS (SELECT order_id,SUM(cost) AS due FROM amounts GROUP BY order_id) SELECT * FROM totals ORDER BY order_id",
+      "why": "The second step combines priced lines into receipts.",
+      "output": {
+        "columns": [
+          "order_id",
+          "due"
+        ],
+        "rows": [
+          [
+            1001,
+            "210.00"
+          ],
+          [
+            1002,
+            "300.00"
+          ],
+          [
+            1003,
+            "45.00"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH baskets AS (SELECT order_id,SUM(quantity*unit_price) AS due FROM order_items GROUP BY order_id), buyers AS (SELECT customer_id,SUM(due) AS spend FROM orders JOIN baskets USING(order_id) GROUP BY customer_id) SELECT customer_id,spend,SUM(spend) OVER() AS overall FROM buyers ORDER BY customer_id",
+      "why": "A window repeats the overall total without removing either buyer.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "spend",
+          "overall"
+        ],
+        "rows": [
+          [
+            1,
+            "255.00",
+            "555.00"
+          ],
+          [
+            2,
+            "300.00",
+            "555.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A zero-row first stage can empty later joins.",
+    "A later stage can selectively discard groups."
+  ],
+  "mistake": {
+    "wrong": "Refer forward to a later alias and the name may be unresolved.",
+    "fix": "Declare dependencies first and separate definitions with commas."
+  },
+  "mysql": "MySQL allows one WITH clause per query level with several comma-separated definitions.",
+  "interview": {
+    "question": "How would you debug a wrong total?",
+    "answer": "Select each named stage in turn and check row counts and totals."
+  },
+  "recall": [
+    "Chained CTEs build a report in named steps.",
+    "Declare dependencies first and separate definitions with commas.",
+    "A zero-row first stage can empty later joins."
+  ],
+  "prerequisites": [
+    "single"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+}

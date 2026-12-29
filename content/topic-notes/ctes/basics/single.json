@@ -1,0 +1,92 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1,
+        "completed"
+      ],
+      [
+        2,
+        "completed"
+      ],
+      [
+        1,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-conditional-agg",
+  "oneLine": "A common table expression gives one query result a name for a single statement.",
+  "explanation": [
+    "WITH introduces the name before the main query.",
+    "The main query can then read the intermediate rows as a table with a defined purpose."
+  ],
+  "picture": "Trace this sample through the first query. The named list contains completed receipts.",
+  "syntax": "WITH x AS (SELECT k FROM t) SELECT k FROM x",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH done AS (SELECT order_id FROM orders WHERE status='completed') SELECT order_id FROM done ORDER BY order_id",
+      "why": "The named list contains completed receipts.",
+      "output": {
+        "columns": [
+          "order_id"
+        ],
+        "rows": [
+          [
+            1001
+          ],
+          [
+            1002
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH visits AS (SELECT customer_id,COUNT(*) AS n FROM orders GROUP BY customer_id) SELECT customer_id,n FROM visits WHERE n>(SELECT AVG(n) FROM visits) ORDER BY customer_id",
+      "why": "Two references use the same buyer totals to find above-average frequency.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "n"
+        ],
+        "rows": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An empty named result has no rows.",
+    "Scope ends at the statement boundary."
+  ],
+  "mistake": {
+    "wrong": "Query the CTE again after a terminator and its name is gone.",
+    "fix": "Keep all consumers within the same statement."
+  },
+  "mysql": "MySQL 8.4 can merge a simple CTE or materialize an intermediate result.",
+  "interview": {
+    "question": "How is this different from a view?",
+    "answer": "The name exists only for the containing statement."
+  },
+  "recall": [
+    "A common table expression gives one query result a name for a single statement.",
+    "Keep all consumers within the same statement.",
+    "An empty named result has no rows."
+  ],
+  "prerequisites": [
+    "choosing-columns"
+  ],
+  "related": [
+    "chained"
+  ],
+  "input": "SELECT customer_id,status FROM orders ORDER BY order_id"
+}
