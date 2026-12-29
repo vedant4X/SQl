@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "foundations",
+    "title": "Foundations",
+    "summary": "Identify what one row represents and how its values are stored.",
+    "curriculum": [
+      "select-basics"
+    ],
+    "subtopics": [
+      {
+        "slug": "relational-model",
+        "title": "Relational model",
+        "concepts": [
+          {
+            "slug": "tables",
+            "title": "Tables, rows and columns"
+          }
+        ]
+      }
+    ]
+  }
+]

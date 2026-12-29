@@ -19,7 +19,7 @@ test("shows Interview and Notes in desktop or mobile navigation while Playground
 });
 
 test("searches notes and follows Now solve to the practice IDE", async ({ page }) => {
-  await page.goto("/notes");
+  await page.goto("/notes/interview");
   const search = page.getByRole("searchbox", { name: "Search notes" });
   await search.fill("no matching pattern");
   await expect(page.getByText("No notes match this search.")).toBeVisible();

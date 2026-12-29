@@ -1,0 +1,87 @@
+{
+  "oneLine": "A table stores facts in rows. Each column names a property of those facts.",
+  "explanation": [
+    "A database groups related tables. Every column has a type, such as an integer for an ID or a date for a purchase day. Each row holds the values for one observation. In orders that observation is a purchase. In order_items it is one product on a purchase.",
+    "Ask what a row counts before doing arithmetic. This level of detail is called the grain. SELECT chooses which columns appear. Leaving out an identifier can make different rows look identical."
+  ],
+  "picture": "A receipt has a header and several lines. Compare the order numbers with the number of lines on each receipt.",
+  "before": {"columns": ["order_id", "customer_id", "status"], "rows": [[1001, 1, "completed"], [1002, 2, "completed"], [1003, 1, "pending"]]},
+  "syntax": "SELECT column_name, another_column FROM table_name",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id, customer_id FROM orders ORDER BY order_id",
+      "why": "Customer 1 appears twice because two different order IDs belong to the same shopper.",
+      "output": {
+        "columns": [
+          "order_id",
+          "customer_id"
+        ],
+        "rows": [
+          [
+            1001,
+            1
+          ],
+          [
+            1002,
+            2
+          ],
+          [
+            1003,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id, COUNT(*) AS line_count, SUM(quantity) AS units FROM order_items GROUP BY order_id ORDER BY order_id",
+      "why": "Order 1001 has two lines. One line contains two units, so the basket has three units. GROUP BY collects rows with the same order ID before counting.",
+      "output": {
+        "columns": [
+          "order_id",
+          "line_count",
+          "units"
+        ],
+        "rows": [
+          [
+            1001,
+            2,
+            "3"
+          ],
+          [
+            1002,
+            1,
+            "1"
+          ],
+          [
+            1003,
+            1,
+            "1"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An empty table still has columns.",
+    "Two products with the same quantity remain two separate lines."
+  ],
+  "mistake": {
+    "wrong": "Count the rows of order_items as orders. A basket with two products contributes twice.",
+    "fix": "Count orders in the orders table or count distinct order IDs across lines."
+  },
+  "mysql": "MySQL 8.4 gives no display order guarantee without ORDER BY, even when a primary key identifies each row.",
+  "interview": {
+    "question": "What does one row represent in a basket report?",
+    "answer": "I specify whether the report needs one row per order, per product on an order, or per individual unit. That choice determines whether I count rows, distinct keys or quantities."
+  },
+  "recall": [
+    "Name the row grain.",
+    "Find its identifier.",
+    "Choose a measure at that grain."
+  ],
+  "prerequisites": [],
+  "related": [],
+  "pattern": "iv-duplicates"
+}

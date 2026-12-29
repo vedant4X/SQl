@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
+import { NotesShell } from "@/components/notes/notes-shell";
+import { NoteTable } from "@/components/notes/note-table";
+import { TopicLayout, OnThisPage, sectionId } from "@/components/notes/topic-layout";
+import { coreNotes } from "@/server/notes/topics";
 import { NoteCode } from "@/components/notes/note-code";
 import { BRAND_NAME } from "@/config/brand";
 import { INTERVIEW_LEVELS } from "@/config/interview";
@@ -26,40 +28,16 @@ export async function generateMetadata({ params }: NotePageProps): Promise<Metad
 
 function NoteSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="min-w-0 space-y-3">
+    <section id={sectionId(title)} className="scroll-mt-24 min-w-0 space-y-3">
       <h2 className="text-xl font-bold text-text">{title}</h2>
       {children}
     </section>
   );
 }
 
-function NoteTable({ label, columns, rows }: {
-  label: string;
-  columns: string[];
-  rows: Array<Array<string | number | null>>;
-}) {
-  return (
-    <div role="region" aria-label={label} tabIndex={0} className="min-w-0 overflow-x-auto rounded-xl border border-border bg-surface focus-ring">
-      <table className="w-full border-collapse text-left text-sm">
-        <caption className="p-3 text-left font-semibold text-text">{label}</caption>
-        <thead className="bg-surface-raised text-text">
-          <tr>{columns.map((column) => <th key={column} scope="col" className="px-3 py-2 whitespace-nowrap">{column}</th>)}</tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {rows.map((row, rowIndex) => (
-            <tr key={rowIndex}>
-              {row.map((cell, columnIndex) => <td key={columnIndex} className="px-3 py-2 whitespace-nowrap">{cell ?? "NULL"}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 export default async function NotePage({ params }: NotePageProps) {
   const { slug } = await params;
-  const notes = getNotes();
+  const notes = getNotes().filter(item => item.slug.startsWith("iv-") === slug.startsWith("iv-"));
   const index = notes.findIndex((item) => item.slug === slug);
   const note = notes[index];
   if (!note) notFound();
@@ -68,13 +46,11 @@ export default async function NotePage({ params }: NotePageProps) {
   const next = notes[index + 1];
   const questions = getInterviewQuestions().filter((question) => note.questions.includes(question.slug));
 
-  return (
-    <div className="min-h-screen flex flex-col bg-bg text-text">
-      <Navbar />
-      <main id="main-content" className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-10 md:py-14">
-        <Link href="/notes" className="rounded text-sm font-semibold text-accent-ink hover:underline focus-ring">All SQL notes</Link>
+  const entry = coreNotes.find(item => item.slug === slug);
+  const body = (
         <article className="mt-4 space-y-8 break-words leading-relaxed text-text-muted">
           <h1 className="border-b border-border pb-5 text-3xl sm:text-4xl font-bold tracking-tight text-text">{note.title}</h1>
+          {entry && <OnThisPage sections={["In one line","Picture it","Use it when","Template","Worked example","Why it works","Traps","Say this in the interview","30-second recall","Now solve"]} />}
           <NoteSection title="In one line"><p>{note.oneLine}</p></NoteSection>
           <NoteSection title="Picture it">
             <p>{note.picture.text}</p>
@@ -120,12 +96,19 @@ export default async function NotePage({ params }: NotePageProps) {
             </ul>
           </NoteSection>
         </article>
+  );
+  if (entry) return <TopicLayout moduleSlug={entry.module} entry={entry}>{body}</TopicLayout>;
+
+  return (
+    <NotesShell section="interview">
+      <div className="mx-auto max-w-3xl">
+        <Link href="/notes" className="text-accent-ink hover:underline focus-ring">All SQL notes</Link>
+        {body}
         <nav aria-label="Adjacent notes" className="mt-10 grid gap-4 border-t border-border pt-5 sm:grid-cols-2">
           {previous && <Link rel="prev" href={"/notes/" + previous.slug} className="rounded text-accent-ink hover:underline focus-ring">← Previous · {previous.title}</Link>}
           {next && <Link rel="next" href={"/notes/" + next.slug} className="rounded text-accent-ink hover:underline focus-ring sm:col-start-2 sm:text-right">Next · {next.title} →</Link>}
         </nav>
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </NotesShell>
   );
 }

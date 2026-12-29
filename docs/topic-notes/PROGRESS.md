@@ -1,0 +1,209 @@
+# SQL Topic Notes progress
+
+Base `origin/master` at `5dd3990`. The original validator walks content/notes recursively and requires 15 notes. The 12 pattern notes and three core notes keep their original URLs. There are 113 topic entries including three core links, giving 110 new files. The curriculum has 12 topics. For modules without a direct match, practice points to an adjacent read-only skill.
+
+### 1. Foundations
+
+- Relational model
+  - [x] Tables, rows and columns
+  - [ ] Primary and foreign keys
+  - [ ] Relationships
+- Data types
+  - [ ] Numbers
+  - [ ] Strings
+  - [ ] Date and time
+  - [ ] NULL
+- Query basics
+  - [ ] Statement categories
+  - [ ] Logical execution order (existing link)
+
+### 2. SELECT
+
+- Projection
+  - [ ] Choosing columns
+  - [ ] Aliases
+  - [ ] Expressions and arithmetic
+- Operators
+  - [ ] Integer and decimal division
+  - [ ] Operator precedence
+
+### 3. Filtering
+
+- Predicates
+  - [ ] Comparisons
+  - [ ] BETWEEN
+  - [ ] IN
+  - [ ] LIKE and wildcards
+- Logic
+  - [ ] AND, OR, NOT
+  - [ ] Three-valued logic
+  - [ ] IS NULL and <=>
+
+### 4. DISTINCT
+
+- Deduplication
+  - [ ] One column
+  - [ ] Several columns
+  - [ ] DISTINCT vs GROUP BY
+
+### 5. Sorting and pagination
+
+- ORDER BY
+  - [ ] Multiple keys
+  - [ ] NULL ordering
+  - [ ] Tiebreakers
+- LIMIT
+  - [ ] LIMIT and OFFSET
+  - [ ] Keyset pagination
+
+### 6. Aggregation
+
+- Functions
+  - [ ] COUNT forms
+  - [ ] SUM and AVG
+  - [ ] MIN and MAX
+  - [ ] GROUP_CONCAT
+- Grouping
+  - [ ] GROUP BY
+  - [ ] ONLY_FULL_GROUP_BY
+  - [ ] HAVING vs WHERE
+  - [ ] WITH ROLLUP
+- Conditional
+  - [ ] CASE inside aggregates
+  - [ ] Pivoting
+
+### 7. Joins
+
+- Basic
+  - [ ] INNER JOIN
+  - [ ] LEFT and RIGHT JOIN
+  - [ ] CROSS JOIN
+  - [ ] Join types overview (existing link)
+- Patterns
+  - [ ] Self join
+  - [ ] Anti-join
+  - [ ] Semi-join
+  - [ ] Emulating FULL OUTER JOIN
+- Pitfalls
+  - [ ] ON vs WHERE
+  - [ ] Row multiplication
+  - [ ] NULL keys
+
+### 8. Set operations
+
+- Combining
+  - [ ] UNION vs UNION ALL
+  - [ ] INTERSECT
+  - [ ] EXCEPT
+
+### 9. Subqueries
+
+- Shapes
+  - [ ] Scalar subquery
+  - [ ] Multi-row subquery
+  - [ ] Derived table
+  - [ ] LATERAL
+- Correlation
+  - [ ] Correlated subquery
+  - [ ] EXISTS and NOT EXISTS
+  - [ ] NOT IN with NULL
+
+### 10. CTEs
+
+- Basics
+  - [ ] Single CTE
+  - [ ] Chained CTEs
+- Recursion
+  - [ ] Anchor and recursive parts
+  - [ ] Series generation
+  - [ ] Depth limit
+
+### 11. Window functions
+
+- Basics
+  - [ ] OVER
+  - [ ] PARTITION BY
+  - [ ] Window vs GROUP BY
+- Ranking
+  - [ ] ROW_NUMBER
+  - [ ] RANK and DENSE_RANK
+  - [ ] NTILE
+- Offset
+  - [ ] LAG and LEAD
+  - [ ] FIRST_VALUE and LAST_VALUE
+- Frames
+  - [ ] Running total
+  - [ ] Moving average
+  - [ ] ROWS vs RANGE
+  - [ ] Default frame
+
+### 12. CASE, strings and dates
+
+- Conditional
+  - [ ] CASE
+  - [ ] COALESCE
+  - [ ] NULLIF
+- Strings
+  - [ ] Concatenation
+  - [ ] Substring and position
+  - [ ] Trim, case and padding
+- Dates
+  - [ ] Extracting parts
+  - [ ] Date arithmetic
+  - [ ] Formatting
+  - [ ] Bucketing
+
+### 13. Performance
+
+- Indexes
+  - [ ] B-tree
+  - [ ] Composite and leftmost prefix
+  - [ ] Covering indexes
+  - [ ] Indexes and EXPLAIN (existing link)
+- Plans
+  - [ ] Reading EXPLAIN
+  - [ ] EXPLAIN ANALYZE
+  - [ ] Access types
+- Rewrites
+  - [ ] SARGable predicates
+  - [ ] Filtering early
+
+### 14. Data definition
+
+- Tables
+  - [ ] CREATE and ALTER
+  - [ ] Constraints
+  - [ ] Views
+
+### 15. Data modification and transactions
+
+- DML
+  - [ ] INSERT
+  - [ ] UPDATE
+  - [ ] DELETE vs TRUNCATE vs DROP
+  - [ ] Upsert
+- Transactions
+  - [ ] ACID
+  - [ ] COMMIT, ROLLBACK and SAVEPOINT
+  - [ ] Isolation levels
+  - [ ] Locks and deadlocks
+
+### 16. Database design
+
+- Normalization
+  - [ ] 1NF
+  - [ ] 2NF
+  - [ ] 3NF
+- Modelling
+  - [ ] One-to-many
+  - [ ] Many-to-many
+  - [ ] Denormalization
+
+## Verification
+
+- M1. TypeScript and lint passed. MySQL ran the reference checks, 15 existing examples and 2 new examples.
+
+
+## Blocked
+
+None.

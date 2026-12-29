@@ -1,29 +1,53 @@
 import type { Metadata } from "next";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
-import { NotesIndex } from "@/components/notes/notes-index";
+import Link from "next/link";
+import { ArrowRight, BookOpen, MessagesSquare } from "lucide-react";
+import { NotesShell } from "@/components/notes/notes-shell";
 import { BRAND_NAME } from "@/config/brand";
 import { getNotes } from "@/server/notes/catalog";
+import { entries } from "@/server/notes/topics";
 
 export const metadata: Metadata = {
   title: "SQL Notes - " + BRAND_NAME,
-  description: "Short SQL notes with mental models, working queries, and interview practice.",
+  description: "Study SQL by topic or review a pattern before an interview.",
 };
 
 export default function NotesPage() {
-  const notes = getNotes().map(({ slug, title, pattern, oneLine }) => ({ slug, title, pattern, oneLine }));
+  const options = [
+    {
+      name: "Interview Question Notes",
+      href: "/notes/interview",
+      count: getNotes().filter(note => note.slug.startsWith("iv-")).length,
+      description: "Recognize common question patterns and practice explaining your approach.",
+      Icon: MessagesSquare,
+    },
+    {
+      name: "SQL Topic Notes",
+      href: "/notes/topics",
+      count: entries.length,
+      description: "Explore SQL from your first table to query plans and database design.",
+      Icon: BookOpen,
+    },
+  ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-bg text-text">
-      <Navbar />
-      <main id="main-content" className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-10 md:py-14">
-        <header className="mb-7 border-b border-border pb-6">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">SQL Notes</h1>
-          <p className="mt-3 text-text-muted">Review a pattern, try a worked query, and put it to use in an interview question.</p>
-        </header>
-        <NotesIndex notes={notes} />
-      </main>
-      <Footer />
-    </div>
+    <NotesShell>
+      <h1 className="pt-4 text-3xl sm:text-4xl font-bold tracking-tight">SQL Notes</h1>
+      <ul className="mt-8 grid gap-5 md:grid-cols-2">
+        {options.map(({ name, href, count, description, Icon }) => (
+          <li key={href}>
+            <Link href={href} className="group flex h-full flex-col rounded-card border border-border bg-surface p-6 sm:p-8 hover:border-accent focus-ring">
+              <div className="flex items-center justify-between text-accent-ink">
+                <Icon aria-hidden="true" size={28} />
+                <span className="font-mono text-sm">{count} notes</span>
+              </div>
+              <h2 className="mt-7 flex items-center justify-between gap-3 text-2xl font-bold tracking-tight group-hover:text-accent-ink">
+                {name}<ArrowRight className="shrink-0" aria-hidden="true" />
+              </h2>
+              <p className="mt-3 text-text-muted">{description}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </NotesShell>
   );
 }

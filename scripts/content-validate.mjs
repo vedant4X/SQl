@@ -3,6 +3,7 @@ import path from "node:path";
 import mysql from "mysql2/promise";
 import { z } from "zod";
 import { getCliSslConfig, loadCliEnv } from "./lib/mysql-cli.mjs";
+import { readTree, getEntries, readConcept } from "../src/server/notes/topic-schema.mjs";
 import { noteSchema } from "../src/server/notes/schema.mjs";
 
 loadCliEnv();
@@ -189,6 +190,46 @@ async function validateContent() {
       errors.push(rel + ": " + err.message);
     }
   }
+  const tree = readTree();
+  const entries = getEntries(tree);
+  const topicDir = path.resolve("content/topic-notes");
+  const paths = new Set(getAllQuestionFiles(topicDir).map(file => path.relative(topicDir, file).split(path.sep).join("/")));
+  paths.delete("tree.json");
+  const topicSlugs = new Set(entries.map(entry => entry.slug));
+  const curriculum = new Set(validQuestions.map(({ question }) => question.topic));
+  for (const chapter of tree) {
+    for (const slug of chapter.curriculum) {
+      if (!curriculum.has(slug) || !fs.existsSync(path.join(contentDir, slug))) errors.push("Unknown curriculum topic " + slug);
+    }
+  }
+  const topicExamples = [];
+  for (const entry of entries) {
+    if (entry.existing) {
+      if (!coreNotes.includes(entry.slug) || !noteSlugs.has(entry.slug)) errors.push("Invalid core link " + entry.slug);
+      continue;
+    }
+    const rel = "content/topic-notes/" + entry.file;
+    if (!paths.delete(entry.file) || noteSlugs.has(entry.slug)) {
+      errors.push(rel + ": Missing or duplicate concept");
+      continue;
+    }
+    try {
+      const note = readConcept(entry);
+      if (!patterns.includes(note.pattern) || !noteSlugs.has(note.pattern)) errors.push(rel + ": Unknown pattern");
+      const links = [...note.prerequisites, ...note.related];
+      if (new Set(links).size !== links.length || links.some(slug => slug === entry.slug || !topicSlugs.has(slug))) {
+        errors.push(rel + ": Invalid concept links");
+      }
+      for (const example of note.examples) {
+        if (!fs.existsSync(path.join(datasetsDir, example.dataset, "schema.sql"))) errors.push(rel + ": Unknown dataset");
+        topicExamples.push({ rel, example });
+      }
+    } catch (err) {
+      errors.push(rel + ": " + err.message);
+    }
+  }
+  for (const file of paths) errors.push("Unlisted concept file " + file);
+
   const expectedNotes = [...patterns, ...coreNotes];
   if (noteSlugs.size !== expectedNotes.length || expectedNotes.some((slug) => !noteSlugs.has(slug))) {
     errors.push("Expected one note per interview pattern and three core notes");
@@ -299,19 +340,22 @@ async function validateContent() {
         }
       }
       console.log("Testing " + validNotes.length + " note examples on MySQL sample datasets...");
-      for (const { rel, note } of validNotes) {
+      console.log("Checking " + topicExamples.length + " topic examples on MySQL sample datasets...");
+      const examples = validNotes.map(({ rel, note }) => ({ rel, example: note.example }));
+      for (const { rel, example } of [...examples, ...topicExamples]) {
         try {
-          await conn.query("USE ??", ["ds_" + note.example.dataset + "_sample"]);
+          await conn.query("USE ??", ["ds_" + example.dataset + "_sample"]);
           await conn.query("SET SESSION max_execution_time = 5000");
           await conn.query("START TRANSACTION READ ONLY");
-          const [rows, fields] = await conn.query({ sql: note.example.query, rowsAsArray: true });
+          const [rows, fields] = await conn.query({ sql: example.query, rowsAsArray: true });
           await conn.query("ROLLBACK");
 
           const normalize = (values) => values.map((value) => value == null ? null : String(value));
           const columns = fields.map((field) => field.name);
           const actual = rows.slice(0, 5).map(normalize);
-          const expected = note.example.output;
-          if (JSON.stringify(columns) !== JSON.stringify(expected.columns) ||
+          const expected = example.output;
+          if ((rel.startsWith("content/topic-notes/") && rows.length !== expected.rows.length) ||
+              JSON.stringify(columns) !== JSON.stringify(expected.columns) ||
               JSON.stringify(actual) !== JSON.stringify(expected.rows.map(normalize))) {
             errors.push(rel + ": Worked example differs from the published sample output");
           }

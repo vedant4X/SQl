@@ -4,6 +4,7 @@ import { wgslTurbopackRule } from "@vgpu/wgsl/next";
 
 const questionContent = ["./content/questions/**/*", "./content/interview/**/*"];
 const notesContent = ["./content/notes/**/*"];
+const topicContent = [...notesContent, "./content/topic-notes/**/*"];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -28,8 +29,8 @@ const nextConfig = {
     "/practice/**/*": [...questionContent, ...notesContent],
     "/dashboard": [...questionContent, ...notesContent],
     "/interview": [...questionContent, ...notesContent],
-    "/notes": [...questionContent, ...notesContent],
-    "/notes/**/*": [...questionContent, ...notesContent],
+    "/notes": [...questionContent, ...topicContent],
+    "/notes/**/*": [...questionContent, ...topicContent],
     "/playground": ["./content/questions/**/*"],
   },
   outputFileTracingExcludes: {
