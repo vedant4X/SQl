@@ -1,0 +1,99 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "order_date"
+    ],
+    "rows": [
+      [
+        1001,
+        "2023-10-01"
+      ],
+      [
+        1002,
+        "2023-10-05"
+      ],
+      [
+        1003,
+        "2023-10-10"
+      ]
+    ]
+  },
+  "pattern": "iv-period-change",
+  "oneLine": "A searchable predicate gives an index a boundary it can look up directly.",
+  "explanation": [
+    "A predicate is a condition on a row.",
+    "A sargable predicate exposes a search argument such as a date range so an ordered index has useful endpoints."
+  ],
+  "picture": "Trace this sample through the first query. Extracting a year describes the desired receipts but adds a calculation around the field.",
+  "syntax": "WHERE d>=start_day AND d<next_day",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id FROM orders WHERE YEAR(order_date)=2023 ORDER BY order_id",
+      "why": "Extracting a year describes the desired receipts but adds a calculation around the field.",
+      "output": {
+        "columns": [
+          "order_id"
+        ],
+        "rows": [
+          [
+            1001
+          ],
+          [
+            1002
+          ],
+          [
+            1003
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,COUNT(*) AS purchases FROM orders WHERE order_date>='2023-01-01' AND order_date<'2024-01-01' GROUP BY customer_id ORDER BY customer_id",
+      "why": "Typed boundaries keep the column directly comparable while summarizing the same year.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "purchases"
+        ],
+        "rows": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An exclusive end admits fractional seconds on the last day.",
+    "NULL dates pass neither form."
+  ],
+  "mistake": {
+    "wrong": "Wrap every event in DATE_FORMAT to compare a year and lose a direct range on the raw date key.",
+    "fix": "Move the calculation to constant boundaries and inspect the plan."
+  },
+  "mysql": "MySQL supports functional key parts on eligible expressions from 8.0.13. An expression index can change the access options.",
+  "interview": {
+    "question": "Does an eligible predicate guarantee index use?",
+    "answer": "Cost estimates can still favor a scan."
+  },
+  "recall": [
+    "A searchable predicate gives an index a boundary it can look up directly.",
+    "Move the calculation to constant boundaries and inspect the plan.",
+    "An exclusive end admits fractional seconds on the last day."
+  ],
+  "prerequisites": [
+    "comparisons"
+  ],
+  "related": [
+    "filter-early"
+  ],
+  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+}

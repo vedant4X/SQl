@@ -1,0 +1,99 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "quantity"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1001,
+        2
+      ],
+      [
+        1002,
+        1
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-conditional-agg",
+  "oneLine": "Apply eligible restrictions before expensive expansion or summary work.",
+  "explanation": [
+    "A selective filter leaves a small fraction of its input.",
+    "Reducing the rows entering a join or summary can lower work if the restriction preserves the requested meaning."
+  ],
+  "picture": "Trace this sample through the first query. Only the multi-unit line remains.",
+  "syntax": "WHERE condition GROUP BY k",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,quantity FROM order_items WHERE quantity>=2 ORDER BY order_id,product_id",
+      "why": "Only the multi-unit line remains.",
+      "output": {
+        "columns": [
+          "order_id",
+          "quantity"
+        ],
+        "rows": [
+          [
+            1001,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT o.customer_id,SUM(i.quantity*i.unit_price) AS settled FROM (SELECT order_id,customer_id FROM orders WHERE status='completed') o JOIN order_items i USING(order_id) GROUP BY o.customer_id ORDER BY o.customer_id",
+      "why": "Pending receipts are outside the measure and their lines are unnecessary.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "settled"
+        ],
+        "rows": [
+          [
+            1,
+            "210.00"
+          ],
+          [
+            2,
+            "300.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An outer join can require preserving a filtered parent.",
+    "Top results can change if filtering crosses a limit."
+  ],
+  "mistake": {
+    "wrong": "Push a filter on a window result into its source and the comparison group changes.",
+    "fix": "Move only tests whose inputs and meaning survive the move."
+  },
+  "mysql": "MySQL can push eligible outer conditions into derived tables but LIMIT restricts this optimization.",
+  "interview": {
+    "question": "Will writing a subquery force earlier work?",
+    "answer": "The optimizer can merge it. Compare the plans and result sets."
+  },
+  "recall": [
+    "Apply eligible restrictions before expensive expansion or summary work.",
+    "Move only tests whose inputs and meaning survive the move.",
+    "An outer join can require preserving a filtered parent."
+  ],
+  "prerequisites": [
+    "sargable"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+}

@@ -686,6 +686,20 @@
             "title": "Access types"
           }
         ]
+      },
+      {
+        "slug": "rewrites",
+        "title": "Rewrites",
+        "concepts": [
+          {
+            "slug": "sargable",
+            "title": "SARGable predicates"
+          },
+          {
+            "slug": "filter-early",
+            "title": "Filtering early"
+          }
+        ]
       }
     ]
   }
