@@ -19,7 +19,7 @@
       ]
     ]
   },
-  "pattern": "iv-anti-join",
+  "pattern": "iv-duplicates",
   "oneLine": "An inner join returns each pair that satisfies a match condition.",
   "explanation": [
     "A join relates two sources in one result.",

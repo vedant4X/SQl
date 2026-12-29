@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "customer_id"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1002,
+        2
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-null-traps",
+  "oneLine": "NULLIF maps a designated value to NULL and otherwise returns the first input.",
+  "explanation": [
+    "A sentinel is a special code standing for absence.",
+    "Converting that code to NULL lets regular aggregate rules ignore the observation."
+  ],
+  "picture": "Trace this sample through the first query. Masking buyer 1 leaves only buyer 2 visible.",
+  "syntax": "NULLIF(x,marker)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,NULLIF(customer_id,1) AS other_buyer FROM orders ORDER BY order_id",
+      "why": "Masking buyer 1 leaves only buyer 2 visible.",
+      "output": {
+        "columns": [
+          "order_id",
+          "other_buyer"
+        ],
+        "rows": [
+          [
+            1001,
+            null
+          ],
+          [
+            1002,
+            2
+          ],
+          [
+            1003,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id,COUNT(o.order_id)/NULLIF(COUNT(DISTINCT o.order_date),0) AS per_active_day FROM customers c LEFT JOIN orders o USING(customer_id) GROUP BY c.customer_id ORDER BY c.customer_id",
+      "why": "An inactive shopper has zero active days and an undefined ratio.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "per_active_day"
+        ],
+        "rows": [
+          [
+            1,
+            "1.0000"
+          ],
+          [
+            2,
+            "1.0000"
+          ],
+          [
+            3,
+            null
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "NULL as first input stays NULL.",
+    "A missing second input cannot establish equality."
+  ],
+  "mistake": {
+    "wrong": "Mask genuine zero revenue to avoid a zero divisor and valid measurements disappear.",
+    "fix": "Guard just the denominator of the ratio."
+  },
+  "mysql": "MySQL can evaluate the first NULLIF expression twice when inputs differ. Prefer stable expressions.",
+  "interview": {
+    "question": "Does NULLIF(x,NULL) clear x?",
+    "answer": "A known x remains because ordinary equality with NULL is unknown."
+  },
+  "recall": [
+    "NULLIF maps a designated value to NULL and otherwise returns the first input.",
+    "Guard just the denominator of the ratio.",
+    "NULL as first input stays NULL."
+  ],
+  "prerequisites": [
+    "coalesce"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT order_id,customer_id FROM orders ORDER BY order_id"
+}

@@ -140,9 +140,9 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 ### 12. CASE, strings and dates
 
 - Conditional
-  - [ ] CASE
-  - [ ] COALESCE
-  - [ ] NULLIF
+  - [x] CASE
+  - [x] COALESCE
+  - [x] NULLIF
 - Strings
   - [ ] Concatenation
   - [ ] Substring and position
@@ -231,6 +231,8 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated window-functions/ranking schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated window-functions/offset schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated window-functions/frames schema and read sample inputs and both outputs per new lesson from MySQL.
+- M3 CodeRabbit completed with no confirmed findings. Inspected the suggested anti-join link. Links route to independent interview notes. Use the duplicate pattern for inner join multiplicity.
+- Validated case-strings-dates/conditional schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1001,
+        "completed"
+      ],
+      [
+        1002,
+        "completed"
+      ],
+      [
+        1003,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-conditional-agg",
+  "oneLine": "CASE returns the value of the first branch whose condition succeeds.",
+  "explanation": [
+    "A branch associates a condition with an answer.",
+    "Simple CASE compares one input with several values while searched CASE gives each branch its own predicate."
+  ],
+  "picture": "Trace this sample through the first query. Only one receipt gets the waiting label.",
+  "syntax": "CASE WHEN test THEN result ELSE fallback END",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,CASE status WHEN 'pending' THEN 'wait' ELSE 'review' END AS action_name FROM orders ORDER BY order_id",
+      "why": "Only one receipt gets the waiting label.",
+      "output": {
+        "columns": [
+          "order_id",
+          "action_name"
+        ],
+        "rows": [
+          [
+            1001,
+            "review"
+          ],
+          [
+            1002,
+            "review"
+          ],
+          [
+            1003,
+            "wait"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,CASE WHEN status='pending' THEN 'hold' WHEN customer_id=1 THEN 'priority' ELSE 'standard' END AS queue_name FROM orders ORDER BY order_id",
+      "why": "Buyer 1 can qualify for both rules and the hold rule wins.",
+      "output": {
+        "columns": [
+          "order_id",
+          "queue_name"
+        ],
+        "rows": [
+          [
+            1001,
+            "priority"
+          ],
+          [
+            1002,
+            "standard"
+          ],
+          [
+            1003,
+            "hold"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An omitted ELSE yields NULL when nothing matches.",
+    "An unknown test passes control to the next branch."
+  ],
+  "mistake": {
+    "wrong": "Put the general buyer rule first and a pending purchase escapes review.",
+    "fix": "Place the more specific exception first."
+  },
+  "mysql": "MySQL derives a common result type across CASE result branches.",
+  "interview": {
+    "question": "How would you label a missing status?",
+    "answer": "Use searched CASE with WHEN status IS NULL."
+  },
+  "recall": [
+    "CASE returns the value of the first branch whose condition succeeds.",
+    "Place the more specific exception first.",
+    "An omitted ELSE yields NULL when nothing matches."
+  ],
+  "prerequisites": [
+    "count"
+  ],
+  "related": [
+    "coalesce"
+  ],
+  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+}

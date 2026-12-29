@@ -569,5 +569,33 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "case-strings-dates",
+    "title": "CASE, strings and dates",
+    "summary": "Build labels, handle missing values and calculate calendar periods.",
+    "curriculum": [
+      "case-strings-dates"
+    ],
+    "subtopics": [
+      {
+        "slug": "conditional",
+        "title": "Conditional",
+        "concepts": [
+          {
+            "slug": "case",
+            "title": "CASE"
+          },
+          {
+            "slug": "coalesce",
+            "title": "COALESCE"
+          },
+          {
+            "slug": "nullif",
+            "title": "NULLIF"
+          }
+        ]
+      }
+    ]
   }
 ]

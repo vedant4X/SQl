@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1001,
+        "completed"
+      ],
+      [
+        1002,
+        "completed"
+      ],
+      [
+        1003,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-null-traps",
+  "oneLine": "COALESCE chooses the first known value from an ordered list.",
+  "explanation": [
+    "A fallback supplies an alternative when information is missing.",
+    "Candidates are checked from left to right and an empty string already qualifies as known."
+  ],
+  "picture": "Trace this sample through the first query. A masked status falls back to awaiting.",
+  "syntax": "COALESCE(primary_value,backup_value,default_value)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,COALESCE(NULLIF(status,'pending'),'awaiting') AS label FROM orders ORDER BY order_id",
+      "why": "A masked status falls back to awaiting.",
+      "output": {
+        "columns": [
+          "order_id",
+          "label"
+        ],
+        "rows": [
+          [
+            1001,
+            "completed"
+          ],
+          [
+            1002,
+            "completed"
+          ],
+          [
+            1003,
+            "awaiting"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id,COALESCE(SUM(p.amount),0) AS received FROM customers c LEFT JOIN orders o USING(customer_id) LEFT JOIN payments p USING(order_id) GROUP BY c.customer_id ORDER BY c.customer_id",
+      "why": "The shopper without any payment gets a display total of zero.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "received"
+        ],
+        "rows": [
+          [
+            1,
+            "210.00"
+          ],
+          [
+            2,
+            "300.00"
+          ],
+          [
+            3,
+            "0.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "All missing candidates return NULL.",
+    "A real zero stops the search."
+  ],
+  "mistake": {
+    "wrong": "Fill missing measurements before AVG and the denominator increases.",
+    "fix": "Apply a reporting fallback after aggregation when absence is unmeasured."
+  },
+  "mysql": "MySQL IFNULL takes two arguments while COALESCE can chain more.",
+  "interview": {
+    "question": "How can blank text fall through?",
+    "answer": "Normalize blanks with NULLIF before choosing a replacement."
+  },
+  "recall": [
+    "COALESCE chooses the first known value from an ordered list.",
+    "Apply a reporting fallback after aggregation when absence is unmeasured.",
+    "All missing candidates return NULL."
+  ],
+  "prerequisites": [
+    "case"
+  ],
+  "related": [
+    "nullif"
+  ],
+  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+}
