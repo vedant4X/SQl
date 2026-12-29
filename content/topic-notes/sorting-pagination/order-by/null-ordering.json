@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1001,
+        "completed"
+      ],
+      [
+        1002,
+        "completed"
+      ],
+      [
+        1003,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-null-traps",
+  "oneLine": "Sort by a missing-value flag to choose where unknowns appear.",
+  "explanation": [
+    "A flag is a value with two states.",
+    "Testing IS NULL gives a higher numeric flag to missing entries so ascending flags put known entries first."
+  ],
+  "picture": "Trace this sample through the first query. The masked pending entry sorts first.",
+  "syntax": "ORDER BY x IS NULL,x,id",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,NULLIF(status,'pending') AS label FROM orders ORDER BY label,order_id",
+      "why": "The masked pending entry sorts first.",
+      "output": {
+        "columns": [
+          "order_id",
+          "label"
+        ],
+        "rows": [
+          [
+            1003,
+            null
+          ],
+          [
+            1001,
+            "completed"
+          ],
+          [
+            1002,
+            "completed"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,NULLIF(status,'pending') AS label FROM orders ORDER BY label IS NULL,label,order_id",
+      "why": "The flag sends the same row to the end while preserving alphabetical labels.",
+      "output": {
+        "columns": [
+          "order_id",
+          "label"
+        ],
+        "rows": [
+          [
+            1001,
+            "completed"
+          ],
+          [
+            1002,
+            "completed"
+          ],
+          [
+            1003,
+            null
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "All missing labels tie.",
+    "An empty string stays in the known group."
+  ],
+  "mistake": {
+    "wrong": "Substitute a high letter and a real value may sort beyond it.",
+    "fix": "Sort on the explicit absence flag."
+  },
+  "mysql": "MySQL sorts NULL first ascending and last descending and lacks the NULLS LAST modifier.",
+  "interview": {
+    "question": "Can unknowns lead a descending list?",
+    "answer": "Sort IS NULL descending before the descending value."
+  },
+  "recall": [
+    "Sort by a missing-value flag to choose where unknowns appear.",
+    "Sort on the explicit absence flag.",
+    "All missing labels tie."
+  ],
+  "prerequisites": [
+    "multiple-keys"
+  ],
+  "related": [
+    "tiebreakers"
+  ],
+  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+}

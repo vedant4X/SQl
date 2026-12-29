@@ -1,0 +1,111 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "order_date"
+    ],
+    "rows": [
+      [
+        1,
+        "2023-10-01"
+      ],
+      [
+        2,
+        "2023-10-05"
+      ],
+      [
+        1,
+        "2023-10-10"
+      ]
+    ]
+  },
+  "pattern": "iv-top-n-group",
+  "oneLine": "Each additional sort key decides ties left by earlier keys.",
+  "explanation": [
+    "A sort key is a value used to compare two result rows.",
+    "ASC puts smaller values first and DESC puts larger values first for that particular key."
+  ],
+  "picture": "Trace this sample through the first query. Customer 1 gets the newer receipt first.",
+  "syntax": "ORDER BY a ASC,b DESC,id",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,order_date FROM orders ORDER BY customer_id,order_date DESC,order_id",
+      "why": "Customer 1 gets the newer receipt first.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "order_date"
+        ],
+        "rows": [
+          [
+            1,
+            "2023-10-10"
+          ],
+          [
+            1,
+            "2023-10-01"
+          ],
+          [
+            2,
+            "2023-10-05"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,status,COUNT(*) AS purchases FROM orders GROUP BY customer_id,status ORDER BY purchases DESC,customer_id,status",
+      "why": "Equal counts fall back to customer and then status.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "status",
+          "purchases"
+        ],
+        "rows": [
+          [
+            1,
+            "completed",
+            1
+          ],
+          [
+            1,
+            "pending",
+            1
+          ],
+          [
+            2,
+            "completed",
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "One key can settle every pair.",
+    "Text comparison follows the collation."
+  ],
+  "mistake": {
+    "wrong": "Write ORDER BY a,b DESC expecting descending a too.",
+    "fix": "Specify direction on each key independently."
+  },
+  "mysql": "MySQL defaults each unspecified direction to ASC.",
+  "interview": {
+    "question": "Why include a final identifier?",
+    "answer": "It makes equal report values reproducible."
+  },
+  "recall": [
+    "Each additional sort key decides ties left by earlier keys.",
+    "Specify direction on each key independently.",
+    "One key can settle every pair."
+  ],
+  "prerequisites": [
+    "distinct-vs-group-by"
+  ],
+  "related": [
+    "null-ordering"
+  ],
+  "input": "SELECT customer_id,order_date FROM orders ORDER BY order_id"
+}

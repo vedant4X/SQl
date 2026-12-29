@@ -1,0 +1,111 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1001,
+        "completed"
+      ],
+      [
+        1002,
+        "completed"
+      ],
+      [
+        1003,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-top-n-group",
+  "oneLine": "A tiebreaker is a secondary value that separates equal sort values.",
+  "explanation": [
+    "An order is total when every distinct row has a definite position.",
+    "Appending a unique key produces that guarantee even when two purchases have the same status."
+  ],
+  "picture": "Trace this sample through the first query. The earlier ID wins the completed tie.",
+  "syntax": "ORDER BY score DESC,id ASC",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,status FROM orders ORDER BY status,order_id",
+      "why": "The earlier ID wins the completed tie.",
+      "output": {
+        "columns": [
+          "order_id",
+          "status"
+        ],
+        "rows": [
+          [
+            1001,
+            "completed"
+          ],
+          [
+            1002,
+            "completed"
+          ],
+          [
+            1003,
+            "pending"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,order_id,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY order_date DESC,order_id DESC) AS pos FROM orders ORDER BY customer_id,pos",
+      "why": "A separate sequence numbers each buyer’s receipts. The larger ID wins on a shared date.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "order_id",
+          "pos"
+        ],
+        "rows": [
+          [
+            1,
+            1003,
+            1
+          ],
+          [
+            1,
+            1001,
+            2
+          ],
+          [
+            2,
+            1002,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A join can repeat a previously unique ID.",
+    "A tie on every expression has arbitrary order."
+  ],
+  "mistake": {
+    "wrong": "Add the ID inside RANK and equal scores stop sharing ranks.",
+    "fix": "Keep business ranking separate from presentation order."
+  },
+  "mysql": "MySQL can order tied rows differently when LIMIT changes its plan.",
+  "interview": {
+    "question": "Which key belongs last?",
+    "answer": "A stable unique key at the output grain."
+  },
+  "recall": [
+    "A tiebreaker is a secondary value that separates equal sort values.",
+    "Keep business ranking separate from presentation order.",
+    "A join can repeat a previously unique ID."
+  ],
+  "prerequisites": [
+    "null-ordering"
+  ],
+  "related": [
+    "offset"
+  ],
+  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+}

@@ -49,9 +49,9 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 ### 5. Sorting and pagination
 
 - ORDER BY
-  - [ ] Multiple keys
-  - [ ] NULL ordering
-  - [ ] Tiebreakers
+  - [x] Multiple keys
+  - [x] NULL ordering
+  - [x] Tiebreakers
 - LIMIT
   - [ ] LIMIT and OFFSET
   - [ ] Keyset pagination
@@ -211,6 +211,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated filtering/predicates schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated filtering/logic schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated distinct/deduplication schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated sorting-pagination/order-by schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked
