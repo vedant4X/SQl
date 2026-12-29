@@ -394,5 +394,37 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "subqueries",
+    "title": "Subqueries",
+    "summary": "Use one query to supply a value, a list or a table to another.",
+    "curriculum": [
+      "subqueries-exists"
+    ],
+    "subtopics": [
+      {
+        "slug": "shapes",
+        "title": "Shapes",
+        "concepts": [
+          {
+            "slug": "scalar",
+            "title": "Scalar subquery"
+          },
+          {
+            "slug": "multi-row",
+            "title": "Multi-row subquery"
+          },
+          {
+            "slug": "derived-table",
+            "title": "Derived table"
+          },
+          {
+            "slug": "lateral",
+            "title": "LATERAL"
+          }
+        ]
+      }
+    ]
   }
 ]

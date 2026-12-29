@@ -1,0 +1,99 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "price"
+    ],
+    "rows": [
+      [
+        10,
+        "120.00"
+      ],
+      [
+        20,
+        "45.00"
+      ],
+      [
+        30,
+        "300.00"
+      ]
+    ]
+  },
+  "pattern": "iv-above-average",
+  "oneLine": "A scalar subquery supplies a single value to an expression.",
+  "explanation": [
+    "A subquery is a query nested inside another statement.",
+    "In a scalar position it must produce one column and at most one row."
+  ],
+  "picture": "Trace this sample through the first query. The shared benchmark admits only the monitor.",
+  "syntax": "x > (SELECT AVG(x) FROM t)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,price FROM products WHERE price>(SELECT AVG(price) FROM products) ORDER BY product_id",
+      "why": "The shared benchmark admits only the monitor.",
+      "output": {
+        "columns": [
+          "product_id",
+          "price"
+        ],
+        "rows": [
+          [
+            30,
+            "300.00"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,price-(SELECT MAX(price) FROM products WHERE price<300) AS gap FROM products ORDER BY product_id",
+      "why": "Subtracting the highest qualifying price gives a signed gap for each item.",
+      "output": {
+        "columns": [
+          "product_id",
+          "gap"
+        ],
+        "rows": [
+          [
+            10,
+            "0.00"
+          ],
+          [
+            20,
+            "-75.00"
+          ],
+          [
+            30,
+            "180.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Zero rows gives NULL.",
+    "Two rows cause a cardinality error even when their values coincide."
+  ],
+  "mistake": {
+    "wrong": "Use a naked price list as a scalar and execution can fail.",
+    "fix": "Prove uniqueness or aggregate to one value."
+  },
+  "mysql": "MySQL reports error 1242 when a scalar subquery returns multiple rows.",
+  "interview": {
+    "question": "What if the lookup has no match?",
+    "answer": "It supplies NULL to the outer calculation."
+  },
+  "recall": [
+    "A scalar subquery supplies a single value to an expression.",
+    "Prove uniqueness or aggregate to one value.",
+    "Zero rows gives NULL."
+  ],
+  "prerequisites": [
+    "choosing-columns"
+  ],
+  "related": [
+    "multi-row"
+  ],
+  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+}

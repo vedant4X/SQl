@@ -1,0 +1,103 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "quantity"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1001,
+        2
+      ],
+      [
+        1002,
+        1
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-above-average",
+  "oneLine": "A derived table names an intermediate result inside FROM.",
+  "explanation": [
+    "An inner query produces rows with named fields.",
+    "An outer query can filter or aggregate these rows again at another level of detail."
+  ],
+  "picture": "Trace this sample through the first query. A basket now occupies one intermediate row.",
+  "syntax": "FROM (SELECT k,SUM(x) AS s FROM t GROUP BY k) AS totals",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT basket.order_id,basket.units FROM (SELECT order_id,SUM(quantity) AS units FROM order_items GROUP BY order_id) basket ORDER BY basket.order_id",
+      "why": "A basket now occupies one intermediate row.",
+      "output": {
+        "columns": [
+          "order_id",
+          "units"
+        ],
+        "rows": [
+          [
+            1001,
+            "3"
+          ],
+          [
+            1002,
+            "1"
+          ],
+          [
+            1003,
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT AVG(units) AS mean_units,MAX(units) AS peak FROM (SELECT order_id,SUM(quantity) AS units FROM order_items GROUP BY order_id) basket",
+      "why": "The outer mean weights every basket equally including the two-line receipt.",
+      "output": {
+        "columns": [
+          "mean_units",
+          "peak"
+        ],
+        "rows": [
+          [
+            "1.6667",
+            "3"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "No baskets leaves the outer average NULL.",
+    "Internal sorting alone cannot guarantee display order."
+  ],
+  "mistake": {
+    "wrong": "Nest AVG(SUM(quantity)) at the same grouping level and the calculation is invalid.",
+    "fix": "Finish basket totals in a separate query block."
+  },
+  "mysql": "MySQL requires a derived table alias and can merge simple projections into their parent.",
+  "interview": {
+    "question": "Does this always allocate a temporary table?",
+    "answer": "The optimizer can merge eligible blocks."
+  },
+  "recall": [
+    "A derived table names an intermediate result inside FROM.",
+    "Finish basket totals in a separate query block.",
+    "No baskets leaves the outer average NULL."
+  ],
+  "prerequisites": [
+    "multi-row"
+  ],
+  "related": [
+    "lateral"
+  ],
+  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+}

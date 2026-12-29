@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "name"
+    ],
+    "rows": [
+      [
+        1,
+        "Alice Johnson"
+      ],
+      [
+        2,
+        "Bob Williams"
+      ],
+      [
+        3,
+        "Charlie Brown"
+      ]
+    ]
+  },
+  "pattern": "iv-top-n-group",
+  "oneLine": "LATERAL lets a derived table use columns from a preceding source in the same FROM list.",
+  "explanation": [
+    "A dependent lookup changes with its left row.",
+    "Ordering that lookup and limiting it chooses a separate shortlist per buyer."
+  ],
+  "picture": "Trace this sample through the first query. Each active buyer supplies a different latest ID.",
+  "syntax": "LEFT JOIN LATERAL (SELECT ... WHERE k=a.k ORDER BY id DESC LIMIT 1) b ON TRUE",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id,x.order_id FROM customers c JOIN LATERAL (SELECT order_id FROM orders WHERE customer_id=c.customer_id ORDER BY order_id DESC LIMIT 1) x ON TRUE ORDER BY c.customer_id",
+      "why": "Each active buyer supplies a different latest ID.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "order_id"
+        ],
+        "rows": [
+          [
+            1,
+            1003
+          ],
+          [
+            2,
+            1002
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.name,x.order_id,x.units FROM customers c LEFT JOIN LATERAL (SELECT o.order_id,SUM(i.quantity) AS units FROM orders o JOIN order_items i USING(order_id) WHERE o.customer_id=c.customer_id GROUP BY o.order_id ORDER BY units DESC,o.order_id LIMIT 1) x ON TRUE ORDER BY c.customer_id",
+      "why": "The largest basket wins for each shopper and a left join retains inactivity.",
+      "output": {
+        "columns": [
+          "name",
+          "order_id",
+          "units"
+        ],
+        "rows": [
+          [
+            "Alice Johnson",
+            1001,
+            "3"
+          ],
+          [
+            "Bob Williams",
+            1002,
+            "1"
+          ],
+          [
+            "Charlie Brown",
+            null,
+            null
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An empty inner lookup drops a shopper.",
+    "Equal totals need a stable ordering."
+  ],
+  "mistake": {
+    "wrong": "Limit an independent subquery once and only one shopper wins globally.",
+    "fix": "Reference the current shopper inside the lateral source."
+  },
+  "mysql": "MySQL supports lateral derived tables from 8.0.14. A right operand depending on the left can use INNER, CROSS or LEFT join.",
+  "interview": {
+    "question": "How can a lookup return two related fields?",
+    "answer": "Use a lateral table with both fields in its select list."
+  },
+  "recall": [
+    "LATERAL lets a derived table use columns from a preceding source in the same FROM list.",
+    "Reference the current shopper inside the lateral source.",
+    "An empty inner lookup drops a shopper."
+  ],
+  "prerequisites": [
+    "derived-table"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+}

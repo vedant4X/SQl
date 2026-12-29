@@ -1,0 +1,90 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "customer_id"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1002,
+        2
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-anti-join",
+  "oneLine": "A multi-row subquery supplies candidates to a membership or quantified test.",
+  "explanation": [
+    "A quantifier specifies how many comparisons must succeed.",
+    "ANY needs one true comparison and ALL requires every comparison to hold."
+  ],
+  "picture": "Trace this sample through the first query. Two shoppers belong to the purchase list.",
+  "syntax": "x > ALL (SELECT y FROM t)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id FROM customers WHERE customer_id IN (SELECT customer_id FROM orders) ORDER BY customer_id",
+      "why": "Two shoppers belong to the purchase list.",
+      "output": {
+        "columns": [
+          "customer_id"
+        ],
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id FROM products WHERE price>ALL (SELECT unit_price FROM order_items WHERE order_id=1001) ORDER BY product_id",
+      "why": "Only a price above both receipt lines passes.",
+      "output": {
+        "columns": [
+          "product_id"
+        ],
+        "rows": [
+          [
+            30
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "ALL over an empty result is true.",
+    "ANY over an empty result is false."
+  ],
+  "mistake": {
+    "wrong": "Replace ALL with MAX on an empty set and the comparison becomes unknown.",
+    "fix": "Decide how an empty candidate list should behave."
+  },
+  "mysql": "MySQL permits SOME as a synonym for ANY and = ANY matches subquery IN.",
+  "interview": {
+    "question": "How do NULLs affect ALL?",
+    "answer": "A false comparison settles it, otherwise an unknown can prevent a true result."
+  },
+  "recall": [
+    "A multi-row subquery supplies candidates to a membership or quantified test.",
+    "Decide how an empty candidate list should behave.",
+    "ALL over an empty result is true."
+  ],
+  "prerequisites": [
+    "scalar"
+  ],
+  "related": [
+    "derived-table"
+  ],
+  "input": "SELECT order_id,customer_id FROM orders ORDER BY order_id"
+}
