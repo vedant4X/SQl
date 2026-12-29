@@ -637,5 +637,38 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "performance",
+    "title": "Performance",
+    "summary": "Trace how MySQL finds rows and measure the work a query does.",
+    "curriculum": [
+      "query-optimization"
+    ],
+    "subtopics": [
+      {
+        "slug": "indexes",
+        "title": "Indexes",
+        "concepts": [
+          {
+            "slug": "b-tree",
+            "title": "B-tree"
+          },
+          {
+            "slug": "leftmost-prefix",
+            "title": "Composite and leftmost prefix"
+          },
+          {
+            "slug": "covering",
+            "title": "Covering indexes"
+          },
+          {
+            "slug": "sql-indexes-explain",
+            "title": "Indexes and EXPLAIN",
+            "existing": true
+          }
+        ]
+      }
+    ]
   }
 ]

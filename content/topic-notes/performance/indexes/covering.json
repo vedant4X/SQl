@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "product_id"
+    ],
+    "rows": [
+      [
+        1001,
+        10
+      ],
+      [
+        1001,
+        20
+      ],
+      [
+        1002,
+        30
+      ],
+      [
+        1003,
+        20
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "A covering index carries all fields needed to answer a particular query.",
+  "explanation": [
+    "Coverage describes the relationship between a query and an index.",
+    "When all selected and tested values are available in index entries the engine may avoid additional row lookups."
+  ],
+  "picture": "Trace this sample through the first query. The product and receipt IDs are available from the key pair.",
+  "syntax": "SELECT indexed_field FROM source WHERE key_part=?",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,order_id FROM order_items WHERE product_id=20 ORDER BY order_id",
+      "why": "The product and receipt IDs are available from the key pair.",
+      "output": {
+        "columns": [
+          "product_id",
+          "order_id"
+        ],
+        "rows": [
+          [
+            20,
+            1001
+          ],
+          [
+            20,
+            1003
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,COUNT(DISTINCT order_id) AS baskets FROM order_items GROUP BY product_id ORDER BY product_id",
+      "why": "Counting membership uses identifiers alone. Adding a quantity total would require that measure too.",
+      "output": {
+        "columns": [
+          "product_id",
+          "baskets"
+        ],
+        "rows": [
+          [
+            10,
+            1
+          ],
+          [
+            20,
+            2
+          ],
+          [
+            30,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A query can be covered yet read many entries.",
+    "An extra output column can break coverage."
+  ],
+  "mistake": {
+    "wrong": "Include every field in every index and maintenance costs rise.",
+    "fix": "Cover a measured high-frequency projection selectively."
+  },
+  "mysql": "In MySQL traditional EXPLAIN, Using index signals index-only access while Using index condition describes a different filtering optimization.",
+  "interview": {
+    "question": "Can a full index scan be covering?",
+    "answer": "Yes if it provides every required value."
+  },
+  "recall": [
+    "A covering index carries all fields needed to answer a particular query.",
+    "Cover a measured high-frequency projection selectively.",
+    "A query can be covered yet read many entries."
+  ],
+  "prerequisites": [
+    "leftmost-prefix"
+  ],
+  "related": [
+    "sql-indexes-explain"
+  ],
+  "input": "SELECT order_id,product_id FROM order_items ORDER BY order_id,product_id"
+}

@@ -93,7 +93,7 @@
     "formatting"
   ],
   "related": [
-    "keys"
+    "b-tree"
   ],
   "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
 }

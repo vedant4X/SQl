@@ -1,0 +1,93 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "price"
+    ],
+    "rows": [
+      [
+        10,
+        "120.00"
+      ],
+      [
+        20,
+        "45.00"
+      ],
+      [
+        30,
+        "300.00"
+      ]
+    ]
+  },
+  "pattern": "iv-nth-highest",
+  "oneLine": "A B-tree organizes sorted keys so a lookup can descend to a position and then walk neighboring values.",
+  "explanation": [
+    "An index is an additional way to locate rows.",
+    "Branch pages direct a search toward a leaf page holding ordered entries, so a range can continue from its lower bound."
+  ],
+  "picture": "Trace this sample through the first query. One exact identifier defines a point lookup.",
+  "syntax": "WHERE indexed_id >= low_value AND indexed_id < high_value",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id FROM products WHERE product_id=20",
+      "why": "One exact identifier defines a point lookup.",
+      "output": {
+        "columns": [
+          "product_id"
+        ],
+        "rows": [
+          [
+            20
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,price FROM products WHERE product_id>=10 AND product_id<30 ORDER BY product_id",
+      "why": "The two smallest IDs form one contiguous interval. These rows show the requested result and the plan determines how it was obtained.",
+      "output": {
+        "columns": [
+          "product_id",
+          "price"
+        ],
+        "rows": [
+          [
+            10,
+            "120.00"
+          ],
+          [
+            20,
+            "45.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An absent key yields no row.",
+    "A broad interval can make a scan competitive."
+  ],
+  "mistake": {
+    "wrong": "Assume every key lookup costs one disk read.",
+    "fix": "Account for tree height and which pages are cached."
+  },
+  "mysql": "InnoDB stores the row at the clustered primary index leaf and includes the primary key in secondary entries.",
+  "interview": {
+    "question": "Why do wide primary keys cost extra?",
+    "answer": "Secondary indexes carry the primary identifier as their row locator."
+  },
+  "recall": [
+    "A B-tree organizes sorted keys so a lookup can descend to a position and then walk neighboring values.",
+    "Account for tree height and which pages are cached.",
+    "An absent key yields no row."
+  ],
+  "prerequisites": [
+    "choosing-columns"
+  ],
+  "related": [
+    "leftmost-prefix"
+  ],
+  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+}

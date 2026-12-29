@@ -156,10 +156,10 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 ### 13. Performance
 
 - Indexes
-  - [ ] B-tree
-  - [ ] Composite and leftmost prefix
-  - [ ] Covering indexes
-  - [ ] Indexes and EXPLAIN (existing link)
+  - [x] B-tree
+  - [x] Composite and leftmost prefix
+  - [x] Covering indexes
+  - [x] Indexes and EXPLAIN (existing link)
 - Plans
   - [ ] Reading EXPLAIN
   - [ ] EXPLAIN ANALYZE
@@ -235,6 +235,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated case-strings-dates/conditional schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated case-strings-dates/strings schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated case-strings-dates/dates schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated performance/indexes schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked
