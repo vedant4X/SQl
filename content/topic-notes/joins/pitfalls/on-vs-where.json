@@ -1,0 +1,103 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "name"
+    ],
+    "rows": [
+      [
+        1,
+        "Alice Johnson"
+      ],
+      [
+        2,
+        "Bob Williams"
+      ],
+      [
+        3,
+        "Charlie Brown"
+      ]
+    ]
+  },
+  "pattern": "iv-anti-join",
+  "oneLine": "ON determines which rows pair and WHERE tests the result of pairing.",
+  "explanation": [
+    "A left join adds a padded row when nothing qualifies.",
+    "A later predicate on a missing right column can remove that row and erase evidence of inactivity."
+  ],
+  "picture": "Trace this sample through the first query. All buyers remain visible even those without a pending receipt.",
+  "syntax": "LEFT JOIN b ON a.id=b.a_id AND b.active=1",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id,o.order_id FROM customers c LEFT JOIN orders o ON c.customer_id=o.customer_id AND o.status='pending' ORDER BY c.customer_id,o.order_id",
+      "why": "All buyers remain visible even those without a pending receipt.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "order_id"
+        ],
+        "rows": [
+          [
+            1,
+            1003
+          ],
+          [
+            2,
+            null
+          ],
+          [
+            3,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id,COUNT(o.order_id) AS waiting FROM customers c LEFT JOIN orders o ON c.customer_id=o.customer_id AND o.status='pending' WHERE c.customer_id>1 GROUP BY c.customer_id ORDER BY c.customer_id",
+      "why": "The buyer restriction removes customer 1 while the status condition preserves zero counts.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "waiting"
+        ],
+        "rows": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "NULL status cannot match pending.",
+    "Inner joins usually allow these filters to move between clauses."
+  ],
+  "mistake": {
+    "wrong": "Use WHERE pending OR order_id IS NULL and completed-only buyers disappear.",
+    "fix": "Filter pending receipts while matching."
+  },
+  "mysql": "MySQL can simplify an outer join to inner when a WHERE condition rejects every padded row.",
+  "interview": {
+    "question": "Which buyers should be visible?",
+    "answer": "Put eligibility for the roster in WHERE and eligibility for a match in ON."
+  },
+  "recall": [
+    "ON determines which rows pair and WHERE tests the result of pairing.",
+    "Filter pending receipts while matching.",
+    "NULL status cannot match pending."
+  ],
+  "prerequisites": [
+    "choosing-columns"
+  ],
+  "related": [
+    "multiplication"
+  ],
+  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+}

@@ -85,9 +85,9 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] Semi-join
   - [x] Emulating FULL OUTER JOIN
 - Pitfalls
-  - [ ] ON vs WHERE
-  - [ ] Row multiplication
-  - [ ] NULL keys
+  - [x] ON vs WHERE
+  - [x] Row multiplication
+  - [x] NULL keys
 
 ### 8. Set operations
 
@@ -219,6 +219,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated aggregation/conditional schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated joins/basic schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated joins/patterns schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated joins/pitfalls schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

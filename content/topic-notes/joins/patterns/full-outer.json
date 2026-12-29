@@ -109,7 +109,7 @@
     "semi-join"
   ],
   "related": [
-    "keys"
+    "on-vs-where"
   ],
   "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
 }

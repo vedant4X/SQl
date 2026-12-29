@@ -346,6 +346,24 @@
             "title": "Emulating FULL OUTER JOIN"
           }
         ]
+      },
+      {
+        "slug": "pitfalls",
+        "title": "Pitfalls",
+        "concepts": [
+          {
+            "slug": "on-vs-where",
+            "title": "ON vs WHERE"
+          },
+          {
+            "slug": "multiplication",
+            "title": "Row multiplication"
+          },
+          {
+            "slug": "null-keys",
+            "title": "NULL keys"
+          }
+        ]
       }
     ]
   }

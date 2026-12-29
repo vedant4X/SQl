@@ -1,0 +1,115 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1001,
+        "completed"
+      ],
+      [
+        1002,
+        "completed"
+      ],
+      [
+        1003,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-null-traps",
+  "oneLine": "Ordinary equality skips missing join keys while null-safe equality pairs them.",
+  "explanation": [
+    "A join needs a true condition.",
+    "Unknown equality fails that test, even if the other key is also missing."
+  ],
+  "picture": "Trace this sample through the first query. Masking completed labels creates two missing keys.",
+  "syntax": "ON a.k <=> b.k",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,NULLIF(status,'completed') AS k FROM orders ORDER BY order_id",
+      "why": "Masking completed labels creates two missing keys.",
+      "output": {
+        "columns": [
+          "order_id",
+          "k"
+        ],
+        "rows": [
+          [
+            1001,
+            null
+          ],
+          [
+            1002,
+            null
+          ],
+          [
+            1003,
+            "pending"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH x AS (SELECT order_id,NULLIF(status,'completed') AS k FROM orders) SELECT a.order_id,b.order_id AS matched_id FROM x a JOIN x b ON a.k <=> b.k ORDER BY a.order_id,b.order_id",
+      "why": "Two missing labels on each side yield four pairs plus the pending pair.",
+      "output": {
+        "columns": [
+          "order_id",
+          "matched_id"
+        ],
+        "rows": [
+          [
+            1001,
+            1001
+          ],
+          [
+            1001,
+            1002
+          ],
+          [
+            1002,
+            1001
+          ],
+          [
+            1002,
+            1002
+          ],
+          [
+            1003,
+            1003
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "One missing side fails null-safe equality against a known key.",
+    "A left join still preserves unmatched parents."
+  ],
+  "mistake": {
+    "wrong": "Map missing IDs to zero and a real zero ID can match them.",
+    "fix": "Choose explicitly whether missing facts represent a shared bucket."
+  },
+  "mysql": "MySQL <=> can compare row values component by component.",
+  "interview": {
+    "question": "Would you join unidentified people by NULL?",
+    "answer": "Only when the business explicitly treats them as one category."
+  },
+  "recall": [
+    "Ordinary equality skips missing join keys while null-safe equality pairs them.",
+    "Choose explicitly whether missing facts represent a shared bucket.",
+    "One missing side fails null-safe equality against a known key."
+  ],
+  "prerequisites": [
+    "multiplication"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+}
