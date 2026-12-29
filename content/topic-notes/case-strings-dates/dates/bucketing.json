@@ -1,0 +1,99 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "order_date"
+    ],
+    "rows": [
+      [
+        1001,
+        "2023-10-01"
+      ],
+      [
+        1002,
+        "2023-10-05"
+      ],
+      [
+        1003,
+        "2023-10-10"
+      ]
+    ]
+  },
+  "pattern": "iv-period-change",
+  "oneLine": "Bucketing assigns every timestamp to the start of its reporting interval.",
+  "explanation": [
+    "A bucket is a nonoverlapping time span.",
+    "Subtracting the days since its beginning gives a key shared by every event in that span."
+  ],
+  "picture": "Trace this sample through the first query. Sunday October 1 belongs to the week starting in September.",
+  "syntax": "DATE_SUB(d,INTERVAL WEEKDAY(d) DAY)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,DATE_SUB(order_date,INTERVAL WEEKDAY(order_date) DAY) AS monday FROM orders ORDER BY order_id",
+      "why": "Sunday October 1 belongs to the week starting in September.",
+      "output": {
+        "columns": [
+          "order_id",
+          "monday"
+        ],
+        "rows": [
+          [
+            1001,
+            "2023-09-25"
+          ],
+          [
+            1002,
+            "2023-10-02"
+          ],
+          [
+            1003,
+            "2023-10-09"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT DATE_SUB(order_date,INTERVAL (DAYOFMONTH(order_date)-1) DAY) AS month_start,COUNT(*) AS receipts FROM orders GROUP BY month_start ORDER BY month_start",
+      "why": "Each receipt reaches the first day of the same month.",
+      "output": {
+        "columns": [
+          "month_start",
+          "receipts"
+        ],
+        "rows": [
+          [
+            "2023-10-01",
+            3
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Weeks can cross years.",
+    "A missing date forms an unknown group."
+  ],
+  "mistake": {
+    "wrong": "Subtract the day number directly and land in the previous month.",
+    "fix": "Subtract day number minus one for month starts."
+  },
+  "mysql": "MySQL WEEKDAY returns zero on Monday while DAYOFWEEK returns one on Sunday.",
+  "interview": {
+    "question": "How would you bucket timestamps by local month?",
+    "answer": "Convert to the reporting zone before taking the calendar date."
+  },
+  "recall": [
+    "Bucketing assigns every timestamp to the start of its reporting interval.",
+    "Subtract day number minus one for month starts.",
+    "Weeks can cross years."
+  ],
+  "prerequisites": [
+    "formatting"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+}

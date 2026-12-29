@@ -1,0 +1,99 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "order_date"
+    ],
+    "rows": [
+      [
+        1001,
+        "2023-10-01"
+      ],
+      [
+        1002,
+        "2023-10-05"
+      ],
+      [
+        1003,
+        "2023-10-10"
+      ]
+    ]
+  },
+  "pattern": "iv-period-change",
+  "oneLine": "Formatting converts a date to a readable string.",
+  "explanation": [
+    "A format pattern mixes literal characters with directives for individual parts.",
+    "Leading zeros let numeric-looking fields keep a fixed width."
+  ],
+  "picture": "Trace this sample through the first query. Every day and month gets two places.",
+  "syntax": "DATE_FORMAT(d,'%Y-%m-%d')",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,DATE_FORMAT(order_date,'%d/%m/%Y') AS printed FROM orders ORDER BY order_id",
+      "why": "Every day and month gets two places.",
+      "output": {
+        "columns": [
+          "order_id",
+          "printed"
+        ],
+        "rows": [
+          [
+            1001,
+            "01/10/2023"
+          ],
+          [
+            1002,
+            "05/10/2023"
+          ],
+          [
+            1003,
+            "10/10/2023"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT DATE_FORMAT(MIN(order_date),'%b %Y') AS label,COUNT(*) AS receipts FROM orders GROUP BY EXTRACT(YEAR_MONTH FROM order_date) ORDER BY MIN(order_date)",
+      "why": "Group by the calendar period and format only its representative day.",
+      "output": {
+        "columns": [
+          "label",
+          "receipts"
+        ],
+        "rows": [
+          [
+            "Oct 2023",
+            3
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "NULL input yields NULL.",
+    "A localized month name may vary by session."
+  ],
+  "mistake": {
+    "wrong": "Sort day-first labels alphabetically and later months can interleave.",
+    "fix": "Order on typed dates or chronological numeric keys."
+  },
+  "mysql": "MySQL uses %i for minutes and %m for month. lc_time_names influences textual names.",
+  "interview": {
+    "question": "Why keep typed dates until display?",
+    "answer": "They preserve date arithmetic and chronological comparisons."
+  },
+  "recall": [
+    "Formatting converts a date to a readable string.",
+    "Order on typed dates or chronological numeric keys.",
+    "NULL input yields NULL."
+  ],
+  "prerequisites": [
+    "arithmetic"
+  ],
+  "related": [
+    "bucketing"
+  ],
+  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+}

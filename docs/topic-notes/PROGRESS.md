@@ -148,10 +148,10 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] Substring and position
   - [x] Trim, case and padding
 - Dates
-  - [ ] Extracting parts
-  - [ ] Date arithmetic
-  - [ ] Formatting
-  - [ ] Bucketing
+  - [x] Extracting parts
+  - [x] Date arithmetic
+  - [x] Formatting
+  - [x] Bucketing
 
 ### 13. Performance
 
@@ -234,6 +234,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - M3 CodeRabbit completed with no confirmed findings. Inspected the suggested anti-join link. Links route to independent interview notes. Use the duplicate pattern for inner join multiplicity.
 - Validated case-strings-dates/conditional schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated case-strings-dates/strings schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated case-strings-dates/dates schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

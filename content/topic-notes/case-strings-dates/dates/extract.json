@@ -1,0 +1,99 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "order_date"
+    ],
+    "rows": [
+      [
+        1001,
+        "2023-10-01"
+      ],
+      [
+        1002,
+        "2023-10-05"
+      ],
+      [
+        1003,
+        "2023-10-10"
+      ]
+    ]
+  },
+  "pattern": "iv-period-change",
+  "oneLine": "Extract a calendar component to classify a date by year, month or day.",
+  "explanation": [
+    "A component is one part of a temporal value.",
+    "EXTRACT names the part and returns a number you can compare or group by."
+  ],
+  "picture": "Trace this sample through the first query. The first purchase happened on day one.",
+  "syntax": "EXTRACT(YEAR_MONTH FROM d)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,DAY(order_date) AS day_number FROM orders ORDER BY order_id",
+      "why": "The first purchase happened on day one.",
+      "output": {
+        "columns": [
+          "order_id",
+          "day_number"
+        ],
+        "rows": [
+          [
+            1001,
+            1
+          ],
+          [
+            1002,
+            5
+          ],
+          [
+            1003,
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT EXTRACT(YEAR_MONTH FROM order_date) AS period_key,COUNT(*) AS receipts FROM orders GROUP BY period_key ORDER BY period_key",
+      "why": "One compound number keeps October tied to its year.",
+      "output": {
+        "columns": [
+          "period_key",
+          "receipts"
+        ],
+        "rows": [
+          [
+            202310,
+            3
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "NULL dates give NULL parts.",
+    "Week numbers can cross calendar years."
+  ],
+  "mistake": {
+    "wrong": "Group by month number alone and different Octobers merge.",
+    "fix": "Retain year and month together."
+  },
+  "mysql": "MySQL EXTRACT supports composite units including YEAR_MONTH and DAY_HOUR.",
+  "interview": {
+    "question": "Which key distinguishes January across years?",
+    "answer": "A month-start date or a combined year and month."
+  },
+  "recall": [
+    "Extract a calendar component to classify a date by year, month or day.",
+    "Retain year and month together.",
+    "NULL dates give NULL parts."
+  ],
+  "prerequisites": [
+    "tables"
+  ],
+  "related": [
+    "arithmetic"
+  ],
+  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+}

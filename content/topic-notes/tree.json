@@ -613,6 +613,28 @@
             "title": "Trim, case and padding"
           }
         ]
+      },
+      {
+        "slug": "dates",
+        "title": "Dates",
+        "concepts": [
+          {
+            "slug": "extract",
+            "title": "Extracting parts"
+          },
+          {
+            "slug": "arithmetic",
+            "title": "Date arithmetic"
+          },
+          {
+            "slug": "formatting",
+            "title": "Formatting"
+          },
+          {
+            "slug": "bucketing",
+            "title": "Bucketing"
+          }
+        ]
       }
     ]
   }

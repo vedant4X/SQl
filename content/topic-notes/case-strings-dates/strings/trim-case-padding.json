@@ -89,7 +89,7 @@
     "substring-position"
   ],
   "related": [
-    "keys"
+    "extract"
   ],
   "input": "SELECT name FROM customers ORDER BY customer_id"
 }

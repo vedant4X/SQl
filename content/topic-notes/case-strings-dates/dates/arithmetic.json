@@ -1,0 +1,106 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "order_date"
+    ],
+    "rows": [
+      [
+        1001,
+        "2023-10-01"
+      ],
+      [
+        1002,
+        "2023-10-05"
+      ],
+      [
+        1003,
+        "2023-10-10"
+      ]
+    ]
+  },
+  "pattern": "iv-period-change",
+  "oneLine": "Date arithmetic moves along the calendar or measures distance between two readings.",
+  "explanation": [
+    "An interval specifies an amount and unit of movement.",
+    "Calendar months differ in length, so adding one month can produce a different day count for each start."
+  ],
+  "picture": "Trace this sample through the first query. Every receipt gets a follow-up one week later.",
+  "syntax": "DATE_ADD(d, INTERVAL 1 MONTH)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,order_date+INTERVAL 7 DAY AS follow_up FROM orders ORDER BY order_id",
+      "why": "Every receipt gets a follow-up one week later.",
+      "output": {
+        "columns": [
+          "order_id",
+          "follow_up"
+        ],
+        "rows": [
+          [
+            1001,
+            "2023-10-08"
+          ],
+          [
+            1002,
+            "2023-10-12"
+          ],
+          [
+            1003,
+            "2023-10-17"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,DATEDIFF(MAX(order_date),MIN(order_date)) AS span_days,MIN(order_date)+INTERVAL 1 MONTH AS anniversary FROM orders GROUP BY customer_id ORDER BY customer_id",
+      "why": "The first and last observed purchases define the span while the first alone sets the anniversary.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "span_days",
+          "anniversary"
+        ],
+        "rows": [
+          [
+            1,
+            9,
+            "2023-11-01"
+          ],
+          [
+            2,
+            0,
+            "2023-11-05"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A single receipt has zero span.",
+    "The target month may have fewer days."
+  ],
+  "mistake": {
+    "wrong": "Assume each month lasts thirty days and anniversaries drift.",
+    "fix": "Add calendar months when the rule names months."
+  },
+  "mysql": "MySQL clamps an impossible target day to the end of the resulting month, so adding and subtracting a month can lose information.",
+  "interview": {
+    "question": "How would you count inclusive reporting dates?",
+    "answer": "Add one to the day difference for a valid closed range."
+  },
+  "recall": [
+    "Date arithmetic moves along the calendar or measures distance between two readings.",
+    "Add calendar months when the rule names months.",
+    "A single receipt has zero span."
+  ],
+  "prerequisites": [
+    "extract"
+  ],
+  "related": [
+    "formatting"
+  ],
+  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+}
