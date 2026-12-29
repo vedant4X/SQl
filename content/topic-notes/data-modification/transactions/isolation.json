@@ -1,0 +1,100 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "order_date"
+    ],
+    "rows": [
+      [
+        1,
+        "2023-10-01"
+      ],
+      [
+        2,
+        "2023-10-05"
+      ],
+      [
+        1,
+        "2023-10-10"
+      ]
+    ]
+  },
+  "pattern": "iv-period-change",
+  "oneLine": "Isolation determines what one transaction can observe while other transactions work.",
+  "explanation": [
+    "A snapshot describes a visible version of the data.",
+    "READ UNCOMMITTED permits dirty reads, READ COMMITTED refreshes ordinary reads each statement, REPEATABLE READ can reuse a stable view and SERIALIZABLE adds stronger ordering restrictions."
+  ],
+  "picture": "Trace this sample through the first query. A repeated count would test whether a later transaction became visible.",
+  "syntax": "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT COUNT(*) AS receipts FROM orders WHERE customer_id=1",
+      "why": "A repeated count would test whether a later transaction became visible.",
+      "output": {
+        "columns": [
+          "receipts"
+        ],
+        "rows": [
+          [
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,COUNT(*) AS receipts,MAX(order_date) AS latest FROM orders GROUP BY customer_id ORDER BY customer_id",
+      "why": "One statement measures count and date together. Demonstrating a changing snapshot requires separate sessions and a controlled write.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "receipts",
+          "latest"
+        ],
+        "rows": [
+          [
+            1,
+            2,
+            "2023-10-10"
+          ],
+          [
+            2,
+            1,
+            "2023-10-05"
+          ]
+        ]
+      }
+    }
+  ],
+  "illustration": {
+    "kind": "illustration",
+    "sql": "SET TRANSACTION ISOLATION LEVEL READ COMMITTED; START TRANSACTION; SELECT COUNT(*) FROM demo_orders; COMMIT;"
+  },
+  "edges": [
+    "A transaction sees its own changes.",
+    "A locking read can observe a newer version than a consistent snapshot read."
+  ],
+  "mistake": {
+    "wrong": "Assume every statement starts a fresh view and a long report misses recent commits.",
+    "fix": "Choose a transaction boundary matching the report cut-off."
+  },
+  "mysql": "InnoDB defaults to REPEATABLE READ. The first ordinary consistent read normally establishes the transaction snapshot at that level.",
+  "interview": {
+    "question": "What is a phantom?",
+    "answer": "A later search can gain or lose qualifying rows after another transaction changes the set."
+  },
+  "recall": [
+    "Isolation determines what one transaction can observe while other transactions work.",
+    "Choose a transaction boundary matching the report cut-off.",
+    "A transaction sees its own changes."
+  ],
+  "prerequisites": [
+    "commit-rollback"
+  ],
+  "related": [
+    "locks-deadlocks"
+  ],
+  "input": "SELECT customer_id,order_date FROM orders ORDER BY order_id"
+}

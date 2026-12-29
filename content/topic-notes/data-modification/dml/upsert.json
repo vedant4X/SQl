@@ -101,7 +101,7 @@
     "delete-truncate-drop"
   ],
   "related": [
-    "keys"
+    "acid"
   ],
   "input": "SELECT product_id,price FROM products ORDER BY product_id"
 }

@@ -183,10 +183,10 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] DELETE vs TRUNCATE vs DROP
   - [x] Upsert
 - Transactions
-  - [ ] ACID
-  - [ ] COMMIT, ROLLBACK and SAVEPOINT
-  - [ ] Isolation levels
-  - [ ] Locks and deadlocks
+  - [x] ACID
+  - [x] COMMIT, ROLLBACK and SAVEPOINT
+  - [x] Isolation levels
+  - [x] Locks and deadlocks
 
 ### 16. Database design
 
@@ -240,6 +240,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated performance/rewrites schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated data-definition/tables schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated data-modification/dml schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated data-modification/transactions schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

@@ -1,0 +1,115 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "quantity"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1001,
+        2
+      ],
+      [
+        1002,
+        1
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-running-total",
+  "oneLine": "COMMIT finalizes a transaction, ROLLBACK cancels pending work and SAVEPOINT marks a partial undo boundary.",
+  "explanation": [
+    "A savepoint names a position in the current transaction.",
+    "Rolling back to it reverses later transactional changes while earlier changes remain pending until the transaction finishes."
+  ],
+  "picture": "Trace this sample through the first query. Two existing lines provide a baseline for a checkout decision.",
+  "syntax": "SAVEPOINT point_name; ROLLBACK TO SAVEPOINT point_name",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,product_id FROM order_items WHERE order_id=1001 ORDER BY product_id",
+      "why": "Two existing lines provide a baseline for a checkout decision.",
+      "output": {
+        "columns": [
+          "order_id",
+          "product_id"
+        ],
+        "rows": [
+          [
+            1001,
+            10
+          ],
+          [
+            1001,
+            20
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,SUM(quantity) AS original_units,SUM(CASE WHEN product_id=20 THEN quantity ELSE 0 END) AS optional_units FROM order_items GROUP BY order_id ORDER BY order_id",
+      "why": "These totals identify which units could be treated as an optional step. Both columns describe stored data only.",
+      "output": {
+        "columns": [
+          "order_id",
+          "original_units",
+          "optional_units"
+        ],
+        "rows": [
+          [
+            1001,
+            "3",
+            "2"
+          ],
+          [
+            1002,
+            "1",
+            "0"
+          ],
+          [
+            1003,
+            "1",
+            "1"
+          ]
+        ]
+      }
+    }
+  ],
+  "illustration": {
+    "kind": "illustration",
+    "sql": "START TRANSACTION; SAVEPOINT before_extra; UPDATE demo_cart SET units=units+1 WHERE id=1; ROLLBACK TO SAVEPOINT before_extra; COMMIT;"
+  },
+  "edges": [
+    "A final rollback invalidates savepoints.",
+    "Reusing a savepoint name moves its boundary."
+  ],
+  "mistake": {
+    "wrong": "Expect a later rollback to undo a committed change.",
+    "fix": "Keep the final commit until all validations finish."
+  },
+  "mysql": "InnoDB rollback to a savepoint can retain row locks acquired after the marker. Savepoints end with the transaction.",
+  "interview": {
+    "question": "How can you preserve required work after an optional step fails?",
+    "answer": "Create a savepoint before the optional step, roll back to it on a recoverable error and validate before committing."
+  },
+  "recall": [
+    "COMMIT finalizes a transaction, ROLLBACK cancels pending work and SAVEPOINT marks a partial undo boundary.",
+    "Keep the final commit until all validations finish.",
+    "A final rollback invalidates savepoints."
+  ],
+  "prerequisites": [
+    "acid"
+  ],
+  "related": [
+    "isolation"
+  ],
+  "input": "SELECT order_id,quantity FROM order_items ORDER BY order_id,product_id"
+}
