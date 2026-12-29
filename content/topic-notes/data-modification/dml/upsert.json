@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "price"
+    ],
+    "rows": [
+      [
+        10,
+        "120.00"
+      ],
+      [
+        20,
+        "45.00"
+      ],
+      [
+        30,
+        "300.00"
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "An upsert attempts to insert a new key and changes an existing row on a uniqueness conflict.",
+  "explanation": [
+    "A conflict occurs when a proposed primary or unique key already belongs to another row.",
+    "The update clause chooses how to reconcile an incoming value with stored information."
+  ],
+  "picture": "Trace this sample through the first query. An existing key supplies the previous price for a candidate revision.",
+  "syntax": "INSERT INTO t (id,v) VALUES (1,5) AS incoming ON DUPLICATE KEY UPDATE v=incoming.v",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,price,price+1 AS incoming_price FROM products WHERE product_id=20",
+      "why": "An existing key supplies the previous price for a candidate revision.",
+      "output": {
+        "columns": [
+          "product_id",
+          "price",
+          "incoming_price"
+        ],
+        "rows": [
+          [
+            20,
+            "45.00",
+            "46.00"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH feed AS (SELECT 20 AS id,46.00 AS proposed UNION ALL SELECT 40,99.00) SELECT f.id,p.price AS prior_price,f.proposed,IF(p.product_id IS NULL,'new','existing') AS route FROM feed f LEFT JOIN products p ON p.product_id=f.id ORDER BY f.id",
+      "why": "The first key already exists while the second has no product. The projection previews both paths.",
+      "output": {
+        "columns": [
+          "id",
+          "prior_price",
+          "proposed",
+          "route"
+        ],
+        "rows": [
+          [
+            20,
+            "45.00",
+            "46.00",
+            "existing"
+          ],
+          [
+            40,
+            null,
+            "99.00",
+            "new"
+          ]
+        ]
+      }
+    }
+  ],
+  "illustration": {
+    "kind": "illustration",
+    "sql": "INSERT INTO demo_prices (id,amount) VALUES (20,46.00) AS incoming ON DUPLICATE KEY UPDATE amount=incoming.amount;"
+  },
+  "edges": [
+    "A second unique key can create ambiguity.",
+    "Assigning the current value may change nothing."
+  ],
+  "mistake": {
+    "wrong": "Increment a counter on every retry and a delivery counted twice increases it twice.",
+    "fix": "Use absolute assignments or deduplicate event IDs first."
+  },
+  "mysql": "MySQL 8.4 supports row aliases for incoming values and deprecates VALUES(column) in the duplicate clause.",
+  "interview": {
+    "question": "Which unique key should resolve a conflict?",
+    "answer": "Design the load so one business identifier unambiguously selects the intended record."
+  },
+  "recall": [
+    "An upsert attempts to insert a new key and changes an existing row on a uniqueness conflict.",
+    "Use absolute assignments or deduplicate event IDs first.",
+    "A second unique key can create ambiguity."
+  ],
+  "prerequisites": [
+    "delete-truncate-drop"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+}

@@ -1,0 +1,99 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "price"
+    ],
+    "rows": [
+      [
+        10,
+        "120.00"
+      ],
+      [
+        20,
+        "45.00"
+      ],
+      [
+        30,
+        "300.00"
+      ]
+    ]
+  },
+  "pattern": "iv-period-change",
+  "oneLine": "UPDATE changes fields on existing rows satisfying a condition.",
+  "explanation": [
+    "An assignment describes a replacement value.",
+    "Preview each candidate key with its current and proposed values and check the expected number of affected records."
+  ],
+  "picture": "Trace this sample through the first query. The proposed mouse price rises by five.",
+  "syntax": "UPDATE t SET amount=amount+1 WHERE id=?",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,price,price+5 AS proposed FROM products WHERE product_id=20",
+      "why": "The proposed mouse price rises by five.",
+      "output": {
+        "columns": [
+          "product_id",
+          "price",
+          "proposed"
+        ],
+        "rows": [
+          [
+            20,
+            "45.00",
+            "50.00"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT p.product_id,p.price,ROUND(p.price*0.90,2) AS proposed FROM products p WHERE EXISTS (SELECT 1 FROM order_items i WHERE i.product_id=p.product_id AND i.quantity>=2) ORDER BY p.product_id",
+      "why": "A qualifying bulk purchase makes one product eligible for a price cut.",
+      "output": {
+        "columns": [
+          "product_id",
+          "price",
+          "proposed"
+        ],
+        "rows": [
+          [
+            20,
+            "45.00",
+            "40.50"
+          ]
+        ]
+      }
+    }
+  ],
+  "illustration": {
+    "kind": "illustration",
+    "sql": "UPDATE demo_prices SET amount=amount+5 WHERE id=20;"
+  },
+  "edges": [
+    "A missing key qualifies no rows.",
+    "An assignment can leave a value identical."
+  ],
+  "mistake": {
+    "wrong": "Omit WHERE from a single-item adjustment and every price changes.",
+    "fix": "Preview the same predicate and match on the intended key."
+  },
+  "mysql": "MySQL single-table assignments generally evaluate left to right so later expressions can see earlier changes. Multi-table assignment order is unspecified.",
+  "interview": {
+    "question": "Would a new price change historic purchases?",
+    "answer": "Captured line prices preserve the original sale amount."
+  },
+  "recall": [
+    "UPDATE changes fields on existing rows satisfying a condition.",
+    "Preview the same predicate and match on the intended key.",
+    "A missing key qualifies no rows."
+  ],
+  "prerequisites": [
+    "insert"
+  ],
+  "related": [
+    "delete-truncate-drop"
+  ],
+  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+}

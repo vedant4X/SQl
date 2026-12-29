@@ -178,10 +178,10 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 ### 15. Data modification and transactions
 
 - DML
-  - [ ] INSERT
-  - [ ] UPDATE
-  - [ ] DELETE vs TRUNCATE vs DROP
-  - [ ] Upsert
+  - [x] INSERT
+  - [x] UPDATE
+  - [x] DELETE vs TRUNCATE vs DROP
+  - [x] Upsert
 - Transactions
   - [ ] ACID
   - [ ] COMMIT, ROLLBACK and SAVEPOINT
@@ -239,6 +239,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated performance/plans schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated performance/rewrites schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated data-definition/tables schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated data-modification/dml schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

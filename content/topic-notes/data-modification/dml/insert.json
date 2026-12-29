@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "price"
+    ],
+    "rows": [
+      [
+        10,
+        "120.00"
+      ],
+      [
+        20,
+        "45.00"
+      ],
+      [
+        30,
+        "300.00"
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "INSERT introduces new rows using explicit values or a query result.",
+  "explanation": [
+    "A target column list names the destinations.",
+    "Each source expression maps by position to one destination and must satisfy its type and constraints."
+  ],
+  "picture": "Trace this sample through the first query. One row supplies the fields for a proposed catalog snapshot.",
+  "syntax": "INSERT INTO t (k,v) SELECT id,amount FROM source_table",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,price FROM products WHERE product_id=20",
+      "why": "One row supplies the fields for a proposed catalog snapshot.",
+      "output": {
+        "columns": [
+          "product_id",
+          "price"
+        ],
+        "rows": [
+          [
+            20,
+            "45.00"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT p.product_id,p.price,SUM(i.quantity) AS sold FROM products p JOIN order_items i USING(product_id) GROUP BY p.product_id,p.price ORDER BY p.product_id",
+      "why": "Aggregate sales before loading a one-row-per-product report. Both queries only inspect candidate values.",
+      "output": {
+        "columns": [
+          "product_id",
+          "price",
+          "sold"
+        ],
+        "rows": [
+          [
+            10,
+            "120.00",
+            "1"
+          ],
+          [
+            20,
+            "45.00",
+            "3"
+          ],
+          [
+            30,
+            "300.00",
+            "1"
+          ]
+        ]
+      }
+    }
+  ],
+  "illustration": {
+    "kind": "illustration",
+    "sql": "INSERT INTO demo_snapshot (product_id,price) VALUES (20,45.00);"
+  },
+  "edges": [
+    "A duplicate primary key can reject a batch.",
+    "An empty source supplies no candidates."
+  ],
+  "mistake": {
+    "wrong": "Omit the destination list and a schema change can redirect values.",
+    "fix": "Map each field by name and check the selected order."
+  },
+  "mysql": "In MySQL strict mode missing required values without defaults can cause an insert error. IGNORE can downgrade some errors to warnings.",
+  "interview": {
+    "question": "How do you make a retried load safe?",
+    "answer": "Use a stable unique business key and choose a duplicate policy."
+  },
+  "recall": [
+    "INSERT introduces new rows using explicit values or a query result.",
+    "Map each field by name and check the selected order.",
+    "A duplicate primary key can reject a batch."
+  ],
+  "prerequisites": [
+    "tables"
+  ],
+  "related": [
+    "update"
+  ],
+  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+}

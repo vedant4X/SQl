@@ -1,0 +1,93 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "status"
+    ],
+    "rows": [
+      [
+        1001,
+        "completed"
+      ],
+      [
+        1002,
+        "completed"
+      ],
+      [
+        1003,
+        "pending"
+      ]
+    ]
+  },
+  "pattern": "iv-anti-join",
+  "oneLine": "DELETE removes selected rows, TRUNCATE empties a table and DROP removes its definition too.",
+  "explanation": [
+    "A definition names the object and its columns.",
+    "Row removal preserves that definition, while removing the table prevents later queries from resolving its name."
+  ],
+  "picture": "Trace this sample through the first query. The pending receipt is the proposed removal candidate.",
+  "syntax": "DELETE FROM t WHERE condition",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id FROM orders WHERE status='pending' ORDER BY order_id",
+      "why": "The pending receipt is the proposed removal candidate.",
+      "output": {
+        "columns": [
+          "order_id"
+        ],
+        "rows": [
+          [
+            1003
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT o.order_id,COUNT(i.product_id) AS child_count FROM orders o LEFT JOIN order_items i USING(order_id) WHERE o.status='pending' GROUP BY o.order_id ORDER BY o.order_id",
+      "why": "The candidate still has a dependent line. Check its foreign key policy before removal.",
+      "output": {
+        "columns": [
+          "order_id",
+          "child_count"
+        ],
+        "rows": [
+          [
+            1003,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "illustration": {
+    "kind": "illustration",
+    "sql": "DELETE FROM demo_queue WHERE state='expired';\\nTRUNCATE TABLE demo_scratch;\\nDROP TABLE demo_obsolete;"
+  },
+  "edges": [
+    "An empty table still has a definition.",
+    "A referenced InnoDB table can reject TRUNCATE even without matching child rows."
+  ],
+  "mistake": {
+    "wrong": "Use TRUNCATE to remove pending activity and every status is targeted.",
+    "fix": "Use a selective DELETE and review dependent rows first."
+  },
+  "mysql": "MySQL treats TRUNCATE as DDL with an implicit commit and does not fire DELETE triggers. InnoDB transactional DELETE can roll back before commit.",
+  "interview": {
+    "question": "Which operation preserves both structure and unrelated rows?",
+    "answer": "A targeted DELETE inside a controlled transaction."
+  },
+  "recall": [
+    "DELETE removes selected rows, TRUNCATE empties a table and DROP removes its definition too.",
+    "Use a selective DELETE and review dependent rows first.",
+    "An empty table still has a definition."
+  ],
+  "prerequisites": [
+    "update"
+  ],
+  "related": [
+    "upsert"
+  ],
+  "input": "SELECT order_id,status FROM orders ORDER BY order_id"
+}

@@ -730,5 +730,37 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "data-modification",
+    "title": "Data modification and transactions",
+    "summary": "Plan writes and reason about what concurrent sessions can see.",
+    "curriculum": [
+      "where-filtering"
+    ],
+    "subtopics": [
+      {
+        "slug": "dml",
+        "title": "DML",
+        "concepts": [
+          {
+            "slug": "insert",
+            "title": "INSERT"
+          },
+          {
+            "slug": "update",
+            "title": "UPDATE"
+          },
+          {
+            "slug": "delete-truncate-drop",
+            "title": "DELETE vs TRUNCATE vs DROP"
+          },
+          {
+            "slug": "upsert",
+            "title": "Upsert"
+          }
+        ]
+      }
+    ]
   }
 ]
