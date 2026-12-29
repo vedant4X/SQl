@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "customer_id"
+    ],
+    "rows": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ]
+    ]
+  },
+  "pattern": "iv-cohort",
+  "oneLine": "CROSS JOIN returns every possible pair of input rows.",
+  "explanation": [
+    "A Cartesian product pairs each left row with the entire right input.",
+    "Its size equals the product of the two row counts."
+  ],
+  "picture": "Trace this sample through the first query. One buyer gets three candidate products.",
+  "syntax": "FROM a CROSS JOIN b",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id,p.product_id FROM customers c CROSS JOIN products p WHERE c.customer_id=1 ORDER BY p.product_id",
+      "why": "One buyer gets three candidate products.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "product_id"
+        ],
+        "rows": [
+          [
+            1,
+            10
+          ],
+          [
+            1,
+            20
+          ],
+          [
+            1,
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id,p.product_id,COUNT(i.product_id) AS purchases FROM customers c CROSS JOIN products p LEFT JOIN orders o ON o.customer_id=c.customer_id LEFT JOIN order_items i ON i.order_id=o.order_id AND i.product_id=p.product_id WHERE p.product_id=20 GROUP BY c.customer_id,p.product_id ORDER BY c.customer_id",
+      "why": "The complete candidate grid preserves even the shopper who never bought the mouse.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "product_id",
+          "purchases"
+        ],
+        "rows": [
+          [
+            1,
+            20,
+            2
+          ],
+          [
+            2,
+            20,
+            0
+          ],
+          [
+            3,
+            20,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Either empty side empties the product.",
+    "Repeated inputs repeat all their pairs."
+  ],
+  "mistake": {
+    "wrong": "Cross two entire catalogs for a single item and the intermediate set can balloon.",
+    "fix": "Restrict the candidate dimensions to the reporting scope."
+  },
+  "mysql": "MySQL permits ON with CROSS JOIN but portable Cartesian syntax omits it.",
+  "interview": {
+    "question": "When is a cross join helpful?",
+    "answer": "To create all reporting combinations before filling missing activity."
+  },
+  "recall": [
+    "CROSS JOIN returns every possible pair of input rows.",
+    "Restrict the candidate dimensions to the reporting scope.",
+    "Either empty side empties the product."
+  ],
+  "prerequisites": [
+    "left-right"
+  ],
+  "related": [
+    "sql-join-types"
+  ],
+  "input": "SELECT customer_id FROM customers ORDER BY customer_id"
+}

@@ -1,0 +1,111 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "name"
+    ],
+    "rows": [
+      [
+        1,
+        "Alice Johnson"
+      ],
+      [
+        2,
+        "Bob Williams"
+      ],
+      [
+        3,
+        "Charlie Brown"
+      ]
+    ]
+  },
+  "pattern": "iv-anti-join",
+  "oneLine": "An outer join retains every row from a chosen side and fills missing matches with NULL.",
+  "explanation": [
+    "LEFT preserves the first input.",
+    "RIGHT preserves the second, so swapping their positions changes whose absence is visible."
+  ],
+  "picture": "Trace this sample through the first query. Charlie has a row with a missing receipt.",
+  "syntax": "FROM parent p LEFT JOIN child c ON p.id=c.parent_id",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id,o.order_id FROM customers c LEFT JOIN orders o USING(customer_id) ORDER BY c.customer_id,o.order_id",
+      "why": "Charlie has a row with a missing receipt.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "order_id"
+        ],
+        "rows": [
+          [
+            1,
+            1001
+          ],
+          [
+            1,
+            1003
+          ],
+          [
+            2,
+            1002
+          ],
+          [
+            3,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.name,COUNT(o.order_id) AS done FROM orders o RIGHT JOIN customers c ON o.customer_id=c.customer_id AND o.status='completed' GROUP BY c.customer_id,c.name ORDER BY c.customer_id",
+      "why": "Qualifying receipts match from the left while every customer survives on the right.",
+      "output": {
+        "columns": [
+          "name",
+          "done"
+        ],
+        "rows": [
+          [
+            "Alice Johnson",
+            1
+          ],
+          [
+            "Bob Williams",
+            1
+          ],
+          [
+            "Charlie Brown",
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An empty preserved side yields nothing.",
+    "Multiple matches repeat a parent."
+  ],
+  "mistake": {
+    "wrong": "Filter the optional status in WHERE and the padded row disappears.",
+    "fix": "Put the match restriction in ON."
+  },
+  "mysql": "MySQL can convert right joins to left joins by reversing inputs during parsing.",
+  "interview": {
+    "question": "How do you count no activity?",
+    "answer": "Count a nonnullable key from the optional side."
+  },
+  "recall": [
+    "An outer join retains every row from a chosen side and fills missing matches with NULL.",
+    "Put the match restriction in ON.",
+    "An empty preserved side yields nothing."
+  ],
+  "prerequisites": [
+    "inner"
+  ],
+  "related": [
+    "cross"
+  ],
+  "input": "SELECT customer_id,name FROM customers ORDER BY customer_id"
+}

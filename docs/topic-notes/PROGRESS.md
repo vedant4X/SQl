@@ -75,10 +75,10 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 ### 7. Joins
 
 - Basic
-  - [ ] INNER JOIN
-  - [ ] LEFT and RIGHT JOIN
-  - [ ] CROSS JOIN
-  - [ ] Join types overview (existing link)
+  - [x] INNER JOIN
+  - [x] LEFT and RIGHT JOIN
+  - [x] CROSS JOIN
+  - [x] Join types overview (existing link)
 - Patterns
   - [ ] Self join
   - [ ] Anti-join
@@ -217,6 +217,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated aggregation/functions schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated aggregation/grouping schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated aggregation/conditional schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated joins/basic schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

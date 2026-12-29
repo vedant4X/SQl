@@ -1,0 +1,103 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "customer_id"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1002,
+        2
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-anti-join",
+  "oneLine": "An inner join returns each pair that satisfies a match condition.",
+  "explanation": [
+    "A join relates two sources in one result.",
+    "Every successful pair contributes a row, so an unmatched customer disappears and a returning buyer can repeat."
+  ],
+  "picture": "Trace this sample through the first query. Each receipt picks up one customer name.",
+  "syntax": "FROM a JOIN b ON a.id=b.a_id",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT o.order_id,c.name FROM orders o JOIN customers c USING(customer_id) ORDER BY o.order_id",
+      "why": "Each receipt picks up one customer name.",
+      "output": {
+        "columns": [
+          "order_id",
+          "name"
+        ],
+        "rows": [
+          [
+            1001,
+            "Alice Johnson"
+          ],
+          [
+            1002,
+            "Bob Williams"
+          ],
+          [
+            1003,
+            "Alice Johnson"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id,SUM(i.quantity*i.unit_price) AS spend FROM customers c JOIN orders o USING(customer_id) JOIN order_items i USING(order_id) GROUP BY c.customer_id ORDER BY c.customer_id",
+      "why": "The chain reaches purchase lines before summing their value by shopper.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "spend"
+        ],
+        "rows": [
+          [
+            1,
+            "255.00"
+          ],
+          [
+            2,
+            "300.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Missing equality keys do not match.",
+    "Repeated keys can make many pairs."
+  ],
+  "mistake": {
+    "wrong": "Join customer_id to order_id and the IDs mean different things.",
+    "fix": "Follow the declared customer reference."
+  },
+  "mysql": "In MySQL JOIN without a join type defaults to inner semantics and omitting the predicate permits a Cartesian product.",
+  "interview": {
+    "question": "When is the output as large as orders?",
+    "answer": "Each order must match exactly one customer."
+  },
+  "recall": [
+    "An inner join returns each pair that satisfies a match condition.",
+    "Follow the declared customer reference.",
+    "Missing equality keys do not match."
+  ],
+  "prerequisites": [
+    "tables"
+  ],
+  "related": [
+    "left-right"
+  ],
+  "input": "SELECT order_id,customer_id FROM orders ORDER BY order_id"
+}

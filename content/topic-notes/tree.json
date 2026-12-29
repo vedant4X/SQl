@@ -293,5 +293,38 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "joins",
+    "title": "Joins",
+    "summary": "Follow keys between tables and predict the size of a result.",
+    "curriculum": [
+      "joins"
+    ],
+    "subtopics": [
+      {
+        "slug": "basic",
+        "title": "Basic",
+        "concepts": [
+          {
+            "slug": "inner",
+            "title": "INNER JOIN"
+          },
+          {
+            "slug": "left-right",
+            "title": "LEFT and RIGHT JOIN"
+          },
+          {
+            "slug": "cross",
+            "title": "CROSS JOIN"
+          },
+          {
+            "slug": "sql-join-types",
+            "title": "Join types overview",
+            "existing": true
+          }
+        ]
+      }
+    ]
   }
 ]

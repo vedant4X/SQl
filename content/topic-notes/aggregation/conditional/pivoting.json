@@ -99,7 +99,7 @@
     "case-aggregates"
   ],
   "related": [
-    "keys"
+    "inner"
   ],
   "input": "SELECT customer_id,status FROM orders ORDER BY order_id"
 }
