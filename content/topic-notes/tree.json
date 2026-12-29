@@ -531,6 +531,20 @@
             "title": "NTILE"
           }
         ]
+      },
+      {
+        "slug": "offset",
+        "title": "Offset",
+        "concepts": [
+          {
+            "slug": "lag-lead",
+            "title": "LAG and LEAD"
+          },
+          {
+            "slug": "first-last",
+            "title": "FIRST_VALUE and LAST_VALUE"
+          }
+        ]
       }
     ]
   }

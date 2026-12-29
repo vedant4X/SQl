@@ -115,7 +115,7 @@
     "rank-dense-rank"
   ],
   "related": [
-    "keys"
+    "lag-lead"
   ],
   "input": "SELECT product_id,price FROM products ORDER BY product_id"
 }

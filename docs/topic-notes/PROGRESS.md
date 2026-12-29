@@ -129,8 +129,8 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
   - [x] RANK and DENSE_RANK
   - [x] NTILE
 - Offset
-  - [ ] LAG and LEAD
-  - [ ] FIRST_VALUE and LAST_VALUE
+  - [x] LAG and LEAD
+  - [x] FIRST_VALUE and LAST_VALUE
 - Frames
   - [ ] Running total
   - [ ] Moving average
@@ -229,6 +229,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - M3 MySQL passed 516 reference checks, 15 legacy samples and 189 new sample reads.
 - Validated window-functions/basics schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated window-functions/ranking schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated window-functions/offset schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

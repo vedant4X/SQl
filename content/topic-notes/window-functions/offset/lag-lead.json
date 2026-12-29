@@ -1,0 +1,115 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "order_date"
+    ],
+    "rows": [
+      [
+        1001,
+        "2023-10-01"
+      ],
+      [
+        1002,
+        "2023-10-05"
+      ],
+      [
+        1003,
+        "2023-10-10"
+      ]
+    ]
+  },
+  "pattern": "iv-period-change",
+  "oneLine": "LAG reads an earlier row and LEAD reads a later one in a defined sequence.",
+  "explanation": [
+    "An offset measures positions from the current record.",
+    "A step of one reaches the nearest neighbor in the chosen order even across a long break in dates."
+  ],
+  "picture": "Trace this sample through the first query. The first and final rows have only one neighbor each.",
+  "syntax": "LAG(x,1) OVER (ORDER BY day_key,id)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,LAG(order_id) OVER(ORDER BY order_id) AS prior_id,LEAD(order_id) OVER(ORDER BY order_id) AS following_id FROM orders ORDER BY order_id",
+      "why": "The first and final rows have only one neighbor each.",
+      "output": {
+        "columns": [
+          "order_id",
+          "prior_id",
+          "following_id"
+        ],
+        "rows": [
+          [
+            1001,
+            null,
+            1002
+          ],
+          [
+            1002,
+            1001,
+            1003
+          ],
+          [
+            1003,
+            1002,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,order_id,DATEDIFF(order_date,LAG(order_date) OVER(PARTITION BY customer_id ORDER BY order_date,order_id)) AS gap_days FROM orders ORDER BY customer_id,order_id",
+      "why": "Only a returning buyer has an earlier date inside the partition.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "order_id",
+          "gap_days"
+        ],
+        "rows": [
+          [
+            1,
+            1001,
+            null
+          ],
+          [
+            1,
+            1003,
+            9
+          ],
+          [
+            2,
+            1002,
+            null
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "The default for missing neighbors is NULL.",
+    "A present neighbor can itself contain NULL."
+  ],
+  "mistake": {
+    "wrong": "Treat the previous receipt as yesterday and gaps distort daily comparisons.",
+    "fix": "Build a daily series first for calendar offsets."
+  },
+  "mysql": "MySQL accepts a nonnegative offset and only RESPECT NULLS behavior.",
+  "interview": {
+    "question": "What changes for descending dates?",
+    "answer": "LAG then points toward a more recent entry."
+  },
+  "recall": [
+    "LAG reads an earlier row and LEAD reads a later one in a defined sequence.",
+    "Build a daily series first for calendar offsets.",
+    "The default for missing neighbors is NULL."
+  ],
+  "prerequisites": [
+    "tables"
+  ],
+  "related": [
+    "first-last"
+  ],
+  "input": "SELECT order_id,order_date FROM orders ORDER BY order_id"
+}

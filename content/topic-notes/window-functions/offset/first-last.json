@@ -1,0 +1,111 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "order_id"
+    ],
+    "rows": [
+      [
+        1,
+        1001
+      ],
+      [
+        2,
+        1002
+      ],
+      [
+        1,
+        1003
+      ]
+    ]
+  },
+  "pattern": "iv-period-change",
+  "oneLine": "FIRST_VALUE and LAST_VALUE read the ends of the current window frame.",
+  "explanation": [
+    "A frame selects a range inside a partition for the current row.",
+    "A frame ending here may exclude the last purchase of the buyer."
+  ],
+  "picture": "Trace this sample through the first query. Every receipt can see the smallest ID.",
+  "syntax": "LAST_VALUE(x) OVER (ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,FIRST_VALUE(order_id) OVER(ORDER BY order_id) AS first_id FROM orders ORDER BY order_id",
+      "why": "Every receipt can see the smallest ID.",
+      "output": {
+        "columns": [
+          "order_id",
+          "first_id"
+        ],
+        "rows": [
+          [
+            1001,
+            1001
+          ],
+          [
+            1002,
+            1001
+          ],
+          [
+            1003,
+            1001
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,FIRST_VALUE(status) OVER w AS opening,LAST_VALUE(status) OVER w AS latest FROM orders WINDOW w AS (PARTITION BY customer_id ORDER BY order_date,order_id ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) ORDER BY order_id",
+      "why": "An explicit end exposes the pending status even to the earlier purchase.",
+      "output": {
+        "columns": [
+          "order_id",
+          "opening",
+          "latest"
+        ],
+        "rows": [
+          [
+            1001,
+            "completed",
+            "pending"
+          ],
+          [
+            1002,
+            "completed",
+            "completed"
+          ],
+          [
+            1003,
+            "completed",
+            "pending"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A singleton has identical ends.",
+    "A missing last value stays missing."
+  ],
+  "mistake": {
+    "wrong": "Use default LAST_VALUE on a unique order and every row returns itself.",
+    "fix": "Extend the frame through UNBOUNDED FOLLOWING for the final value."
+  },
+  "mysql": "MySQL 8.4 parses IGNORE NULLS but reports an error for it.",
+  "interview": {
+    "question": "Why can MAX(status) differ from the latest status?",
+    "answer": "It follows text ordering rather than time."
+  },
+  "recall": [
+    "FIRST_VALUE and LAST_VALUE read the ends of the current window frame.",
+    "Extend the frame through UNBOUNDED FOLLOWING for the final value.",
+    "A singleton has identical ends."
+  ],
+  "prerequisites": [
+    "lag-lead"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT customer_id,order_id FROM orders ORDER BY order_id"
+}
