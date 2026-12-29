@@ -1,0 +1,103 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "order_id"
+    ],
+    "rows": [
+      [
+        1,
+        1001
+      ],
+      [
+        2,
+        1002
+      ],
+      [
+        1,
+        1003
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "COUNT measures rows, populated values or unique known values.",
+  "explanation": [
+    "An aggregate compresses many rows into one measurement.",
+    "Star counts rows, a column skips missing entries and DISTINCT removes repeated known values first."
+  ],
+  "picture": "Trace this sample through the first query. A repeat visit raises only the receipt count.",
+  "syntax": "COUNT(*), COUNT(x), COUNT(DISTINCT x)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT COUNT(*) AS receipts,COUNT(DISTINCT customer_id) AS buyers FROM orders",
+      "why": "A repeat visit raises only the receipt count.",
+      "output": {
+        "columns": [
+          "receipts",
+          "buyers"
+        ],
+        "rows": [
+          [
+            3,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT c.customer_id,COUNT(*) AS joined_rows,COUNT(o.order_id) AS receipts FROM customers c LEFT JOIN orders o USING(customer_id) GROUP BY c.customer_id ORDER BY c.customer_id",
+      "why": "An unmatched shopper contributes one padded row and zero genuine order IDs.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "joined_rows",
+          "receipts"
+        ],
+        "rows": [
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            3,
+            1,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "An empty ungrouped count returns zero.",
+    "A constant such as 1 counts every row."
+  ],
+  "mistake": {
+    "wrong": "Count star after a left join and an inactive shopper gets a sale.",
+    "fix": "Count the required child key."
+  },
+  "mysql": "InnoDB generally cannot answer an unrestricted count from a single stored total because transactions can see different rows.",
+  "interview": {
+    "question": "What counts unique nonmissing shoppers?",
+    "answer": "COUNT(DISTINCT customer_id)."
+  },
+  "recall": [
+    "COUNT measures rows, populated values or unique known values.",
+    "Count the required child key.",
+    "An empty ungrouped count returns zero."
+  ],
+  "prerequisites": [
+    "comparisons"
+  ],
+  "related": [
+    "sum-avg"
+  ],
+  "input": "SELECT customer_id,order_id FROM orders ORDER BY order_id"
+}

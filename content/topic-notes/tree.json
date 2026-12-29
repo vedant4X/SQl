@@ -225,5 +225,37 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "aggregation",
+    "title": "Aggregation",
+    "summary": "Turn individual observations into counts, totals and summaries.",
+    "curriculum": [
+      "aggregation-grouping"
+    ],
+    "subtopics": [
+      {
+        "slug": "functions",
+        "title": "Functions",
+        "concepts": [
+          {
+            "slug": "count",
+            "title": "COUNT forms"
+          },
+          {
+            "slug": "sum-avg",
+            "title": "SUM and AVG"
+          },
+          {
+            "slug": "min-max",
+            "title": "MIN and MAX"
+          },
+          {
+            "slug": "group-concat",
+            "title": "GROUP_CONCAT"
+          }
+        ]
+      }
+    ]
   }
 ]

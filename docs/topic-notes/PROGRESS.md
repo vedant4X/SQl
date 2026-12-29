@@ -59,10 +59,10 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 ### 6. Aggregation
 
 - Functions
-  - [ ] COUNT forms
-  - [ ] SUM and AVG
-  - [ ] MIN and MAX
-  - [ ] GROUP_CONCAT
+  - [x] COUNT forms
+  - [x] SUM and AVG
+  - [x] MIN and MAX
+  - [x] GROUP_CONCAT
 - Grouping
   - [ ] GROUP BY
   - [ ] ONLY_FULL_GROUP_BY
@@ -214,6 +214,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated sorting-pagination/order-by schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated sorting-pagination/limit schema and read sample inputs and both outputs per new lesson from MySQL.
 - M2. All 516 reference checks across sample and hidden variants, 15 existing examples and 84 concept input/output queries passed. 4 catalog tests passed with local environment loaded.
+- Validated aggregation/functions schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

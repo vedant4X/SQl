@@ -1,0 +1,91 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "price"
+    ],
+    "rows": [
+      [
+        10,
+        "120.00"
+      ],
+      [
+        20,
+        "45.00"
+      ],
+      [
+        30,
+        "300.00"
+      ]
+    ]
+  },
+  "pattern": "iv-nth-highest",
+  "oneLine": "MIN and MAX select the smallest and largest known values.",
+  "explanation": [
+    "An extreme is a boundary of the observed values.",
+    "Computing a boundary produces a value and leaves identification of its source rows to a separate comparison."
+  ],
+  "picture": "Trace this sample through the first query. Two prices mark the catalog span.",
+  "syntax": "MIN(x), MAX(x)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT MIN(price) AS low,MAX(price) AS high FROM products",
+      "why": "Two prices mark the catalog span.",
+      "output": {
+        "columns": [
+          "low",
+          "high"
+        ],
+        "rows": [
+          [
+            "45.00",
+            "300.00"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,price FROM products WHERE price=(SELECT MAX(price) FROM products) ORDER BY product_id",
+      "why": "Equality brings back every product tied at the upper boundary.",
+      "output": {
+        "columns": [
+          "product_id",
+          "price"
+        ],
+        "rows": [
+          [
+            30,
+            "300.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "NULL is skipped.",
+    "No known price yields NULL for both ends."
+  ],
+  "mistake": {
+    "wrong": "Select an arbitrary title alongside MAX and it may refer to another item.",
+    "fix": "Match rows against the calculated extreme."
+  },
+  "mysql": "MySQL compares text using its collation. MIN on an ENUM compares string values rather than declaration positions.",
+  "interview": {
+    "question": "How do I get the second distinct price?",
+    "answer": "Take the maximum strictly below the first maximum."
+  },
+  "recall": [
+    "MIN and MAX select the smallest and largest known values.",
+    "Match rows against the calculated extreme.",
+    "NULL is skipped."
+  ],
+  "prerequisites": [
+    "sum-avg"
+  ],
+  "related": [
+    "group-concat"
+  ],
+  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+}

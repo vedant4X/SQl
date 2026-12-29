@@ -1,0 +1,107 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "product_id"
+    ],
+    "rows": [
+      [
+        1001,
+        10
+      ],
+      [
+        1001,
+        20
+      ],
+      [
+        1002,
+        30
+      ],
+      [
+        1003,
+        20
+      ]
+    ]
+  },
+  "pattern": "iv-conditional-agg",
+  "oneLine": "GROUP_CONCAT gathers known values into one string per group.",
+  "explanation": [
+    "A separator marks the boundary between entries.",
+    "Sorting inside the function controls the sequence of entries independently of report order."
+  ],
+  "picture": "Trace this sample through the first query. Each basket lists its product IDs in order.",
+  "syntax": "GROUP_CONCAT(DISTINCT x ORDER BY x SEPARATOR ', ')",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,GROUP_CONCAT(product_id ORDER BY product_id) AS basket FROM order_items GROUP BY order_id ORDER BY order_id",
+      "why": "Each basket lists its product IDs in order.",
+      "output": {
+        "columns": [
+          "order_id",
+          "basket"
+        ],
+        "rows": [
+          [
+            1001,
+            "10,20"
+          ],
+          [
+            1002,
+            "30"
+          ],
+          [
+            1003,
+            "20"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT o.customer_id,GROUP_CONCAT(DISTINCT i.product_id ORDER BY i.product_id SEPARATOR ' / ') AS catalog FROM orders o JOIN order_items i USING(order_id) GROUP BY o.customer_id ORDER BY o.customer_id",
+      "why": "The repeat mouse purchase appears once across receipts.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "catalog"
+        ],
+        "rows": [
+          [
+            1,
+            "10 / 20"
+          ],
+          [
+            2,
+            "30"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "All NULL values give NULL.",
+    "Embedded separators complicate parsing."
+  ],
+  "mistake": {
+    "wrong": "Sort only the final report and the list stays unordered.",
+    "fix": "Place ORDER BY within GROUP_CONCAT."
+  },
+  "mysql": "MySQL group_concat_max_len defaults to 1024 bytes and long results can truncate with a warning.",
+  "interview": {
+    "question": "Would you use this as permanent storage?",
+    "answer": "Keep individual rows for joins and use the string for display."
+  },
+  "recall": [
+    "GROUP_CONCAT gathers known values into one string per group.",
+    "Place ORDER BY within GROUP_CONCAT.",
+    "All NULL values give NULL."
+  ],
+  "prerequisites": [
+    "min-max"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT order_id,product_id FROM order_items ORDER BY order_id,product_id"
+}

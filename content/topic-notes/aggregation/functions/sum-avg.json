@@ -1,0 +1,89 @@
+{
+  "before": {
+    "columns": [
+      "price",
+      "stock_quantity"
+    ],
+    "rows": [
+      [
+        "120.00",
+        50
+      ],
+      [
+        "45.00",
+        150
+      ],
+      [
+        "300.00",
+        20
+      ]
+    ]
+  },
+  "pattern": "iv-above-average",
+  "oneLine": "SUM adds known values and AVG divides their total by their count.",
+  "explanation": [
+    "A mean gives equal weight to each measured row.",
+    "A weighted mean multiplies each observation by its frequency and divides by total frequency."
+  ],
+  "picture": "Trace this sample through the first query. Each title contributes one price regardless of supply.",
+  "syntax": "SUM(x), AVG(x)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT SUM(price) AS combined,AVG(price) AS typical FROM products",
+      "why": "Each title contributes one price regardless of supply.",
+      "output": {
+        "columns": [
+          "combined",
+          "typical"
+        ],
+        "rows": [
+          [
+            "465.00",
+            "155.000000"
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT SUM(price*stock_quantity)/NULLIF(SUM(stock_quantity),0) AS per_unit FROM products",
+      "why": "Each stocked unit carries equal weight, giving the inexpensive mouse more influence.",
+      "output": {
+        "columns": [
+          "per_unit"
+        ],
+        "rows": [
+          [
+            "85.227273"
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Empty or all-missing input returns NULL.",
+    "Zero prices count in the divisor."
+  ],
+  "mistake": {
+    "wrong": "Average group averages and small groups gain extra influence.",
+    "fix": "Carry sums and counts across groups."
+  },
+  "mysql": "MySQL returns DECIMAL for SUM and AVG of exact numeric arguments and DOUBLE for approximate ones.",
+  "interview": {
+    "question": "Which denominator belongs in average selling price?",
+    "answer": "Total units sold when weighting by quantity."
+  },
+  "recall": [
+    "SUM adds known values and AVG divides their total by their count.",
+    "Carry sums and counts across groups.",
+    "Empty or all-missing input returns NULL."
+  ],
+  "prerequisites": [
+    "count"
+  ],
+  "related": [
+    "min-max"
+  ],
+  "input": "SELECT price,stock_quantity FROM products ORDER BY product_id"
+}
