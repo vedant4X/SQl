@@ -52,7 +52,8 @@ export default async function ConceptPage({ params }: Props) {
     ["Explanation", note.explanation.map(line => <p key={line}>{line}</p>)],
     ["Picture it", <div key="picture" className="space-y-3">
       <p>{note.picture}</p>
-      <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+      <NoteCode code={note.input} label="input SQL" />
+      <div className="grid min-w-0 gap-3 xl:grid-cols-2">
         <NoteTable label="Input" {...note.before} />
         <NoteTable label="Output" {...basic.output} />
       </div>

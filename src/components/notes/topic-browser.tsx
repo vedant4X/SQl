@@ -6,7 +6,7 @@ import { ChevronRight, ListTree, X } from "lucide-react";
 import type { modules, TopicEntry } from "@/server/notes/topics";
 
 type Branch = (typeof modules)[number];
-type TreeEntry = Pick<TopicEntry, "slug" | "title" | "href">;
+type TreeEntry = Pick<TopicEntry, "slug" | "title" | "href" | "keywords">;
 interface Chapter {
   slug: string;
   title: string;
@@ -28,7 +28,7 @@ export function TopicBrowser({ tree, current, currentModule }: {
   const matches = words.length ? tree.flatMap(module =>
     module.subtopics.flatMap(group => group.concepts.flatMap(item => {
       const path = module.title + " / " + group.title;
-      const haystack = [path, item.title, item.slug.replaceAll("-", " ")].join(" ").toLowerCase();
+      const haystack = [path, item.title, ...(item.keywords ?? []), item.slug.replaceAll("-", " ")].join(" ").toLowerCase();
       return words.every(word => haystack.includes(word)) ? [{ ...item, path }] : [];
     }))
   ) : [];
@@ -57,9 +57,9 @@ export function TopicBrowser({ tree, current, currentModule }: {
         <ul className="divide-y divide-border">
           {tree.map(module => (
             <li key={module.slug}>
-              <details open={currentModule === module.slug}>
-                <summary className="flex cursor-pointer items-center gap-2 py-3 rounded font-semibold list-none focus-ring [&[open]>svg]:rotate-90">
-                  <ChevronRight size={16} aria-hidden="true" className="shrink-0" />{module.title}
+              <details className="group" open={currentModule === module.slug}>
+                <summary className="flex cursor-pointer items-center gap-2 py-3 rounded font-semibold list-none focus-ring">
+                  <ChevronRight size={16} aria-hidden="true" className="shrink-0 group-open:rotate-90" />{module.title}
                 </summary>
                 <Link href={"/notes/topics/" + module.slug} className="block pl-6 py-2 text-accent-ink hover:underline focus-ring">Module overview</Link>
                 <ul className="ml-2 border-l border-border pl-3">
@@ -103,7 +103,7 @@ export function TopicBrowser({ tree, current, currentModule }: {
           if ((event.target as Element).closest("a")) dialog.current?.close();
         }}
         className="m-0 h-dvh max-h-dvh w-[min(90vw,24rem)] max-w-full overflow-y-auto bg-surface px-4 pb-6 text-text backdrop:bg-bg/80">
-        <div className="sticky top-0 flex items-center justify-between bg-surface py-3">
+        <div className="sticky top-0 z-10 flex items-center justify-between bg-surface py-3">
           <strong>SQL Topic Notes</strong>
           <button type="button" className="p-2 rounded-md focus-ring" aria-label="Close topics" onClick={() => dialog.current?.close()}>
             <X aria-hidden="true" size={20} />

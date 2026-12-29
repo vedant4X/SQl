@@ -13,15 +13,29 @@
         "concepts": [
           {
             "slug": "tables",
-            "title": "Tables, rows and columns"
+            "title": "Tables, rows and columns",
+            "keywords": [
+              "row",
+              "relation",
+              "column",
+              "tuple"
+            ]
           },
           {
             "slug": "keys",
-            "title": "Primary and foreign keys"
+            "title": "Primary and foreign keys",
+            "keywords": [
+              "identifier",
+              "referential",
+              "integrity"
+            ]
           },
           {
             "slug": "relationships",
-            "title": "Relationships"
+            "title": "Relationships",
+            "keywords": [
+              "cardinality"
+            ]
           }
         ]
       },
@@ -31,19 +45,37 @@
         "concepts": [
           {
             "slug": "numbers",
-            "title": "Numbers"
+            "title": "Numbers",
+            "keywords": [
+              "integer",
+              "decimal",
+              "float"
+            ]
           },
           {
             "slug": "strings",
-            "title": "Strings"
+            "title": "Strings",
+            "keywords": [
+              "varchar",
+              "collation",
+              "unicode"
+            ]
           },
           {
             "slug": "date-time",
-            "title": "Date and time"
+            "title": "Date and time",
+            "keywords": [
+              "timestamp",
+              "datetime"
+            ]
           },
           {
             "slug": "null",
-            "title": "NULL"
+            "title": "NULL",
+            "keywords": [
+              "missing",
+              "unknown"
+            ]
           }
         ]
       },
@@ -53,12 +85,23 @@
         "concepts": [
           {
             "slug": "statement-categories",
-            "title": "Statement categories"
+            "title": "Statement categories",
+            "keywords": [
+              "DDL",
+              "DML",
+              "DCL",
+              "TCL"
+            ]
           },
           {
             "slug": "sql-execution-order",
             "title": "Logical execution order",
-            "existing": true
+            "existing": true,
+            "keywords": [
+              "logical",
+              "query",
+              "processing"
+            ]
           }
         ]
       }
@@ -78,15 +121,27 @@
         "concepts": [
           {
             "slug": "choosing-columns",
-            "title": "Choosing columns"
+            "title": "Choosing columns",
+            "keywords": [
+              "select",
+              "projection"
+            ]
           },
           {
             "slug": "aliases",
-            "title": "Aliases"
+            "title": "Aliases",
+            "keywords": [
+              "AS",
+              "rename"
+            ]
           },
           {
             "slug": "expressions",
-            "title": "Expressions and arithmetic"
+            "title": "Expressions and arithmetic",
+            "keywords": [
+              "arithmetic",
+              "calculation"
+            ]
           }
         ]
       },
@@ -96,7 +151,12 @@
         "concepts": [
           {
             "slug": "division",
-            "title": "Integer and decimal division"
+            "title": "Integer and decimal division",
+            "keywords": [
+              "DIV",
+              "MOD",
+              "ratio"
+            ]
           },
           {
             "slug": "precedence",
@@ -132,7 +192,13 @@
           },
           {
             "slug": "like",
-            "title": "LIKE and wildcards"
+            "title": "LIKE and wildcards",
+            "keywords": [
+              "wildcard",
+              "pattern",
+              "percent",
+              "underscore"
+            ]
           }
         ]
       },
@@ -142,7 +208,11 @@
         "concepts": [
           {
             "slug": "boolean-operators",
-            "title": "AND, OR, NOT"
+            "title": "AND, OR, NOT",
+            "keywords": [
+              "predicate",
+              "boolean"
+            ]
           },
           {
             "slug": "three-valued-logic",
@@ -150,7 +220,11 @@
           },
           {
             "slug": "null-safe-equality",
-            "title": "IS NULL and <=>"
+            "title": "IS NULL and <=>",
+            "keywords": [
+              "null-safe",
+              "equality"
+            ]
           }
         ]
       }
@@ -206,7 +280,12 @@
           },
           {
             "slug": "tiebreakers",
-            "title": "Tiebreakers"
+            "title": "Tiebreakers",
+            "keywords": [
+              "stable",
+              "deterministic",
+              "sort"
+            ]
           }
         ]
       },
@@ -220,7 +299,11 @@
           },
           {
             "slug": "keyset",
-            "title": "Keyset pagination"
+            "title": "Keyset pagination",
+            "keywords": [
+              "cursor",
+              "seek"
+            ]
           }
         ]
       }
@@ -244,7 +327,11 @@
           },
           {
             "slug": "sum-avg",
-            "title": "SUM and AVG"
+            "title": "SUM and AVG",
+            "keywords": [
+              "mean",
+              "average"
+            ]
           },
           {
             "slug": "min-max",
@@ -284,11 +371,19 @@
         "concepts": [
           {
             "slug": "case-aggregates",
-            "title": "CASE inside aggregates"
+            "title": "CASE inside aggregates",
+            "keywords": [
+              "conditional",
+              "aggregation"
+            ]
           },
           {
             "slug": "pivoting",
-            "title": "Pivoting"
+            "title": "Pivoting",
+            "keywords": [
+              "transpose",
+              "crosstab"
+            ]
           }
         ]
       }
@@ -312,7 +407,11 @@
           },
           {
             "slug": "left-right",
-            "title": "LEFT and RIGHT JOIN"
+            "title": "LEFT and RIGHT JOIN",
+            "keywords": [
+              "outer",
+              "join"
+            ]
           },
           {
             "slug": "cross",
@@ -335,15 +434,29 @@
           },
           {
             "slug": "anti-join",
-            "title": "Anti-join"
+            "title": "Anti-join",
+            "keywords": [
+              "missing",
+              "NOT",
+              "EXISTS"
+            ]
           },
           {
             "slug": "semi-join",
-            "title": "Semi-join"
+            "title": "Semi-join",
+            "keywords": [
+              "exists",
+              "membership"
+            ]
           },
           {
             "slug": "full-outer",
-            "title": "Emulating FULL OUTER JOIN"
+            "title": "Emulating FULL OUTER JOIN",
+            "keywords": [
+              "union",
+              "all",
+              "unmatched"
+            ]
           }
         ]
       },
@@ -357,7 +470,11 @@
           },
           {
             "slug": "multiplication",
-            "title": "Row multiplication"
+            "title": "Row multiplication",
+            "keywords": [
+              "fanout",
+              "duplicate"
+            ]
           },
           {
             "slug": "null-keys",
@@ -463,7 +580,13 @@
           },
           {
             "slug": "chained",
-            "title": "Chained CTEs"
+            "title": "Chained CTEs",
+            "keywords": [
+              "with",
+              "common",
+              "table",
+              "expression"
+            ]
           }
         ]
       },
@@ -473,15 +596,30 @@
         "concepts": [
           {
             "slug": "anchor",
-            "title": "Anchor and recursive parts"
+            "title": "Anchor and recursive parts",
+            "keywords": [
+              "recursive",
+              "cte"
+            ]
           },
           {
             "slug": "series",
-            "title": "Series generation"
+            "title": "Series generation",
+            "keywords": [
+              "recursive",
+              "date",
+              "calendar",
+              "sequence"
+            ]
           },
           {
             "slug": "depth",
-            "title": "Depth limit"
+            "title": "Depth limit",
+            "keywords": [
+              "recursive",
+              "cte",
+              "limit"
+            ]
           }
         ]
       }
@@ -510,7 +648,11 @@
           },
           {
             "slug": "window-vs-group",
-            "title": "Window vs GROUP BY"
+            "title": "Window vs GROUP BY",
+            "keywords": [
+              "group",
+              "aggregate"
+            ]
           }
         ]
       },
@@ -524,7 +666,11 @@
           },
           {
             "slug": "rank-dense-rank",
-            "title": "RANK and DENSE_RANK"
+            "title": "RANK and DENSE_RANK",
+            "keywords": [
+              "ties",
+              "leaderboard"
+            ]
           },
           {
             "slug": "ntile",
@@ -538,7 +684,11 @@
         "concepts": [
           {
             "slug": "lag-lead",
-            "title": "LAG and LEAD"
+            "title": "LAG and LEAD",
+            "keywords": [
+              "previous",
+              "next"
+            ]
           },
           {
             "slug": "first-last",
@@ -552,11 +702,19 @@
         "concepts": [
           {
             "slug": "running-total",
-            "title": "Running total"
+            "title": "Running total",
+            "keywords": [
+              "cumulative",
+              "sum"
+            ]
           },
           {
             "slug": "moving-average",
-            "title": "Moving average"
+            "title": "Moving average",
+            "keywords": [
+              "rolling",
+              "mean"
+            ]
           },
           {
             "slug": "rows-range",
@@ -602,15 +760,31 @@
         "concepts": [
           {
             "slug": "concatenation",
-            "title": "Concatenation"
+            "title": "Concatenation",
+            "keywords": [
+              "concat",
+              "concat_ws"
+            ]
           },
           {
             "slug": "substring-position",
-            "title": "Substring and position"
+            "title": "Substring and position",
+            "keywords": [
+              "locate",
+              "substring",
+              "position",
+              "search"
+            ]
           },
           {
             "slug": "trim-case-padding",
-            "title": "Trim, case and padding"
+            "title": "Trim, case and padding",
+            "keywords": [
+              "lpad",
+              "lower",
+              "upper",
+              "rpad"
+            ]
           }
         ]
       },
@@ -620,19 +794,36 @@
         "concepts": [
           {
             "slug": "extract",
-            "title": "Extracting parts"
+            "title": "Extracting parts",
+            "keywords": [
+              "month",
+              "year",
+              "day"
+            ]
           },
           {
             "slug": "arithmetic",
-            "title": "Date arithmetic"
+            "title": "Date arithmetic",
+            "keywords": [
+              "datediff",
+              "date_add"
+            ]
           },
           {
             "slug": "formatting",
-            "title": "Formatting"
+            "title": "Formatting",
+            "keywords": [
+              "date_format"
+            ]
           },
           {
             "slug": "bucketing",
-            "title": "Bucketing"
+            "title": "Bucketing",
+            "keywords": [
+              "date_trunc",
+              "month",
+              "week"
+            ]
           }
         ]
       }
@@ -652,7 +843,11 @@
         "concepts": [
           {
             "slug": "b-tree",
-            "title": "B-tree"
+            "title": "B-tree",
+            "keywords": [
+              "index",
+              "btree"
+            ]
           },
           {
             "slug": "leftmost-prefix",
@@ -660,7 +855,11 @@
           },
           {
             "slug": "covering",
-            "title": "Covering indexes"
+            "title": "Covering indexes",
+            "keywords": [
+              "index",
+              "only"
+            ]
           },
           {
             "slug": "sql-indexes-explain",
@@ -697,7 +896,10 @@
           },
           {
             "slug": "filter-early",
-            "title": "Filtering early"
+            "title": "Filtering early",
+            "keywords": [
+              "pushdown"
+            ]
           }
         ]
       }
@@ -753,11 +955,22 @@
           },
           {
             "slug": "delete-truncate-drop",
-            "title": "DELETE vs TRUNCATE vs DROP"
+            "title": "DELETE vs TRUNCATE vs DROP",
+            "keywords": [
+              "delete",
+              "truncate",
+              "drop"
+            ]
           },
           {
             "slug": "upsert",
-            "title": "Upsert"
+            "title": "Upsert",
+            "keywords": [
+              "insert",
+              "duplicate",
+              "key",
+              "update"
+            ]
           }
         ]
       },
@@ -767,11 +980,21 @@
         "concepts": [
           {
             "slug": "acid",
-            "title": "ACID"
+            "title": "ACID",
+            "keywords": [
+              "atomicity",
+              "consistency",
+              "isolation",
+              "durability"
+            ]
           },
           {
             "slug": "commit-rollback",
-            "title": "COMMIT, ROLLBACK and SAVEPOINT"
+            "title": "COMMIT, ROLLBACK and SAVEPOINT",
+            "keywords": [
+              "rollback",
+              "savepoint"
+            ]
           },
           {
             "slug": "isolation",
@@ -799,15 +1022,31 @@
         "concepts": [
           {
             "slug": "first-normal-form",
-            "title": "1NF"
+            "title": "1NF",
+            "keywords": [
+              "normal",
+              "form"
+            ]
           },
           {
             "slug": "second-normal-form",
-            "title": "2NF"
+            "title": "2NF",
+            "keywords": [
+              "partial",
+              "dependency",
+              "normal",
+              "form"
+            ]
           },
           {
             "slug": "third-normal-form",
-            "title": "3NF"
+            "title": "3NF",
+            "keywords": [
+              "transitive",
+              "dependency",
+              "normal",
+              "form"
+            ]
           }
         ]
       },
@@ -821,7 +1060,11 @@
           },
           {
             "slug": "many-to-many",
-            "title": "Many-to-many"
+            "title": "Many-to-many",
+            "keywords": [
+              "bridge",
+              "junction"
+            ]
           },
           {
             "slug": "denormalization",

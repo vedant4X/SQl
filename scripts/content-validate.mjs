@@ -202,6 +202,10 @@ async function validateContent() {
       if (!curriculum.has(slug) || !fs.existsSync(path.join(contentDir, slug))) errors.push("Unknown curriculum topic " + slug);
     }
   }
+  const linkedCore = new Set(entries.filter(entry => entry.existing).map(entry => entry.slug));
+  for (const slug of coreNotes) {
+    if (!linkedCore.has(slug)) errors.push("Missing core topic link " + slug);
+  }
   const topicExamples = [];
   for (const entry of entries) {
     if (entry.existing) {
@@ -220,6 +224,7 @@ async function validateContent() {
       if (new Set(links).size !== links.length || links.some(slug => slug === entry.slug || !topicSlugs.has(slug))) {
         errors.push(rel + ": Invalid concept links");
       }
+      if (note.examples[0].query === note.examples[1].query) errors.push(rel + ": Repeated example");
       const input = { dataset: note.examples[0].dataset, query: note.input, output: note.before };
       for (const example of [input, ...note.examples]) {
         if (!fs.existsSync(path.join(datasetsDir, example.dataset, "schema.sql"))) errors.push(rel + ": Unknown dataset");
@@ -341,6 +346,8 @@ async function validateContent() {
         }
       }
       console.log("Testing " + validNotes.length + " note examples on MySQL sample datasets...");
+      const [[version]] = await conn.query("SELECT VERSION() AS version");
+      console.log("MySQL " + version.version + " reference checks completed.");
       console.log("Checking " + topicExamples.length + " topic examples on MySQL sample datasets...");
       const examples = validNotes.map(({ rel, note }) => ({ rel, example: note.example }));
       for (const { rel, example } of [...examples, ...topicExamples]) {

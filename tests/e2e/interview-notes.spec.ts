@@ -73,7 +73,7 @@ test("fits administrator navigation at 1024 pixels", async ({ page }, testInfo) 
 });
 
 test("submits an interview query, updates progress and restores unlocked content through gated endpoints", async ({ page }, testInfo) => {
-  if (testInfo.project.name !== "desktop") return;
+  if (!["desktop", "mobile"].includes(testInfo.project.name)) return;
   test.setTimeout(60000);
   await page.goto("/login");
   const unique = randomUUID().replace(/-/g, "").slice(0, 16);
@@ -89,6 +89,8 @@ test("submits an interview query, updates progress and restores unlocked content
   expect(register.ok()).toBe(true);
 
   await page.goto(firstHref);
+  const editorTab = page.getByRole("button", { name: "Editor & Results" });
+  if (await editorTab.isVisible()) await editorTab.click();
   const plainMode = page.getByRole("button", { name: /Plain Mode/i });
   if (await plainMode.isVisible()) await plainMode.click();
   await page.getByTestId("sql-fallback-textarea").fill("SELECT MAX(credits) AS second_credits FROM courses WHERE credits < (SELECT MAX(credits) FROM courses);");
@@ -96,10 +98,14 @@ test("submits an interview query, updates progress and restores unlocked content
   await expect(page.getByText("Sample Query Executed Successfully")).toBeVisible();
   await page.getByTestId("submit-query-btn").click();
   await expect(page.getByText("Accepted (All 3 Tests Passed)")).toBeVisible();
+  const problemTab = page.getByRole("button", { name: "Problem & Hints" });
+  if (await problemTab.isVisible()) await problemTab.click();
   await expect(page.getByTestId("next-problem-btn")).toHaveAttribute("href", "/practice/iv-latest-cart-per-shopper");
   await page.getByRole("link", { name: "Back to interview questions" }).click();
   await expect(page.getByText("1 of 12 solved")).toBeVisible();
   await expect(page.locator('main a[href="' + firstHref + '"]')).toContainText("Solved");
+
+  if (testInfo.project.name === "mobile") return;
 
   const otherSlug = "iv-latest-cart-per-shopper";
   const otherPath = "/practice/" + otherSlug;

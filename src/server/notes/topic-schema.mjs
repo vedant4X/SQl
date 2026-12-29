@@ -5,7 +5,7 @@ import { z } from "zod";
 const text = z.string().trim().min(1);
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const named = z.object({ slug, title: text }).strict();
-const concept = named.extend({ existing: z.literal(true).optional() });
+const concept = named.extend({ keywords: z.array(text).min(1).optional(), existing: z.literal(true).optional() });
 const subtopic = named.extend({ concepts: z.array(concept).min(1) });
 export const treeSchema = z.array(named.extend({
   summary: text,
@@ -47,7 +47,11 @@ export const conceptSchema = z.object({
 const root = path.resolve(process.cwd(), "content/topic-notes");
 
 export function readTree() {
-  const tree = treeSchema.parse(JSON.parse(fs.readFileSync(path.join(root, "tree.json"), "utf8")));
+  return parseTree(JSON.parse(fs.readFileSync(path.join(root, "tree.json"), "utf8")));
+}
+
+export function parseTree(value) {
+  const tree = treeSchema.parse(value);
   const slugs = new Set();
   const unique = (key) => {
     if (slugs.has(key)) throw new Error("Duplicate topic key: " + key);

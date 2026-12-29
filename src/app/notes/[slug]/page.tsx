@@ -4,12 +4,12 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { NotesShell } from "@/components/notes/notes-shell";
 import { NoteTable } from "@/components/notes/note-table";
-import { TopicLayout, OnThisPage, sectionId } from "@/components/notes/topic-layout";
-import { coreNotes } from "@/server/notes/topics";
+import { noteLink, TopicLayout, OnThisPage, sectionId } from "@/components/notes/topic-layout";
+import { modules, coreNotes } from "@/server/notes/topics";
 import { NoteCode } from "@/components/notes/note-code";
 import { BRAND_NAME } from "@/config/brand";
 import { INTERVIEW_LEVELS } from "@/config/interview";
-import { getInterviewQuestions } from "@/server/curriculum/catalog";
+import { getAllTopics, getInterviewQuestions } from "@/server/curriculum/catalog";
 import { getNotes } from "@/server/notes/catalog";
 
 type NotePageProps = { params: Promise<{ slug: string }> };
@@ -97,7 +97,20 @@ export default async function NotePage({ params }: NotePageProps) {
           </NoteSection>
         </article>
   );
-  if (entry) return <TopicLayout moduleSlug={entry.module} entry={entry}>{body}</TopicLayout>;
+  if (entry) {
+    const chapter = modules.find(item => item.slug === entry.module)!;
+    const practice = getAllTopics().filter(topic => chapter.curriculum.includes(topic.slug));
+    return (
+      <TopicLayout moduleSlug={entry.module} entry={entry}>
+        {body}
+        <ul className="mt-6 space-y-2">
+          {practice.map(topic => (
+            <li key={topic.slug}><Link href={"/curriculum/" + topic.slug} className={noteLink}>Practice · {topic.title}</Link></li>
+          ))}
+        </ul>
+      </TopicLayout>
+    );
+  }
 
   return (
     <NotesShell section="interview">

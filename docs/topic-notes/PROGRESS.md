@@ -243,8 +243,24 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated data-modification/transactions schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated database-design/normalization schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated database-design/modelling schema and read sample inputs and both outputs per new lesson from MySQL.
+- M4 MySQL passed 516 reference checks, 15 legacy samples and 330 new sample reads.
+- M4 CodeRabbit not run. Free CLI review allowance exhausted. No paid continuation.
+- M5. The chooser, interview index, module links and concept paths passed browser checks. Desktop and mobile ran the accessibility and overflow checks in both themes. The mobile account test registered a new local test user, submitted Interview Q1 and checked the solved card and level counter. Preview MySQL 8.4, read-only, matched all 110 inputs and 220 outputs. The production build rendered 144 Notes URLs with 36,749 topic links and fragment references checked, zero broken.
+
+Local verification output with the existing environment loaded for this worktree
+
+```text
+Tests  181 passed (181)
+Tests  355 passed (355)
+MySQL 8.0.46 reference checks completed.
+Checking 330 topic examples on MySQL sample datasets...
+All 516 questions and 15 notes passed validation.
+✓ Generating static pages (182/182)
+312 passed (6.6m)
+```
+
 
 
 ## Blocked
 
-None.
+The free CodeRabbit CLI review quota was exhausted after M3.

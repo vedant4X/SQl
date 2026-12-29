@@ -13,7 +13,7 @@ const navigation = modules.map(chapter => ({
     slug: group.slug,
     title: group.title,
     concepts: entries.filter(entry => entry.module === chapter.slug && entry.subtopic === group.slug)
-      .map(({ title, slug, href }) => ({ title, slug, href })),
+      .map(({ title, slug, href, keywords }) => ({ title, slug, href, keywords })),
   })),
 }));
 
