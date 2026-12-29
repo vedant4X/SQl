@@ -81,7 +81,7 @@
     "NOT unknown stays unknown."
   ],
   "prerequisites": [
-    "like"
+    "choosing-columns"
   ],
   "related": [
     "three-valued-logic"

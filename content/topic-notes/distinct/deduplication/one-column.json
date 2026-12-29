@@ -77,7 +77,7 @@
     "Repeated NULLs produce one NULL."
   ],
   "prerequisites": [
-    "null-safe-equality"
+    "choosing-columns"
   ],
   "related": [
     "several-columns"

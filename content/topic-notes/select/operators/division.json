@@ -110,7 +110,7 @@
     "A zero divisor yields NULL in a read."
   ],
   "prerequisites": [
-    "expressions"
+    "tables"
   ],
   "related": [
     "precedence"

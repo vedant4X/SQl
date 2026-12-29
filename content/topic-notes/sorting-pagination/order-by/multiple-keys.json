@@ -102,7 +102,7 @@
     "One key can settle every pair."
   ],
   "prerequisites": [
-    "distinct-vs-group-by"
+    "tables"
   ],
   "related": [
     "null-ordering"

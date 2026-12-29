@@ -83,7 +83,7 @@
     "NULL comparisons are unknown."
   ],
   "prerequisites": [
-    "precedence"
+    "tables"
   ],
   "related": [
     "between"

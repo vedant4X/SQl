@@ -83,7 +83,7 @@
     "LIMIT 0 returns nothing."
   ],
   "prerequisites": [
-    "tiebreakers"
+    "choosing-columns"
   ],
   "related": [
     "keyset"

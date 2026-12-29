@@ -213,6 +213,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - Validated distinct/deduplication schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated sorting-pagination/order-by schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated sorting-pagination/limit schema and read sample inputs and both outputs per new lesson from MySQL.
+- M2. All 516 reference checks across sample and hidden variants, 15 existing examples and 84 concept input/output queries passed. 4 catalog tests passed with local environment loaded.
 
 
 ## Blocked

@@ -105,7 +105,9 @@
     "Choose a measure at that grain."
   ],
   "prerequisites": [],
-  "related": [],
+  "related": [
+    "keys"
+  ],
   "pattern": "iv-duplicates",
   "input": "SELECT order_id, customer_id, status FROM orders ORDER BY order_id"
 }

@@ -102,7 +102,7 @@
     "Names can repeat."
   ],
   "prerequisites": [
-    "sql-execution-order"
+    "tables"
   ],
   "related": [
     "aliases"

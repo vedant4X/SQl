@@ -90,7 +90,7 @@
     "offset"
   ],
   "related": [
-    "count"
+    "keys"
   ],
   "input": "SELECT order_date,order_id FROM orders ORDER BY order_id"
 }
