@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import type { RowDataPacket } from "mysql2";
 import { BRAND_NAME } from "@/config/brand";
+import { INTERVIEW_LEVELS } from "@/config/interview";
 import { Navbar } from "@/components/navbar";
-import { getQuestion, getQuestionNumber, getNextQuestionTarget } from "@/server/curriculum/catalog";
+import { getQuestion, getQuestionNumber, getNextQuestionTarget, getInterviewPatternTitle } from "@/server/curriculum/catalog";
 import { getAppPool, getRoPool } from "@/server/db/pools";
 import { validateSession, getSessionCookieName, SESSION_COOKIE_NAME } from "@/server/auth/session";
 import { PracticeClient } from "@/components/practice/PracticeClient";
@@ -27,9 +28,10 @@ export async function generateMetadata({
 
   const problemNumber = getQuestionNumber(question.slug) ?? question.order;
 
+  const prefix = getInterviewPatternTitle(question.topic) ? "Q" : "#";
   return {
-    title: `#${problemNumber} ${question.title} - Practice IDE - ${BRAND_NAME}`,
-    description: `Solve "#${problemNumber} ${question.title}" in MySQL 8.4 against deterministic hidden test suites.`,
+    title: `${prefix}${problemNumber} ${question.title} - Practice IDE - ${BRAND_NAME}`,
+    description: `Solve "${prefix}${problemNumber} ${question.title}" in MySQL 8.4 against deterministic hidden test suites.`,
   };
 }
 
@@ -92,8 +94,6 @@ export default async function PracticePage({ params }: PracticePageProps) {
     solutionViewed: boolean;
     lastSolvedQuery?: string | null;
     bestRuntimeMs?: number | null;
-    referenceQuery?: string;
-    solutionExplanation?: string;
   } | null = null;
 
   if (session) {
@@ -124,8 +124,6 @@ export default async function PracticePage({ params }: PracticePageProps) {
           solutionViewed: viewed,
           lastSolvedQuery: p.last_solved_query,
           bestRuntimeMs: p.best_runtime_ms,
-          referenceQuery: viewed ? question.referenceQuery : undefined,
-          solutionExplanation: viewed ? question.solutionExplanation : undefined,
         };
       }
 
@@ -140,9 +138,9 @@ export default async function PracticePage({ params }: PracticePageProps) {
   }
 
   // 4. Client-safe question metadata
-  // Hints: only send hints that the user has already unlocked!
-  const hintsAllowedCount = initialProgress?.hintsUsed || 0;
-  const safeHints = question.hints.slice(0, hintsAllowedCount);
+  const interviewLevel = getInterviewPatternTitle(question.topic)
+    ? INTERVIEW_LEVELS.find((entry) => entry.level === question.level)
+    : undefined;
   const nextQuestion = getNextQuestionTarget(question.slug);
   const problemNumber = getQuestionNumber(question.slug) ?? question.order;
 
@@ -151,6 +149,7 @@ export default async function PracticePage({ params }: PracticePageProps) {
       <Navbar />
       <main id="main-content" className="flex-1 flex flex-col overflow-hidden">
         <PracticeClient
+          key={question.slug}
           question={{
             slug: question.slug,
             title: question.title,
@@ -161,7 +160,7 @@ export default async function PracticePage({ params }: PracticePageProps) {
             dataset: question.dataset,
             descriptionMarkdown: question.descriptionMarkdown,
             starterQuery: question.starterQuery,
-            hints: safeHints,
+            interviewLabel: interviewLevel?.label,
           }}
           nextQuestion={nextQuestion}
           tables={tables}

@@ -1,0 +1,98 @@
+{
+  "slug": "iv-period-change",
+  "title": "Month-over-month change with LAG",
+  "pattern": "Month over month, period change, lag, calendar",
+  "oneLine": "LAG reads a previous row. It measures change from the prior calendar month only if the input accounts for missing months.",
+  "picture": {
+    "text": "Imagine a monthly report with February missing. Use an explicit empty month or check the dates before comparing January with March.",
+    "before": {
+      "columns": [
+        "Month",
+        "Amount"
+      ],
+      "rows": [
+        [
+          "Jan",
+          10
+        ],
+        [
+          "Mar",
+          16
+        ]
+      ]
+    },
+    "after": {
+      "columns": [
+        "Month",
+        "Amount",
+        "Change"
+      ],
+      "rows": [
+        [
+          "Jan",
+          10,
+          null
+        ],
+        [
+          "Feb",
+          0,
+          -10
+        ],
+        [
+          "Mar",
+          16,
+          16
+        ]
+      ]
+    }
+  },
+  "signals": [
+    "“Compare with the previous reporting period”",
+    "“Show percentage growth month over month”"
+  ],
+  "template": "WITH monthly AS (\n  SELECT CAST(DATE_FORMAT(event_date, '%Y-%m-01') AS DATE) AS month_start,\n         SUM(amount) AS month_amount\n  FROM events GROUP BY month_start\n), series AS (\n  SELECT calendar.month_start, COALESCE(monthly.month_amount, 0) AS month_amount\n  FROM report_months calendar\n  LEFT JOIN monthly ON monthly.month_start = calendar.month_start\n), history AS (\n  SELECT month_start, month_amount,\n         LAG(month_amount) OVER (ORDER BY month_start) AS previous_amount\n  FROM series\n)\nSELECT month_start, month_amount - previous_amount AS amount_change,\n       ROUND(100.0 * (month_amount - previous_amount) /\n             NULLIF(previous_amount, 0), 2) AS pct_change\nFROM history ORDER BY month_start;",
+  "example": {
+    "dataset": "ecommercedb",
+    "query": "WITH monthly AS (\n  SELECT DATE_FORMAT(order_date, '%Y-%m') AS month_start, COUNT(*) AS orders_in_month\n  FROM orders\n  GROUP BY month_start\n)\nSELECT month_start, orders_in_month,\n       LAG(orders_in_month) OVER (ORDER BY month_start) AS previous_observed\nFROM monthly ORDER BY month_start;",
+    "output": {
+      "columns": [
+        "month_start",
+        "orders_in_month",
+        "previous_observed"
+      ],
+      "rows": [
+        [
+          "2023-10",
+          3,
+          null
+        ]
+      ]
+    }
+  },
+  "steps": [
+    "Bucket orders into calendar months and count them.",
+    "Order the resulting month rows before applying LAG. The example uses preceding observed months.",
+    "For the template, report_months supplies one first-of-month row for every requested calendar month. Fill missing amounts with zero before calculating the lag."
+  ],
+  "traps": [
+    {
+      "wrong": "LAG on raw transactions looks at the previous transaction.",
+      "fix": "Aggregate to the reporting period before taking the lag."
+    },
+    {
+      "wrong": "A percentage divides by the current or zero amount.",
+      "fix": "Use the prior amount as baseline and guard zero with NULLIF."
+    }
+  ],
+  "interview": "I aggregate to the reporting period, then clarify what a missing period means. A calendar spine, one row per requested month, gives the lag a consistent monthly baseline.",
+  "recall": [
+    "Aggregate first.",
+    "Decide how to treat gaps.",
+    "Guard the percent denominator."
+  ],
+  "questions": [
+    "iv-ledger-change-between-months",
+    "iv-category-calendar-month-delta",
+    "iv-monthly-revenue-gap-fill"
+  ]
+}

@@ -5,37 +5,27 @@ import { HelpCircle, Key, Lock, ChevronDown, ChevronRight, AlertTriangle, CheckC
 
 interface HintSolutionModalProps {
   questionSlug: string;
-  hints: string[];
   initialHintsUsed: number;
   initialSolutionViewed: boolean;
-  initialReferenceQuery?: string;
-  initialSolutionExplanation?: string;
   isGuest?: boolean;
   onRequireAuth?: () => void;
 }
 
 export function HintSolutionModal({
   questionSlug,
-  hints,
   initialHintsUsed,
   initialSolutionViewed,
-  initialReferenceQuery,
-  initialSolutionExplanation,
   isGuest = false,
   onRequireAuth,
 }: HintSolutionModalProps) {
   const [hintsUsed, setHintsUsed] = useState(initialHintsUsed);
-  const [unlockedHints, setUnlockedHints] = useState<Record<number, string>>(() => {
-    const initial: Record<number, string> = {};
-    for (let i = 0; i < initialHintsUsed; i++) {
-      if (hints[i]) initial[i + 1] = hints[i];
-    }
-    return initial;
-  });
+  const [unlockedHints, setUnlockedHints] = useState<Record<number, string>>({});
 
   const [solutionViewed, setSolutionViewed] = useState(initialSolutionViewed);
-  const [referenceQuery, setReferenceQuery] = useState(initialReferenceQuery || "");
-  const [solutionExplanation, setSolutionExplanation] = useState(initialSolutionExplanation || "");
+  const [referenceQuery, setReferenceQuery] = useState("");
+  const [solutionExplanation, setSolutionExplanation] = useState("");
+  const [reloadUnlocked, setReloadUnlocked] = useState(0);
+  const [restoreError, setRestoreError] = useState(false);
 
   const [confirmingSolution, setConfirmingSolution] = useState(false);
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
@@ -45,6 +35,46 @@ export function HintSolutionModal({
     2: initialHintsUsed >= 2,
     3: initialHintsUsed >= 3,
   });
+
+  useEffect(() => {
+    if (isGuest || (!initialHintsUsed && !initialSolutionViewed)) return;
+    const controller = new AbortController();
+    const options = { cache: "no-store", signal: controller.signal } as const;
+    const endpoint = "/api/questions/" + questionSlug;
+
+    async function restore() {
+      setRestoreError(false);
+      const requests = Array.from({ length: initialHintsUsed }, (_, index) => {
+        const n = index + 1;
+        return fetch(endpoint + "/hints/" + n, options).then(async (response) => {
+          if (!response.ok) throw new Error("Could not load hint");
+          const data = await response.json();
+          if (typeof data?.hint !== "string" || !data.hint) throw new Error("Missing hint");
+          if (!controller.signal.aborted) setUnlockedHints((previous) => ({ ...previous, [n]: data.hint }));
+        });
+      });
+
+      if (initialSolutionViewed) {
+        requests.push(fetch(endpoint + "/solution", options).then(async (response) => {
+          if (!response.ok) throw new Error("Could not load solution");
+          const data = await response.json();
+          if (typeof data?.referenceQuery !== "string" || !data.referenceQuery || typeof data.solutionExplanation !== "string") {
+            throw new Error("Missing reference solution");
+          }
+          if (!controller.signal.aborted) {
+            setReferenceQuery(data.referenceQuery);
+            setSolutionExplanation(data.solutionExplanation);
+          }
+        }));
+      }
+
+      const restored = await Promise.allSettled(requests);
+      if (!controller.signal.aborted) setRestoreError(restored.some((result) => result.status === "rejected"));
+    }
+
+    void restore();
+    return () => controller.abort();
+  }, [initialHintsUsed, initialSolutionViewed, isGuest, questionSlug, reloadUnlocked]);
 
   const toggleHintExpand = (idx: number) => {
     setExpandedHints((prev) => ({ ...prev, [idx]: !prev[idx] }));
@@ -139,6 +169,14 @@ export function HintSolutionModal({
           {actionError}
         </div>
       )}
+      {restoreError && (
+        <div role="alert" className="flex items-center gap-2 text-sm text-text-muted">
+          <span>Could not load previously unlocked content.</span>
+          <button type="button" className="underline focus-ring" onClick={() => setReloadUnlocked((attempt) => attempt + 1)}>
+            Retry
+          </button>
+        </div>
+      )}
       {/* Hints Card */}
       <div className="border border-border rounded-xl bg-surface p-4 shadow-sm">
         <div className="flex items-center justify-between mb-3">
@@ -186,7 +224,8 @@ export function HintSolutionModal({
                     )}
                   </button>
 
-                  {!isUnlocked && (
+                  {!isUnlocked && n <= hintsUsed && !restoreError && <span className="text-xs text-text-muted">Loading…</span>}
+                  {!isUnlocked && n > hintsUsed && (
                     <button
                       type="button"
                       disabled={!canUnlock || loadingAction === `hint-${n}`}
@@ -202,7 +241,7 @@ export function HintSolutionModal({
 
                 {isUnlocked && isExpanded && (
                   <div className="p-3 text-xs text-text-muted bg-surface border-t border-border font-mono leading-relaxed whitespace-pre-wrap">
-                    {unlockedHints[n] || hints[n - 1]}
+                    {unlockedHints[n]}
                   </div>
                 )}
               </div>
@@ -225,7 +264,9 @@ export function HintSolutionModal({
           )}
         </div>
 
-        {solutionViewed ? (
+        {solutionViewed && !referenceQuery ? (
+          <p role="status" className="text-xs text-text-muted">{restoreError ? "Solution unavailable." : "Loading reference solution…"}</p>
+        ) : solutionViewed ? (
           <div className="space-y-3 mt-3">
             <div>
               <div className="text-xs font-semibold text-text-muted mb-1">

@@ -1,0 +1,24 @@
+{
+  "slug": "iv-active-cohort-retention-matrix",
+  "title": "Three-month contributor retention matrix",
+  "topic": "iv-cohort",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "sales",
+  "order": 35,
+  "descriptionMarkdown": "Build a retention grid for contributors, using all sales records. A cohort is the contributor's first record month. For each cohort show months 0, 1 and 2 since cohort start, even when no contributors are active. Count a contributor at most once per month. Return cohort_month (YYYY-MM), month_offset, cohort_size, active_contributors, retention_pct rounded to two decimals on a 0–100 scale. Sort by cohort_month then month_offset ascending. Source dates and IDs are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM sales_records;",
+  "referenceQuery": "WITH activity AS (\n  SELECT DISTINCT primary_id, CAST(DATE_FORMAT(record_date, '%Y-%m-01') AS DATE) AS active_month\n  FROM sales_records\n), members AS (\n  SELECT primary_id, MIN(active_month) AS first_month FROM activity GROUP BY primary_id\n), offsets AS (\n  SELECT 0 AS month_offset UNION ALL SELECT 1 UNION ALL SELECT 2\n)\nSELECT DATE_FORMAT(m.first_month, '%Y-%m') AS cohort_month, o.month_offset,\n       COUNT(*) AS cohort_size, COUNT(a.primary_id) AS active_contributors,\n       ROUND(100.0 * COUNT(a.primary_id) / COUNT(*), 2) AS retention_pct\nFROM members m CROSS JOIN offsets o\nLEFT JOIN activity a ON a.primary_id = m.primary_id\n  AND a.active_month = DATE_ADD(m.first_month, INTERVAL o.month_offset MONTH)\nGROUP BY m.first_month, o.month_offset ORDER BY cohort_month, o.month_offset;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Make the three offsets independent of which activities exist.",
+    "Pair every cohort member with every offset to preserve the denominator.",
+    "Left join one deduplicated activity row per member and month, then count matches."
+  ],
+  "solutionExplanation": "Cross each member with the three offsets and join monthly activity at the corresponding calendar date. Every group still contains one row per member. Building the grid from observed activity alone silently drops rows with zero retention.",
+  "tags": []
+}

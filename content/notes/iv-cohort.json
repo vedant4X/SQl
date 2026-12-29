@@ -1,0 +1,102 @@
+{
+  "slug": "iv-cohort",
+  "title": "Cohorts and retention by calendar month",
+  "pattern": "Cohort, retention, date buckets, first activity",
+  "oneLine": "A cohort groups people by a shared start period. Retention measures what share of that group is active later.",
+  "picture": {
+    "text": "Put each user in one start-month group. On the follow-up date, count which members were active at least once.",
+    "before": {
+      "columns": [
+        "User",
+        "Active months"
+      ],
+      "rows": [
+        [
+          "A",
+          "Jan, Feb"
+        ],
+        [
+          "B",
+          "Jan"
+        ],
+        [
+          "C",
+          "Feb, Mar"
+        ]
+      ]
+    },
+    "after": {
+      "columns": [
+        "Cohort",
+        "Size",
+        "Month 1 active"
+      ],
+      "rows": [
+        [
+          "Jan",
+          2,
+          1
+        ],
+        [
+          "Feb",
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "signals": [
+    "“Customers acquired in the same month”",
+    "“How many came back one month later?”"
+  ],
+  "template": "WITH activity AS (\n  SELECT DISTINCT person_id,\n         CAST(DATE_FORMAT(event_date, '%Y-%m-01') AS DATE) AS month_start\n  FROM events\n), members AS (\n  SELECT person_id, MIN(month_start) AS cohort_start\n  FROM activity GROUP BY person_id\n)\nSELECT m.cohort_start, COUNT(*) AS cohort_size, COUNT(a.person_id) AS month_one_active\nFROM members m LEFT JOIN activity a ON a.person_id = m.person_id\n  AND a.month_start = DATE_ADD(m.cohort_start, INTERVAL 1 MONTH)\nGROUP BY m.cohort_start ORDER BY m.cohort_start;",
+  "example": {
+    "dataset": "hr",
+    "query": "WITH first_record AS (\n  SELECT primary_id, MIN(record_date) AS first_date\n  FROM hr_records GROUP BY primary_id\n)\nSELECT primary_id, first_date, DATE_FORMAT(first_date, '%Y-%m') AS cohort_month\nFROM first_record ORDER BY primary_id;",
+    "output": {
+      "columns": [
+        "primary_id",
+        "first_date",
+        "cohort_month"
+      ],
+      "rows": [
+        [
+          1,
+          "2023-01-15",
+          "2023-01"
+        ],
+        [
+          2,
+          "2023-03-10",
+          "2023-03"
+        ]
+      ]
+    }
+  },
+  "steps": [
+    "Decide which event marks the start and which events count as activity.",
+    "Find one first event date per entity and derive the cohort month.",
+    "For retention, match each member to at most one later activity row, while keeping members who were inactive."
+  ],
+  "traps": [
+    {
+      "wrong": "Count every later event as a retained member.",
+      "fix": "Deduplicate by member and activity month."
+    },
+    {
+      "wrong": "Calculate cohort size after an inner join to activity.",
+      "fix": "Keep all members in a left join so the denominator stays fixed."
+    }
+  ],
+  "interview": "I assign every member to a single cohort based on their start event. Then I count distinct active members at each offset and divide by the original cohort size.",
+  "recall": [
+    "One cohort per member.",
+    "One activity credit per month.",
+    "Keep the original denominator."
+  ],
+  "questions": [
+    "iv-first-order-cohort-size",
+    "iv-buyers-next-month-retention",
+    "iv-active-cohort-retention-matrix"
+  ]
+}

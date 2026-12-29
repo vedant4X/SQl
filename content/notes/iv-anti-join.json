@@ -1,0 +1,86 @@
+{
+  "slug": "iv-anti-join",
+  "title": "Anti-joins and missing matches",
+  "pattern": "Anti-join, not exists, missing rows",
+  "oneLine": "An anti-join keeps a left-side row only when no right-side row meets the match conditions.",
+  "picture": {
+    "text": "Start with the whole guest list. Cross off a person if any check-in has their ID, even when they checked in twice.",
+    "before": {
+      "columns": [
+        "Account",
+        "Matching orders"
+      ],
+      "rows": [
+        [
+          "A",
+          2
+        ],
+        [
+          "B",
+          0
+        ],
+        [
+          "C",
+          1
+        ]
+      ]
+    },
+    "after": {
+      "columns": [
+        "Unmatched account"
+      ],
+      "rows": [
+        [
+          "B"
+        ]
+      ]
+    }
+  },
+  "signals": [
+    "“Never placed an order”",
+    "“Has no active record”"
+  ],
+  "template": "SELECT left_rows.item_id\nFROM left_rows\nWHERE NOT EXISTS (\n  SELECT 1 FROM right_rows\n  WHERE right_rows.item_id = left_rows.item_id\n    AND right_rows.state = 'qualifying'\n)\nORDER BY left_rows.item_id;",
+  "example": {
+    "dataset": "hr",
+    "query": "SELECT r.record_id, r.amount\nFROM hr_records r\nWHERE NOT EXISTS (\n  SELECT 1 FROM hr_audit a\n  WHERE a.record_id = r.record_id\n)\nORDER BY r.record_id;",
+    "output": {
+      "columns": [
+        "record_id",
+        "amount"
+      ],
+      "rows": [
+        [
+          103,
+          "300.00"
+        ]
+      ]
+    }
+  },
+  "steps": [
+    "Read the candidate HR records.",
+    "For each candidate, look for an audit row with the same record ID.",
+    "Keep the record only when no such audit row exists. The subquery never needs to return matching columns."
+  ],
+  "traps": [
+    {
+      "wrong": "An inner join erases unmatched rows.",
+      "fix": "Use NOT EXISTS, or preserve candidates with LEFT JOIN and test the right-side key."
+    },
+    {
+      "wrong": "A right-side restriction in WHERE rejects the NULL placeholders.",
+      "fix": "Place the restriction inside the matching condition for an anti-join."
+    }
+  ],
+  "interview": "I start from the full population and describe the match that would disqualify a row. NOT EXISTS lets me test absence without multiplying candidates or depending on NULL-sensitive list comparisons.",
+  "recall": [
+    "Start with all candidates.",
+    "Check the full match predicate.",
+    "Keep absence."
+  ],
+  "questions": [
+    "iv-buyers-without-orders",
+    "iv-orders-without-payments",
+    "iv-settled-buyers-with-open-balance"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "iv-third-cross-team-pay",
+  "title": "Third pay band with department coverage",
+  "topic": "iv-nth-highest",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "employeedb",
+  "order": 25,
+  "descriptionMarkdown": "HR wants to review the third-highest distinct current salary band across assigned employees. Current salary rows have to_date = '9999-01-01'. If an employee has more than one current row, use the row with latest from_date. Exclude employees with NULL department_id. Return salary, employee_count, department_count for the third band only. Tied salaries share a band. If the band is absent, return no rows. Sort by salary descending.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM employees;",
+  "referenceQuery": "WITH current_pay AS (\n  SELECT s.employee_id, e.department_id, s.salary,\n         ROW_NUMBER() OVER (PARTITION BY s.employee_id ORDER BY s.from_date DESC) AS recency\n  FROM salaries s JOIN employees e ON e.employee_id = s.employee_id\n  WHERE s.to_date = '9999-01-01' AND e.department_id IS NOT NULL\n), bands AS (\n  SELECT salary, COUNT(*) AS employee_count, COUNT(DISTINCT department_id) AS department_count,\n         DENSE_RANK() OVER (ORDER BY salary DESC) AS pay_band\n  FROM current_pay WHERE recency = 1 GROUP BY salary\n)\nSELECT salary, employee_count, department_count FROM bands WHERE pay_band = 3 ORDER BY salary DESC;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Decide which row represents each employee before counting people.",
+    "Use a recency position per employee, then group the selected rows by salary.",
+    "After counting employees and distinct departments, rank the salary groups descending."
+  ],
+  "solutionExplanation": "Choose one current record per assigned employee using the latest effective date. Count people and distinct departments within salary groups, then choose the third group. Choosing the second distinct salary or counting all current records can misstate the reported band or its coverage.",
+  "tags": []
+}

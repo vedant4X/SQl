@@ -1,0 +1,24 @@
+{
+  "slug": "iv-audit-category-amount-pivot",
+  "title": "Active and completed amounts by category",
+  "topic": "iv-conditional-agg",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "banking",
+  "order": 17,
+  "descriptionMarkdown": "Banking operations needs a category breakdown for categories with at least one active or completed record. Return category_id, active_amount, completed_amount, status_gap. Sum only matching statuses for each bucket and use zero for an empty bucket. status_gap is active_amount minus completed_amount. Sort by status_gap descending then category_id ascending. Amount and status are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM banking_records;",
+  "referenceQuery": "SELECT category_id,\n       SUM(CASE WHEN status = 'active' THEN amount ELSE 0 END) AS active_amount,\n       SUM(CASE WHEN status = 'completed' THEN amount ELSE 0 END) AS completed_amount,\n       SUM(CASE WHEN status = 'active' THEN amount WHEN status = 'completed' THEN -amount ELSE 0 END) AS status_gap\nFROM banking_records\nGROUP BY category_id\nHAVING SUM(CASE WHEN status IN ('active', 'completed') THEN 1 ELSE 0 END) > 0\nORDER BY status_gap DESC, category_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Think of each status as a column in the output.",
+    "A category with one status can still qualify.",
+    "Supply a zero amount for the nonmatching rows and test eligibility by count, not net amount."
+  ],
+  "solutionExplanation": "Aggregate the two amounts separately, treating a row outside a bucket as zero, and retain categories with matching records. SUM over only NULL values yields NULL, so omitting ELSE 0 breaks the zero-bucket rule and the difference.",
+  "tags": []
+}

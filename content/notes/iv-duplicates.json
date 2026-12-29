@@ -1,0 +1,99 @@
+{
+  "slug": "iv-duplicates",
+  "title": "Find and resolve duplicates",
+  "pattern": "Duplicates, group by, canonical row",
+  "oneLine": "A duplicate is a repeated business key, the set of columns that together identify the same item.",
+  "picture": {
+    "text": "Imagine keeping one receipt from each bundle of copies. The bundle label tells you which receipts belong together. The keep rule tells you which receipt survives.",
+    "before": {
+      "columns": [
+        "Key",
+        "Row ID"
+      ],
+      "rows": [
+        [
+          "K",
+          12
+        ],
+        [
+          "K",
+          16
+        ],
+        [
+          "L",
+          21
+        ]
+      ]
+    },
+    "after": {
+      "columns": [
+        "Key",
+        "Kept row"
+      ],
+      "rows": [
+        [
+          "K",
+          12
+        ],
+        [
+          "L",
+          21
+        ]
+      ]
+    }
+  },
+  "signals": [
+    "“Find repeated combinations”",
+    "“Keep the earliest row per key”"
+  ],
+  "template": "WITH marked AS (\n  SELECT business_key, row_id,\n         COUNT(*) OVER (PARTITION BY business_key) AS group_size,\n         ROW_NUMBER() OVER (\n           PARTITION BY business_key ORDER BY event_time, row_id\n         ) AS pos\n  FROM events\n)\nSELECT business_key, row_id, group_size\nFROM marked WHERE pos = 1\nORDER BY business_key;",
+  "example": {
+    "dataset": "collegedb",
+    "query": "SELECT enrollment_year, COUNT(*) AS students_in_year,\n       MIN(student_id) AS first_student_id\nFROM students\nGROUP BY enrollment_year\nORDER BY enrollment_year;",
+    "output": {
+      "columns": [
+        "enrollment_year",
+        "students_in_year",
+        "first_student_id"
+      ],
+      "rows": [
+        [
+          2022,
+          2,
+          1001
+        ],
+        [
+          2023,
+          1,
+          1003
+        ]
+      ]
+    }
+  },
+  "steps": [
+    "Decide which fields define the group. An enrollment year is the example key.",
+    "GROUP BY collapses each enrollment year to one row.",
+    "Count its rows and pick the smallest ID. Use ROW_NUMBER if you also need other columns from the winning row."
+  ],
+  "traps": [
+    {
+      "wrong": "DISTINCT includes the unique row ID.",
+      "fix": "Define the duplicate key independently of the row ID."
+    },
+    {
+      "wrong": "MIN(id) and MIN(date) are assumed to come from one row.",
+      "fix": "Rank whole rows when the kept row's attributes must stay together."
+    }
+  ],
+  "interview": "I ask what makes two rows represent the same item and how to choose the representative. I count on the business key and use a stable order to keep one row when I need full row details.",
+  "recall": [
+    "Name the business key.",
+    "Choose one tie-breaker.",
+    "Count before filtering to winners."
+  ],
+  "questions": [
+    "iv-repeated-professor-load",
+    "iv-one-enrollment-per-grade",
+    "iv-dedupe-orders-by-month"
+  ]
+}

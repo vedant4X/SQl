@@ -1,0 +1,24 @@
+{
+  "slug": "iv-buyers-next-month-retention",
+  "title": "Next-month ordering retention",
+  "topic": "iv-cohort",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 23,
+  "descriptionMarkdown": "Measure how many customers order in the calendar month immediately after their first order month. Return cohort_month (YYYY-MM), cohort_size, retained_customers. Count each customer once per cohort and once at most as retained, with zero for cohorts with no repeats. Include every status. Sort by cohort_month ascending. IDs and dates are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM orders;",
+  "referenceQuery": "WITH activity AS (\n  SELECT DISTINCT customer_id, CAST(DATE_FORMAT(order_date, '%Y-%m-01') AS DATE) AS active_month\n  FROM orders\n), cohorts AS (\n  SELECT customer_id, MIN(active_month) AS first_month FROM activity GROUP BY customer_id\n)\nSELECT DATE_FORMAT(c.first_month, '%Y-%m') AS cohort_month,\n       COUNT(*) AS cohort_size, COUNT(a.customer_id) AS retained_customers\nFROM cohorts c LEFT JOIN activity a\n  ON a.customer_id = c.customer_id AND a.active_month = DATE_ADD(c.first_month, INTERVAL 1 MONTH)\nGROUP BY c.first_month ORDER BY cohort_month;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Deduplicate activity by customer and calendar month.",
+    "Assign the first month separately, then look one calendar month ahead.",
+    "Preserve cohort members with no match and count only matched activity IDs."
+  ],
+  "solutionExplanation": "The left join preserves all cohort members in the denominator. Count a right-side identifier for retention. COUNT(*) counts even the left-join placeholder and makes every cohort look fully retained.",
+  "tags": []
+}

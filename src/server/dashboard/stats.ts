@@ -1,7 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 import { getAppPool, toDate } from "@/server/db";
 import { calculateLevel } from "@/server/xp";
-import { getAllTopics, getQuestion, getQuestionNumber, getTopic } from "@/server/curriculum/catalog";
+import { getAllTopics, getInterviewPatternTitle, getInterviewQuestions, getQuestion, getQuestionNumber, getTopic } from "@/server/curriculum/catalog";
 import { isValidTimeZone } from "@/server/settings/validation";
 
 export interface SavedQuestionItem {
@@ -40,6 +40,8 @@ export interface DashboardData {
   accuracy: number | null;
   solvedCount: number;
   totalQuestions: number;
+  interviewSolvedCount: number;
+  interviewTotalQuestions: number;
   savedQuestions: SavedQuestionItem[];
   recommendedQuestions: RecommendedQuestionItem[];
 }
@@ -176,11 +178,9 @@ export async function getUserDashboardData(
   const streak = calculateStreakDays(correctDates, safeTz, now);
 
   const progressMap = new Map<string, "attempted" | "solved">();
-  let solvedCount = 0;
   for (const row of progressRows) {
     const status = row.status as "attempted" | "solved";
     progressMap.set(row.question_id, status);
-    if (status === "solved") solvedCount += 1;
   }
 
   // Build ordered topic map and curriculum question list
@@ -189,6 +189,7 @@ export async function getUserDashboardData(
   const attemptedQueue: RecommendedQuestionItem[] = [];
   const untouchedQueue: RecommendedQuestionItem[] = [];
   let totalQuestions = 0;
+  let solvedCount = 0;
 
   for (const topicMeta of topics) {
     topicTitleBySlug.set(topicMeta.slug, topicMeta.title);
@@ -198,7 +199,9 @@ export async function getUserDashboardData(
     for (const q of topicData.questions) {
       totalQuestions += 1;
       const status = progressMap.get(q.slug) ?? null;
-      if (status === "attempted") {
+      if (status === "solved") {
+        solvedCount += 1;
+      } else if (status === "attempted") {
         attemptedQueue.push({
           slug: q.slug,
           title: q.title,
@@ -238,13 +241,16 @@ export async function getUserDashboardData(
       title: q.title,
       problemNumber: getQuestionNumber(q.slug) ?? q.order,
       topicSlug: q.topic,
-      topicTitle: topicTitleBySlug.get(q.topic) || q.topic,
+      topicTitle: topicTitleBySlug.get(q.topic) ?? getInterviewPatternTitle(q.topic) ?? q.topic,
       difficulty: q.difficulty,
       dataset: q.dataset,
       status: progressMap.get(q.slug) ?? null,
       savedAt: savedDate.toISOString(),
     });
   }
+
+  const interviewQuestions = getInterviewQuestions();
+  const interviewSolvedCount = interviewQuestions.filter((q) => progressMap.get(q.slug) === "solved").length;
 
   return {
     totalXp,
@@ -258,6 +264,8 @@ export async function getUserDashboardData(
     accuracy,
     solvedCount,
     totalQuestions,
+    interviewSolvedCount,
+    interviewTotalQuestions: interviewQuestions.length,
     savedQuestions,
     recommendedQuestions,
   };

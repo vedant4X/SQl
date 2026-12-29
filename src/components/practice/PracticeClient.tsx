@@ -30,7 +30,7 @@ export interface PracticeClientProps {
     dataset: string;
     descriptionMarkdown: string;
     starterQuery: string;
-    hints: string[];
+    interviewLabel?: string;
   };
   tables: TableMeta[];
   nextQuestion?: NextQuestionRef | null;
@@ -43,8 +43,6 @@ export interface PracticeClientProps {
     solutionViewed: boolean;
     lastSolvedQuery?: string | null;
     bestRuntimeMs?: number | null;
-    referenceQuery?: string;
-    solutionExplanation?: string;
   } | null;
   user: {
     id: string;
@@ -255,29 +253,33 @@ export function PracticeClient({
     }
   };
 
+  const isInterview = Boolean(question.interviewLabel);
+  const sectionHref = isInterview ? "/interview" : "/curriculum";
+  const numberPrefix = isInterview ? "Q" : "#";
+
   return (
     <div className="flex-1 flex flex-col h-[calc(100vh-64px)] overflow-hidden">
       {/* Top Breadcrumb & Metadata Bar */}
       <div className="flex items-center justify-between px-4 py-2 bg-surface border-b border-border text-sm flex-shrink-0">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Link
-            href={`/curriculum/${question.topicSlug}`}
-            aria-label="Back to topic questions"
+            href={isInterview ? sectionHref : `/curriculum/${question.topicSlug}`}
+            aria-label={isInterview ? "Back to interview questions" : "Back to topic questions"}
             className="flex items-center gap-1 text-xs text-text-muted hover:text-text p-1 rounded hover:bg-surface-raised transition-colors focus-ring"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Back to Topic</span>
+            <span className="hidden whitespace-nowrap sm:inline">{isInterview ? "Back to Interview" : "Back to Topic"}</span>
           </Link>
 
           <div className="h-4 w-px bg-border" />
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs uppercase font-mono px-2 py-0.5 rounded bg-accent text-on-accent font-bold border border-accent">
-              Level {question.level}
+          <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-2">
+            <span className="text-xs whitespace-nowrap uppercase font-mono px-2 py-0.5 rounded bg-accent text-on-accent font-bold border border-accent">
+              {isInterview ? "Interview · " + question.interviewLabel : "Level " + question.level}
             </span>
-            <h1 className="font-semibold text-text text-sm truncate max-w-[220px] sm:max-w-lg">
+            <h1 className="font-semibold text-text text-sm min-w-0 truncate max-w-full sm:max-w-lg">
               <span data-testid="practice-problem-number" className="font-mono font-semibold text-accent-ink mr-1.5">
-                #{question.problemNumber}
+                {numberPrefix}{question.problemNumber}
               </span>{" "}
               {question.title}
             </h1>
@@ -291,13 +293,13 @@ export function PracticeClient({
         </div>
 
         {/* Bookmark, Next Problem (gated on passing submit), & Tablet Schema Toggle */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {allTestsPassedOnSubmit && (
             nextQuestion ? (
               <Link
                 href={`/practice/${nextQuestion.slug}`}
                 data-testid="next-problem-btn"
-                title={`Next problem: #${nextQuestion.problemNumber} ${nextQuestion.title}`}
+                title={`Next problem: ${numberPrefix}${nextQuestion.problemNumber} ${nextQuestion.title}`}
                 className="flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg bg-accent text-on-accent border border-accent hover:opacity-90 transition-opacity focus-ring"
               >
                 <span>Next Problem</span>
@@ -305,11 +307,11 @@ export function PracticeClient({
               </Link>
             ) : (
               <Link
-                href="/curriculum"
+                href={sectionHref}
                 data-testid="next-problem-btn"
                 className="flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg bg-accent text-on-accent border border-accent hover:opacity-90 transition-opacity focus-ring"
               >
-                <span>Curriculum</span>
+                <span>{isInterview ? "Interview" : "Curriculum"}</span>
                 <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
             )
@@ -409,16 +411,18 @@ export function PracticeClient({
             <div className="prose prose-invert prose-sm max-w-none text-text leading-relaxed font-sans text-sm whitespace-pre-wrap">
               {question.descriptionMarkdown}
             </div>
+            {isInterview && (
+              <Link href={"/notes/" + question.topicSlug} className="inline-block rounded text-sm font-medium text-accent-ink hover:underline focus-ring">
+                Read the pattern note
+              </Link>
+            )}
           </div>
 
           {/* Hints & Solution Card */}
           <HintSolutionModal
             questionSlug={question.slug}
-            hints={question.hints}
             initialHintsUsed={initialProgress?.hintsUsed || 0}
             initialSolutionViewed={initialProgress?.solutionViewed || false}
-            initialReferenceQuery={initialProgress?.referenceQuery}
-            initialSolutionExplanation={initialProgress?.solutionExplanation}
             isGuest={!user}
             onRequireAuth={() => setShowGuestModal(true)}
           />
@@ -450,6 +454,7 @@ export function PracticeClient({
               lastAction={lastAction}
               nextQuestion={nextQuestion}
               questionNumber={question.problemNumber}
+              isInterview={isInterview}
               questionTitle={question.title}
               isExecuting={isRunning || isSubmitting}
             />
@@ -510,6 +515,7 @@ export function PracticeClient({
       {showBurst && (
         <SolveBurst
           problemNumber={question.problemNumber}
+          numberPrefix={numberPrefix}
           onComplete={() => setShowBurst(false)}
         />
       )}

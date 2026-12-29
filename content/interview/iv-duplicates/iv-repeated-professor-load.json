@@ -1,0 +1,24 @@
+{
+  "slug": "iv-repeated-professor-load",
+  "title": "Repeated credit assignments",
+  "topic": "iv-duplicates",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 3,
+  "descriptionMarkdown": "Find professors who teach multiple courses with the same credit value. Skip unassigned courses. Return professor_id, credits, course_count for each repeated professor-and-credit pair. Sort by professor_id, then credits, both ascending. Credits are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM courses;",
+  "referenceQuery": "SELECT professor_id, credits, COUNT(*) AS course_count FROM courses\nWHERE professor_id IS NOT NULL\nGROUP BY professor_id, credits HAVING COUNT(*) > 1\nORDER BY professor_id, credits;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A duplicate here is a repeated pair.",
+    "Filter unassigned courses before making groups.",
+    "Count courses within each pair and use HAVING to keep repeated groups."
+  ],
+  "solutionExplanation": "Group by the two fields that define a duplicate, then use HAVING to discard singleton groups. DISTINCT would show every pair and lose the counts, while grouping only by professor mixes different credit values.",
+  "tags": []
+}

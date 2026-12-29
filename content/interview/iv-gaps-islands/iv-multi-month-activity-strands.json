@@ -1,0 +1,24 @@
+{
+  "slug": "iv-multi-month-activity-strands",
+  "title": "Active status streaks across calendar months",
+  "topic": "iv-gaps-islands",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "sales",
+  "order": 33,
+  "descriptionMarkdown": "Operations needs each contributor's most recent uninterrupted streak of calendar months with at least one active record. A month with no active record breaks the streak. Ignore other statuses, and deduplicate multiple active records in a month. Return primary_id, start_month, end_month, month_count. Dates are first-of-month DATE values. Choose the streak with the latest ending month even if another was longer. Sort by primary_id ascending. Source dates and status are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM sales_records;",
+  "referenceQuery": "WITH active_months AS (\n  SELECT DISTINCT primary_id, CAST(DATE_FORMAT(record_date, '%Y-%m-01') AS DATE) AS month_start\n  FROM sales_records WHERE status = 'active'\n), keyed AS (\n  SELECT primary_id, month_start,\n         PERIOD_DIFF(EXTRACT(YEAR_MONTH FROM month_start), 200001)\n         - CAST(ROW_NUMBER() OVER (PARTITION BY primary_id ORDER BY month_start) AS SIGNED) AS island_key\n  FROM active_months\n), streaks AS (\n  SELECT primary_id, MIN(month_start) AS start_month, MAX(month_start) AS end_month, COUNT(*) AS month_count\n  FROM keyed GROUP BY primary_id, island_key\n), ranked AS (\n  SELECT primary_id, start_month, end_month, month_count,\n         ROW_NUMBER() OVER (PARTITION BY primary_id ORDER BY end_month DESC) AS pos\n  FROM streaks\n)\nSELECT primary_id, start_month, end_month, month_count FROM ranked WHERE pos = 1 ORDER BY primary_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "A January after December is consecutive even though their month numbers reset.",
+    "Turn each qualifying month into a continuous month number, then subtract its position.",
+    "Summarize each island and rank by its end date rather than its length."
+  ],
+  "solutionExplanation": "Use active months only. Convert year and month to a linear month number so a year boundary does not produce a false gap. Group consecutive months, then keep the group with the latest end. Merely counting all observed months also mixes inactive months and separate streaks.",
+  "tags": []
+}

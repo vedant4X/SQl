@@ -3,10 +3,15 @@ import path from "node:path";
 import mysql from "mysql2/promise";
 import { z } from "zod";
 import { getCliSslConfig, loadCliEnv } from "./lib/mysql-cli.mjs";
+import { noteSchema } from "../src/server/notes/schema.mjs";
 
 loadCliEnv();
 
 const contentDir = path.resolve(process.cwd(), "content/questions");
+const interviewDir = path.resolve(process.cwd(), "content/interview");
+const notesDir = path.resolve(process.cwd(), "content/notes");
+const patterns = Object.keys(JSON.parse(fs.readFileSync("src/config/interview-patterns.json", "utf8")));
+const coreNotes = ["sql-execution-order", "sql-join-types", "sql-indexes-explain"];
 const datasetsDir = path.resolve(process.cwd(), "datasets");
 
 const questionSchema = z.object({
@@ -59,17 +64,19 @@ function getAllQuestionFiles(dir) {
 }
 
 async function validateContent() {
-  const files = getAllQuestionFiles(contentDir);
-  console.log(`Validating ${files.length} content files...`);
-
-  if (files.length === 0) {
-    console.log("No content files found yet. Validation passed.");
-    return;
-  }
+  const curriculumFiles = getAllQuestionFiles(contentDir);
+  const interviewFiles = getAllQuestionFiles(interviewDir);
+  const noteFiles = getAllQuestionFiles(notesDir);
+  const files = [...curriculumFiles, ...interviewFiles];
+  console.log("Validating " + curriculumFiles.length + " curriculum questions, " +
+    interviewFiles.length + " interview questions and " + noteFiles.length + " notes...");
 
   const slugs = new Set();
   const errors = [];
   const validQuestions = [];
+  const interview = new Map();
+  const validNotes = [];
+  const noteSlugs = new Set();
 
   for (const file of files) {
     const rel = path.relative(process.cwd(), file);
@@ -86,6 +93,19 @@ async function validateContent() {
         errors.push(`${rel}: Duplicate slug '${q.slug}'`);
       }
       slugs.add(q.slug);
+
+      if (file.startsWith(interviewDir + path.sep)) {
+        const [folder, filename] = path.relative(interviewDir, file).split(path.sep);
+        const difficulty = ["easy", "medium", "hard"][q.level - 1];
+        if (!patterns.includes(folder) || q.topic !== folder || filename !== q.slug + ".json" ||
+            path.dirname(file) !== path.join(interviewDir, folder) || !/^iv-[a-z0-9-]+$/.test(q.slug) ||
+            q.slug.length > 64 || q.difficulty !== difficulty || Math.ceil(q.order / 12) !== q.level) {
+          errors.push(rel + ": Invalid interview pattern, slug, level, difficulty or order");
+        }
+        interview.set(q.slug, q);
+      } else if (q.slug.startsWith("iv-")) {
+        errors.push(rel + ": The iv- prefix is reserved for interview questions");
+      }
 
       // Check dataset folder exists
       const dsPath = path.join(datasetsDir, q.dataset);
@@ -127,6 +147,53 @@ async function validateContent() {
     }
   }
 
+  const interviewQuestions = [...interview.values()];
+  const orders = new Set(interviewQuestions.map((q) => q.order));
+  if (interviewQuestions.length !== 36 || orders.size !== 36 ||
+      Array.from({ length: 36 }, (_, index) => index + 1).some((order) => !orders.has(order))) {
+    errors.push("Interview must have 36 questions with unique orders from 1 to 36");
+  }
+  for (const pattern of patterns) {
+    for (const level of [1, 2, 3]) {
+      if (interviewQuestions.filter((q) => q.topic === pattern && q.level === level).length !== 1) {
+        errors.push(pattern + ": Expected one interview question at level " + level);
+      }
+    }
+  }
+
+  for (const file of noteFiles) {
+    const rel = path.relative(process.cwd(), file);
+    try {
+      const note = noteSchema.parse(JSON.parse(fs.readFileSync(file, "utf8")));
+      if (file !== path.join(notesDir, note.slug + ".json") || noteSlugs.has(note.slug)) {
+        errors.push(rel + ": Invalid or duplicate note path");
+      }
+      noteSlugs.add(note.slug);
+      if (!fs.existsSync(path.join(datasetsDir, note.example.dataset, "schema.sql"))) {
+        errors.push(rel + ": Example dataset does not exist");
+      }
+      if (!/^(?:(?:EXPLAIN\s+)?SELECT|WITH)\b/i.test(note.example.query)) {
+        errors.push(rel + ": Example must be a read-only query or EXPLAIN");
+      }
+      for (const slug of note.questions) {
+        if (!interview.has(slug)) errors.push(rel + ": Unknown interview link " + slug);
+      }
+      if (patterns.includes(note.slug)) {
+        const expected = interviewQuestions.filter((q) => q.topic === note.slug);
+        if (note.questions.length !== expected.length || expected.some((q) => !note.questions.includes(q.slug))) {
+          errors.push(rel + ": Link every question for this pattern");
+        }
+      }
+      validNotes.push({ rel, note });
+    } catch (err) {
+      errors.push(rel + ": " + err.message);
+    }
+  }
+  const expectedNotes = [...patterns, ...coreNotes];
+  if (noteSlugs.size !== expectedNotes.length || expectedNotes.some((slug) => !noteSlugs.has(slug))) {
+    errors.push("Expected one note per interview pattern and three core notes");
+  }
+
   // Database validation against real MySQL if database connection available
   const dbUser = process.env.MYSQL_JUDGE_PASSWORD
     ? process.env.MYSQL_JUDGE_USER || "quro_judge_user"
@@ -142,6 +209,7 @@ async function validateContent() {
         password: dbPassword,
         timezone: "Z",
         charset: "utf8mb4",
+        dateStrings: true,
         ssl: getCliSslConfig(),
       });
 
@@ -230,11 +298,35 @@ async function validateContent() {
           }
         }
       }
+      console.log("Testing " + validNotes.length + " note examples on MySQL sample datasets...");
+      for (const { rel, note } of validNotes) {
+        try {
+          await conn.query("USE ??", ["ds_" + note.example.dataset + "_sample"]);
+          await conn.query("SET SESSION max_execution_time = 5000");
+          await conn.query("START TRANSACTION READ ONLY");
+          const [rows, fields] = await conn.query({ sql: note.example.query, rowsAsArray: true });
+          await conn.query("ROLLBACK");
+
+          const normalize = (values) => values.map((value) => value == null ? null : String(value));
+          const columns = fields.map((field) => field.name);
+          const actual = rows.slice(0, 5).map(normalize);
+          const expected = note.example.output;
+          if (JSON.stringify(columns) !== JSON.stringify(expected.columns) ||
+              JSON.stringify(actual) !== JSON.stringify(expected.rows.map(normalize))) {
+            errors.push(rel + ": Worked example differs from the published sample output");
+          }
+        } catch (err) {
+          await conn.query("ROLLBACK").catch(() => {});
+          errors.push(rel + ": Note example execution error: " + err.message);
+        }
+      }
     } catch (dbErr) {
       errors.push(`MySQL connection failed during content validation: ${dbErr.message}`);
     } finally {
       if (conn) await conn.end().catch(() => {});
     }
+  } else {
+    console.log("MySQL validation not verified: no database password configured.");
   }
 
   if (errors.length > 0) {
@@ -243,7 +335,7 @@ async function validateContent() {
     process.exit(1);
   }
 
-  console.log(`All ${files.length} questions validated successfully.`);
+  console.log("All " + files.length + " questions and " + validNotes.length + " notes passed validation.");
 }
 
 validateContent().catch((err) => {

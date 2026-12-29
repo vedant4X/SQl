@@ -1,0 +1,24 @@
+{
+  "slug": "iv-daily-paid-rolling-mean",
+  "title": "Daily payments and rolling observed-day average",
+  "topic": "iv-running-total",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 31,
+  "descriptionMarkdown": "Treasury needs one row per day with a payment. Return payment_date, day_amount, running_total, trailing_avg. The cumulative total includes the day. The trailing average uses the current and up to two earlier days with payments, so days without payments do not occupy a slot. Round trailing_avg to two decimals. Sort by payment_date ascending. Amounts and dates are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM payments;",
+  "referenceQuery": "WITH daily AS (\n  SELECT payment_date, SUM(amount) AS day_amount FROM payments GROUP BY payment_date\n)\nSELECT payment_date, day_amount,\n       SUM(day_amount) OVER (ORDER BY payment_date ROWS UNBOUNDED PRECEDING) AS running_total,\n       ROUND(AVG(day_amount) OVER (ORDER BY payment_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS trailing_avg\nFROM daily ORDER BY payment_date;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Turn payment rows into daily amounts first.",
+    "Use one cumulative frame and a second bounded frame.",
+    "The bounded window counts observed rows rather than elapsed calendar days."
+  ],
+  "solutionExplanation": "Aggregate to one row per payment day before applying the two windows. The cumulative frame grows over time while the trailing frame keeps at most three observations. An interval RANGE drops earlier observations separated by quiet days.",
+  "tags": []
+}

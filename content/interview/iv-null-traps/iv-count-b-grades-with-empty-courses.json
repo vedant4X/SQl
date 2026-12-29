@@ -1,0 +1,24 @@
+{
+  "slug": "iv-count-b-grades-with-empty-courses",
+  "title": "Count grade B without counting empty matches",
+  "topic": "iv-null-traps",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 12,
+  "descriptionMarkdown": "Report the number of students with grade B for every course in the catalog. Return course_id, b_grade_count, including courses with zero qualifying enrollments. A NULL grade is not B. Sort ascending by course_id. Course and student IDs in the source are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM courses;",
+  "referenceQuery": "SELECT c.course_id, COUNT(e.student_id) AS b_grade_count\nFROM courses c LEFT JOIN enrollments e ON e.course_id = c.course_id AND e.grade = 'B'\nGROUP BY c.course_id ORDER BY c.course_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Keep the course even when no enrollment meets the grade condition.",
+    "A left join emits a placeholder with NULL values for an unmatched course.",
+    "Count a non-NULL identifier from actual matching enrollment rows."
+  ],
+  "solutionExplanation": "Filter the match in the join, then count the right-side student IDs. COUNT(*) includes the placeholder row and reports one B for empty matches.",
+  "tags": []
+}

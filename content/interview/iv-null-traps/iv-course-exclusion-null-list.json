@@ -1,0 +1,24 @@
+{
+  "slug": "iv-course-exclusion-null-list",
+  "title": "Courses without any recorded B",
+  "topic": "iv-null-traps",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 24,
+  "descriptionMarkdown": "List courses with no enrollment graded B. Courses with no enrollments or only NULL grades qualify. Return course_id, title, sorted by course_id ascending. Use only exact B matches. IDs are non-NULL, but grades can be NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM courses;",
+  "referenceQuery": "SELECT c.course_id, c.title FROM courses c\nWHERE NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id = c.course_id AND e.grade = 'B')\nORDER BY c.course_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Check whether a qualifying match exists for the course.",
+    "A CASE expression without ELSE produces NULL for every nonmatching row.",
+    "Use a correlated absence test that only looks for grade B."
+  ],
+  "solutionExplanation": "Test for absence of a matching enrollment with grade B. A NOT IN list produced with CASE contains NULL for other grades. For a candidate with no equal entry, SQL then evaluates the comparison to unknown and drops that course.",
+  "tags": []
+}

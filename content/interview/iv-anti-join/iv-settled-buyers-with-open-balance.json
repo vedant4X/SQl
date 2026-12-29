@@ -1,0 +1,24 @@
+{
+  "slug": "iv-settled-buyers-with-open-balance",
+  "title": "Paid customers with unpaid basket value",
+  "topic": "iv-anti-join",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 28,
+  "descriptionMarkdown": "Collections wants customers who have at least one paid order and at least one unpaid order with lines. A paid order has any payment row. An unpaid order has none. Report customer_id, unpaid_orders, unpaid_total, where unpaid_total sums quantity times unit_price from unpaid baskets only. Sort by unpaid_total descending, then customer_id ascending. Source IDs and prices are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM customers;",
+  "referenceQuery": "WITH unpaid_baskets AS (\n  SELECT o.customer_id, o.order_id, SUM(i.quantity * i.unit_price) AS basket_total\n  FROM orders o JOIN order_items i ON i.order_id = o.order_id\n  WHERE NOT EXISTS (SELECT 1 FROM payments p WHERE p.order_id = o.order_id)\n  GROUP BY o.customer_id, o.order_id\n)\nSELECT u.customer_id, COUNT(*) AS unpaid_orders, SUM(u.basket_total) AS unpaid_total\nFROM unpaid_baskets u\nWHERE EXISTS (\n  SELECT 1 FROM orders o JOIN payments p ON p.order_id = o.order_id\n  WHERE o.customer_id = u.customer_id\n)\nGROUP BY u.customer_id ORDER BY unpaid_total DESC, u.customer_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Test payment absence on the order and payment presence on the customer.",
+    "Make one row per unpaid basket before counting orders.",
+    "Use separate correlated existence tests at their respective grains."
+  ],
+  "solutionExplanation": "Exclude paid orders before measuring each basket, then keep only customers with separate payment history. Checking customer payment history alone pulls paid baskets into the unpaid amount. A raw join to payment history can also multiply line amounts.",
+  "tags": []
+}

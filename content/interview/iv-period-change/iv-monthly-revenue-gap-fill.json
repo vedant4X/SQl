@@ -1,0 +1,24 @@
+{
+  "slug": "iv-monthly-revenue-gap-fill",
+  "title": "Monthly payment change with zero-filled gaps",
+  "topic": "iv-period-change",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 32,
+  "descriptionMarkdown": "Build a month-by-month payment report for September through December 2023 inclusive. Include missing months with month_amount zero. Return payment_month (first day as a DATE), month_amount, amount_change, pct_change. The first row has NULL changes. Later, amount_change subtracts the prior month. pct_change is 100 times that difference divided by the previous amount, rounded to two decimals, and NULL if that amount is zero. Sort by payment_month ascending. Amounts are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM payments;",
+  "referenceQuery": "WITH RECURSIVE months AS (\n  SELECT CAST('2023-09-01' AS DATE) AS payment_month\n  UNION ALL\n  SELECT DATE_ADD(payment_month, INTERVAL 1 MONTH) FROM months WHERE payment_month < '2023-12-01'\n), monthly AS (\n  SELECT CAST(DATE_FORMAT(payment_date, '%Y-%m-01') AS DATE) AS payment_month, SUM(amount) AS month_amount\n  FROM payments WHERE payment_date >= '2023-09-01' AND payment_date < '2024-01-01'\n  GROUP BY payment_month\n), series AS (\n  SELECT m.payment_month, COALESCE(p.month_amount, 0) AS month_amount\n  FROM months m LEFT JOIN monthly p ON p.payment_month = m.payment_month\n), history AS (\n  SELECT payment_month, month_amount, LAG(month_amount) OVER (ORDER BY payment_month) AS prior_amount\n  FROM series\n)\nSELECT payment_month, month_amount, month_amount - prior_amount AS amount_change,\n       ROUND(100 * (month_amount - prior_amount) / NULLIF(prior_amount, 0), 2) AS pct_change\nFROM history ORDER BY payment_month;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Start with the reporting calendar instead of the transaction table.",
+    "Join monthly payments to the four requested month starts and fill empty totals before applying LAG.",
+    "Keep the first baseline NULL and guard the percentage denominator when it is zero."
+  ],
+  "solutionExplanation": "Build the month spine, left join payment totals, and fill missing totals with zero. The lag now refers to a real preceding month. Computing it on payment months alone drops quiet months and changes the comparison baseline.",
+  "tags": []
+}

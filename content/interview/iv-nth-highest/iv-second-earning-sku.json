@@ -1,0 +1,24 @@
+{
+  "slug": "iv-second-earning-sku",
+  "title": "Second-place payment volume",
+  "topic": "iv-nth-highest",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 13,
+  "descriptionMarkdown": "Finance needs the orders with the second-highest distinct total payment amount. Sum all payments per order and omit orders without payments. Return order_id, paid_total, ordered by order_id ascending. Include every tie at second place. No second place means no rows. Payment amounts are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM payments;",
+  "referenceQuery": "WITH totals AS (\n  SELECT order_id, SUM(amount) AS paid_total FROM payments GROUP BY order_id\n), ranked AS (\n  SELECT order_id, paid_total, DENSE_RANK() OVER (ORDER BY paid_total DESC) AS place\n  FROM totals\n)\nSELECT order_id, paid_total FROM ranked WHERE place = 2 ORDER BY order_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The ranked objects are orders.",
+    "Aggregate payments before comparing orders.",
+    "Rank by total alone with a gap-free rank. Put the ID sort in the output."
+  ],
+  "solutionExplanation": "Build one total per paid order, then use DENSE_RANK so equal totals share a place and the next distinct total is second. Selecting the largest total answers a different question, and limiting the output to a single order can discard ties.",
+  "tags": []
+}

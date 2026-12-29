@@ -1,0 +1,24 @@
+{
+  "slug": "iv-category-calendar-month-delta",
+  "title": "Category change from the immediately prior month",
+  "topic": "iv-period-change",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "sales",
+  "order": 20,
+  "descriptionMarkdown": "For each category and month with records, compare the total with the immediately preceding calendar month. Return category_id, record_month (first day as a DATE), month_amount, month_change. Set month_change to NULL if that category has no row in the prior calendar month. Sort by category_id then record_month ascending. All source values used are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM sales_records;",
+  "referenceQuery": "WITH monthly AS (\n  SELECT category_id, CAST(DATE_FORMAT(record_date, '%Y-%m-01') AS DATE) AS record_month, SUM(amount) AS month_amount\n  FROM sales_records GROUP BY category_id, record_month\n), history AS (\n  SELECT category_id, record_month, month_amount,\n         LAG(record_month) OVER (PARTITION BY category_id ORDER BY record_month) AS prior_month,\n         LAG(month_amount) OVER (PARTITION BY category_id ORDER BY record_month) AS prior_amount\n  FROM monthly\n)\nSELECT category_id, record_month, month_amount,\n       CASE WHEN prior_month = DATE_SUB(record_month, INTERVAL 1 MONTH) THEN month_amount - prior_amount END AS month_change\nFROM history ORDER BY category_id, record_month;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The previous row might be separated by a gap.",
+    "Carry both the previous month and its amount forward within each category.",
+    "Subtract only when the previous month is exactly one calendar month earlier."
+  ],
+  "solutionExplanation": "Group by category and month, then use LAG for both the month key and the amount. A bare LAG compares with the preceding observed row, which can be several months earlier.",
+  "tags": []
+}

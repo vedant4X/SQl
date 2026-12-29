@@ -6,13 +6,14 @@ import { validateCsrf } from "@/server/auth/csrf";
 import { getSessionFromRequest } from "@/server/auth/session";
 import { getAppPool } from "@/server/db/pools";
 
-export async function POST(
-  req: Request,
-  props: { params: Promise<{ slug: string; n: string }> }
-) {
-  const csrf = validateCsrf(req);
-  if (!csrf.valid) {
-    return NextResponse.json({ error: csrf.error }, { status: csrf.status });
+type HintContext = { params: Promise<{ slug: string; n: string }> };
+
+async function hintResponse(req: Request, props: HintContext, unlock: boolean) {
+  if (unlock) {
+    const csrf = validateCsrf(req);
+    if (!csrf.valid) {
+      return NextResponse.json({ error: csrf.error }, { status: csrf.status });
+    }
   }
 
   const session = await getSessionFromRequest(req);
@@ -51,6 +52,17 @@ export async function POST(
     [session.userId, question.slug]
   );
 
+  if (!unlock) {
+    const hintsUsed = Number(rows[0]?.hints_used ?? 0);
+    if (hintIndex > hintsUsed) {
+      return NextResponse.json({ error: "Hint is locked" }, { status: 403 });
+    }
+    return NextResponse.json(
+      { hint: question.hints[hintIndex - 1], hintsUsed },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
+  }
+
   let updatedHintsUsed = hintIndex;
   if (rows.length === 0) {
     await pool.query(
@@ -73,4 +85,12 @@ export async function POST(
     hintsUsed: updatedHintsUsed,
     xpPenaltyPercent: updatedHintsUsed * 20,
   });
+}
+
+export function GET(req: Request, props: HintContext) {
+  return hintResponse(req, props, false);
+}
+
+export function POST(req: Request, props: HintContext) {
+  return hintResponse(req, props, true);
 }

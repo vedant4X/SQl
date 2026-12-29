@@ -9,6 +9,7 @@ interface SolutionItem {
   title: string;
   problemNumber?: number | null;
   topicSlug: string;
+  topicTitle?: string;
   difficulty: "easy" | "medium" | "hard";
   attempts: number;
   hintsUsed: number;
@@ -195,13 +196,14 @@ export function SolutionsPanel({ timezone }: SolutionsPanelProps) {
                           {s.problemNumber != null && (
                             <>
                               <span className="font-mono text-text-muted mr-1.5">
-                                #{s.problemNumber}
+                                {s.topicTitle ? "Q" : "#"}{s.problemNumber}
                               </span>{" "}
                             </>
                           )}
                           {s.title}
                         </span>
                       </Link>
+                      {s.topicTitle && <p className="mt-0.5 text-xs text-text-muted">{s.topicTitle}</p>}
                       <div className="text-xs font-mono text-text-muted sm:hidden mt-0.5">
                         {s.difficulty.toUpperCase()} • {s.attempts} attempts
                         {s.bestRuntimeMs !== null ? ` • ${s.bestRuntimeMs}ms` : ""}
@@ -294,7 +296,7 @@ export function SolutionsPanel({ timezone }: SolutionsPanelProps) {
                       {selectedSolution.problemNumber != null && (
                         <>
                           <span className="font-mono text-text-muted mr-1.5">
-                            #{selectedSolution.problemNumber}
+                            {selectedSolution.topicTitle ? "Q" : "#"}{selectedSolution.problemNumber}
                           </span>{" "}
                         </>
                       )}

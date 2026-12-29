@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { SHOW_PLAYGROUND } from "@/config/features";
 
 const slides = [
   [
@@ -39,9 +40,15 @@ export function HeroSlider() {
         <Link className="primary" href="/curriculum">
           Start practicing <ArrowRight size={19} />
         </Link>
-        <Link href="/playground" className="text-sm font-semibold hover:underline">
-          Open playground
-        </Link>
+        {SHOW_PLAYGROUND ? (
+          <Link href="/playground" className="text-sm font-semibold hover:underline">
+            Open playground
+          </Link>
+        ) : (
+          <Link href="/interview" className="text-sm font-semibold hover:underline">
+            Practice for interviews
+          </Link>
+        )}
       </div>
       <div className="pager">
         <button aria-label="Previous slide" onClick={() => setCurrent((current + 2) % 3)}>

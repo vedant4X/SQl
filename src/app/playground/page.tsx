@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import type { RowDataPacket } from "mysql2";
 import { BRAND_NAME } from "@/config/brand";
+import { SHOW_PLAYGROUND } from "@/config/features";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { PLAYGROUND_DRAFT_KEY } from "@/lib/drafts";
@@ -18,6 +19,7 @@ import { PlaygroundClient, type SandboxClientState } from "@/components/playgrou
 
 export const metadata: Metadata = {
   title: `Freeform Playground - ${BRAND_NAME}`,
+  ...(SHOW_PLAYGROUND ? {} : { robots: { index: false } }),
   description: "Interactive MySQL 8.4 sandbox playground for freeform schema creation and querying.",
 };
 

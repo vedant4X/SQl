@@ -1,0 +1,24 @@
+{
+  "slug": "iv-latest-cart-per-shopper",
+  "title": "Latest order per shopper",
+  "topic": "iv-top-n-group",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 2,
+  "descriptionMarkdown": "Support needs one latest order per customer who placed an order. Return customer_id, order_id, order_date, ordered by customer_id ascending. If order dates tie, choose the larger order_id. These columns are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM orders;",
+  "referenceQuery": "WITH ranked AS (\n  SELECT customer_id, order_id, order_date,\n         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC, order_id DESC) AS pos\n  FROM orders\n)\nSELECT customer_id, order_id, order_date FROM ranked WHERE pos = 1 ORDER BY customer_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Each customer gets a separate comparison.",
+    "Assign an ordered position within each customer.",
+    "Use descending date and ID in the window, then keep the first position."
+  ],
+  "solutionExplanation": "Number orders separately for each customer, with the latest date and larger ID first. An ascending date selects the oldest order, and a global LIMIT selects only one customer's order.",
+  "tags": []
+}

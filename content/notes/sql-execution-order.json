@@ -1,0 +1,92 @@
+{
+  "slug": "sql-execution-order",
+  "title": "SQL logical execution order",
+  "pattern": "SQL fundamentals, logical execution order, filter, grouping",
+  "oneLine": "Logical execution order describes how clauses determine the result, starting with FROM and ending with sorting and limiting.",
+  "picture": {
+    "text": "Picture a funnel. Input rows are joined and filtered first. Only the groups that remain after aggregation reach the display and sort stages.",
+    "before": {
+      "columns": [
+        "Customer",
+        "Order status"
+      ],
+      "rows": [
+        [
+          "A",
+          "paid"
+        ],
+        [
+          "A",
+          "paid"
+        ],
+        [
+          "A",
+          "pending"
+        ],
+        [
+          "B",
+          "paid"
+        ]
+      ]
+    },
+    "after": {
+      "columns": [
+        "Customer",
+        "Paid orders (at least 2)"
+      ],
+      "rows": [
+        [
+          "A",
+          2
+        ]
+      ]
+    }
+  },
+  "signals": [
+    "“Why cannot I use this alias in WHERE?”",
+    "“Filter customers who have at least two orders”"
+  ],
+  "template": "SELECT group_key, COUNT(*) AS row_count\nFROM some_table\nWHERE row_state = 'eligible'\nGROUP BY group_key\nHAVING COUNT(*) >= :minimum\nORDER BY row_count DESC, group_key;",
+  "example": {
+    "dataset": "collegedb",
+    "query": "SELECT e.course_id, COUNT(*) AS graded_students\nFROM enrollments e\nWHERE e.grade IS NOT NULL\nGROUP BY e.course_id\nHAVING COUNT(*) >= 2\nORDER BY graded_students DESC, e.course_id;",
+    "output": {
+      "columns": [
+        "course_id",
+        "graded_students"
+      ],
+      "rows": [
+        [
+          101,
+          2
+        ]
+      ]
+    }
+  },
+  "steps": [
+    "FROM and JOIN form candidate rows. WHERE keeps rows with recorded grades.",
+    "GROUP BY groups those rows by course ID. HAVING keeps groups with two or more rows.",
+    "SELECT provides the output expressions. ORDER BY uses the alias to sort the final result. LIMIT would then take a slice."
+  ],
+  "traps": [
+    {
+      "wrong": "Put an aggregate threshold in WHERE.",
+      "fix": "Use HAVING for the group count. Keep row filters in WHERE."
+    },
+    {
+      "wrong": "Filter ROW_NUMBER in the same query's WHERE.",
+      "fix": "Compute the window in a subquery or common table expression, then filter outside it."
+    }
+  ],
+  "interview": "I separate the clauses that form the rows from the clauses that group or display them. That tells me whether a condition belongs in ON, WHERE, HAVING, or an outer query.",
+  "recall": [
+    "ON controls matching.",
+    "WHERE filters rows.",
+    "HAVING filters groups."
+  ],
+  "questions": [
+    "iv-completed-and-pending-orders",
+    "iv-repeated-professor-load",
+    "iv-category-contributor-leaders"
+  ]
+}

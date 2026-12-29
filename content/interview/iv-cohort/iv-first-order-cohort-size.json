@@ -1,0 +1,24 @@
+{
+  "slug": "iv-first-order-cohort-size",
+  "title": "First-order cohort sizes",
+  "topic": "iv-cohort",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 11,
+  "descriptionMarkdown": "Growth wants to count new ordering customers by the month they placed their first order, including all statuses. Return cohort_month (YYYY-MM), customer_count. Count each customer once even if first order dates tie. Sort by cohort_month ascending. Order dates and customer IDs are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM orders;",
+  "referenceQuery": "WITH first_orders AS (\n  SELECT customer_id, MIN(order_date) AS first_date FROM orders GROUP BY customer_id\n)\nSELECT DATE_FORMAT(first_date, '%Y-%m') AS cohort_month, COUNT(*) AS customer_count\nFROM first_orders GROUP BY cohort_month ORDER BY cohort_month;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Cohort membership is decided once per customer.",
+    "Find the earliest order date at customer grain.",
+    "Bucket each first date into a month, then count the customer rows in each bucket."
+  ],
+  "solutionExplanation": "Find a single first order date per customer before counting cohort members. Counting all orders mistakes repeat activity for new customers even when repeat orders are in the same month.",
+  "tags": []
+}

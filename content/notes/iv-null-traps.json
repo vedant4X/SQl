@@ -1,0 +1,107 @@
+{
+  "slug": "iv-null-traps",
+  "title": "NULL traps in membership and counts",
+  "pattern": "NULL, three valued logic, not in, count",
+  "oneLine": "NULL represents a missing value. Comparisons with it often produce unknown, and WHERE keeps only true conditions.",
+  "picture": {
+    "text": "An outer join can add an empty row to preserve the left-side item. Count the right-side ID to count real matches.",
+    "before": {
+      "columns": [
+        "Item",
+        "Matched grade"
+      ],
+      "rows": [
+        [
+          "A",
+          "B"
+        ],
+        [
+          "A",
+          null
+        ],
+        [
+          "B",
+          null
+        ]
+      ]
+    },
+    "after": {
+      "columns": [
+        "Item",
+        "COUNT(*)",
+        "COUNT(grade)"
+      ],
+      "rows": [
+        [
+          "A",
+          2,
+          1
+        ],
+        [
+          "B",
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  "signals": [
+    "“Include items where there are zero matches”",
+    "“Exclude IDs found in a nullable column”"
+  ],
+  "template": "SELECT l.id, COUNT(r.id) AS matched_rows, COUNT(r.value) AS known_values\nFROM left_rows l\nLEFT JOIN right_rows r ON r.owner_id = l.id\nGROUP BY l.id\nORDER BY l.id;",
+  "example": {
+    "dataset": "collegedb",
+    "query": "SELECT c.course_id, COUNT(e.student_id) AS enrolled,\n       COUNT(e.grade) AS recorded_grades\nFROM courses c\nLEFT JOIN enrollments e ON e.course_id = c.course_id\nGROUP BY c.course_id\nORDER BY c.course_id;",
+    "output": {
+      "columns": [
+        "course_id",
+        "enrolled",
+        "recorded_grades"
+      ],
+      "rows": [
+        [
+          101,
+          2,
+          2
+        ],
+        [
+          102,
+          1,
+          1
+        ],
+        [
+          201,
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "steps": [
+    "The LEFT JOIN preserves a course even if it has no enrollment.",
+    "COUNT(student_id) ignores the NULL placeholder and counts real enrollments.",
+    "COUNT(grade) additionally excludes real enrollments with a missing grade."
+  ],
+  "traps": [
+    {
+      "wrong": "NOT IN (subquery) sees NULL among the candidates.",
+      "fix": "Use a correlated NOT EXISTS for absence, or exclude NULLs from the list when that matches the intended meaning."
+    },
+    {
+      "wrong": "WHERE grade = NULL never tests for missing grades.",
+      "fix": "Use IS NULL. With a left join, separately test whether the right-side row exists."
+    }
+  ],
+  "interview": "I check which columns can be NULL, including values introduced by joins. For counts I pick a real right-side key for match totals, and I usually use NOT EXISTS for absence.",
+  "recall": [
+    "WHERE keeps TRUE.",
+    "COUNT(column) skips NULL.",
+    "Check outer-join placeholders."
+  ],
+  "questions": [
+    "iv-count-b-grades-with-empty-courses",
+    "iv-course-exclusion-null-list",
+    "iv-student-grade-coverage"
+  ]
+}

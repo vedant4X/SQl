@@ -1,0 +1,102 @@
+{
+  "slug": "iv-conditional-agg",
+  "title": "Conditional aggregation and HAVING",
+  "pattern": "Conditional aggregation, pivot, case, having",
+  "oneLine": "Conditional aggregation turns each row's test into a value that SUM or COUNT can combine.",
+  "picture": {
+    "text": "Give every row a token for the bucket it matches. Sum one pile per group, then decide which groups qualify.",
+    "before": {
+      "columns": [
+        "Team",
+        "Status"
+      ],
+      "rows": [
+        [
+          "A",
+          "open"
+        ],
+        [
+          "A",
+          "done"
+        ],
+        [
+          "B",
+          "open"
+        ]
+      ]
+    },
+    "after": {
+      "columns": [
+        "Team",
+        "Open",
+        "Done"
+      ],
+      "rows": [
+        [
+          "A",
+          1,
+          1
+        ],
+        [
+          "B",
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  "signals": [
+    "“Separate counts by status in one row”",
+    "“Only groups with at least one qualifying record”"
+  ],
+  "template": "SELECT group_key,\n       SUM(CASE WHEN state = 'open' THEN 1 ELSE 0 END) AS open_count,\n       SUM(CASE WHEN state = 'done' THEN 1 ELSE 0 END) AS done_count\nFROM tasks\nGROUP BY group_key\nHAVING done_count > 0\nORDER BY group_key;",
+  "example": {
+    "dataset": "hr",
+    "query": "SELECT primary_id,\n       SUM(CASE WHEN status = 'active' THEN amount ELSE 0 END) AS active_amount,\n       SUM(CASE WHEN status = 'completed' THEN amount ELSE 0 END) AS completed_amount\nFROM hr_records\nGROUP BY primary_id\nORDER BY primary_id;",
+    "output": {
+      "columns": [
+        "primary_id",
+        "active_amount",
+        "completed_amount"
+      ],
+      "rows": [
+        [
+          1,
+          "450.00",
+          "1200.50"
+        ],
+        [
+          2,
+          "300.00",
+          "0.00"
+        ]
+      ]
+    }
+  },
+  "steps": [
+    "Read the records eligible for either bucket.",
+    "For each member of a group, CASE supplies an amount to the matching bucket and zero to the other.",
+    "SUM collapses each group to one row. Add HAVING when the prompt requires filtering those totals."
+  ],
+  "traps": [
+    {
+      "wrong": "WHERE status = 'active' removes completed rows too early.",
+      "fix": "Keep both statuses available until each bucket has been calculated."
+    },
+    {
+      "wrong": "COUNT(CASE WHEN ... THEN 1 ELSE 0 END) counts both branches.",
+      "fix": "SUM those 1 and 0 values or make COUNT's unmatched branch NULL."
+    }
+  ],
+  "interview": "I define the output grain and make each bucket a separate CASE inside an aggregate. I use HAVING for thresholds on aggregated values after the groups have been built.",
+  "recall": [
+    "Decide row grain.",
+    "Give unmatched rows the right contribution.",
+    "Use HAVING for group tests."
+  ],
+  "questions": [
+    "iv-completed-and-pending-orders",
+    "iv-audit-category-amount-pivot",
+    "iv-status-spend-reconciliation"
+  ]
+}

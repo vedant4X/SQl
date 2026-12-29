@@ -1,0 +1,116 @@
+{
+  "slug": "iv-top-n-group",
+  "title": "Top N per group",
+  "pattern": "Ranking, partition, top N",
+  "oneLine": "Rank rows separately within each group, then keep the requested positions.",
+  "picture": {
+    "text": "A group has its own leaderboard. The position resets as soon as the group changes.",
+    "before": {
+      "columns": [
+        "Team",
+        "Score"
+      ],
+      "rows": [
+        [
+          "A",
+          9
+        ],
+        [
+          "A",
+          9
+        ],
+        [
+          "A",
+          4
+        ],
+        [
+          "B",
+          3
+        ]
+      ]
+    },
+    "after": {
+      "columns": [
+        "Team",
+        "Top score"
+      ],
+      "rows": [
+        [
+          "A",
+          9
+        ],
+        [
+          "A",
+          9
+        ],
+        [
+          "B",
+          3
+        ]
+      ]
+    }
+  },
+  "signals": [
+    "“Top three items for each store”",
+    "“Latest event per account”"
+  ],
+  "template": "WITH ranked AS (\n  SELECT group_key, row_key, metric,\n         ROW_NUMBER() OVER (\n           PARTITION BY group_key ORDER BY metric DESC, row_key\n         ) AS pos\n  FROM observations\n)\nSELECT group_key, row_key, metric\nFROM ranked WHERE pos <= :n\nORDER BY group_key, pos;",
+  "example": {
+    "dataset": "collegedb",
+    "query": "WITH ranked AS (\n  SELECT professor_id, course_id, credits,\n         ROW_NUMBER() OVER (\n           PARTITION BY professor_id ORDER BY credits DESC, course_id\n         ) AS pos\n  FROM courses\n  WHERE professor_id IS NOT NULL\n)\nSELECT professor_id, course_id, credits, pos\nFROM ranked WHERE pos <= 2\nORDER BY professor_id, pos;",
+    "output": {
+      "columns": [
+        "professor_id",
+        "course_id",
+        "credits",
+        "pos"
+      ],
+      "rows": [
+        [
+          11,
+          101,
+          4,
+          1
+        ],
+        [
+          11,
+          102,
+          4,
+          2
+        ],
+        [
+          12,
+          201,
+          3,
+          1
+        ]
+      ]
+    }
+  },
+  "steps": [
+    "Prepare one row per item to rank. Aggregate beforehand if the score is a total.",
+    "Use PARTITION BY to define the rows competing with each other.",
+    "Filter positions after ranking. Use the final ORDER BY to make the output stable."
+  ],
+  "traps": [
+    {
+      "wrong": "LIMIT 3 caps the whole result.",
+      "fix": "Filter a window rank within each group."
+    },
+    {
+      "wrong": "ROW_NUMBER drops tied rows beyond the cutoff.",
+      "fix": "For tied scores, use DENSE_RANK ordered by the metric alone within each group. Keep the unique row key in the final sort so it does not break the tie."
+    }
+  ],
+  "interview": "I choose the group and the score before ranking. If the cutoff is exactly N rows I choose a deterministic row number, and if it is N distinct scores I use a dense rank.",
+  "recall": [
+    "Partition by group.",
+    "Write the tie rule.",
+    "Filter outside the window."
+  ],
+  "questions": [
+    "iv-latest-cart-per-shopper",
+    "iv-two-course-credit-tiers",
+    "iv-category-contributor-leaders"
+  ]
+}

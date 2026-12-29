@@ -1,0 +1,24 @@
+{
+  "slug": "iv-median-shelf-price",
+  "title": "Middle product price",
+  "topic": "iv-median",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 10,
+  "descriptionMarkdown": "The buying team wants the median product price. Sort all products by price, breaking ties by product_id. For an odd count use the middle price, and for an even count average the two middle prices. Return one row named median_price, rounded to two decimals, or NULL for an empty catalog. Prices are non-NULL. Equal prices count once per product.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM products;",
+  "referenceQuery": "WITH sorted AS (\n  SELECT price, ROW_NUMBER() OVER (ORDER BY price, product_id) AS pos, COUNT(*) OVER () AS n\n  FROM products\n)\nSELECT ROUND(AVG(price), 2) AS median_price FROM sorted\nWHERE pos BETWEEN FLOOR((n + 1) / 2) AND CEIL((n + 1) / 2);",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Median depends on position among sorted rows.",
+    "Find the lower and upper middle positions from the count.",
+    "Average the selected rows, which coincide for an odd count."
+  ],
+  "solutionExplanation": "Number products by price and average the middle one or two rows. An average of the entire catalog uses the size of every price and can be pulled away from the midpoint by one expensive item.",
+  "tags": []
+}

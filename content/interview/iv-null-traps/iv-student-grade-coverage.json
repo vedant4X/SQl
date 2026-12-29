@@ -1,0 +1,24 @@
+{
+  "slug": "iv-student-grade-coverage",
+  "title": "Grade coverage and exclusion policy",
+  "topic": "iv-null-traps",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "collegedb",
+  "order": 36,
+  "descriptionMarkdown": "Advising needs students with no grade B in any enrollment, including students who have no enrollments. Return student_id, enrollment_count, recorded_grades, missing_grades. Count a NULL grade as missing for a real enrollment only. Sort by student_id ascending. IDs are non-NULL. Exclude students with even one B regardless of their other grades.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM students;",
+  "referenceQuery": "SELECT s.student_id, COUNT(e.course_id) AS enrollment_count,\n       COUNT(e.grade) AS recorded_grades, COUNT(e.course_id) - COUNT(e.grade) AS missing_grades\nFROM students s LEFT JOIN enrollments e ON e.student_id = s.student_id\nWHERE NOT EXISTS (SELECT 1 FROM enrollments b WHERE b.student_id = s.student_id AND b.grade = 'B')\nGROUP BY s.student_id ORDER BY s.student_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Eligibility is about the student. Counts are about all their enrollment rows.",
+    "Keep students who have no matching B using a separate existence test.",
+    "Use the enrollment key as the denominator and count grades separately."
+  ],
+  "solutionExplanation": "First exclude any student with a matching B, then count enrollments and recorded grades separately. Their difference counts missing grades without counting left-join placeholders. A NOT IN list with a nullable CASE expression can drop eligible students.",
+  "tags": []
+}

@@ -1,0 +1,103 @@
+{
+  "slug": "iv-above-average",
+  "title": "Compare a row with its group average",
+  "pattern": "Group average, correlated subquery, peer benchmark",
+  "oneLine": "Compare each observation with the average of its own group while keeping one result row per observation.",
+  "picture": {
+    "text": "Each group sets its own benchmark. A score of 9 can be above average in one group, while 20 can be below average in another.",
+    "before": {
+      "columns": [
+        "Group",
+        "Value"
+      ],
+      "rows": [
+        [
+          "A",
+          5
+        ],
+        [
+          "A",
+          9
+        ],
+        [
+          "B",
+          20
+        ],
+        [
+          "B",
+          24
+        ]
+      ]
+    },
+    "after": {
+      "columns": [
+        "Group",
+        "Value",
+        "Group average"
+      ],
+      "rows": [
+        [
+          "A",
+          9,
+          7
+        ],
+        [
+          "B",
+          24,
+          22
+        ]
+      ]
+    }
+  },
+  "signals": [
+    "“Above the department average”",
+    "“Higher than the average of the other orders”"
+  ],
+  "template": "WITH benchmarked AS (\n  SELECT group_key, item_id, metric,\n         AVG(metric) OVER (PARTITION BY group_key) AS group_avg\n  FROM observations\n)\nSELECT group_key, item_id, metric, group_avg\nFROM benchmarked\nWHERE metric > group_avg\nORDER BY group_key, item_id;",
+  "example": {
+    "dataset": "ecommercedb",
+    "query": "SELECT product_id, title, price,\n       ROUND((SELECT AVG(price) FROM products), 2) AS catalog_average\nFROM products\nWHERE price > (SELECT AVG(price) FROM products)\nORDER BY product_id;",
+    "output": {
+      "columns": [
+        "product_id",
+        "title",
+        "price",
+        "catalog_average"
+      ],
+      "rows": [
+        [
+          30,
+          "USB-C Monitor",
+          "300.00",
+          "155.00"
+        ]
+      ]
+    }
+  },
+  "steps": [
+    "The subquery averages all product prices. A whole catalog can be a single group.",
+    "The outer WHERE compares each product with that benchmark before display rounding.",
+    "SELECT emits the surviving products and the benchmark rounded for reading."
+  ],
+  "traps": [
+    {
+      "wrong": "GROUP BY alone collapses all observations to a single row per group.",
+      "fix": "Attach an average with a window or join a grouped benchmark back to its detail rows."
+    },
+    {
+      "wrong": "Include the current row when the prompt says other rows.",
+      "fix": "Subtract its value and one observation from the totals. Handle an empty peer group."
+    }
+  ],
+  "interview": "I identify the population used to calculate the benchmark and whether the current row belongs to it. Then I attach the benchmark to each observation and compare before rounding.",
+  "recall": [
+    "Choose the population.",
+    "Keep the detail rows.",
+    "Compare at full precision."
+  ],
+  "questions": [
+    "iv-transactions-above-peer-average",
+    "iv-employee-salaries-with-peer-gap",
+    "iv-baskets-above-own-history"
+  ]
+}

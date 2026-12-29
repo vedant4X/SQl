@@ -1,0 +1,24 @@
+{
+  "slug": "iv-employee-salaries-with-peer-gap",
+  "title": "Current salaries above departmental average",
+  "topic": "iv-above-average",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "employeedb",
+  "order": 18,
+  "descriptionMarkdown": "For assigned employees, compare current salary against the average current salary in their department. Current rows end on '9999-01-01'. If an employee has multiple such rows, use the latest from_date. Return department_id, employee_id, salary, above_average rounded to two decimals. Only strictly above-average employees qualify. Sort by department_id then employee_id ascending. Omit NULL departments and employees without current salary.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM employees;",
+  "referenceQuery": "WITH ordered_pay AS (\n  SELECT e.department_id, s.employee_id, s.salary,\n         ROW_NUMBER() OVER (PARTITION BY s.employee_id ORDER BY s.from_date DESC) AS pos\n  FROM employees e JOIN salaries s ON s.employee_id = e.employee_id\n  WHERE e.department_id IS NOT NULL AND s.to_date = '9999-01-01'\n), benchmarks AS (\n  SELECT department_id, employee_id, salary, AVG(salary) OVER (PARTITION BY department_id) AS benchmark\n  FROM ordered_pay WHERE pos = 1\n)\nSELECT department_id, employee_id, salary, ROUND(salary - benchmark, 2) AS above_average\nFROM benchmarks WHERE salary > benchmark ORDER BY department_id, employee_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Establish one pay observation per assigned employee.",
+    "Keep the department average beside each selected salary.",
+    "Apply the comparison to the unrounded average, then round the displayed difference."
+  ],
+  "solutionExplanation": "Resolve effective dates before averaging, then compute one benchmark per department. Filtering on the unrounded value preserves the strict comparison. A global average can qualify people solely because their department pays more than another department.",
+  "tags": []
+}

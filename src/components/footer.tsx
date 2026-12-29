@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
+import { SHOW_PLAYGROUND } from "@/config/features";
 
 export function Footer() {
   return (
@@ -17,9 +18,17 @@ export function Footer() {
           <Link href="/curriculum" className="hover:text-text transition-colors focus-ring">
             Curriculum
           </Link>
-          <Link href="/playground" className="hover:text-text transition-colors focus-ring">
-            Playground
+          <Link href="/interview" className="hover:text-text transition-colors focus-ring">
+            Interview
           </Link>
+          <Link href="/notes" className="hover:text-text transition-colors focus-ring">
+            Notes
+          </Link>
+          {SHOW_PLAYGROUND && (
+            <Link href="/playground" className="hover:text-text transition-colors focus-ring">
+              Playground
+            </Link>
+          )}
           <Link href="/dashboard" className="hover:text-text transition-colors focus-ring">
             Dashboard
           </Link>

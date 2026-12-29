@@ -1,0 +1,24 @@
+{
+  "slug": "iv-tuition-credit-runner-up",
+  "title": "Runner-up credit load",
+  "topic": "iv-nth-highest",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "collegedb",
+  "order": 1,
+  "descriptionMarkdown": "A registrar wants the second-highest distinct credit value in the catalog. Return one row and one column named second_credits. Tied credits count as one value. Ignore NULL credits. If there are fewer than two distinct values, return NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM courses;",
+  "referenceQuery": "SELECT MAX(credits) AS second_credits\nFROM courses\nWHERE credits < (SELECT MAX(credits) FROM courses);",
+  "compare": {
+    "columns": "names",
+    "rows": "unordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Think in distinct credit values.",
+    "Remove the maximum before finding another maximum.",
+    "An aggregate over an empty set can produce the required single NULL row."
+  ],
+  "solutionExplanation": "Find the highest credit value, then take the maximum strictly below it. MAX ignores NULL and returns NULL for an empty set. Sorting course rows and taking row two can select the highest credit again when multiple courses share it.",
+  "tags": []
+}

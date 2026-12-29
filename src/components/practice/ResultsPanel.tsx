@@ -45,6 +45,7 @@ interface ResultsPanelProps {
   nextQuestion?: NextQuestionRef | null;
   questionNumber?: number;
   questionTitle?: string;
+  isInterview?: boolean;
   isExecuting?: boolean;
 }
 
@@ -55,9 +56,12 @@ export function ResultsPanel({
   nextQuestion,
   questionNumber,
   questionTitle,
+  isInterview = false,
   isExecuting = false,
 }: ResultsPanelProps) {
   const [activeTab, setActiveTab] = useState<"output" | "testcases" | "diff">("output");
+
+  const numberPrefix = isInterview ? "Q" : "#";
 
   if (isExecuting) {
     return (
@@ -72,7 +76,7 @@ export function ResultsPanel({
           {questionNumber != null && questionTitle ? (
             <>
               <span data-testid="results-executing-problem-number" className="font-mono text-accent-ink">
-                #{questionNumber}
+                {numberPrefix}{questionNumber}
               </span>{" "}
               <span>{questionTitle}</span>
             </>
@@ -129,7 +133,7 @@ export function ResultsPanel({
             className="flex items-center gap-1.5 text-xs text-text-muted mb-2.5 min-w-0"
           >
             <span className="font-mono font-semibold text-accent-ink shrink-0">
-              #{questionNumber}
+              {numberPrefix}{questionNumber}
             </span>
             <span className="font-medium text-text truncate">{questionTitle}</span>
           </div>
@@ -198,7 +202,7 @@ export function ResultsPanel({
                 <Link
                   href={`/practice/${nextQuestion.slug}`}
                   data-testid="results-next-problem-btn"
-                  title={`Next problem: #${nextQuestion.problemNumber} ${nextQuestion.title}`}
+                  title={`Next problem: ${numberPrefix}${nextQuestion.problemNumber} ${nextQuestion.title}`}
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent text-on-accent font-semibold text-xs border border-accent hover:opacity-90 transition-opacity focus-ring"
                 >
                   <span>Next Problem</span>
@@ -206,11 +210,11 @@ export function ResultsPanel({
                 </Link>
               ) : (
                 <Link
-                  href="/curriculum"
-                  data-testid="results-curriculum-complete-btn"
+                  href={isInterview ? "/interview" : "/curriculum"}
+                  data-testid={isInterview ? "results-interview-complete-btn" : "results-curriculum-complete-btn"}
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent text-on-accent font-semibold text-xs border border-accent hover:opacity-90 transition-opacity focus-ring"
                 >
-                  <span>Back to Curriculum</span>
+                  <span>{isInterview ? "Back to Interview" : "Back to Curriculum"}</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
               )

@@ -1,0 +1,24 @@
+{
+  "slug": "iv-status-spend-reconciliation",
+  "title": "Buyer basket reconciliation by status",
+  "topic": "iv-conditional-agg",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 29,
+  "descriptionMarkdown": "Inventory needs customer basket totals split between completed and pending orders. Compute each basket as quantity times unit_price summed across its lines. Keep customers with at least one completed order, including completed orders without lines. An empty basket contributes zero. Return customer_id, completed_orders, pending_orders, completed_value, pending_value. Other statuses contribute nothing. Sort by completed_value descending then customer_id ascending. Order fields are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM orders;",
+  "referenceQuery": "WITH baskets AS (\n  SELECT o.customer_id, o.order_id, o.status, COALESCE(SUM(i.quantity * i.unit_price), 0) AS basket\n  FROM orders o LEFT JOIN order_items i ON i.order_id = o.order_id\n  GROUP BY o.customer_id, o.order_id, o.status\n)\nSELECT customer_id,\n       SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed_orders,\n       SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_orders,\n       SUM(CASE WHEN status = 'completed' THEN basket ELSE 0 END) AS completed_value,\n       SUM(CASE WHEN status = 'pending' THEN basket ELSE 0 END) AS pending_value\nFROM baskets GROUP BY customer_id HAVING completed_orders > 0\nORDER BY completed_value DESC, customer_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Counts are at order grain but basket values start at line grain.",
+    "Preserve empty orders while building one basket row per order.",
+    "Pivot counts and values only after the basket aggregation."
+  ],
+  "solutionExplanation": "First collect basket value per order, retaining orders with no lines. Then count and sum conditionally by customer. Pivoting the raw join counts lines as orders and inflates the completed count for a multi-line basket.",
+  "tags": []
+}

@@ -1,0 +1,112 @@
+{
+  "slug": "iv-running-total",
+  "title": "Running totals and moving averages",
+  "pattern": "Running total, windows, moving average, rows frame",
+  "oneLine": "A running total looks back to the start of a sequence. A moving average looks back only as far as its frame.",
+  "picture": {
+    "text": "A frame is the set of rows a window uses for the current result. Slide its ending edge forward one observation at a time.",
+    "before": {
+      "columns": [
+        "Day",
+        "Amount"
+      ],
+      "rows": [
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          8
+        ]
+      ]
+    },
+    "after": {
+      "columns": [
+        "Day",
+        "Running",
+        "Last two avg"
+      ],
+      "rows": [
+        [
+          1,
+          4,
+          4
+        ],
+        [
+          2,
+          10,
+          5
+        ],
+        [
+          3,
+          18,
+          7
+        ]
+      ]
+    }
+  },
+  "signals": [
+    "“Lifetime to date on each row”",
+    "“Average of the last three observations”"
+  ],
+  "template": "SELECT event_id,\n       SUM(amount) OVER (\n         PARTITION BY group_key ORDER BY event_date, event_id\n         ROWS UNBOUNDED PRECEDING\n       ) AS total_to_date,\n       AVG(amount) OVER (\n         PARTITION BY group_key ORDER BY event_date, event_id\n         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n       ) AS avg_last_three\nFROM events\nORDER BY group_key, event_date, event_id;",
+  "example": {
+    "dataset": "hr",
+    "query": "SELECT record_id, amount,\n       SUM(amount) OVER (PARTITION BY primary_id\n         ORDER BY record_date, record_id ROWS UNBOUNDED PRECEDING) AS owner_total\nFROM hr_records\nORDER BY primary_id, record_date, record_id;",
+    "output": {
+      "columns": [
+        "record_id",
+        "amount",
+        "owner_total"
+      ],
+      "rows": [
+        [
+          101,
+          "450.00",
+          "450.00"
+        ],
+        [
+          102,
+          "1200.50",
+          "1650.50"
+        ],
+        [
+          103,
+          "300.00",
+          "300.00"
+        ]
+      ]
+    }
+  },
+  "steps": [
+    "Read each qualifying record and divide the input into owner partitions.",
+    "Sort each partition by date, then ID, so tied dates have a defined order.",
+    "SUM the rows from the partition start through this row. Earlier rows remain visible at their own totals."
+  ],
+  "traps": [
+    {
+      "wrong": "Use the default frame when dates tie.",
+      "fix": "Use an explicit ROWS frame and a stable secondary key for position-based calculations."
+    },
+    {
+      "wrong": "Use the last three rows for a three-day duration.",
+      "fix": "Choose a time-based frame or a daily calendar when the interval is measured in elapsed days."
+    }
+  ],
+  "interview": "I define what an observation represents, then specify the partition, order, and frame. I ask whether last N means N observed rows or N units of calendar time.",
+  "recall": [
+    "Define the row grain.",
+    "Make ties deterministic.",
+    "Specify the frame."
+  ],
+  "questions": [
+    "iv-ledger-running-amount",
+    "iv-two-sale-moving-average",
+    "iv-daily-paid-rolling-mean"
+  ]
+}

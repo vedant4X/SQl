@@ -1,0 +1,24 @@
+{
+  "slug": "iv-two-sale-moving-average",
+  "title": "Two-record moving average by customer",
+  "topic": "iv-running-total",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "sales",
+  "order": 19,
+  "descriptionMarkdown": "For each contributor, report a trailing average of the current and immediately prior sales record. At the first record, average the current record alone. Return primary_id, record_id, moving_avg rounded to two decimals. Order observations by record_date then record_id, both ascending, and sort output by primary_id followed by these two fields. Amounts and dates are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM sales_records;",
+  "referenceQuery": "SELECT primary_id, record_id,\n       ROUND(AVG(amount) OVER (PARTITION BY primary_id ORDER BY record_date, record_id\n             ROWS BETWEEN 1 PRECEDING AND CURRENT ROW), 2) AS moving_avg\nFROM sales_records ORDER BY primary_id, record_date, record_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Each contributor has a separate sequence.",
+    "The frame holds at most two rows.",
+    "Use one preceding row and the current row, with record_id breaking date ties."
+  ],
+  "solutionExplanation": "A bounded ROWS frame uses only the current and previous observations within each contributor. Omitting the partition leaks values from one contributor into another's first average.",
+  "tags": []
+}

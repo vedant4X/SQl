@@ -1,0 +1,24 @@
+{
+  "slug": "iv-buyers-without-orders",
+  "title": "Customers yet to order",
+  "topic": "iv-anti-join",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 4,
+  "descriptionMarkdown": "Customer success needs accounts that have never placed an order, regardless of status. Return customer_id, name, sorted by customer_id ascending. Include each eligible customer once. Customer and order IDs are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM customers;",
+  "referenceQuery": "SELECT c.customer_id, c.name FROM customers c\nWHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)\nORDER BY c.customer_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Begin with the complete customer list.",
+    "Ask whether a matching order exists for the particular customer.",
+    "Keep the customers for whom the correlated existence test is false."
+  ],
+  "solutionExplanation": "Start with customers and test each for absence of a matching order. An inner join or EXISTS finds customers who have orders, which excludes exactly the group needed.",
+  "tags": []
+}

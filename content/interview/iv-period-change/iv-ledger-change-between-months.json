@@ -1,0 +1,24 @@
+{
+  "slug": "iv-ledger-change-between-months",
+  "title": "Change between reported months",
+  "topic": "iv-period-change",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "finance",
+  "order": 8,
+  "descriptionMarkdown": "Finance wants a monthly ledger report comparing each month with the preceding month that had a record. Return record_month (YYYY-MM), month_amount, period_change. Sum all records in each month. Subtract the previous reported amount and use NULL for the first month. Sort by record_month ascending. Source dates and amounts are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM finance_records;",
+  "referenceQuery": "WITH monthly AS (\n  SELECT DATE_FORMAT(record_date, '%Y-%m') AS record_month, SUM(amount) AS month_amount\n  FROM finance_records GROUP BY record_month\n)\nSELECT record_month, month_amount, month_amount - LAG(month_amount) OVER (ORDER BY record_month) AS period_change\nFROM monthly ORDER BY record_month;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "First reduce the ledger to a single row per month.",
+    "A window can look one row back in time.",
+    "The default missing value from LAG is NULL."
+  ],
+  "solutionExplanation": "Aggregate monthly totals, then subtract the LAG value in month order. Using zero as the initial previous total reports artificial growth in the first month.",
+  "tags": []
+}

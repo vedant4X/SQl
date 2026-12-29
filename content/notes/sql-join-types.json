@@ -1,0 +1,109 @@
+{
+  "slug": "sql-join-types",
+  "title": "JOIN types and which rows survive",
+  "pattern": "SQL fundamentals, join types, inner join, outer join, cross join",
+  "oneLine": "A join combines rows based on a matching rule. Its type determines which unmatched rows are preserved.",
+  "picture": {
+    "text": "Two lists share a key. INNER JOIN keeps matches. LEFT JOIN also keeps rows from the left list and fills absent right-side values with NULL. RIGHT JOIN preserves the right. CROSS JOIN pairs every row with every row.",
+    "before": {
+      "columns": [
+        "Customer",
+        "Orders"
+      ],
+      "rows": [
+        [
+          "A",
+          "1, 2"
+        ],
+        [
+          "B",
+          "none"
+        ]
+      ]
+    },
+    "after": {
+      "columns": [
+        "Customer",
+        "LEFT JOIN order"
+      ],
+      "rows": [
+        [
+          "A",
+          1
+        ],
+        [
+          "A",
+          2
+        ],
+        [
+          "B",
+          null
+        ]
+      ]
+    }
+  },
+  "signals": [
+    "“Show every customer even if they have never ordered”",
+    "“Only include records present on both sides”"
+  ],
+  "template": "SELECT l.id, r.event_id\nFROM left_rows l\nLEFT JOIN right_rows r\n  ON r.owner_id = l.id AND r.status = 'eligible'\nORDER BY l.id, r.event_id;",
+  "example": {
+    "dataset": "ecommercedb",
+    "query": "SELECT c.customer_id, o.order_id, o.status\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nORDER BY c.customer_id, o.order_id;",
+    "output": {
+      "columns": [
+        "customer_id",
+        "order_id",
+        "status"
+      ],
+      "rows": [
+        [
+          1,
+          1001,
+          "completed"
+        ],
+        [
+          1,
+          1003,
+          "pending"
+        ],
+        [
+          2,
+          1002,
+          "completed"
+        ],
+        [
+          3,
+          null,
+          null
+        ]
+      ]
+    }
+  },
+  "steps": [
+    "Read customers as the preserved side. ON matches each customer with every qualifying order.",
+    "A customer with two matches produces two rows. An unmatched customer has one row with NULL on the order side.",
+    "WHERE would then filter the combined rows. Here no WHERE clause removes the unmatched customer."
+  ],
+  "traps": [
+    {
+      "wrong": "Use LEFT JOIN then put r.status = 'eligible' in WHERE.",
+      "fix": "Put that condition in ON if unmatched left rows must survive."
+    },
+    {
+      "wrong": "Assume a join returns one result row per left row.",
+      "fix": "Check how many right-side rows can match. Aggregate or rank the right side first if you need at most one match."
+    }
+  ],
+  "interview": "I state which side must survive without a match. Then I check whether the join keys allow multiple matches, because that affects both the number of rows and any later totals.",
+  "recall": [
+    "Choose the preserved side.",
+    "Choose the match condition.",
+    "Check match multiplicity."
+  ],
+  "questions": [
+    "iv-buyers-without-orders",
+    "iv-orders-without-payments",
+    "iv-status-spend-reconciliation"
+  ]
+}

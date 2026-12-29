@@ -1,0 +1,112 @@
+{
+  "slug": "iv-nth-highest",
+  "title": "Nth highest value and ties",
+  "pattern": "Ranking, nth highest, dense rank",
+  "oneLine": "The Nth highest distinct value is rank N when tied rows share a rank and ranks have no gaps.",
+  "picture": {
+    "text": "Give equal scores the same place. The next different score moves down by one place.",
+    "before": {
+      "columns": [
+        "Person",
+        "Score"
+      ],
+      "rows": [
+        [
+          "A",
+          90
+        ],
+        [
+          "B",
+          90
+        ],
+        [
+          "C",
+          80
+        ],
+        [
+          "D",
+          70
+        ]
+      ]
+    },
+    "after": {
+      "columns": [
+        "Score",
+        "Distinct rank"
+      ],
+      "rows": [
+        [
+          90,
+          1
+        ],
+        [
+          80,
+          2
+        ],
+        [
+          70,
+          3
+        ]
+      ]
+    }
+  },
+  "signals": [
+    "“Second highest distinct salary”",
+    "“Include everyone tied at that rank”"
+  ],
+  "template": "WITH ranked AS (\n  SELECT row_key, metric,\n         DENSE_RANK() OVER (ORDER BY metric DESC) AS place\n  FROM observations\n  WHERE metric IS NOT NULL\n)\nSELECT row_key, metric\nFROM ranked\nWHERE place = :n\nORDER BY row_key;",
+  "example": {
+    "dataset": "collegedb",
+    "query": "SELECT course_id, credits,\n       DENSE_RANK() OVER (ORDER BY credits DESC) AS credit_rank\nFROM courses\nORDER BY credit_rank, course_id;",
+    "output": {
+      "columns": [
+        "course_id",
+        "credits",
+        "credit_rank"
+      ],
+      "rows": [
+        [
+          101,
+          4,
+          1
+        ],
+        [
+          102,
+          4,
+          1
+        ],
+        [
+          201,
+          3,
+          2
+        ]
+      ]
+    }
+  },
+  "steps": [
+    "Read the input rows and drop NULL metrics if the prompt says to ignore them.",
+    "Rank by metric alone so equal values share a position.",
+    "Filter rank in an outer query. Sort by the row key afterward if the prompt needs stable output."
+  ],
+  "traps": [
+    {
+      "wrong": "OFFSET skips rows, including ties.",
+      "fix": "Rank distinct values, or deduplicate metrics before using an offset."
+    },
+    {
+      "wrong": "RANK leaves gaps after ties.",
+      "fix": "Choose DENSE_RANK for consecutive places. Add an ID to the final sort only."
+    }
+  ],
+  "interview": "I first confirm whether N counts individual rows or distinct values. If ties share consecutive places, I use DENSE_RANK on the metric and filter the requested place outside the window.",
+  "recall": [
+    "Rank the metric.",
+    "Preserve equal ranks.",
+    "Handle a missing N explicitly."
+  ],
+  "questions": [
+    "iv-tuition-credit-runner-up",
+    "iv-second-earning-sku",
+    "iv-third-cross-team-pay"
+  ]
+}

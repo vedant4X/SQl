@@ -1,0 +1,24 @@
+{
+  "slug": "iv-dedupe-orders-by-month",
+  "title": "Canonical order per shipping month and status",
+  "topic": "iv-duplicates",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 27,
+  "descriptionMarkdown": "For each customer, calendar month, and status, keep the latest order. Break date ties using the smaller order_id. Return customer_id, order_month (YYYY-MM), status, kept_order_id, orders_in_group. Include singletons. Sort by customer_id, order_month, status ascending. Source fields are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM orders;",
+  "referenceQuery": "WITH candidates AS (\n  SELECT customer_id, DATE_FORMAT(order_date, '%Y-%m') AS order_month, status, order_date, order_id\n  FROM orders\n), ranked AS (\n  SELECT customer_id, order_month, status, order_id,\n         ROW_NUMBER() OVER (PARTITION BY customer_id, order_month, status ORDER BY order_date DESC, order_id) AS pos,\n         COUNT(*) OVER (PARTITION BY customer_id, order_month, status) AS orders_in_group\n  FROM candidates\n)\nSELECT customer_id, order_month, status, order_id AS kept_order_id, orders_in_group\nFROM ranked WHERE pos = 1 ORDER BY customer_id, order_month, status;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Define the calendar bucket before deduplicating.",
+    "The winner and the group count use the same partition.",
+    "Compute both windows before keeping the first row. The count window needs no row ordering."
+  ],
+  "solutionExplanation": "Normalize dates to months, then number and count orders within the full business key. Filter to the first row only after counting. Dropping status from the partition mixes orders from separate workflows and can lose the completed order.",
+  "tags": []
+}

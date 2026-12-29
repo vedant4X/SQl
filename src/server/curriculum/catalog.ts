@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import interviewPatterns from "@/config/interview-patterns.json";
 
 export interface CurriculumLevelMeta {
   level: number;
@@ -270,6 +271,7 @@ const KNOWN_TOPICS: Record<string, Omit<TopicMeta, "questionCount">> = {
 };
 
 const contentDir = path.resolve(process.cwd(), "content/questions");
+const interviewDir = path.resolve(process.cwd(), "content/interview");
 
 // Cache question slug -> topic folder lookup
 let questionTopicIndex: Map<string, string> | null = null;
@@ -461,7 +463,47 @@ export function getTopic(topicSlug: string): { topic: TopicMeta; questions: Arra
   };
 }
 
+export function getInterviewPatternTitle(slug: string): string | undefined {
+  return Object.hasOwn(interviewPatterns, slug)
+    ? interviewPatterns[slug as keyof typeof interviewPatterns]
+    : undefined;
+}
+
+let interviewCatalog: Map<string, QuestionFull> | undefined;
+
+function getInterviewCatalog(): Map<string, QuestionFull> {
+  if (interviewCatalog) return interviewCatalog;
+  const questions = new Map<string, QuestionFull>();
+  if (fs.existsSync(interviewDir)) {
+    for (const pattern of Object.keys(interviewPatterns)) {
+      const folder = path.join(interviewDir, pattern);
+      if (!fs.existsSync(folder)) continue;
+      for (const file of fs.readdirSync(folder)) {
+        if (!file.endsWith(".json")) continue;
+        const question = JSON.parse(fs.readFileSync(path.join(folder, file), "utf8")) as QuestionFull;
+        questions.set(question.slug, question);
+      }
+    }
+  }
+  interviewCatalog = questions;
+  return questions;
+}
+
+export function getInterviewQuestions(): Array<Omit<QuestionSummary, "status">> {
+  return Array.from(getInterviewCatalog().values(), (question) => ({
+    slug: question.slug,
+    title: question.title,
+    topic: question.topic,
+    level: question.level,
+    difficulty: question.difficulty,
+    dataset: question.dataset,
+    order: question.order,
+    problemNumber: question.order,
+  })).sort((a, b) => a.order - b.order);
+}
+
 export function getQuestion(slug: string): QuestionFull | null {
+  if (slug.startsWith("iv-")) return getInterviewCatalog().get(slug) ?? null;
   const index = buildQuestionIndex();
   const topic = index.get(slug);
   if (!topic) return null;
@@ -502,12 +544,26 @@ export function getSanitizedQuestion(slug: string): QuestionPublic | null {
 }
 
 /**
- * Returns the next curriculum problem after `currentSlug` (within the same topic first,
+ * Returns the next interview question in order, or the next curriculum problem (within the same topic first,
  * rolling over to the next ordered topic when at the end of a topic), or null at the end.
  */
 export function getNextQuestionTarget(currentSlug: string): NextQuestionRef | null {
   const current = getQuestion(currentSlug);
   if (!current) return null;
+
+  if (getInterviewPatternTitle(current.topic)) {
+    const questions = getInterviewQuestions();
+    const index = questions.findIndex((question) => question.slug === currentSlug);
+    const next = questions[index + 1];
+    if (!next) return null;
+    return {
+      slug: next.slug,
+      title: next.title,
+      problemNumber: next.problemNumber,
+      topicSlug: next.topic,
+      topicTitle: getInterviewPatternTitle(next.topic) ?? next.topic,
+    };
+  }
 
   const topics = getAllTopics();
   const currentTopicIndex = topics.findIndex((t) => t.slug === current.topic);

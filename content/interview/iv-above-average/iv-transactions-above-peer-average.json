@@ -1,0 +1,24 @@
+{
+  "slug": "iv-transactions-above-peer-average",
+  "title": "Transactions above their category average",
+  "topic": "iv-above-average",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "finance",
+  "order": 6,
+  "descriptionMarkdown": "Flag finance records whose amount is strictly above the average amount for their own category. Use all records, including the row being compared, regardless of status. Return category_id, record_id, amount, sorted by category_id then record_id ascending. Amount and category are non-NULL. Exact equality does not qualify.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM finance_records;",
+  "referenceQuery": "SELECT f.category_id, f.record_id, f.amount FROM finance_records f\nWHERE f.amount > (SELECT AVG(g.amount) FROM finance_records g WHERE g.category_id = f.category_id)\nORDER BY f.category_id, f.record_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Each category sets its own benchmark.",
+    "Get one average per category or correlate the average by category.",
+    "Compare the record using strictly greater than."
+  ],
+  "solutionExplanation": "Average records within each category and compare each record with its category's result. A global average compares unrelated categories and can flag a record in a one-record category.",
+  "tags": []
+}

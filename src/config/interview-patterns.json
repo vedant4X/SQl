@@ -1,0 +1,14 @@
+{
+  "iv-nth-highest": "Nth highest value",
+  "iv-top-n-group": "Top N per group",
+  "iv-duplicates": "Find and resolve duplicates",
+  "iv-anti-join": "Anti-joins",
+  "iv-conditional-agg": "Conditional aggregation",
+  "iv-above-average": "Above the group average",
+  "iv-running-total": "Running totals and moving averages",
+  "iv-period-change": "Month-over-month change",
+  "iv-gaps-islands": "Gaps and islands",
+  "iv-median": "Median and percentiles",
+  "iv-cohort": "Cohorts and retention",
+  "iv-null-traps": "NULL traps"
+}

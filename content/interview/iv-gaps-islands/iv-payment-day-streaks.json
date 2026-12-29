@@ -1,0 +1,24 @@
+{
+  "slug": "iv-payment-day-streaks",
+  "title": "Consecutive payment days",
+  "topic": "iv-gaps-islands",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 9,
+  "descriptionMarkdown": "Find every streak of consecutive calendar days with at least one payment. Treat multiple payments on the same date as one day. Include one-day streaks. Return streak_start, streak_end, day_count, ordered by streak_start ascending. Payment dates are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM payments;",
+  "referenceQuery": "WITH days AS (\n  SELECT DISTINCT payment_date FROM payments\n), keyed AS (\n  SELECT payment_date, DATE_SUB(payment_date, INTERVAL (ROW_NUMBER() OVER (ORDER BY payment_date)) DAY) AS island_key\n  FROM days\n)\nSELECT MIN(payment_date) AS streak_start, MAX(payment_date) AS streak_end, COUNT(*) AS day_count\nFROM keyed GROUP BY island_key ORDER BY streak_start;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Reduce each payment date to one observation.",
+    "Consecutive dates and row numbers advance by the same amount.",
+    "Subtract the position from the date to make consecutive days share a key."
+  ],
+  "solutionExplanation": "Deduplicate the dates and subtract each row's position in days. Consecutive dates then have a constant key. A single minimum and maximum reports one long span across days without payments.",
+  "tags": []
+}

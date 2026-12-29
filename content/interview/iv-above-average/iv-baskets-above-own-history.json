@@ -1,0 +1,24 @@
+{
+  "slug": "iv-baskets-above-own-history",
+  "title": "Baskets above a shopper's other-order average",
+  "topic": "iv-above-average",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "ecommercedb",
+  "order": 30,
+  "descriptionMarkdown": "For each order with line items, calculate its basket value. Keep baskets strictly above the average of that same customer's other nonempty baskets. Skip customers with fewer than two nonempty baskets. Return customer_id, order_id, basket_value, other_avg (rounded to two decimals). Compare before rounding. Sort by customer_id then order_id ascending. Line inputs are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM orders;",
+  "referenceQuery": "WITH baskets AS (\n  SELECT o.customer_id, o.order_id, SUM(i.quantity * i.unit_price) AS basket_value\n  FROM orders o JOIN order_items i ON i.order_id = o.order_id GROUP BY o.customer_id, o.order_id\n), benchmarks AS (\n  SELECT customer_id, order_id, basket_value,\n         (SUM(basket_value) OVER (PARTITION BY customer_id) - basket_value)\n         / NULLIF(COUNT(*) OVER (PARTITION BY customer_id) - 1, 0) AS benchmark\n  FROM baskets\n)\nSELECT customer_id, order_id, basket_value, ROUND(benchmark, 2) AS other_avg\nFROM benchmarks WHERE basket_value > benchmark ORDER BY customer_id, order_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Calculate basket values before comparing orders.",
+    "Use a customer total and count to remove the current order from both.",
+    "Guard against zero other orders and report the adjusted benchmark."
+  ],
+  "solutionExplanation": "The group total and group count include the current basket. Subtract its value and one order to get the other-order average. Including the current basket often preserves the same qualifying rows but produces the wrong displayed benchmark.",
+  "tags": []
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "iv-category-contributor-leaders",
+  "title": "Category leaders by contributor total",
+  "topic": "iv-top-n-group",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "sales",
+  "order": 26,
+  "descriptionMarkdown": "A sales report needs contributors in the top two distinct total sales amounts within each category, based on all statuses. Return category_id, primary_id, total_amount, amount_rank. Sort by category_id ascending, amount_rank ascending, primary_id ascending. Include all ties and both ranks where they exist. IDs and amounts are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM sales_records;",
+  "referenceQuery": "WITH totals AS (\n  SELECT category_id, primary_id, SUM(amount) AS total_amount\n  FROM sales_records GROUP BY category_id, primary_id\n), ranked AS (\n  SELECT category_id, primary_id, total_amount,\n         DENSE_RANK() OVER (PARTITION BY category_id ORDER BY total_amount DESC) AS amount_rank\n  FROM totals\n)\nSELECT category_id, primary_id, total_amount, amount_rank FROM ranked\nWHERE amount_rank <= 2 ORDER BY category_id, amount_rank, primary_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Rank contributor totals rather than individual records.",
+    "Group on both category and contributor first.",
+    "Partition the dense ranking by category and keep ranks one and two."
+  ],
+  "solutionExplanation": "Aggregate one amount per contributor in each category, then rank those totals within each category. A global ranking eliminates leaders from lower-volume categories. Adding primary_id to the rank splits equal totals.",
+  "tags": []
+}

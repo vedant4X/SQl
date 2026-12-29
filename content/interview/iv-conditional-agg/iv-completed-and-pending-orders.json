@@ -1,0 +1,24 @@
+{
+  "slug": "iv-completed-and-pending-orders",
+  "title": "Completed and pending order counts",
+  "topic": "iv-conditional-agg",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "ecommercedb",
+  "order": 5,
+  "descriptionMarkdown": "Show the support desk a two-column status breakdown for customers who have at least one completed order. Return customer_id, completed_count, pending_count. Count only exact status matches for each column and use zero when none match. Sort by customer_id ascending. Order status is non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM orders;",
+  "referenceQuery": "SELECT customer_id,\n       SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed_count,\n       SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_count\nFROM orders GROUP BY customer_id HAVING completed_count > 0 ORDER BY customer_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Each output row needs a view of both statuses.",
+    "Turn each desired status into a 1 or 0 before summing.",
+    "Apply the completed-count threshold after aggregation."
+  ],
+  "solutionExplanation": "Conditional sums count the two statuses independently. HAVING then picks eligible customers. Filtering the input to completed orders removes pending orders before their count can be computed.",
+  "tags": []
+}

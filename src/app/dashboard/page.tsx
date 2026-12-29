@@ -140,9 +140,21 @@ export default async function DashboardPage() {
             </div>
             <div className="text-3xl font-bold font-mono text-text">{data.attempts}</div>
             <p className="text-xs text-text-muted mt-1">
-              {data.solvedCount} / {data.totalQuestions} questions solved
+              {data.solvedCount} / {data.totalQuestions} curriculum questions solved
             </p>
           </div>
+        </section>
+
+        <section aria-label="Interview progress" className="rounded-card bg-surface border border-border p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold">Interview Progress</h2>
+            <p data-testid="stat-interview-solved" className="text-sm text-text-muted">
+              {data.interviewSolvedCount} / {data.interviewTotalQuestions} questions solved
+            </p>
+          </div>
+          <Link href="/interview" className="text-sm font-medium text-accent-ink hover:underline focus-ring rounded">
+            Practice Interview Questions
+          </Link>
         </section>
 
         {/* Recommended Next Questions */}

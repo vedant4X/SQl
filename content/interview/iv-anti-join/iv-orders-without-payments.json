@@ -1,0 +1,24 @@
+{
+  "slug": "iv-orders-without-payments",
+  "title": "Unpaid orders with a basket",
+  "topic": "iv-anti-join",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "ecommercedb",
+  "order": 16,
+  "descriptionMarkdown": "The collections team wants orders that have at least one line item but no payment rows. Return order_id, line_count, sorted by order_id ascending. Count basket lines, including repeated units on a single line only once. IDs are non-NULL and status is irrelevant.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM orders;",
+  "referenceQuery": "SELECT o.order_id, COUNT(*) AS line_count FROM orders o\nJOIN order_items i ON i.order_id = o.order_id\nWHERE NOT EXISTS (SELECT 1 FROM payments p WHERE p.order_id = o.order_id)\nGROUP BY o.order_id ORDER BY o.order_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Line eligibility and payment absence are independent checks.",
+    "A join supplies the line rows to count.",
+    "Exclude an order whenever a matching payment row exists."
+  ],
+  "solutionExplanation": "Join the line items to establish the count, and exclude orders with any linked payment. Counting after merely joining line items includes paid baskets. Summing quantity would count units instead of lines.",
+  "tags": []
+}

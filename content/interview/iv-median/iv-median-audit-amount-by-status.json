@@ -1,0 +1,24 @@
+{
+  "slug": "iv-median-audit-amount-by-status",
+  "title": "Per-status median finance amount",
+  "topic": "iv-median",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "finance",
+  "order": 22,
+  "descriptionMarkdown": "Return one row per status with status, record_count, median_amount. Treat repeated amounts as separate observations. Sort amounts within each status, breaking ties by record_id. For an even count average the middle two. Round median_amount to two decimals. Sort the result by status ascending. Status and amount are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM finance_records;",
+  "referenceQuery": "WITH ranked AS (\n  SELECT status, amount,\n         ROW_NUMBER() OVER (PARTITION BY status ORDER BY amount, record_id) AS pos,\n         COUNT(*) OVER (PARTITION BY status) AS n\n  FROM finance_records\n)\nSELECT status, MAX(n) AS record_count, ROUND(AVG(amount), 2) AS median_amount\nFROM ranked WHERE pos BETWEEN FLOOR((n + 1) / 2) AND CEIL((n + 1) / 2)\nGROUP BY status ORDER BY status;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Each status needs its own positions and record count.",
+    "Even groups contribute two middle observations.",
+    "Save the original group size before filtering to middle rows."
+  ],
+  "solutionExplanation": "Number the observations and capture total size within each status. Average the two central rows for an even group. Picking only the lower middle value underestimates the median when those values differ.",
+  "tags": []
+}

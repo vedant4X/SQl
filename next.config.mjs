@@ -2,6 +2,9 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { wgslTurbopackRule } from "@vgpu/wgsl/next";
 
+const questionContent = ["./content/questions/**/*", "./content/interview/**/*"];
+const notesContent = ["./content/notes/**/*"];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   env: {
@@ -20,10 +23,13 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/": ["./datasets/*/schema.sql"],
     "/api/datasets": ["./datasets/*/schema.sql"],
-    "/api/**/*": ["./content/questions/**/*"],
+    "/api/**/*": [...questionContent, ...notesContent],
     "/curriculum/**/*": ["./content/questions/**/*"],
-    "/practice/**/*": ["./content/questions/**/*"],
-    "/dashboard": ["./content/questions/**/*"],
+    "/practice/**/*": [...questionContent, ...notesContent],
+    "/dashboard": [...questionContent, ...notesContent],
+    "/interview": [...questionContent, ...notesContent],
+    "/notes": [...questionContent, ...notesContent],
+    "/notes/**/*": [...questionContent, ...notesContent],
     "/playground": ["./content/questions/**/*"],
   },
   outputFileTracingExcludes: {

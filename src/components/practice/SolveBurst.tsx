@@ -5,9 +5,11 @@ import { Check } from "lucide-react";
 
 export function SolveBurst({
   problemNumber,
+  numberPrefix = "#",
   onComplete,
 }: {
   problemNumber?: number;
+  numberPrefix?: string;
   onComplete?: () => void;
 }) {
   const callback = useRef(onComplete);
@@ -27,7 +29,7 @@ export function SolveBurst({
       className="solved pointer-events-none fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-card bg-green text-on-green px-4 py-3 font-semibold"
     >
       <Check aria-hidden="true" size={20} />{" "}
-      {problemNumber != null ? `#${problemNumber} — All tests passed` : "All tests passed"}
+      {problemNumber != null ? `${numberPrefix}${problemNumber} — All tests passed` : "All tests passed"}
     </div>
   );
 }

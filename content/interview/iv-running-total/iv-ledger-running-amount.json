@@ -1,0 +1,24 @@
+{
+  "slug": "iv-ledger-running-amount",
+  "title": "Running ledger amount",
+  "topic": "iv-running-total",
+  "level": 1,
+  "difficulty": "easy",
+  "dataset": "banking",
+  "order": 7,
+  "descriptionMarkdown": "List the cumulative transaction amount across the whole ledger. Return record_id, record_date, running_amount. Process records by record_date ascending, with lower record_id first on the same date. Use this same order in the output. IDs, dates and amounts are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM banking_records;",
+  "referenceQuery": "SELECT record_id, record_date,\n       SUM(amount) OVER (ORDER BY record_date, record_id ROWS UNBOUNDED PRECEDING) AS running_amount\nFROM banking_records ORDER BY record_date, record_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Keep one output row per transaction.",
+    "Put the same tie-break sequence inside the window.",
+    "Choose a frame from the first row through the current row."
+  ],
+  "solutionExplanation": "The ordered ROWS frame extends by one transaction at a time. Without window ordering, every row gets the grand total. Ordering only by date can make same-day rows appear as one jump.",
+  "tags": []
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "iv-p75-and-tail-volume",
+  "title": "Category 75th percentile and upper-tail count",
+  "topic": "iv-median",
+  "level": 3,
+  "difficulty": "hard",
+  "dataset": "banking",
+  "order": 34,
+  "descriptionMarkdown": "For every observed category, find the 75th percentile by the nearest-rank rule: sort amounts ascending, break ties by record_id, and take position CEIL(0.75 times the number of records). Return category_id, p75_amount, records_at_or_above. Count every record at or above that amount, including ties. Sort by category_id ascending. Amounts and IDs are non-NULL.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM banking_records;",
+  "referenceQuery": "WITH ranked AS (\n  SELECT category_id, amount,\n         ROW_NUMBER() OVER (PARTITION BY category_id ORDER BY amount, record_id) AS pos,\n         COUNT(*) OVER (PARTITION BY category_id) AS n\n  FROM banking_records\n), cutoffs AS (\n  SELECT category_id, amount AS p75_amount FROM ranked WHERE pos = CEIL(0.75 * n)\n)\nSELECT c.category_id, c.p75_amount, COUNT(*) AS records_at_or_above\nFROM cutoffs c JOIN ranked r ON r.category_id = c.category_id AND r.amount >= c.p75_amount\nGROUP BY c.category_id, c.p75_amount ORDER BY c.category_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Translate the percentile into a position within each group.",
+    "Round the requested position upward to choose the cutoff amount.",
+    "Use the cutoff value to count the tail, including any amounts tied at the threshold."
+  ],
+  "solutionExplanation": "Assign stable positions per category and choose the requested nearest rank. Then compare amounts to its cutoff to preserve all ties. Rounding the position down can select a lower cutoff and inflate the tail count.",
+  "tags": []
+}

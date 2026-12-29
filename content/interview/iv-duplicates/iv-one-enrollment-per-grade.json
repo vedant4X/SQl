@@ -1,0 +1,24 @@
+{
+  "slug": "iv-one-enrollment-per-grade",
+  "title": "One course to represent each grade",
+  "topic": "iv-duplicates",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 15,
+  "descriptionMarkdown": "For each student and recorded grade, keep the enrollment with the smallest course_id. Leave out NULL grades. Return student_id, grade, course_id. Sort by student_id ascending, then grade ascending. Ties on course_id are impossible within a student.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM enrollments;",
+  "referenceQuery": "SELECT student_id, grade, MIN(course_id) AS course_id FROM enrollments\nWHERE grade IS NOT NULL GROUP BY student_id, grade\nORDER BY student_id, grade;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "Identify the fields that define one group.",
+    "You only need the winning ID from each group.",
+    "Apply a minimum to the course IDs after dropping NULL grades."
+  ],
+  "solutionExplanation": "Group each student and grade, then take the smallest course ID in that group. The maximum would keep the wrong enrollment whenever a student earned the same grade in multiple courses.",
+  "tags": []
+}

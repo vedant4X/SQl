@@ -8,6 +8,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MuteToggle } from "@/components/mute-toggle";
 import { useSession } from "@/components/auth/session-provider";
+import { SHOW_PLAYGROUND } from "@/config/features";
 
 interface NavItem {
   label: string;
@@ -16,7 +17,9 @@ interface NavItem {
 
 const PUBLIC_NAV_ITEMS: NavItem[] = [
   { label: "Curriculum", href: "/curriculum" },
-  { label: "Playground", href: "/playground" },
+  { label: "Interview", href: "/interview" },
+  { label: "Notes", href: "/notes" },
+  ...(SHOW_PLAYGROUND ? [{ label: "Playground", href: "/playground" }] : []),
   { label: "Datasets", href: "/#datasets" },
 ];
 
@@ -94,7 +97,7 @@ export function Navbar() {
 
   const isActive = (href: string) => {
     if (href.startsWith("/#")) return false;
-    return pathname === href;
+    return pathname === href || pathname.startsWith(`${href}/`);
   };
 
   const retrySession = (
@@ -128,7 +131,7 @@ export function Navbar() {
         </div>
 
         {/* Center links (desktop) */}
-        <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-3 xl:gap-8">
+        <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-1.5 xl:gap-6">
           {navItems.map((item) => {
             const active = isActive(item.href);
             return (
@@ -155,13 +158,13 @@ export function Navbar() {
         <div className="ml-auto flex items-center justify-end gap-2 sm:gap-3">
           <MuteToggle />
           <ThemeToggle />
-          <div aria-busy={status === "loading"} className="hidden sm:flex sm:w-[12rem] lg:w-[17rem] xl:w-[21rem] justify-end">
+          <div aria-busy={status === "loading"} className="hidden shrink-0 sm:flex sm:w-[12rem] xl:w-[19rem] justify-end">
           {status === "loading" ? null : status === "error" ? retrySession : user ? (
             <div className="hidden lg:flex items-center gap-2">
               <span
                 data-testid="nav-user-name"
                 title={user.displayName}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-border text-text text-xs font-medium max-w-[130px] lg:max-w-[170px] truncate"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-border text-text text-xs font-medium max-w-[130px] lg:max-w-[88px] xl:max-w-[170px] truncate"
               >
                 <User className="w-3.5 h-3.5 text-accent-ink shrink-0" aria-hidden="true" />
                 <span className="truncate">{user.displayName}</span>
@@ -177,7 +180,7 @@ export function Navbar() {
                 }`}
               >
                 <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Settings</span>
+                <span className="sr-only xl:not-sr-only">Settings</span>
               </Link>
               <button
                 type="button"
@@ -187,7 +190,7 @@ export function Navbar() {
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-border hover:border-accent text-text hover:text-accent-ink text-xs font-medium transition-colors focus-ring whitespace-nowrap disabled:opacity-50"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{loggingOut ? "Logging out..." : "Log out"}</span>
+                <span className="sr-only xl:not-sr-only">{loggingOut ? "Logging out..." : "Log out"}</span>
               </button>
             </div>
           ) : (
@@ -220,7 +223,7 @@ export function Navbar() {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile Navigation Menu"
-          className="fixed inset-0 z-50 bg-bg text-text p-6 flex flex-col justify-between lg:hidden"
+          className="fixed inset-0 z-50 bg-bg text-text p-6 flex flex-col justify-between overflow-y-auto lg:hidden"
         >
           <div>
             <div className="flex items-center justify-between pb-6 border-b border-border">

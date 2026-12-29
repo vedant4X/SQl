@@ -1,0 +1,104 @@
+{
+  "slug": "iv-gaps-islands",
+  "title": "Gaps and islands in consecutive dates",
+  "pattern": "Gaps and islands, consecutive date streak",
+  "oneLine": "An island is an uninterrupted run of values. A gap separates one island from the next.",
+  "picture": {
+    "text": "Subtract the row position from the day number. The answer stays constant as long as dates advance one day at a time.",
+    "before": {
+      "columns": [
+        "Day number",
+        "Position"
+      ],
+      "rows": [
+        [
+          7,
+          1
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          11,
+          3
+        ],
+        [
+          12,
+          4
+        ]
+      ]
+    },
+    "after": {
+      "columns": [
+        "Island key",
+        "Days"
+      ],
+      "rows": [
+        [
+          6,
+          "7–8"
+        ],
+        [
+          8,
+          "11–12"
+        ]
+      ]
+    }
+  },
+  "signals": [
+    "“Longest consecutive streak”",
+    "“Merge consecutive days into ranges”"
+  ],
+  "template": "WITH distinct_days AS (\n  SELECT DISTINCT owner_id, event_day FROM events\n), keyed AS (\n  SELECT owner_id, event_day,\n         TO_DAYS(event_day) - ROW_NUMBER() OVER (\n           PARTITION BY owner_id ORDER BY event_day\n         ) AS island_key\n  FROM distinct_days\n)\nSELECT owner_id, MIN(event_day), MAX(event_day), COUNT(*)\nFROM keyed GROUP BY owner_id, island_key\nORDER BY owner_id, MIN(event_day);",
+  "example": {
+    "dataset": "ecommercedb",
+    "query": "WITH days AS (SELECT DISTINCT order_date FROM orders)\nSELECT order_date,\n       TO_DAYS(order_date) - ROW_NUMBER() OVER (ORDER BY order_date) AS island_key\nFROM days ORDER BY order_date;",
+    "output": {
+      "columns": [
+        "order_date",
+        "island_key"
+      ],
+      "rows": [
+        [
+          "2023-10-01",
+          739158
+        ],
+        [
+          "2023-10-05",
+          739161
+        ],
+        [
+          "2023-10-10",
+          739165
+        ]
+      ]
+    }
+  },
+  "steps": [
+    "Drop multiple observations on the same day before numbering.",
+    "Convert dates to a day number and subtract the row number.",
+    "Group by that difference to summarize each streak. For adjacent months, use a linear month number."
+  ],
+  "traps": [
+    {
+      "wrong": "Use ROW_NUMBER before removing repeated dates.",
+      "fix": "Reduce to a single row per day within each owner."
+    },
+    {
+      "wrong": "Calculate streak length as MAX(date) minus MIN(date) over all dates.",
+      "fix": "Find islands before counting so missing days create breaks."
+    }
+  ],
+  "interview": "I reduce the input to distinct days at the requested grain. Day number minus row number is constant within any consecutive streak, which gives me a grouping key.",
+  "recall": [
+    "Deduplicate dates.",
+    "Subtract a position.",
+    "Summarize each island."
+  ],
+  "questions": [
+    "iv-payment-day-streaks",
+    "iv-customer-longest-order-run",
+    "iv-multi-month-activity-strands"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "iv-two-course-credit-tiers",
+  "title": "All courses in a professor's top credit tier",
+  "topic": "iv-top-n-group",
+  "level": 2,
+  "difficulty": "medium",
+  "dataset": "collegedb",
+  "order": 14,
+  "descriptionMarkdown": "The registrar wants all courses in each professor's highest distinct credit tier. Skip courses with a NULL professor_id. Return professor_id, course_id, credits. Sort by professor_id ascending, credits descending, course_id ascending. A tie shares a tier. Include every course tied in the highest tier.",
+  "starterQuery": "-- Explore the columns, then write your answer.\nSELECT * FROM courses;",
+  "referenceQuery": "WITH ranked AS (\n  SELECT professor_id, course_id, credits,\n         DENSE_RANK() OVER (PARTITION BY professor_id ORDER BY credits DESC) AS tier\n  FROM courses WHERE professor_id IS NOT NULL\n)\nSELECT professor_id, course_id, credits FROM ranked\nWHERE tier = 1 ORDER BY professor_id, credits DESC, course_id;",
+  "compare": {
+    "columns": "names",
+    "rows": "ordered",
+    "duplicates": "multiset"
+  },
+  "hints": [
+    "The cap applies to distinct credit values.",
+    "Restart the ranking for each professor.",
+    "Leave course_id out of the dense rank so tied courses stay peers."
+  ],
+  "solutionExplanation": "DENSE_RANK counts distinct credit values within each professor's courses. ROW_NUMBER counts individual courses and discards all but one course in the top tier.",
+  "tags": []
+}

@@ -1,0 +1,102 @@
+{
+  "slug": "sql-indexes-explain",
+  "title": "Indexes and reading EXPLAIN",
+  "pattern": "SQL fundamentals, indexes, explain, query plan, sargable",
+  "oneLine": "An index gives MySQL an ordered access path. EXPLAIN reports the plan the optimizer chose to read and combine tables.",
+  "picture": {
+    "text": "Think of an index like a sorted directory. With an exact key, the engine can jump to a matching entry instead of scanning the full directory.",
+    "before": {
+      "columns": [
+        "Predicate",
+        "Lookup value"
+      ],
+      "rows": [
+        [
+          "employee_id = 101",
+          101
+        ]
+      ]
+    },
+    "after": {
+      "columns": [
+        "Table",
+        "Access",
+        "Chosen key"
+      ],
+      "rows": [
+        [
+          "employees",
+          "const",
+          "PRIMARY"
+        ]
+      ]
+    }
+  },
+  "signals": [
+    "“Why does this query scan so many rows?”",
+    "“Which index does MySQL use?”"
+  ],
+  "template": "EXPLAIN\nSELECT record_id, event_date\nFROM events\nWHERE account_id = 42 AND event_date >= '2023-01-01';",
+  "example": {
+    "dataset": "employeedb",
+    "query": "EXPLAIN\nSELECT employee_id\nFROM employees\nWHERE employee_id = 101;",
+    "output": {
+      "columns": [
+        "id",
+        "select_type",
+        "table",
+        "partitions",
+        "type",
+        "possible_keys",
+        "key",
+        "key_len",
+        "ref",
+        "rows",
+        "filtered",
+        "Extra"
+      ],
+      "rows": [
+        [
+          1,
+          "SIMPLE",
+          "employees",
+          null,
+          "const",
+          "PRIMARY",
+          "PRIMARY",
+          "4",
+          "const",
+          1,
+          100,
+          "Using index"
+        ]
+      ]
+    }
+  },
+  "steps": [
+    "EXPLAIN reports how MySQL plans the query. This form does not run the SELECT to produce employee rows.",
+    "Read type for the access method and key for the chosen index. Here the exact primary key permits const access, which means at most one matching row.",
+    "Read rows as an estimate. On larger queries, compare plans with realistic filters and table statistics."
+  ],
+  "traps": [
+    {
+      "wrong": "Interpret possible_keys as the chosen index.",
+      "fix": "Read key for the index used. possible_keys only lists candidates."
+    },
+    {
+      "wrong": "Wrap an indexed date in a function to find one year.",
+      "fix": "A range with an inclusive lower bound and exclusive upper bound can give the optimizer a direct index lookup."
+    }
+  ],
+  "interview": "I look at access type, chosen key, and estimated rows, then check which predicate enables that access path. I verify the plan on representative data because the optimizer's choice can change with table size and selectivity.",
+  "recall": [
+    "Check type and key.",
+    "Read rows as an estimate.",
+    "Keep indexable predicates simple."
+  ],
+  "questions": [
+    "iv-category-calendar-month-delta",
+    "iv-latest-cart-per-shopper",
+    "iv-orders-without-payments"
+  ]
+}
