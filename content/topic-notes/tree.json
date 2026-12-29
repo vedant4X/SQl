@@ -155,5 +155,33 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "distinct",
+    "title": "DISTINCT",
+    "summary": "Decide which combinations of values should appear only once.",
+    "curriculum": [
+      "distinct"
+    ],
+    "subtopics": [
+      {
+        "slug": "deduplication",
+        "title": "Deduplication",
+        "concepts": [
+          {
+            "slug": "one-column",
+            "title": "One column"
+          },
+          {
+            "slug": "several-columns",
+            "title": "Several columns"
+          },
+          {
+            "slug": "distinct-vs-group-by",
+            "title": "DISTINCT vs GROUP BY"
+          }
+        ]
+      }
+    ]
   }
 ]

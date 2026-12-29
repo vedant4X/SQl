@@ -1,0 +1,92 @@
+{
+  "before": {
+    "columns": [
+      "customer_id",
+      "order_id"
+    ],
+    "rows": [
+      [
+        1,
+        1001
+      ],
+      [
+        2,
+        1002
+      ],
+      [
+        1,
+        1003
+      ]
+    ]
+  },
+  "pattern": "iv-conditional-agg",
+  "oneLine": "DISTINCT lists combinations while GROUP BY also supports calculations per combination.",
+  "explanation": [
+    "An aggregate reduces a collection to a measure.",
+    "Grouping forms a collection per key, enabling counts and sums alongside the key."
+  ],
+  "picture": "Trace this sample through the first query. Each buyer appears once.",
+  "syntax": "SELECT k, COUNT(*) FROM t GROUP BY k",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT DISTINCT customer_id FROM orders ORDER BY customer_id",
+      "why": "Each buyer appears once.",
+      "output": {
+        "columns": [
+          "customer_id"
+        ],
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT customer_id,COUNT(*) AS visits FROM orders GROUP BY customer_id HAVING COUNT(*)>1 ORDER BY customer_id",
+      "why": "HAVING keeps only buyers with repeat visits.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "visits"
+        ],
+        "rows": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Empty grouped input has no groups.",
+    "NULL forms one bucket in both approaches."
+  ],
+  "mistake": {
+    "wrong": "Remove duplicates before counting and repeat visits vanish.",
+    "fix": "Count original rows within each customer group."
+  },
+  "mysql": "MySQL 8.4 no longer implicitly sorts GROUP BY results in cases where earlier versions did.",
+  "interview": {
+    "question": "When can one replace the other?",
+    "answer": "Grouping by exactly the selected columns with no aggregates yields the same combinations."
+  },
+  "recall": [
+    "DISTINCT lists combinations while GROUP BY also supports calculations per combination.",
+    "Count original rows within each customer group.",
+    "Empty grouped input has no groups."
+  ],
+  "prerequisites": [
+    "several-columns"
+  ],
+  "related": [
+    "multiple-keys"
+  ],
+  "input": "SELECT customer_id,order_id FROM orders ORDER BY order_id"
+}

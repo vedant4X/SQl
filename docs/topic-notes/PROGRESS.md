@@ -42,9 +42,9 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 ### 4. DISTINCT
 
 - Deduplication
-  - [ ] One column
-  - [ ] Several columns
-  - [ ] DISTINCT vs GROUP BY
+  - [x] One column
+  - [x] Several columns
+  - [x] DISTINCT vs GROUP BY
 
 ### 5. Sorting and pagination
 
@@ -210,6 +210,7 @@ Base `origin/master` at `5dd3990`. The original validator walks content/notes re
 - M1 CodeRabbit completed with zero confirmed findings. Checked three questions. Core links enter the tree with their respective modules, validator resolves references and adjacency is called only with a matched entry.
 - Validated filtering/predicates schema and read sample inputs and both outputs per new lesson from MySQL.
 - Validated filtering/logic schema and read sample inputs and both outputs per new lesson from MySQL.
+- Validated distinct/deduplication schema and read sample inputs and both outputs per new lesson from MySQL.
 
 
 ## Blocked

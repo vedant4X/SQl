@@ -1,0 +1,115 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "quantity"
+    ],
+    "rows": [
+      [
+        10,
+        1
+      ],
+      [
+        20,
+        2
+      ],
+      [
+        30,
+        1
+      ],
+      [
+        20,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "DISTINCT on several columns keeps each unique combination.",
+  "explanation": [
+    "A tuple is one ordered set of values.",
+    "A repeat in the first field survives whenever another selected value differs."
+  ],
+  "picture": "Trace this sample through the first query. The mouse appears at two quantities.",
+  "syntax": "SELECT DISTINCT a,b FROM t",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT DISTINCT product_id,quantity FROM order_items ORDER BY product_id,quantity",
+      "why": "The mouse appears at two quantities.",
+      "output": {
+        "columns": [
+          "product_id",
+          "quantity"
+        ],
+        "rows": [
+          [
+            10,
+            1
+          ],
+          [
+            20,
+            1
+          ],
+          [
+            20,
+            2
+          ],
+          [
+            30,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT DISTINCT o.customer_id,i.product_id FROM orders o JOIN order_items i USING(order_id) ORDER BY o.customer_id,i.product_id",
+      "why": "Buying the mouse twice produces one shopper and product pair.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "product_id"
+        ],
+        "rows": [
+          [
+            1,
+            10
+          ],
+          [
+            1,
+            20
+          ],
+          [
+            2,
+            30
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Two rows sharing a NULL and the same other value collapse.",
+    "Extra columns change the comparison."
+  ],
+  "mistake": {
+    "wrong": "Request distinct buyers alongside every order ID and buyers repeat.",
+    "fix": "Specify the pair that defines your report."
+  },
+  "mysql": "MySQL accepts COUNT(DISTINCT a,b) but skips combinations containing NULL in either argument.",
+  "interview": {
+    "question": "Can I sum separate distinct counts?",
+    "answer": "The overlap between attributes determines how many pairs exist."
+  },
+  "recall": [
+    "DISTINCT on several columns keeps each unique combination.",
+    "Specify the pair that defines your report.",
+    "Two rows sharing a NULL and the same other value collapse."
+  ],
+  "prerequisites": [
+    "one-column"
+  ],
+  "related": [
+    "distinct-vs-group-by"
+  ],
+  "input": "SELECT product_id,quantity FROM order_items ORDER BY order_id,product_id"
+}

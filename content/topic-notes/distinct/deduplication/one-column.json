@@ -1,0 +1,86 @@
+{
+  "before": {
+    "columns": [
+      "customer_id"
+    ],
+    "rows": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-duplicates",
+  "oneLine": "DISTINCT keeps one copy of each projected value.",
+  "explanation": [
+    "Projection chooses the output fields.",
+    "Duplicate removal compares those fields after selection and collapses equal results."
+  ],
+  "picture": "Trace this sample through the first query. A repeat buyer gets one listing.",
+  "syntax": "SELECT DISTINCT x FROM t",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT DISTINCT customer_id FROM orders ORDER BY customer_id",
+      "why": "A repeat buyer gets one listing.",
+      "output": {
+        "columns": [
+          "customer_id"
+        ],
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT DISTINCT MONTH(order_date) AS sale_month FROM orders WHERE status='completed' ORDER BY sale_month",
+      "why": "Filtering limits the calendar to completed purchases before months collapse.",
+      "output": {
+        "columns": [
+          "sale_month"
+        ],
+        "rows": [
+          [
+            10
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "Repeated NULLs produce one NULL.",
+    "Empty input gives zero rows."
+  ],
+  "mistake": {
+    "wrong": "Include an order ID and every row stays unique.",
+    "fix": "Select only the attribute being inventoried."
+  },
+  "mysql": "MySQL DISTINCT may use a temporary table and implies no ordering.",
+  "interview": {
+    "question": "Does this count buyers?",
+    "answer": "It lists IDs. COUNT(DISTINCT customer_id) counts known IDs."
+  },
+  "recall": [
+    "DISTINCT keeps one copy of each projected value.",
+    "Select only the attribute being inventoried.",
+    "Repeated NULLs produce one NULL."
+  ],
+  "prerequisites": [
+    "null-safe-equality"
+  ],
+  "related": [
+    "several-columns"
+  ],
+  "input": "SELECT customer_id FROM orders ORDER BY order_id"
+}
