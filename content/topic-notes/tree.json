@@ -513,6 +513,24 @@
             "title": "Window vs GROUP BY"
           }
         ]
+      },
+      {
+        "slug": "ranking",
+        "title": "Ranking",
+        "concepts": [
+          {
+            "slug": "row-number",
+            "title": "ROW_NUMBER"
+          },
+          {
+            "slug": "rank-dense-rank",
+            "title": "RANK and DENSE_RANK"
+          },
+          {
+            "slug": "ntile",
+            "title": "NTILE"
+          }
+        ]
       }
     ]
   }

@@ -1,0 +1,103 @@
+{
+  "before": {
+    "columns": [
+      "order_id",
+      "customer_id"
+    ],
+    "rows": [
+      [
+        1001,
+        1
+      ],
+      [
+        1002,
+        2
+      ],
+      [
+        1003,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-top-n-group",
+  "oneLine": "ROW_NUMBER assigns a different position to every row in window order.",
+  "explanation": [
+    "An ordinal counts from one.",
+    "Ordering by most recent date first puts the latest purchase at position one in each customer partition."
+  ],
+  "picture": "Trace this sample through the first query. Receipt positions advance one at a time.",
+  "syntax": "ROW_NUMBER() OVER (PARTITION BY k ORDER BY d DESC,id DESC)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,ROW_NUMBER() OVER(ORDER BY order_date,order_id) AS pos FROM orders ORDER BY pos",
+      "why": "Receipt positions advance one at a time.",
+      "output": {
+        "columns": [
+          "order_id",
+          "pos"
+        ],
+        "rows": [
+          [
+            1001,
+            1
+          ],
+          [
+            1002,
+            2
+          ],
+          [
+            1003,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH numbered AS (SELECT customer_id,order_id,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY order_date DESC,order_id DESC) AS pos FROM orders) SELECT customer_id,order_id FROM numbered WHERE pos=1 ORDER BY customer_id",
+      "why": "The outer filter retains the latest receipt per active shopper.",
+      "output": {
+        "columns": [
+          "customer_id",
+          "order_id"
+        ],
+        "rows": [
+          [
+            1,
+            1003
+          ],
+          [
+            2,
+            1002
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "A tie gets two numbers.",
+    "Singletons always get one."
+  ],
+  "mistake": {
+    "wrong": "Filter a window alias in WHERE before it exists.",
+    "fix": "Wrap the numbering in a CTE and filter outside."
+  },
+  "mysql": "MySQL allows unordered ROW_NUMBER but the assignment can vary without a window order.",
+  "interview": {
+    "question": "How do I return exactly two when scores tie?",
+    "answer": "Use ROW_NUMBER with a deterministic ID suffix and keep positions through two if available."
+  },
+  "recall": [
+    "ROW_NUMBER assigns a different position to every row in window order.",
+    "Wrap the numbering in a CTE and filter outside.",
+    "A tie gets two numbers."
+  ],
+  "prerequisites": [
+    "multiple-keys"
+  ],
+  "related": [
+    "rank-dense-rank"
+  ],
+  "input": "SELECT order_id,customer_id FROM orders ORDER BY order_id"
+}

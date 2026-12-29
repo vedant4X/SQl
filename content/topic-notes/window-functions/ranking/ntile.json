@@ -1,0 +1,121 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "price"
+    ],
+    "rows": [
+      [
+        10,
+        "120.00"
+      ],
+      [
+        20,
+        "45.00"
+      ],
+      [
+        30,
+        "300.00"
+      ]
+    ]
+  },
+  "pattern": "iv-median",
+  "oneLine": "NTILE divides an ordered list into buckets of nearly equal row counts.",
+  "explanation": [
+    "A bucket is a numbered segment of the result.",
+    "Divide the row count by the number requested and distribute leftover rows to the first buckets."
+  ],
+  "picture": "Trace this sample through the first query. Three prices split into two lower rows and one upper row.",
+  "syntax": "NTILE(4) OVER (ORDER BY x,id)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,NTILE(2) OVER(ORDER BY price,product_id) AS band FROM products ORDER BY price,product_id",
+      "why": "Three prices split into two lower rows and one upper row.",
+      "output": {
+        "columns": [
+          "product_id",
+          "band"
+        ],
+        "rows": [
+          [
+            20,
+            1
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            30,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT order_id,product_id,quantity,NTILE(3) OVER(ORDER BY quantity,order_id,product_id) AS band FROM order_items ORDER BY quantity,order_id,product_id",
+      "why": "Four lines split 2,1,1 and equal quantities cross a boundary.",
+      "output": {
+        "columns": [
+          "order_id",
+          "product_id",
+          "quantity",
+          "band"
+        ],
+        "rows": [
+          [
+            1001,
+            10,
+            1,
+            1
+          ],
+          [
+            1002,
+            30,
+            1,
+            1
+          ],
+          [
+            1003,
+            20,
+            1,
+            2
+          ],
+          [
+            1001,
+            20,
+            2,
+            3
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "More buckets than rows leave unused numbers.",
+    "Each partition starts at one."
+  ],
+  "mistake": {
+    "wrong": "Treat the last tile as the statistical median and you only identify a bucket.",
+    "fix": "Compute the middle position or pair for an exact median."
+  },
+  "mysql": "MySQL requires a positive bucket count for this calculation and rejects NULL arguments in 8.4.",
+  "interview": {
+    "question": "Why can equal scores land apart?",
+    "answer": "The function balances row counts even across tied scores."
+  },
+  "recall": [
+    "NTILE divides an ordered list into buckets of nearly equal row counts.",
+    "Compute the middle position or pair for an exact median.",
+    "More buckets than rows leave unused numbers."
+  ],
+  "prerequisites": [
+    "rank-dense-rank"
+  ],
+  "related": [
+    "keys"
+  ],
+  "input": "SELECT product_id,price FROM products ORDER BY product_id"
+}

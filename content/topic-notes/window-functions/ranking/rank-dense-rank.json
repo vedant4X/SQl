@@ -1,0 +1,139 @@
+{
+  "before": {
+    "columns": [
+      "product_id",
+      "quantity"
+    ],
+    "rows": [
+      [
+        10,
+        1
+      ],
+      [
+        20,
+        2
+      ],
+      [
+        30,
+        1
+      ],
+      [
+        20,
+        1
+      ]
+    ]
+  },
+  "pattern": "iv-nth-highest",
+  "oneLine": "RANK leaves gaps after ties while DENSE_RANK counts distinct levels.",
+  "explanation": [
+    "Peers are rows with equal window sort values.",
+    "Competition rank counts higher rows plus one and dense rank counts higher distinct values plus one."
+  ],
+  "picture": "Trace this sample through the first query. Three single units share first so two units get fourth.",
+  "syntax": "RANK() OVER (ORDER BY x DESC), DENSE_RANK() OVER (ORDER BY x DESC)",
+  "examples": [
+    {
+      "dataset": "ecommercedb",
+      "query": "SELECT product_id,quantity,RANK() OVER(ORDER BY quantity) AS place FROM order_items ORDER BY quantity,order_id,product_id",
+      "why": "Three single units share first so two units get fourth.",
+      "output": {
+        "columns": [
+          "product_id",
+          "quantity",
+          "place"
+        ],
+        "rows": [
+          [
+            10,
+            1,
+            1
+          ],
+          [
+            30,
+            1,
+            1
+          ],
+          [
+            20,
+            1,
+            1
+          ],
+          [
+            20,
+            2,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "ecommercedb",
+      "query": "WITH x AS (SELECT order_id,product_id,quantity,RANK() OVER w AS place,DENSE_RANK() OVER w AS tier FROM order_items WINDOW w AS (ORDER BY quantity)) SELECT * FROM x WHERE tier<=2 ORDER BY tier,order_id,product_id",
+      "why": "The final line still belongs to quantity level two despite position four.",
+      "output": {
+        "columns": [
+          "order_id",
+          "product_id",
+          "quantity",
+          "place",
+          "tier"
+        ],
+        "rows": [
+          [
+            1001,
+            10,
+            1,
+            1,
+            1
+          ],
+          [
+            1002,
+            30,
+            1,
+            1,
+            1
+          ],
+          [
+            1003,
+            20,
+            1,
+            1,
+            1
+          ],
+          [
+            1001,
+            20,
+            2,
+            4,
+            2
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    "All equal values receive one.",
+    "A unique suffix would split the peer group."
+  ],
+  "mistake": {
+    "wrong": "Use RANK = 2 for a second distinct value and ties can erase that position.",
+    "fix": "Use DENSE_RANK for consecutive value levels."
+  },
+  "mysql": "MySQL supports a named WINDOW definition reused by several ranking functions.",
+  "interview": {
+    "question": "Which rank counts people ahead of me?",
+    "answer": "RANK minus one counts strictly preceding people."
+  },
+  "recall": [
+    "RANK leaves gaps after ties while DENSE_RANK counts distinct levels.",
+    "Use DENSE_RANK for consecutive value levels.",
+    "All equal values receive one."
+  ],
+  "prerequisites": [
+    "row-number"
+  ],
+  "related": [
+    "ntile"
+  ],
+  "input": "SELECT product_id,quantity FROM order_items ORDER BY order_id,product_id"
+}
